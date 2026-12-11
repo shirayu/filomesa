@@ -87,9 +87,13 @@ const podmanRuncWorkaroundCommand = [
 ].join("\n");
 
 // biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
-const cloneCommand = "git clone https://github.com/shirayu/filomesa.git filomesa\ncd filomesa";
+const cloneCommand = [
+  "git clone https://github.com/shirayu/filomesa.git filomesa",
+  "cd filomesa",
+  'git switch --detach "$(git tag --sort=-v:refname | head -n 1)"',
+].join("\n");
 // biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
-const pullCommand = "git switch main\ngit pull --ff-only origin main";
+const pullCommand = ["git fetch --tags", 'git switch --detach "$(git tag --sort=-v:refname | head -n 1)"'].join("\n");
 // biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
 const tailnetServeCommandText = `tailscale serve --bg --https=${TAILNET_SERVE_HTTPS_PORT} 26100`;
 // biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
@@ -443,7 +447,7 @@ const wslVerifyCommand = "podman ps\ndocker-compose version # must report v2.x o
         <section class="operation-step mt-8">
           <h3 class="text-xl font-semibold">Update</h3>
           <p class="mt-2 text-landing-muted-foreground">
-            Review the release notes and backup plan, then update the main branch. If a release requires database or credential maintenance, follow <a class="text-landing-accent underline" href="/docs/maintenance/">Database and Credential Maintenance</a>.
+            Review the release notes and backup plan, then switch to the latest release tag. The checkout is intentionally detached, because releases are tags and main is the development branch. If a release requires database or credential maintenance, follow <a class="text-landing-accent underline" href="/docs/maintenance/">Database and Credential Maintenance</a>.
           </p>
           <TerminalCommand code={pullCommand} class="mt-3" />
           <TerminalCommand code={updateCommands.docker} runtime="docker" endpoint="default" class="mt-3" />
