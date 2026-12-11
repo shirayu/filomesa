@@ -4,18 +4,6 @@ from filomesa.domain.entities.user import User
 from filomesa.domain.value_objects.identifiers import UserId
 
 
-class CurrentUserProviderProtocol(Protocol):
-    """Protocol for providing current user context to use cases."""
-
-    def get_current_user(self) -> User:
-        """Get the current authenticated user."""
-        ...  # pragma: no cover
-
-    def get_current_user_id(self) -> UserId:
-        """Get the current authenticated user ID."""
-        ...  # pragma: no cover
-
-
 class UseCaseContextInterface(Protocol):
     """Base interface for use case execution context.
 

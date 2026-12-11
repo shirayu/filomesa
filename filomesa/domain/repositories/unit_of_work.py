@@ -83,7 +83,6 @@ from filomesa.domain.repositories.setup_claim_repository import (
 from filomesa.domain.repositories.setup_completion_repository import SetupCompletionRepositoryInterface
 from filomesa.domain.repositories.system_config_repository import SystemConfigRepositoryInterface
 from filomesa.domain.repositories.user_by_id_query import UserByIdQueryRepositoryInterface
-from filomesa.domain.repositories.user_command import UserCommandRepositoryInterface
 from filomesa.domain.repositories.user_repository import UserRepositoryInterface
 from filomesa.domain.repositories.user_setting_command import UserSettingCommandRepositoryInterface
 from filomesa.domain.repositories.user_setting_query import UserSettingQueryRepositoryInterface
@@ -167,9 +166,6 @@ class UnitOfWorkInterface(ExportJobUnitOfWorkInterface, Protocol):
 
     @property
     def user_by_id_query(self) -> UserByIdQueryRepositoryInterface: ...  # pragma: no cover
-
-    @property
-    def user_command(self) -> UserCommandRepositoryInterface: ...  # pragma: no cover
 
     @property
     def chat_session_query(self) -> ChatSessionQueryRepositoryInterface: ...  # pragma: no cover

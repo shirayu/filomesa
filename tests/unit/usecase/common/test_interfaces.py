@@ -13,69 +13,6 @@ from filomesa.usecase.common.interfaces import UseCaseContextInterface, UseCaseE
 from filomesa.usecase.common.types import UseCaseRequest
 
 
-class TestCurrentUserProviderProtocol:
-    """Test cases for CurrentUserProviderProtocol."""
-
-    class MockCurrentUserProvider:
-        """Mock implementation of CurrentUserProviderProtocol."""
-
-        def __init__(self, user: User):
-            self._user: User = user
-
-        def get_current_user(self) -> User:
-            """Get the current authenticated user."""
-            return self._user
-
-        def get_current_user_id(self) -> uuid.UUID:
-            """Get the current authenticated user ID."""
-            if self._user.id is None:
-                raise AppException(AuthErrorCode.USER_ID_MISSING)
-            return self._user.id
-
-    def test_protocol_implementation_get_current_user(self, sample_user: User) -> None:
-        """Test that protocol implementation provides current user."""
-        # Setup
-        provider = self.MockCurrentUserProvider(sample_user)
-
-        # Execute
-        user = provider.get_current_user()
-
-        # Verify
-        assert user.id == sample_user.id
-        assert user.username == "testuser"
-        assert user.email == "test@example.com"
-
-    def test_protocol_implementation_get_current_user_id(self, sample_user: User) -> None:
-        """Test that protocol implementation provides current user ID."""
-        # Setup
-        provider = self.MockCurrentUserProvider(sample_user)
-
-        # Execute
-        user_id = provider.get_current_user_id()
-
-        # Verify
-        assert user_id == sample_user.id
-
-    def test_protocol_implementation_user_id_missing(self) -> None:
-        """Test that protocol implementation handles missing user ID."""
-        # Setup
-        user_without_id = User(
-            id=None,
-            username="noiduser",
-            email="noid@example.com",
-            role=UserRole.USER,
-            is_active=True,
-            created_at=datetime.now(UTC),
-        )
-        provider = self.MockCurrentUserProvider(user_without_id)
-
-        # Execute and verify
-        with pytest.raises(AppException) as exc_info:
-            provider.get_current_user_id()
-
-        assert exc_info.value.error_code == AuthErrorCode.USER_ID_MISSING
-
-
 class TestUseCaseContextInterface:
     """Test cases for UseCaseContextInterface."""
 

@@ -35,7 +35,6 @@ from filomesa.domain.repositories.runtime_cutover_repository import (
 )
 from filomesa.domain.repositories.system_config_repository import SystemConfigRepositoryInterface
 from filomesa.domain.repositories.unit_of_work import UnitOfWorkInterface
-from filomesa.domain.repositories.user_command import UserCommandRepositoryInterface
 
 from .admin_media_scan_run_repository import StubAdminMediaScanRunRepository
 from .api_key_repositories import StubApiKeyRepository
@@ -275,11 +274,6 @@ class StubUnitOfWork(ExportJobUnitOfWorkStubMixin, OperatorUnitOfWorkStubMixin, 
     def user_by_id_query(self) -> StubUserByIdQueryRepository:
         """Get user by ID query repository."""
         return self._user_by_id_query
-
-    @property
-    def user_command(self) -> UserCommandRepositoryInterface:
-        """Get user command repository."""
-        return self._user
 
     @property
     def chat_message_query(self) -> StubChatMessageQueryRepository:

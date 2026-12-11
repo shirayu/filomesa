@@ -85,7 +85,6 @@ from filomesa.domain.repositories.system_config_repository import (
     SystemConfigRepositoryInterface,
 )
 from filomesa.domain.repositories.user_by_id_query import UserByIdQueryRepositoryInterface
-from filomesa.domain.repositories.user_command import UserCommandRepositoryInterface
 from filomesa.domain.repositories.user_repository import UserRepositoryInterface
 from filomesa.domain.repositories.user_workflow_command import (
     UserWorkflowCommandRepositoryInterface,
@@ -185,10 +184,6 @@ class UnitOfWorkRepositoryAccessMixin(
 
     @property
     def user_by_id_query(self) -> UserByIdQueryRepositoryInterface:
-        return self._repos.user
-
-    @property
-    def user_command(self) -> UserCommandRepositoryInterface:
         return self._repos.user
 
     @property
