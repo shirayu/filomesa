@@ -9,8 +9,10 @@ from openai import APIError, BadRequestError
 from pydantic import TypeAdapter
 
 from filomesa.domain.value_objects.json_types import JsonObject
+from filomesa.domain.value_objects.streaming_error import StreamingErrorContextKey
 
 _ERROR_PAYLOAD_ADAPTER: TypeAdapter[dict[str, object]] = TypeAdapter(dict[str, object])
+_LLAMA_CPP_CONTEXT_OVERFLOW_TYPE = "exceed_context_size_error"
 _UPSTREAM_PAUSED_MESSAGE = "all inference is paused"
 _REASONING_EFFORT_REJECTION_PREFIX = 'reasoning_effort "'
 _REASONING_EFFORT_REJECTION_MIDDLE = '" is not supported by the chat template, supported levels: '
@@ -50,6 +52,26 @@ def api_error_context(e: APIError) -> JsonObject:
     if provider_code is not None and provider_code != status_code:
         context["provider_code"] = provider_code
     return context
+
+
+def context_size_diagnostics(error: APIError) -> JsonObject:
+    """Return provider-neutral prompt length and context limit from structured upstream fields.
+
+    Only the llama.cpp ``exceed_context_size_error`` payload is read, through its structured
+    ``n_prompt_tokens`` / ``n_ctx`` integer fields; message text is never parsed. Both values must
+    be positive integers, otherwise neither is returned.
+    """
+    payload = extract_openai_error_payload(error)
+    if payload is None or payload.get("type") != _LLAMA_CPP_CONTEXT_OVERFLOW_TYPE:
+        return {}
+    prompt_length = payload.get("n_prompt_tokens")
+    context_limit = payload.get("n_ctx")
+    if not all(type(value) is int and value > 0 for value in (prompt_length, context_limit)):
+        return {}
+    return {
+        StreamingErrorContextKey.PROMPT_LENGTH.value: prompt_length,
+        StreamingErrorContextKey.CONTEXT_LIMIT.value: context_limit,
+    }
 
 
 def is_inference_paused_rejection(error: APIError) -> bool:

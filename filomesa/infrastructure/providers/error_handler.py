@@ -20,6 +20,7 @@ from filomesa.infrastructure.error_context import (
 from filomesa.infrastructure.logging import get_logger
 from filomesa.infrastructure.providers.openai_error_payload import (
     api_error_context,
+    context_size_diagnostics,
     extract_openai_error_payload,
     is_inference_paused_rejection,
     reasoning_effort_rejection_message,
@@ -204,7 +205,7 @@ def _handle_bad_request(
         app_error = AppException(
             ChatErrorCode.CONTEXT_SIZE_EXCEEDED,
             message,
-            context=api_error_context(error),
+            context={**api_error_context(error), **context_size_diagnostics(error)},
         )
         _log_converted_error("OpenAI-compatible API context size exceeded", app_error)
         raise app_error from error
