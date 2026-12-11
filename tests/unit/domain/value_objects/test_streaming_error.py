@@ -2,7 +2,10 @@
 
 import pytest
 
-from filomesa.domain.value_objects.streaming_error import project_streaming_error_context, project_streaming_error_detail
+from filomesa.domain.value_objects.streaming_error import (
+    project_streaming_error_context,
+    project_streaming_error_detail,
+)
 
 
 def test_missing_streaming_error_detail_remains_absent() -> None:
