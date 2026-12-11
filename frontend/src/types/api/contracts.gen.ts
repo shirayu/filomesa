@@ -581,14 +581,11 @@ export const STREAMING_ERROR_CONTEXT_VALUE_KINDS = {
   prompt_length: "positive_integer",
   context_limit: "positive_integer",
 } as const;
-export type StreamingErrorContextKey = keyof typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS;
-export type StreamingErrorContextValueKind =
-  (typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS)[StreamingErrorContextKey];
 
 export const STREAMING_ERROR_CONTEXT_PAIRED_KEYS = [
   "prompt_length",
   "context_limit",
-] as const satisfies readonly StreamingErrorContextKey[];
+] as const satisfies readonly (keyof typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS)[];
 
 export const PASSWORD_REQUIREMENTS_CONTRACT = {
   minLength: 8,

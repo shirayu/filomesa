@@ -5,7 +5,6 @@ import {
   STREAMING_ERROR_CONTEXT_PAIRED_KEYS,
   STREAMING_ERROR_CONTEXT_VALUE_KINDS,
   STREAMING_ERROR_DETAIL_MAX_LENGTH,
-  type StreamingErrorContextValueKind,
   VALIDATION_ERROR_CODE,
 } from "@/types/api/contracts.gen";
 import type { OperationError } from "@/types/errors";
@@ -52,10 +51,13 @@ const PROVIDER_DIAGNOSTIC_CODES = new Set<string>([
   VALIDATION_ERROR_CODE.FIELD_INVALID,
 ]);
 
+type StreamContextValueKind =
+  (typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS)[keyof typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS];
+
 const isStreamContextKey = (key: string): key is keyof typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS =>
   Object.hasOwn(STREAMING_ERROR_CONTEXT_VALUE_KINDS, key);
 
-const isValidStreamContextValue = (kind: StreamingErrorContextValueKind, value: unknown): boolean => {
+const isValidStreamContextValue = (kind: StreamContextValueKind, value: unknown): boolean => {
   switch (kind) {
     case "string":
       return typeof value === "string";

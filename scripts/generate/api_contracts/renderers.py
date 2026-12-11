@@ -177,15 +177,12 @@ def _render_streaming_error_contracts() -> list[str]:
     lines.extend(
         [
             "} as const;",
-            "export type StreamingErrorContextKey = keyof typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS;",
-            "export type StreamingErrorContextValueKind =",
-            "  (typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS)[StreamingErrorContextKey];",
             "",
             "export const STREAMING_ERROR_CONTEXT_PAIRED_KEYS = [",
         ]
     )
     lines.extend(f"  {_render_ts_literal(key.value)}," for key in STREAMING_ERROR_CONTEXT_PAIRED_KEYS)
-    lines.extend(["] as const satisfies readonly StreamingErrorContextKey[];", ""])
+    lines.extend(["] as const satisfies readonly (keyof typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS)[];", ""])
     return lines
 
 
