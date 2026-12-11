@@ -18,6 +18,7 @@ from filomesa.domain.value_objects.chat_stream_event import (
 )
 from filomesa.infrastructure.error_context import (
     ErrorRuntimeContext,
+    get_current_error_runtime_context,
     get_or_create_error_runtime_context,
     stream_chat_with_error_context,
     stream_with_error_context,
@@ -142,5 +143,8 @@ async def test_stream_closed_from_a_different_context_does_not_raise(wrapper: ob
     # Start the generator in one task context, then close it from another, as
     # asyncio does for abandoned streams after a client disconnect.
     await asyncio.create_task(anext(stream))
+    assert get_current_error_runtime_context() is None
 
     await asyncio.create_task(stream.aclose())
+
+    assert get_current_error_runtime_context() is None

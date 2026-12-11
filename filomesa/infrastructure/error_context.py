@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Iterator
+from contextlib import contextmanager
 from contextvars import ContextVar, Token
 from typing import Any
 
@@ -110,16 +111,23 @@ def ensure_current_error_runtime_context() -> ErrorRuntimeContext:
 
 
 def reset_error_runtime_context(token: Token[ErrorRuntimeContext | None]) -> None:
-    """Restore the caller's context after a request or stream finishes.
+    """Restore the caller's context after a request or stream finishes."""
+    _CURRENT_ERROR_CONTEXT.reset(token)
 
-    Abandoned streams can be finalized by asyncio in a different Context than the
-    one that bound the token (for example after a client disconnect). That Context
-    never saw the binding, so there is nothing to restore there.
+
+@contextmanager
+def _bound_error_context(context: ErrorRuntimeContext) -> Iterator[None]:
+    """Bind the context for one step that is awaited within a single task Context.
+
+    Generators must not hold a binding across ``yield``: the consumer, or asyncio
+    when it finalizes an abandoned stream, may resume them in a different Context
+    where the token cannot be reset.
     """
+    token = bind_error_runtime_context(context)
     try:
-        _CURRENT_ERROR_CONTEXT.reset(token)
-    except ValueError:
-        return
+        yield
+    finally:
+        reset_error_runtime_context(token)
 
 
 async def stream_with_error_context[T](
@@ -127,12 +135,17 @@ async def stream_with_error_context[T](
     context: ErrorRuntimeContext,
 ) -> AsyncGenerator[T]:
     """Keep occurrence identity available for every stream event and terminal error."""
-    token = bind_error_runtime_context(context)
     try:
-        async for chunk in completion:
+        while True:
+            with _bound_error_context(context):
+                try:
+                    chunk = await anext(completion)
+                except StopAsyncIteration:
+                    return
             yield chunk
     finally:
-        reset_error_runtime_context(token)
+        with _bound_error_context(context):
+            await completion.aclose()
 
 
 async def stream_chat_with_error_context(
@@ -145,10 +158,14 @@ async def stream_chat_with_error_context(
     retain the provider DONE marker until persistence succeeds, so an escaped
     application failure owns the terminal error frame and DONE marker here.
     """
-    token = bind_error_runtime_context(context)
     done_emitted = False
     try:
-        async for event in completion:
+        while True:
+            with _bound_error_context(context):
+                try:
+                    event = await anext(completion)
+                except StopAsyncIteration:
+                    break
             yield event
             done_emitted = done_emitted or _contains_done_marker(event)
     except AppException as error:
@@ -157,11 +174,14 @@ async def stream_chat_with_error_context(
             get_streaming_error_type,
         )
 
-        yield format_stream_error(error, get_streaming_error_type(error))
+        with _bound_error_context(context):
+            error_frame = format_stream_error(error, get_streaming_error_type(error))
+        yield error_frame
         if not done_emitted:
             yield DoneEvent()
     finally:
-        reset_error_runtime_context(token)
+        with _bound_error_context(context):
+            await completion.aclose()
 
 
 def _contains_done_marker(event: ChatStreamEvent) -> bool:
