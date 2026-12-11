@@ -4,6 +4,8 @@ import "../styles/tokens.css";
 import SiteFavicon from "../components/SiteFavicon.astro";
 // biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
 import SiteHeader from "../components/SiteHeader.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import SiteMeta from "../components/SiteMeta.astro";
 
 // biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; biome does not trace frontmatter usage across the template body
 const githubUrl = "https://github.com/shirayu/filomesa";
@@ -101,9 +103,9 @@ const workspaceExamples = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <SiteFavicon />
     <title>FiloMesa - A steadier way to work with AI</title>
-    <meta
-      name="description"
-      content="Open-source, self-hosted AI chat with task-specific workflows, branchable conversations, and clear generation details."
+    <SiteMeta
+      title="FiloMesa - A steadier way to work with AI"
+      description="Open-source, self-hosted AI chat with task-specific workflows, branchable conversations, and clear generation details."
     />
   </head>
   <body>

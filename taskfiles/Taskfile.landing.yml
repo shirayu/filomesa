@@ -21,6 +21,7 @@ tasks:
     sources:
       - "{{.DIR_LANDING_SRC}}/**/*"
       - "{{.DIR_LANDING}}/public/favicon.png"
+      - "{{.DIR_LANDING}}/public/og.png"
       - "{{.FILE_LANDING_ASTRO_CONFIG}}"
       - "{{.FILE_LANDING_TSCONFIG}}"
       - "{{.FILE_PACKAGE_JSON}}"

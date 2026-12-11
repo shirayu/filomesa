@@ -4,6 +4,8 @@ import "../styles/tokens.css";
 import SiteFavicon from "../components/SiteFavicon.astro";
 // biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
 import SiteHeader from "../components/SiteHeader.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import SiteMeta from "../components/SiteMeta.astro";
 ---
 
 <html lang="en">
@@ -12,9 +14,9 @@ import SiteHeader from "../components/SiteHeader.astro";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <SiteFavicon />
     <title>How FiloMesa is built - FiloMesa</title>
-    <meta
-      name="description"
-      content="Trust in FiloMesa comes from the way it is built: clear rules, deliberate changes, and behavior you can understand."
+    <SiteMeta
+      title="How FiloMesa is built - FiloMesa"
+      description="Trust in FiloMesa comes from the way it is built: clear rules, deliberate changes, and behavior you can understand."
     />
   </head>
   <body>

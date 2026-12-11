@@ -4,6 +4,8 @@ import "../styles/tokens.css";
 import SiteFavicon from "../components/SiteFavicon.astro";
 // biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
 import SiteHeader from "../components/SiteHeader.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import SiteMeta from "../components/SiteMeta.astro";
 ---
 
 <html lang="en">
@@ -12,7 +14,7 @@ import SiteHeader from "../components/SiteHeader.astro";
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <SiteFavicon />
     <title>License - FiloMesa</title>
-    <meta name="description" content="FiloMesa is open-source software licensed under AGPL-3.0-only." />
+    <SiteMeta title="License - FiloMesa" description="FiloMesa is open-source software licensed under AGPL-3.0-only." />
   </head>
   <body>
     <SiteHeader />
