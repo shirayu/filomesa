@@ -45,7 +45,11 @@ from filomesa.domain.value_objects.message_role import MessageRole
 from filomesa.domain.value_objects.model_selector_settings import ModelSelectorSettings
 from filomesa.domain.value_objects.provider_request_patch_mode import ProviderRequestPatchMode
 from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort, UserReasoningEffort
-from filomesa.domain.value_objects.streaming_error import STREAMING_ERROR_DETAIL_MAX_LENGTH
+from filomesa.domain.value_objects.streaming_error import (
+    STREAMING_ERROR_CONTEXT_PAIRED_KEYS,
+    STREAMING_ERROR_CONTEXT_VALUE_KINDS,
+    STREAMING_ERROR_DETAIL_MAX_LENGTH,
+)
 from filomesa.domain.value_objects.system_one import (
     SYSTEM_ONE_MAX_CHOICE_OPTIONS,
     SYSTEM_ONE_MAX_QUESTIONS,
@@ -163,7 +167,26 @@ def _render_chat_title_contracts() -> list[str]:
 
 
 def _render_streaming_error_contracts() -> list[str]:
-    return [f"export const STREAMING_ERROR_DETAIL_MAX_LENGTH = {STREAMING_ERROR_DETAIL_MAX_LENGTH} as const;", ""]
+    lines = [
+        f"export const STREAMING_ERROR_DETAIL_MAX_LENGTH = {STREAMING_ERROR_DETAIL_MAX_LENGTH} as const;",
+        "",
+        "export const STREAMING_ERROR_CONTEXT_VALUE_KINDS = {",
+    ]
+    for key, kind in STREAMING_ERROR_CONTEXT_VALUE_KINDS.items():
+        lines.append(f"  {key.value}: {_render_ts_literal(kind.value)},")
+    lines.extend(
+        [
+            "} as const;",
+            "export type StreamingErrorContextKey = keyof typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS;",
+            "export type StreamingErrorContextValueKind =",
+            "  (typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS)[StreamingErrorContextKey];",
+            "",
+            "export const STREAMING_ERROR_CONTEXT_PAIRED_KEYS = [",
+        ]
+    )
+    lines.extend(f"  {_render_ts_literal(key.value)}," for key in STREAMING_ERROR_CONTEXT_PAIRED_KEYS)
+    lines.extend(["] as const satisfies readonly StreamingErrorContextKey[];", ""])
+    return lines
 
 
 def _render_auth_defaults() -> list[str]:

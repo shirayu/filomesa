@@ -75,6 +75,71 @@ describe("toStreamOperationError provider detail projection", () => {
   });
 });
 
+describe("toStreamOperationError context overflow diagnostics", () => {
+  const project = (context: Record<string, unknown>) => {
+    const error = new StreamingError({
+      detail: "prompt too long",
+      error_id: buildErrorId(),
+      error_code: CHAT_ERROR_CODE.CONTEXT_SIZE_EXCEEDED,
+      category: "chat",
+      workflow_error_policy: null,
+      context,
+      timestamp: "2026-01-01T00:00:00Z",
+    });
+    return toStreamOperationError(
+      error,
+      (key) => key,
+      () => ({ source: "api" as const, code: CHAT_ERROR_CODE.CONTEXT_SIZE_EXCEEDED, message: "m", retryable: false }),
+    ).context;
+  };
+
+  it("keeps a valid prompt length and context limit pair", () => {
+    expect(project({ status_code: 400, prompt_length: 5120, context_limit: 4096, request_body: "x" })).toEqual({
+      status_code: 400,
+      prompt_length: 5120,
+      context_limit: 4096,
+    });
+  });
+
+  it.each([
+    ["null", null],
+    ["string", "4096"],
+    ["fraction", 4096.5],
+    ["zero", 0],
+    ["negative", -1],
+  ])("drops both numbers when one is %s but keeps other valid diagnostics", (_name, invalid) => {
+    const withInvalidLimit = { status_code: 400, prompt_length: 5120, context_limit: invalid };
+    const withInvalidPrompt = { status_code: 400, prompt_length: invalid, context_limit: 4096 };
+
+    expect(project(withInvalidLimit)).toEqual({ status_code: 400 });
+    expect(project(withInvalidPrompt)).toEqual({ status_code: 400 });
+  });
+});
+
+describe("toStreamOperationError context overflow diagnostics when a value is absent", () => {
+  it.each(["prompt_length", "context_limit"])("drops the remaining number when %s is absent", (absent) => {
+    const context: Record<string, unknown> = { status_code: 400, prompt_length: 5120, context_limit: 4096 };
+    delete context[absent];
+    const error = new StreamingError({
+      detail: "prompt too long",
+      error_id: buildErrorId(),
+      error_code: CHAT_ERROR_CODE.CONTEXT_SIZE_EXCEEDED,
+      category: "chat",
+      workflow_error_policy: null,
+      context,
+      timestamp: "2026-01-01T00:00:00Z",
+    });
+
+    const projected = toStreamOperationError(
+      error,
+      (key) => key,
+      () => ({ source: "api" as const, code: CHAT_ERROR_CODE.CONTEXT_SIZE_EXCEEDED, message: "m", retryable: false }),
+    );
+
+    expect(projected.context).toEqual({ status_code: 400 });
+  });
+});
+
 describe("useChatStreaming – error source classification", () => {
   let mockCallbacks: StreamingCallbacks;
 
@@ -321,6 +386,8 @@ describe("useChatStreaming – error source classification", () => {
           timeout_kind: "inter_chunk",
           timeout_seconds: 0.5,
           chunk_count: 2,
+          prompt_length: 5120,
+          context_limit: 4096,
           authorization: "Bearer secret",
           request_body: "private prompt",
           stack: "traceback",
@@ -364,6 +431,8 @@ describe("useChatStreaming – error source classification", () => {
           timeout_kind: "inter_chunk",
           timeout_seconds: 0.5,
           chunk_count: 2,
+          prompt_length: 5120,
+          context_limit: 4096,
         },
         debug: undefined,
       }),
