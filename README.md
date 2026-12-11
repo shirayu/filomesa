@@ -60,6 +60,7 @@ you through setup. Pick your environment and it shows the matching steps.
 FiloMesa is developed closed. External patches and pull requests are not
 accepted. Questions, ideas, and feedback are welcome in
 [GitHub Discussions](https://github.com/shirayu/filomesa/discussions).
+
 ## License
 
 [AGPL-3.0](LICENSE.txt)
