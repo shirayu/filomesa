@@ -31,6 +31,7 @@ jobs:
     timeout-minutes: 5
     outputs:
       code: ${{ steps.classify.outputs.code }}
+      landing: ${{ steps.classify.outputs.landing }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -49,7 +50,7 @@ jobs:
           if [ "$EVENT_NAME" = "pull_request" ] && files="$(git diff --name-only HEAD^1 HEAD)"; then
             echo "$files" | python3 -I scripts/tools/github/ci_classify_changes.py >> "$GITHUB_OUTPUT"
           else
-            echo "code=true" >> "$GITHUB_OUTPUT"
+            printf 'code=true\nlanding=true\n' >> "$GITHUB_OUTPUT"
           fi
 
   setup:
@@ -182,6 +183,26 @@ jobs:
 
       - name: Run lint suite
         run: task -o group --output-group-error-only lint
+
+  # test-backend/e2e do not cover non-code PRs, and landing-deploy only runs
+  # after merge, so test and build the landing site here when its inputs change.
+  landing-build:
+    needs: [changes]
+    if: needs.changes.outputs.landing == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *setup_mise
+      - *trust_mise
+      - *pnpm_cache
+      - *pnpm_install
+
+      - name: Test landing site logic
+        run: task landing:test
+
+      - name: Build landing site
+        run: task landing:build
 
   test-backend:
     needs: [setup, changes]
@@ -454,6 +475,7 @@ jobs:
       - changes
       - setup
       - lint
+      - landing-build
       - test-backend
       - test-frontend
       - build-and-test-e2e
