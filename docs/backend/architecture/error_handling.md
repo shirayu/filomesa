@@ -120,6 +120,10 @@ changing the meaning of errors outside workflow execution. They must not expose
 credentials, provider request bodies, stack traces, SQL, or internal exception
 strings.
 
+For context-size failures, `context` may include provider-neutral `prompt_length` and `context_limit` (tokens),
+only when the upstream returns them as structured positive integers; see
+[Streaming Failure and Cleanup](providers/streaming-failures.md#context-overflow-diagnostics).
+
 Every public HTTP error and streaming terminal error also carries a required
 `error_id`. This identifies one occurrence and is distinct from `error_code`,
 which identifies the error kind. When the request owns an existing

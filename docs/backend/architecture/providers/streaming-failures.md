@@ -38,3 +38,16 @@ Provider stream cleanup is bounded and best-effort. Synchronous and awaited
 cleanup failures are logged without replacing the primary provider failure.
 `asyncio.CancelledError` continues to propagate, so client cancellation is not
 converted into a model failure or an artificial terminal frame.
+
+## Context Overflow Diagnostics
+
+A context-size failure may carry two optional public context keys, `prompt_length` and `context_limit`, both
+measured in tokens. They are provider-neutral names: the upstream field names stay inside the adapter, and the
+names avoid the word `token` because frontend redaction treats such keys as sensitive.
+
+- The only source is the structured integer fields of the llama.cpp `exceed_context_size_error` payload.
+  Error message text is never parsed, so OpenAI and LiteLLM style overflows are classified without numbers.
+- Both values must be positive integers (not booleans, strings, or floats). If either is missing or invalid,
+  both are omitted; one is never published alone.
+- `streaming_error.py` owns the allowed SSE context keys and their value shapes. The frontend validates received
+  frames with constants generated from that definition instead of keeping its own key list.
