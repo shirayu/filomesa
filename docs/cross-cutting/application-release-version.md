@@ -6,6 +6,13 @@ releases on that date. The CLI, OpenAPI, version-info API, and release update
 check use the same value and ordering contract. `package.json` keeps the pinned
 package manager but does not define an application version.
 
+## Version Bump
+
+`uv.lock` records the project's own version, so a bump of `pyproject.toml`
+without the matching lock update leaves the lock stale and locked installs
+fail. Change both in the same release commit: edit the version, run `uv lock`,
+and commit `pyproject.toml` and `uv.lock` together before tagging.
+
 ## Release Tags and GitHub Releases
 
 The administrator update check reads the latest GitHub Release and parses its
