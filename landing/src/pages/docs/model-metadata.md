@@ -11,7 +11,7 @@ the model selector. It reads them from llama-swap's `/v1/models` response.
 llama-swap detects some of these values itself; you declare the rest in the
 llama-swap configuration.
 
-> ⏳ **Nothing is detected until the model has been loaded once.** llama-swap
+> ⚠️ **Nothing is detected until the model has been loaded once.** llama-swap
 > asks the running model server. To publish a value before the first load,
 > declare it in the configuration.
 
