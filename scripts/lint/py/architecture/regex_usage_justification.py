@@ -101,7 +101,6 @@ class PlaywrightRegexJustifier:
     """Decides whether a regex candidate is justified by Playwright assertion usage or an explicit marker comment."""
 
     def __init__(self, tree: ast.Module, lines: list[str], modules: set[str], members: dict[str, str]) -> None:
-        self._tree = tree
         self._lines = lines
         self._modules = modules
         self._members = members

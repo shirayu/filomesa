@@ -7,12 +7,6 @@ from filomesa.usecase.common.base import BaseUseCase
 from filomesa.usecase.common.types import UseCaseRequest, UseCaseResponse
 
 
-class UserInfoResponse(UseCaseResponse):
-    """Response for user information."""
-
-    user: User
-
-
 class ListUsersUseCaseRequest(UseCaseRequest):
     page: int = Field(ge=0)
     limit: int = Field(ge=1, le=UserSettings.MAX_USERS_PER_PAGE)

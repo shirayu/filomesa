@@ -49,11 +49,6 @@ class LayerConfig(BaseModel):
     allowed_dependencies: list[LayerType] = []
     required_subdirectories: list[str] = []
 
-    @property
-    def is_valid_dependency(self) -> set[LayerType]:
-        """Get set of allowed dependency targets."""
-        return set(self.allowed_dependencies + [LayerType.EXTERNAL, LayerType.STANDARD_LIBRARY])
-
 
 class ArchitectureConfig(BaseModel):
     """Complete architecture configuration."""

@@ -7,8 +7,8 @@ from typing import Any, Self
 from pydantic import BaseModel, Field, SecretStr, ValidationError, model_validator
 from pydantic_core import PydanticCustomError
 
-from filomesa.domain.constants import ExportSettingsDefaults, SecuritySettings
-from filomesa.domain.value_objects.identifiers import ByteSize, DurationSeconds
+from filomesa.domain.constants import SecuritySettings
+from filomesa.domain.value_objects.identifiers import DurationSeconds
 from filomesa.domain.value_objects.model_lease import MODEL_LEASE_PROVIDER_KEEP_ALIVE_CADENCE
 from filomesa.domain.value_objects.system_config import CookieSameSite
 from filomesa.infrastructure.config.bounded_offload import (
@@ -241,25 +241,6 @@ class EnvironmentModelLeaseSchedulerJobSettings(BaseModel):
     )
     startup_delay_seconds: DurationSeconds = Field(default=30, ge=0)
     timeout_seconds: DurationSeconds = Field(default=30, gt=0)
-
-
-class EnvironmentExportSettings(BaseModel):
-    """Environment-owned chat archive transfer input."""
-
-    zip_max_sessions: int = Field(default=ExportSettingsDefaults.ZIP_MAX_SESSIONS, gt=0)
-    zip_max_media_total_bytes: ByteSize = Field(
-        default=ExportSettingsDefaults.ZIP_MAX_MEDIA_TOTAL_BYTES,
-        gt=0,
-    )
-    zip_import_max_archive_bytes: ByteSize = Field(
-        default=ExportSettingsDefaults.ZIP_IMPORT_MAX_ARCHIVE_BYTES,
-        gt=0,
-    )
-    zip_import_max_uncompressed_bytes: ByteSize = Field(
-        default=ExportSettingsDefaults.ZIP_IMPORT_MAX_UNCOMPRESSED_BYTES,
-        gt=0,
-    )
-    zip_import_max_members: int = Field(default=ExportSettingsDefaults.ZIP_IMPORT_MAX_MEMBERS, gt=0)
 
 
 class EnvironmentMaintenanceSettings(BaseModel):

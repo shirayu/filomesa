@@ -5,7 +5,6 @@ from typing import Annotated, Any
 
 from pydantic import BaseModel, Discriminator, Field, Tag, TypeAdapter
 
-from filomesa.domain.services.chat_stream_registry import ChatStreamStopStatus
 from filomesa.domain.value_objects.chat_session import ChatSessionMetadata
 from filomesa.domain.value_objects.content_part import (
     ContentPartType,
@@ -114,21 +113,6 @@ class ChatMessageResponse(BaseModel):
     generation_request: GenerationRequestSnapshot | None = None
     generation_result: GenerationResult | None = None
     generation_telemetry: GenerationTelemetry | None = None
-
-
-class StopPersistedStreamResponse(BaseModel):
-    """Stop/finalize response schema.
-
-    Returned only after the aborted stream's partial content has committed (or the
-    use case has determined there was nothing to commit); see
-    docs/frontend/architecture/chat/streaming.md for the contract this response backs.
-    """
-
-    session_id: SessionId
-    assistant_message_id: MessageId
-    status: ChatStreamStopStatus
-    revision: SessionRevision
-    persisted: bool
 
 
 class ChatSessionResponse(BaseModel):

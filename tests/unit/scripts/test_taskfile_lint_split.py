@@ -21,7 +21,6 @@ ADDED_AFTER_SPLIT = frozenset(
         "architecture:domain-usecase-imports",
         "licenses",
         "style:line-count:taskfiles",
-        "deadcode:python:production",
     }
 )
 ADDED_LINT_SCRIPT_SOURCES = frozenset(
