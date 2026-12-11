@@ -214,7 +214,9 @@ def test_llama_cpp_context_overflow_omits_both_numbers_when_one_is_invalid(field
 @pytest.mark.parametrize("missing", ["n_prompt_tokens", "n_ctx"])
 def test_llama_cpp_context_overflow_omits_both_numbers_when_one_is_missing(missing: str) -> None:
     body = _llama_cpp_overflow_body()
-    del body["error"][missing]  # type: ignore[index]
+    nested = body["error"]
+    assert isinstance(nested, dict)
+    del nested[missing]
 
     exc = _raise_context_overflow(body)
 
