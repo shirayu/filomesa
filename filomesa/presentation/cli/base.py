@@ -2,21 +2,6 @@ import argparse
 from typing import Any, Protocol
 
 
-class CommandProtocol(Protocol):
-    """Protocol for commands with optional add_arguments method."""
-
-    name: str
-    help: str
-
-    def handle(self, args: argparse.Namespace) -> bool:
-        """Handle the command execution."""
-        ...  # pragma: no cover
-
-    def add_arguments(self, parser: argparse.ArgumentParser) -> None:
-        """Add command-specific arguments to parser."""
-        ...  # pragma: no cover
-
-
 class BaseCommand(Protocol):
     """Base class for all CLI commands."""
 

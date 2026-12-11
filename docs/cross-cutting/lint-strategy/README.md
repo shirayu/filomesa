@@ -111,10 +111,19 @@ entry points to detect unused files and exports, and ignores generated/test-only
 surfaces, including the generated workflow barrel. The existing TypeScript
 compiler checks unused locals and parameters.
 
-Python dead-code checks include an advisory vulture run over production source
-without test references. It remains in warning mode while lower-confidence
-framework and model findings are assessed; the existing blocking run continues
-to check production and test code at the established confidence level.
+Python dead-code checks run vulture twice. The first run blocks unused imports
+and unreachable code at high confidence across production and test code. The
+second run blocks unreferenced functions, classes, methods, properties, and
+attributes in production and script code, counting references from tests as
+usage.
+
+The second run deliberately ignores unused variables: enum members and Pydantic
+fields are consumed by reflection and generated contracts, which a name-based
+tool cannot trace. Their liveness is owned by the generated contract checks.
+It also ignores findings inside `tests/` because pytest discovers fixtures and
+hooks by name. Reviewed false positives and test-only surfaces are recorded
+with a reason in `tests/vulture_whitelist.py`; prefer deleting dead code over
+adding entries. Definitions referenced only by tests are not reported.
 
 ## lint:dependencies
 

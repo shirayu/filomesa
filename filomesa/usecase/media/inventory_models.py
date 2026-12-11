@@ -109,19 +109,6 @@ class ListUserMediaUseCaseResponse(UseCaseResponse):
     summary: MediaListSummary
 
 
-class DeleteUserMediaUseCaseRequest(UseCaseRequest):
-    """Request to delete one owned media object."""
-
-    user_id: UserId
-    key: MediaObjectKey
-
-
-class DeleteUserMediaUseCaseResponse(UseCaseResponse):
-    """Result of deleting one media object."""
-
-    key: MediaObjectKey
-
-
 class CleanupUserMediaUseCaseRequest(UseCaseRequest):
     """Request to clean up unused user media."""
 

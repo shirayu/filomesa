@@ -12,9 +12,9 @@ from typing import Any
 from pydantic import SecretStr, ValidationError
 
 from filomesa.domain.errors.exceptions import AppException
+from filomesa.domain.value_objects.system_config import SystemConfigDefaults
 from filomesa.infrastructure.config.deployment_config_file import read_owner_only_value
 from filomesa.infrastructure.console import rich_console
-from filomesa.infrastructure.constants import SystemConfigDefaults
 from filomesa.presentation.cli.base import BaseCommand
 from filomesa.presentation.cli.db.llm_provider_prompt import resolve_llm_provider_urls
 from filomesa.presentation.constants import EnvVar

@@ -50,16 +50,6 @@ class AdminUserResponse(BaseModel):
     expires_at: datetime | None
 
 
-class UserListResponse(BaseModel):
-    """Response schema for user list item."""
-
-    id: UserId | None
-    username: str
-    email: EmailStr | None
-    role: UserRole
-    is_active: bool
-
-
 class UsersResponse(BaseModel):
     """Response schema for paginated user list."""
 

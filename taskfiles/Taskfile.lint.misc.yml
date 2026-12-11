@@ -23,24 +23,26 @@ tasks:
 
   deadcode:python:
     desc: "Check for unused Python code with vulture"
-    deps:
-      - deadcode:python:production
     cmds:
       - >-
         {{.UV}} run vulture {{.DIR_BACKEND}} {{.DIR_TESTS}} {{.DIR_SCRIPTS}} {{.DIR_TESTS}}/vulture_whitelist.py
         --min-confidence 80
         --sort-by-size
         --ignore-names source_type,handler,exc_val,exc_tb
-
-  deadcode:python:production:
-    ignore_error: true
-    desc: "Report unused Python production code without test references"
-    cmds:
-      - >-
-        {{.UV}} run vulture {{.DIR_BACKEND}} {{.DIR_SCRIPTS}} {{.DIR_TESTS}}/vulture_whitelist.py
-        --min-confidence 60
-        --sort-by-size
-        --ignore-names source_type,handler,exc_val,exc_tb
+      # Definitions (function, class, method, property, attribute) with no reference in production or tests.
+      # Variables are excluded because enum members and Pydantic fields are consumed by reflection and
+      # generated contracts. Findings inside tests/ are excluded because pytest discovers fixtures by name.
+      - |
+        findings=$({{.UV}} run vulture {{.DIR_BACKEND}} {{.DIR_TESTS}} {{.DIR_SCRIPTS}} {{.DIR_TESTS}}/vulture_whitelist.py \
+          --min-confidence 60 \
+          --sort-by-size \
+          --ignore-names 'model_config,source_type,handler,exc_val,exc_tb,visit_*' \
+          --ignore-decorators '@router.*,@app.*,@field_validator,@model_validator,@classmethod' 2>&1 \
+          | grep -v -e 'unused variable' -e '^tests/' || true)
+        if [ -n "$findings" ]; then
+          printf '%s\n' "$findings"
+          exit 1
+        fi
 
   deadcode:ts:
     desc: "Check unused TypeScript files and exports with knip"

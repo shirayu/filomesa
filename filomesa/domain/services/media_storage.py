@@ -56,15 +56,6 @@ class MediaObjectPage(StorageContractModel):
     next_cursor: str | None
 
 
-class MediaStatus(StrEnum):
-    """Media inventory status contract."""
-
-    HEALTHY = "healthy"
-    MISSING_STORAGE = "missing_storage"
-    ORPHANED_STORAGE = "orphaned_storage"
-    PENDING = "pending"
-
-
 class StorageWriteHealthStatus(StrEnum):
     """Result of an explicit object write/delete capability probe."""
 

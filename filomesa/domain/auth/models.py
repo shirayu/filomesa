@@ -36,26 +36,3 @@ class ApiKeyInfo(AuthBaseModel):
     created_at: datetime
     created_by: UserId
     created_by_username: str | None = None
-
-
-class CreateApiKeyRequest(AuthBaseModel):
-    """Request model for creating API key."""
-
-    name: str
-    scope: UserRole
-    expires_at: datetime | None = None
-
-
-class CreateApiKeyResponse(AuthBaseModel):
-    """Response model for creating API key."""
-
-    api_key: str  # The actual key (only shown once)
-    info: ApiKeyInfo
-
-
-class ApiKeyValidationResult(AuthBaseModel):
-    """Result of API key validation."""
-
-    user_id: UserId
-    scope: UserRole
-    is_valid: bool
