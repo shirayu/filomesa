@@ -12,9 +12,8 @@ llama-swap detects some of these values itself; you declare the rest in the
 llama-swap configuration.
 
 > ⏳ **Nothing is detected until the model has been loaded once.** llama-swap
-> asks the running model server, so a model that has never been loaded shows
-> `?` for every detected value. To show a value before the first load, declare
-> it in the configuration.
+> asks the running model server. To publish a value before the first load,
+> declare it in the configuration.
 
 ## Recommended setup
 
@@ -51,22 +50,24 @@ value shown.
 
 ## Apply and check
 
-1. Restart llama-swap, then reload the model list in FiloMesa.
+1. Restart llama-swap after saving the configuration.
 2. Load each model once if you rely on detection.
-3. Check what llama-swap reports:
+3. Reload the model list in FiloMesa and check the context window and image
+   input indicator. To inspect the upstream listing, including tool support,
+   run the following command with your llama-swap address.
 
 ```bash
-curl -s http://<llama-swap-host>:<port>/v1/models | jq '.data[] | {id, context_length, capabilities}'
+curl -fsS 'http://<llama-swap-host>:<port>/v1/models' | jq '.data[] | {id, context_length, architecture, capabilities}'
 ```
 
-## If a value shows `?`
+## Troubleshooting model details
 
 | Symptom | Cause and fix |
 | --- | --- |
-| Every detected value is `?` | The model has never been loaded. Load it once, or declare the value. |
+| The context window is unknown before the first load | Load the model once, or declare `capabilities.context`. |
 | Values return to `?` after restarting llama-swap | Detected values are cached in llama-swap's database, which lives in memory unless `store.path` is set. Set `store.path`, or declare the values. |
-| Image input or tools are missing | Detection is conditional. See the [detection table](/docs/model-metadata-reference/#detection). Declare them under `capabilities`. |
-| Only the context window is detected | The server is not `llama-server`. Declare the other capabilities. |
+| A vision model's image input indicator is missing in FiloMesa | Check whether `architecture.input_modalities` includes `image` in the upstream listing. If the server accepts images but detection misses them, include `image` in `capabilities.in` alongside its other inputs. |
+| You want to verify tool support | Check for `capabilities.function_calling: true` in the upstream listing. FiloMesa's model selector has no tool indicator. If the server supports tools but detection misses them, declare `capabilities.tools: true`. |
 | Family and size are `?` | They are never detected. Declare them under `metadata`. |
 | An embedding model appears in the chat model list | Declare `embeddings: true` under `capabilities` so FiloMesa keeps it out of chat selection. |
 | A value is old after you changed the model | Detected values are refreshed at the next load. Changing the model's `cmd`, `proxy`, or `useModelName` discards the old value immediately. |
