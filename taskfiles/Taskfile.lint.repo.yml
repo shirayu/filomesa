@@ -177,6 +177,11 @@ tasks:
     cmds:
       - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_PACKAGE_MANAGER}}"
 
+  repo:release-tag:
+    desc: "Ensure project.version is a canonical release version; CLI_ARGS may pass --tag to compare a release tag"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_RELEASE_TAG}} {{.CLI_ARGS}}"
+
   repo:container-toolchain:
     desc: "Ensure production image tool versions match the resolved mise toolchain"
     cmds:

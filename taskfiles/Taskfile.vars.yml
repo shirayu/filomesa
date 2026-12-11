@@ -246,6 +246,7 @@ vars:
   FILE_SCRIPT_CHECK_DOC_IMPLEMENTATION_SYMBOLS: "{{.DIR_SCRIPTS}}/lint/ts/repo/check-doc-implementation-symbols.ts"
   FILE_SCRIPT_CHECK_BUNDLE_SIZE: "{{.DIR_SCRIPTS}}/lint/py/repo/check_bundle_size.py"
   FILE_SCRIPT_CHECK_PACKAGE_MANAGER: "{{.DIR_SCRIPTS}}/lint/py/repo/check_package_manager_version.py"
+  FILE_SCRIPT_CHECK_RELEASE_TAG: "{{.DIR_SCRIPTS}}/lint/py/repo/check_release_tag.py"
   FILE_SCRIPT_CHECK_CONTAINER_TOOLCHAIN: "{{.DIR_SCRIPTS}}/lint/py/repo/check_container_toolchain.py"
   FILE_SCRIPT_CHECK_CONTAINER_IMAGE_REFERENCES: "{{.DIR_SCRIPTS}}/lint/py/repo/check_container_image_references.py"
   FILE_SCRIPT_SYNC_TOOLCHAIN_REFERENCES: "{{.DIR_SCRIPTS}}/tools/sync_toolchain_references.py"
