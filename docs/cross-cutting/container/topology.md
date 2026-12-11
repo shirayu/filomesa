@@ -6,6 +6,12 @@ Development and production Compose both build and run the same application
 image (`containers/prod/Dockerfile`); development adds its own tooling
 image on top rather than replacing the application image.
 
+The Dockerfile also exposes a `runtime-light` target with the same user,
+installed application, and console commands but no frontend assets or license
+inventory. CI uses it through `containers/dev/compose.ci.yaml` for one-shot
+commands (secret bootstrap, storage provisioning) so those jobs skip the
+frontend build. It is not a deployable image.
+
 ### Startup Order
 
 Both deployments bootstrap secrets, data stores, and provisioning from the same

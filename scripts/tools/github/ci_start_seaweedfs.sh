@@ -15,7 +15,7 @@ case "${1:-}" in
     ;;
 esac
 
-compose=(docker compose -p dev-filomesa -f containers/dev/compose.yaml)
+compose=(docker compose -p dev-filomesa -f containers/dev/compose.yaml -f containers/dev/compose.ci.yaml)
 if ! "${compose[@]}" up -d seaweedfs-master seaweedfs-volume seaweedfs-filer seaweedfs-s3 seaweedfs-s3-init; then
   "${compose[@]}" ps --all
   "${compose[@]}" logs --no-color secret-bootstrap

@@ -73,17 +73,31 @@ def test_packaged_workflow_presets_have_one_image_owned_runtime_path() -> None:
 def test_application_is_installed_under_app() -> None:
     dockerfile = DOCKERFILE.read_text(encoding="utf-8")
     runtime_stage = dockerfile.split(" AS runtime\n", maxsplit=1)[1]
-    runtime_base_stage = dockerfile.split(" AS runtime-base\n", maxsplit=1)[1].split(
-        " AS license-inventory\n", maxsplit=1
+    runtime_python_stage = dockerfile.split(" AS runtime-python\n", maxsplit=1)[1].split(
+        " AS runtime-base\n", maxsplit=1
     )[0]
 
     assert "WORKDIR /app" in dockerfile
     assert "COPY --from=uv /uv /uvx /bin/" not in runtime_stage
     assert "uv pip install --system --no-cache /tmp/*.whl" in dockerfile
-    assert "COPY --from=python-runtime-installer /usr/local/lib/python3.14/site-packages" in runtime_base_stage
-    assert "COPY --from=python-runtime-installer /usr/local/bin/filomesa /usr/local/bin/uvicorn" in runtime_base_stage
+    assert "COPY --from=python-runtime-installer /usr/local/lib/python3.14/site-packages" in runtime_python_stage
+    assert "COPY --from=python-runtime-installer /usr/local/bin/filomesa /usr/local/bin/uvicorn" in runtime_python_stage
     assert "chmod 700 /run/filomesa /run/filomesa/secrets /run/filomesa/database" in dockerfile
     assert "/run/filomesa-provisioning/secrets /run/filomesa-provisioning/database" in dockerfile
     assert "chown -R appuser:appuser /run/filomesa /run/filomesa-provisioning" in dockerfile
     assert "VIRTUAL_ENV" not in dockerfile
     assert "python3" in dockerfile
+
+
+def test_light_runtime_stage_excludes_frontend_and_license_inventory() -> None:
+    dockerfile = DOCKERFILE.read_text(encoding="utf-8")
+    light_stage = dockerfile.split(" AS runtime-light\n", maxsplit=1)[1].split("# ====", maxsplit=1)[0]
+    runtime_python_stage = dockerfile.split(" AS runtime-python\n", maxsplit=1)[1].split(
+        " AS runtime-base\n", maxsplit=1
+    )[0]
+
+    assert "FROM runtime-python AS runtime-light" in dockerfile
+    assert "frontend-builder" not in light_stage
+    assert "license-inventory" not in light_stage
+    assert "frontend-builder" not in runtime_python_stage
+    assert "USER 1000:1000" in light_stage

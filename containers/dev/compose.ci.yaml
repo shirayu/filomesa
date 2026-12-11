@@ -1,0 +1,16 @@
+# CI-only override: build the one-shot runtime services from the light Dockerfile
+# target, which skips the frontend build and license inventory. Layer it with
+# `-f compose.yaml -f compose.ci.yaml`; see
+# scripts/tools/github/ci_start_seaweedfs.sh.
+x-light-runtime-build: &light-runtime-build
+  target: runtime-light
+
+services:
+  secret-bootstrap:
+    build: *light-runtime-build
+  seaweedfs-s3-init:
+    build: *light-runtime-build
+  runtime-epoch-recovery:
+    build: *light-runtime-build
+  db-bootstrap:
+    build: *light-runtime-build
