@@ -22,6 +22,7 @@
   },
   "failure": {
     "sendFailed": "Failed to send message.",
+    "contextSizeExceeded": "The conversation is too long for this model. Shorten the conversation, reduce the output length, or choose a model with a larger context window.",
     "sendBlocked": "This chat is still finishing a previous change. Please try sending again in a moment.",
     "workflowFailed": "A workflow step failed and blocked the message.",
     "actionBusy": "This chat is still finishing a previous action. Please try again in a moment.",

@@ -374,6 +374,52 @@ describe("useChatStreaming malformed SSE production path", () => {
     expect(JSON.stringify(result.current.history[0])).not.toContain("debug-secret-after-reset");
   });
 
+  it("uses the dedicated context overflow message for the toast and history while keeping detail in history", async () => {
+    vi.mocked(createChatStream).mockResolvedValue(
+      createAsyncIterable(
+        createReadableStream(
+          'data: {"error":{"detail":"UPSTREAM-OVERFLOW-DETAIL","error_id":"22222222-2222-4222-8222-222222222222","type":"streaming_error","error_code":"error.chat.contextSizeExceeded","category":"chat","workflow_error_policy":null,"timestamp":"2026-10-05T00:00:00Z","upgrade_required":false}}\n\ndata: [DONE]\n\n',
+        ),
+      ),
+    );
+    const spies: ScenarioSpies = {
+      appendActivityLog: vi.fn(),
+      onContentUpdate: vi.fn(),
+      onError: vi.fn(),
+      onFinish: vi.fn(),
+      onRemoveMessage: vi.fn(),
+      onStreamFinished: vi.fn(),
+      recoverSessionRevision: vi.fn(async () => buildSessionRevision(2)),
+    };
+    const { result } = renderHook(() => useMalformedSseScenario(spies), { wrapper });
+
+    await act(async () => {
+      await result.current.executeStream({
+        sessionId,
+        selectedModel: trustedWireModelId("test-model"),
+        chatParams: { temperature: 0.7 },
+        requestMessages: [],
+        requestBuilder: {
+          historyMessages: [],
+          latestMessage: createTestMessage({ id: "overflow-toast-latest", role: "user", text: "test" }),
+        },
+        assistantMessageId,
+        requestSource: { kind: "chat_input", messageId: null, mode: null },
+      });
+    });
+
+    await waitFor(() => expect(result.current.history).toHaveLength(1));
+    expect(toast.error).toHaveBeenCalledTimes(1);
+    expect(toast.error).toHaveBeenCalledWith("chat.failure.contextSizeExceeded", expect.anything());
+    expect(result.current.history[0]).toMatchObject({
+      kind: "operation-failure",
+      source: "chat",
+      message: "chat.failure.contextSizeExceeded",
+    });
+    expect(JSON.stringify(vi.mocked(toast.error).mock.calls)).not.toContain("UPSTREAM-OVERFLOW-DETAIL");
+    expect(JSON.stringify(result.current.history[0])).toContain("UPSTREAM-OVERFLOW-DETAIL");
+  });
+
   it("keeps an overflow failure unsaved while canonical recovery is delayed", async () => {
     let resolveRecovery: ((revision: ReturnType<typeof buildSessionRevision>) => void) | undefined;
     const recovery = new Promise<ReturnType<typeof buildSessionRevision>>((resolve) => {

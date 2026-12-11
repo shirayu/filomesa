@@ -12,7 +12,12 @@ notification history. `ChatMessageListSection` does not render a fixed failure
 header. The feature-level chat facade exposes `error` state for activity and
 stream lifecycle handling, but it must not render or toast a second failure.
 Page-level effects select the localized chat or workflow operation message and
-hand the structured error to `NotificationProvider`. Stream terminal actions
+hand the structured error to `NotificationProvider`. The page owner selects the
+chat operation message from a closed map keyed by generated `ErrorCode`
+constants; codes outside the map, errors without a code, and workflow failures
+keep the generic message. Messages are fixed translations and never interpolate
+upstream detail or context. Giving another code a dedicated message means adding
+one map entry and one translation. Stream terminal actions
 own only the error-state/callback handoff and must not emit a second toast. Do
 not introduce feature-specific toast wrappers; route new chat notifications
 through this page-level handoff.
