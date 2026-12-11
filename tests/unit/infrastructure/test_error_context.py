@@ -1,6 +1,7 @@
 """Tests for request-scoped error context propagation."""
 
-from collections.abc import AsyncGenerator
+import asyncio
+from collections.abc import AsyncGenerator, Callable
 from uuid import UUID
 
 import pytest
@@ -17,8 +18,10 @@ from filomesa.domain.value_objects.chat_stream_event import (
 )
 from filomesa.infrastructure.error_context import (
     ErrorRuntimeContext,
+    get_current_error_runtime_context,
     get_or_create_error_runtime_context,
     stream_chat_with_error_context,
+    stream_with_error_context,
 )
 from tests.unit.stubs.chat_stream_events import event_from_sse_fixture
 
@@ -124,3 +127,33 @@ async def test_chat_stream_does_not_append_a_second_done_frame_after_provider_do
 
     chunks = [chunk async for chunk in stream_chat_with_error_context(completion(), context)]
     assert sum(isinstance(chunk, DoneEvent) for chunk in chunks) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("wrapper", [stream_with_error_context, stream_chat_with_error_context])
+async def test_stream_restores_caller_context_and_closes_in_another_task(
+    wrapper: Callable[[AsyncGenerator[ChatStreamEvent], ErrorRuntimeContext], AsyncGenerator[ChatStreamEvent]],
+) -> None:
+    context = ErrorRuntimeContext(ErrorOccurrenceContext.create(), debug_enabled=False)
+    before = get_current_error_runtime_context()
+    closed_with = None
+    event = DoneEvent()
+
+    async def completion() -> AsyncGenerator[ChatStreamEvent]:
+        nonlocal closed_with
+        try:
+            assert get_current_error_runtime_context() is context
+            yield event
+        finally:
+            closed_with = get_current_error_runtime_context()
+
+    stream = wrapper(completion(), context)
+    assert await anext(stream) is event
+    assert get_current_error_runtime_context() is before
+
+    async def close_stream() -> None:
+        await stream.aclose()
+        assert get_current_error_runtime_context() is before
+
+    await asyncio.create_task(close_stream())
+    assert closed_with is context
