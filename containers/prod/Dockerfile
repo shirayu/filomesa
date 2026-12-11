@@ -100,9 +100,11 @@ RUN uv pip install --system --no-cache /tmp/*.whl && \
     rm /tmp/*.whl
 
 # ============================================
-# Stage 4: Production Runtime Base
+# Stage 4: Python Runtime (no frontend assets)
 # ============================================
-FROM python:3.14.10-slim-trixie AS runtime-base
+# Shared by runtime-base and runtime-light so both carry the same user,
+# installed application, and console commands.
+FROM python:3.14.10-slim-trixie AS runtime-python
 
 ARG FILOMESA_BUILD_REVISION=unknown
 LABEL org.opencontainers.image.revision=${FILOMESA_BUILD_REVISION}
@@ -124,6 +126,12 @@ COPY --from=python-runtime-installer /usr/local/lib/python3.14/site-packages /us
 COPY --from=python-runtime-installer /usr/local/bin/filomesa /usr/local/bin/uvicorn /usr/local/bin/
 
 COPY examples/workflow /opt/workflow_presets
+
+# ============================================
+# Stage 4b: Production Runtime Base
+# ============================================
+FROM runtime-python AS runtime-base
+
 # Copy built frontend assets into the installed package
 COPY --from=frontend-builder /build/dist /tmp/frontend-dist
 RUN package_root="$(python3 -c 'import filomesa, pathlib; print(pathlib.Path(filomesa.__file__).resolve().parent)')" \
@@ -171,7 +179,29 @@ RUN UV_PROJECT_ENVIRONMENT=/tmp/license-tools/.venv uv sync --locked --no-instal
     && rm -rf /build/node_modules /tmp/license-manifests /tmp/generate_license_inventory.py /tmp/licenses-rerun.json
 
 # ============================================
-# Stage 5: Production Runtime
+# Stage 5a: Light Runtime (CLI-only, no frontend or license inventory)
+# ============================================
+# Used by CI to run one-shot filomesa commands (secret bootstrap, storage
+# provisioning) without building the frontend. It is not a deployable image:
+# it has no served UI and no license inventory. Keep the user, directories, and
+# environment aligned with the runtime stage below.
+FROM runtime-python AS runtime-light
+
+RUN mkdir -p /run/filomesa/secrets /run/filomesa/database \
+        /run/filomesa-provisioning/secrets /run/filomesa-provisioning/database \
+    && chmod 700 /run/filomesa /run/filomesa/secrets /run/filomesa/database \
+        /run/filomesa-provisioning /run/filomesa-provisioning/secrets /run/filomesa-provisioning/database \
+    && chown -R appuser:appuser /run/filomesa /run/filomesa-provisioning
+
+USER 1000:1000
+WORKDIR /app
+
+ENV PYTHONUNBUFFERED=1 \
+    PATH="/home/appuser/.local/bin:$PATH" \
+    FILOMESA_WORKFLOW_PRESETS_DIR=/opt/workflow_presets
+
+# ============================================
+# Stage 5b: Production Runtime
 # ============================================
 FROM runtime-base AS runtime
 
