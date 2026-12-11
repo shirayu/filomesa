@@ -26,8 +26,35 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      # Only pull_request runs can skip jobs. The checked-out merge commit's
+      # first parent is the base branch tip, so HEAD^1..HEAD is exactly the PR
+      # diff. Pushes and any diff failure fall back to code=true (run everything).
+      - name: Classify changed paths
+        id: classify
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ] && files="$(git diff --name-only HEAD^1 HEAD)"; then
+            echo "$files" | python3 -I scripts/tools/github/ci_classify_changes.py >> "$GITHUB_OUTPUT"
+          else
+            echo "code=true" >> "$GITHUB_OUTPUT"
+          fi
+
   setup:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - &checkout
         name: Checkout repository
@@ -91,6 +118,7 @@ jobs:
   lint:
     needs: [setup]
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - *checkout
       - &setup_mise
@@ -156,7 +184,9 @@ jobs:
         run: task -o group --output-group-error-only lint
 
   test-backend:
-    needs: [setup]
+    needs: [setup, changes]
+    if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -217,7 +247,9 @@ jobs:
           retention-days: 1
 
   test-frontend:
-    needs: [setup]
+    needs: [setup, changes]
+    if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     steps:
       - *checkout
@@ -237,7 +269,9 @@ jobs:
           retention-days: 1
 
   build-and-test-e2e:
-    needs: [setup]
+    needs: [setup, changes]
+    if: needs.changes.outputs.code == 'true'
+    timeout-minutes: 30
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -312,7 +346,8 @@ jobs:
           retention-days: 1
 
   test-production-podman:
-    needs: [setup]
+    needs: [setup, changes]
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:
@@ -370,8 +405,9 @@ jobs:
 
   coverage-report:
     runs-on: ubuntu-latest
-    needs: [test-backend, test-frontend]
-    if: always()
+    timeout-minutes: 10
+    needs: [changes, test-backend, test-frontend]
+    if: always() && needs.changes.outputs.code == 'true'
     permissions:
       contents: read
       actions: read
@@ -408,3 +444,28 @@ jobs:
         with:
           config: .octocov.yml
           github-token: ${{ secrets.GITHUB_TOKEN }}
+
+  # Single required status check. Skipped jobs count as success; failed or
+  # cancelled jobs fail the gate. Branch protection should require only this job.
+  ci-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs:
+      - changes
+      - setup
+      - lint
+      - test-backend
+      - test-frontend
+      - build-and-test-e2e
+      - test-production-podman
+      - coverage-report
+    if: always()
+    steps:
+      - name: Fail on any failed or cancelled job
+        env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: |
+          echo "$NEEDS_JSON" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          if echo "$NEEDS_JSON" | jq -e 'any(.[]; .result == "failure" or .result == "cancelled")' >/dev/null; then
+            exit 1
+          fi
