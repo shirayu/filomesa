@@ -26,6 +26,9 @@ Every notification has one required kind: `user-message`, `operation-failure`, `
 runtime bridges and background fallback owners use their corresponding closed kinds. The discriminated contract prevents a caller from relying on
 level or source alone to imply the event's safety policy.
 
+An operation owner may choose its operation message from a closed map keyed by generated `ErrorCode` constants. The message stays a fixed
+translation owned by that page; upstream detail, context, and message text never enter it.
+
 Toast display is a transient side effect; notification history is a separate, session-local, in-memory record of past notification events used by the
 notification center and detail view. A dismissed toast does not clear its history entry, and clearing a history entry does not need a visible toast to
 still be open. Dismiss and history-clear are independent state transitions.
