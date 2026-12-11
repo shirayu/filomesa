@@ -1,5 +1,7 @@
 """Tests for project information schemas."""
 
+import re
+
 from filomesa.infrastructure.project_info import ProjectInfo
 
 
@@ -31,4 +33,5 @@ class TestProjectInfo:
         # Validate expected values from actual pyproject.toml
         assert project_info.title == "filomesa"
         assert project_info.description == "FiloMesa"
-        assert project_info.version == "2026.10.23.1"
+        # The version changes every release; assert only the CalVer shape (YYYY.M.D.N).
+        assert re.fullmatch(r"\d{4}\.\d{1,2}\.\d{1,2}\.\d+", project_info.version)
