@@ -1,0 +1,76 @@
+name: Deploy landing site
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - landing/**
+      - taskfiles/Taskfile.landing.yml
+      - package.json
+      - pnpm-lock.yaml
+      - .github/workflows/landing-deploy.yml
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Deploy even when the built output is unchanged
+        type: boolean
+        default: false
+
+env:
+  MISE_LOCKED: "1"
+  CLOUDFLARE_PAGES_PROJECT: filomesa
+
+permissions:
+  contents: read
+
+concurrency:
+  group: landing-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: cloudflare-pages
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up toolchain with mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install: true
+          cache: true
+
+      - name: Trust mise configuration
+        run: mise trust "${GITHUB_WORKSPACE}/mise.toml"
+
+      - name: Build landing site
+        run: task landing:build
+
+      # The marker is only saved after a successful deploy, so an unchanged
+      # build output (same hash as the last deployment) skips the upload.
+      - name: Check whether the build output was already deployed
+        id: deployed
+        if: ${{ !inputs.force }}
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: .landing-deployed
+          key: landing-deployed-${{ hashFiles('landing/dist/**') }}
+
+      - name: Deploy to Cloudflare Pages
+        if: ${{ inputs.force || steps.deployed.outputs.cache-hit != 'true' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: >-
+          pnpm dlx wrangler pages deploy landing/dist
+          --project-name "${CLOUDFLARE_PAGES_PROJECT}"
+          --branch main
+          --commit-dirty=true
+
+      - name: Record deployed build output
+        if: ${{ inputs.force || steps.deployed.outputs.cache-hit != 'true' }}
+        run: echo "${GITHUB_SHA}" > .landing-deployed

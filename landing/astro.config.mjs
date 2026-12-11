@@ -3,6 +3,7 @@ import { defineConfig } from "astro/config";
 import expressiveCode from "astro-expressive-code";
 
 export default defineConfig({
+  site: "https://filomesa.shirayu.net",
   root: ".",
   srcDir: "./src",
   outDir: "./dist",
