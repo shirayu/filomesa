@@ -17,13 +17,3 @@ password_changed_at  # filomesa/infrastructure/database/repositories/local_crede
 runtime_supervisor_lock  # filomesa/infrastructure/server/lifecycle.py - app.state slot read by the fatal consumer
 export_relative_path  # filomesa/presentation/export_archive.py, api/chat_export.py - response model field assignment
 route_composition_sealed  # filomesa/presentation/route_composition.py - app.state flag read by name
-
-# Interface members and providers referenced only by tests (name strings, stubs); removal is a separate design decision.
-user_command  # UnitOfWorkInterface member kept for stub and implementation parity
-get_auth_session_repository  # FastAPI dependency provider verified by name in test_infrastructure_dependencies
-get_chat_session_command  # FastAPI dependency provider verified by name in test_infrastructure_dependencies
-get_chat_message_query  # FastAPI dependency provider verified by name in test_infrastructure_dependencies
-get_chat_message_command  # FastAPI dependency provider verified by name in test_infrastructure_dependencies
-get_user_setting_repository  # FastAPI dependency provider verified by name in test_infrastructure_dependencies
-get_user_setting_query  # FastAPI dependency provider verified by name in test_infrastructure_dependencies
-CurrentUserProviderProtocol  # structural protocol contract exercised by test_interfaces

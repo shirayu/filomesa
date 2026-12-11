@@ -327,7 +327,6 @@ async def test_unit_of_work_all_repository_properties_require_context() -> None:
         "user_setting",
         "system_config",
         "user_by_id_query",
-        "user_command",
         "chat_session_query",
         "chat_session_retention_query",
         "chat_message_query",

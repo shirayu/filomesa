@@ -184,13 +184,7 @@ def test_get_litellm_context_catalog_client_returns_state_client_and_rejects_mis
         ("get_user_repository", "UserRepository"),
         ("get_user_by_id_query", "UserRepository"),
         ("get_api_key_repository", "ApiKeyRepository"),
-        ("get_auth_session_repository", "AuthSessionRepository"),
         ("get_chat_session_query", "ChatSessionRepositoryImpl"),
-        ("get_chat_session_command", "ChatSessionRepositoryImpl"),
-        ("get_chat_message_query", "ChatMessageRepositoryImpl"),
-        ("get_chat_message_command", "ChatMessageRepositoryImpl"),
-        ("get_user_setting_repository", "UserSettingRepositoryImpl"),
-        ("get_user_setting_query", "UserSettingRepositoryImpl"),
     ],
 )
 async def test_repository_getters_return_wrapped_impl(

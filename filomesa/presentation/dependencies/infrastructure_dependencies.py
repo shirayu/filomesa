@@ -9,15 +9,10 @@ from filomesa.domain.auth.config import AuthConfigInterface
 from filomesa.domain.errors.codes import ServerErrorCode
 from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.repositories.api_key_repository import ApiKeyRepositoryInterface
-from filomesa.domain.repositories.auth_session_repository import AuthSessionRepositoryInterface
-from filomesa.domain.repositories.chat_message_command import ChatMessageCommandRepositoryInterface
-from filomesa.domain.repositories.chat_message_query import ChatMessageQueryRepositoryInterface
-from filomesa.domain.repositories.chat_session_command import ChatSessionCommandRepositoryInterface
 from filomesa.domain.repositories.chat_session_query import ChatSessionQueryRepositoryInterface
 from filomesa.domain.repositories.refresh_session_repository import RefreshSessionRepositoryInterface
 from filomesa.domain.repositories.user_by_id_query import UserByIdQueryRepositoryInterface
 from filomesa.domain.repositories.user_repository import UserRepositoryInterface
-from filomesa.domain.repositories.user_setting_query import UserSettingQueryRepositoryInterface
 from filomesa.domain.services.auth_session_token_service import AuthSessionTokenServiceInterface
 from filomesa.domain.services.chat_service import ChatServiceInterface
 from filomesa.domain.services.chat_stream_registry import ChatStreamRegistryInterface
@@ -30,12 +25,9 @@ from filomesa.infrastructure.config.settings import Settings
 from filomesa.infrastructure.database.connection import DatabaseManager
 from filomesa.infrastructure.database.provisioning import DatabaseProvisioningManager
 from filomesa.infrastructure.database.repositories.api_key import ApiKeyRepository
-from filomesa.infrastructure.database.repositories.auth_session import AuthSessionRepository
-from filomesa.infrastructure.database.repositories.chat_message import ChatMessageRepositoryImpl
 from filomesa.infrastructure.database.repositories.chat_session import ChatSessionRepositoryImpl
 from filomesa.infrastructure.database.repositories.refresh_session import RefreshSessionRepository
 from filomesa.infrastructure.database.repositories.user import UserRepository
-from filomesa.infrastructure.database.repositories.user_setting import UserSettingRepositoryImpl
 from filomesa.infrastructure.database.runtime_write_contract import (
     RuntimeWriteIssuerId,
     RuntimeWriteOwnerProof,
@@ -92,47 +84,9 @@ async def get_refresh_session_repository(db: AsyncSession = Depends(get_database
     return RefreshSessionRepository(db)
 
 
-async def get_auth_session_repository(db: AsyncSession = Depends(get_database)) -> AuthSessionRepositoryInterface:
-    """Get auth session repository dependency."""
-    return AuthSessionRepository(db)
-
-
 async def get_chat_session_query(db: AsyncSession = Depends(get_database)) -> ChatSessionQueryRepositoryInterface:
     """Get chat session query repository dependency."""
     return ChatSessionRepositoryImpl(db)
-
-
-async def get_chat_session_command(
-    db: AsyncSession = Depends(get_database),
-) -> ChatSessionCommandRepositoryInterface:
-    """Get chat session command repository dependency."""
-    return ChatSessionRepositoryImpl(db)
-
-
-async def get_chat_message_query(db: AsyncSession = Depends(get_database)) -> ChatMessageQueryRepositoryInterface:
-    """Get chat message query repository dependency."""
-    return ChatMessageRepositoryImpl(db)
-
-
-async def get_chat_message_command(
-    db: AsyncSession = Depends(get_database),
-) -> ChatMessageCommandRepositoryInterface:
-    """Get chat message command repository dependency."""
-    return ChatMessageRepositoryImpl(db)
-
-
-async def get_user_setting_repository(
-    db: AsyncSession = Depends(get_database),
-) -> UserSettingRepositoryImpl:
-    """Get user setting repository dependency."""
-    return UserSettingRepositoryImpl(db)
-
-
-async def get_user_setting_query(
-    db: AsyncSession = Depends(get_database),
-) -> UserSettingQueryRepositoryInterface:
-    """Get user setting query repository dependency."""
-    return UserSettingRepositoryImpl(db)
 
 
 def get_encryption_service(request: Request) -> EncryptionServiceInterface:
