@@ -66,9 +66,7 @@ def context_size_diagnostics(error: APIError) -> JsonObject:
         return {}
     prompt_length = payload.get("n_prompt_tokens")
     context_limit = payload.get("n_ctx")
-    if not (
-        type(prompt_length) is int and prompt_length > 0 and type(context_limit) is int and context_limit > 0
-    ):
+    if not (type(prompt_length) is int and prompt_length > 0 and type(context_limit) is int and context_limit > 0):
         return {}
     return {
         StreamingErrorContextKey.PROMPT_LENGTH.value: prompt_length,
