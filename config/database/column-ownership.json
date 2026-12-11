@@ -1,0 +1,2076 @@
+{
+  "columns": [
+    {
+      "table": "admin_media_scan_runs",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "admin_media_scan_runs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "admin_media_scan_runs",
+      "column": "actor_user_id",
+      "category": "system_managed",
+      "owner": "admin_media_scan_runs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "admin_media_scan_runs",
+      "column": "status",
+      "category": "system_managed",
+      "owner": "admin_media_scan_runs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "admin_media_scan_runs",
+      "column": "criteria",
+      "category": "system_managed",
+      "owner": "admin_media_scan_runs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "admin_media_scan_runs",
+      "column": "summary",
+      "category": "system_managed",
+      "owner": "admin_media_scan_runs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "admin_media_scan_runs",
+      "column": "started_at",
+      "category": "system_managed",
+      "owner": "admin_media_scan_runs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "admin_media_scan_runs",
+      "column": "completed_at",
+      "category": "system_managed",
+      "owner": "admin_media_scan_runs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "admin_media_scan_runs",
+      "column": "error_message",
+      "category": "system_managed",
+      "owner": "admin_media_scan_runs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "admin_media_scan_runs",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "admin_media_scan_runs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "api_keys",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "api_keys-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "api_keys",
+      "column": "created_by",
+      "category": "system_managed",
+      "owner": "api_keys-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "api_keys",
+      "column": "name",
+      "category": "system_managed",
+      "owner": "api_keys-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "api_keys",
+      "column": "key_hash",
+      "category": "secret_or_hidden",
+      "owner": "api_keys-owner",
+      "management_surface": "Credential boundary",
+      "rationale": "This value is sensitive and must not be exposed as a normal management field."
+    },
+    {
+      "table": "api_keys",
+      "column": "scope",
+      "category": "system_managed",
+      "owner": "api_keys-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "api_keys",
+      "column": "is_active",
+      "category": "system_managed",
+      "owner": "api_keys-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "api_keys",
+      "column": "last_used_at",
+      "category": "system_managed",
+      "owner": "api_keys-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "api_keys",
+      "column": "expires_at",
+      "category": "system_managed",
+      "owner": "api_keys-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "api_keys",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "api_keys-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "auth_sessions",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "auth_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "auth_sessions",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "auth_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "auth_sessions",
+      "column": "token_hash",
+      "category": "secret_or_hidden",
+      "owner": "auth_sessions-owner",
+      "management_surface": "Credential boundary",
+      "rationale": "This value is sensitive and must not be exposed as a normal management field."
+    },
+    {
+      "table": "auth_sessions",
+      "column": "expires_at",
+      "category": "system_managed",
+      "owner": "auth_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "auth_sessions",
+      "column": "revoked_at",
+      "category": "system_managed",
+      "owner": "auth_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "auth_sessions",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "auth_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "auth_sessions",
+      "column": "last_seen_at",
+      "category": "system_managed",
+      "owner": "auth_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "auth_sessions",
+      "column": "refresh_session_id",
+      "category": "system_managed",
+      "owner": "auth_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "auth_sessions",
+      "column": "token_family_id",
+      "category": "system_managed",
+      "owner": "auth_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "auth_session_device_info",
+      "column": "token_family_id",
+      "category": "system_managed",
+      "owner": "auth_session_device_info-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "auth_session_device_info",
+      "column": "device_label",
+      "category": "system_managed",
+      "owner": "auth_session_device_info-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application stores only the derived, privacy-preserving device label."
+    },
+    {
+      "table": "auth_session_device_info",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "auth_session_device_info-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_message_media_assets",
+      "column": "chat_message_id",
+      "category": "system_managed",
+      "owner": "chat_message_media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_message_media_assets",
+      "column": "part_id",
+      "category": "system_managed",
+      "owner": "chat_message_media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_message_media_assets",
+      "column": "media_asset_id",
+      "category": "system_managed",
+      "owner": "chat_message_media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_messages",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_messages",
+      "column": "session_id",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_messages",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_messages",
+      "column": "role",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_messages",
+      "column": "parts",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_messages",
+      "column": "text_content",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_messages",
+      "column": "continuation_source_message_id",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_messages",
+      "column": "deleted_source_message_id",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_messages",
+      "column": "deleted_source_replay_snapshot",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_messages",
+      "column": "edited_source_message_id",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_messages",
+      "column": "parent_chat_message_id",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_messages",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_messages",
+      "column": "generation_request",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_messages",
+      "column": "generation_result",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_messages",
+      "column": "generation_telemetry",
+      "category": "system_managed",
+      "owner": "chat_messages-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_session_settlements",
+      "column": "session_id",
+      "category": "system_managed",
+      "owner": "chat_session_settlements-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_session_settlements",
+      "column": "status",
+      "category": "system_managed",
+      "owner": "chat_session_settlements-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_session_settlements",
+      "column": "settled_revision",
+      "category": "system_managed",
+      "owner": "chat_session_settlements-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_session_settlements",
+      "column": "settlement_generation",
+      "category": "system_managed",
+      "owner": "chat_session_settlements-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_session_settlements",
+      "column": "selection_kind",
+      "category": "system_managed",
+      "owner": "chat_session_settlements-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_session_settlements",
+      "column": "selected_message_id",
+      "category": "system_managed",
+      "owner": "chat_session_settlements-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_session_settlements",
+      "column": "settled_action_id",
+      "category": "system_managed",
+      "owner": "chat_session_settlements-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_session_settlements",
+      "column": "updated_at",
+      "category": "system_managed",
+      "owner": "chat_session_settlements-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_sessions",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "chat_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_sessions",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "chat_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_sessions",
+      "column": "title",
+      "category": "system_managed",
+      "owner": "chat_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_sessions",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "chat_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_sessions",
+      "column": "last_activity",
+      "category": "system_managed",
+      "owner": "chat_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_sessions",
+      "column": "revision",
+      "category": "system_managed",
+      "owner": "chat_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "chat_sessions",
+      "column": "session_metadata",
+      "category": "system_managed",
+      "owner": "chat_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "chat_sessions",
+      "column": "import_source_hash",
+      "category": "system_managed",
+      "owner": "chat_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "request_correlation_id",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "session_id",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "kind",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "settlement_effect",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "target",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "target_digest",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "assistant_message_id",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "base_revision",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "opened_revision",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "fallback_selection_kind",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "fallback_message_id",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "state",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "claim_deadline",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "claim_owner_id",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "fence",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "lease_deadline",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "stop_requested_at",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "terminal_result",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "write_epoch_id",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "durable_chat_actions",
+      "column": "updated_at",
+      "category": "system_managed",
+      "owner": "durable_chat_actions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "export_jobs",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "export_jobs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "export_jobs",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "export_jobs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "export_jobs",
+      "column": "status",
+      "category": "system_managed",
+      "owner": "export_jobs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "export_jobs",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "export_jobs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "export_jobs",
+      "column": "heartbeat_at",
+      "category": "system_managed",
+      "owner": "export_jobs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "export_jobs",
+      "column": "completed_at",
+      "category": "system_managed",
+      "owner": "export_jobs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "export_jobs",
+      "column": "error",
+      "category": "system_managed",
+      "owner": "export_jobs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "export_jobs",
+      "column": "storage_key",
+      "category": "system_managed",
+      "owner": "export_jobs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "export_jobs",
+      "column": "expires_at",
+      "category": "system_managed",
+      "owner": "export_jobs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "export_jobs",
+      "column": "retention_seconds",
+      "category": "system_managed",
+      "owner": "export_jobs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "export_jobs",
+      "column": "archive_size_limit_bytes",
+      "category": "system_managed",
+      "owner": "export_jobs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "litellm_catalog_cache",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "litellm_catalog_cache-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "litellm_catalog_cache",
+      "column": "catalog_json",
+      "category": "system_managed",
+      "owner": "litellm_catalog_cache-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "litellm_catalog_cache",
+      "column": "fetched_at",
+      "category": "system_managed",
+      "owner": "litellm_catalog_cache-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "litellm_catalog_cache",
+      "column": "fetch_url",
+      "category": "system_managed",
+      "owner": "litellm_catalog_cache-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_assets",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "media_assets",
+      "column": "owner_user_id",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "media_assets",
+      "column": "source",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_assets",
+      "column": "purpose",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_assets",
+      "column": "processing_source",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_assets",
+      "column": "state",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_assets",
+      "column": "original_filename",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_assets",
+      "column": "source_size_bytes",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_assets",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "media_assets",
+      "column": "expires_at",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "media_assets",
+      "column": "unreferenced_since",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "media_assets",
+      "column": "orphan_cleanup_claimed_at",
+      "category": "system_managed",
+      "owner": "media_assets-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "media_variants",
+      "column": "media_asset_id",
+      "category": "system_managed",
+      "owner": "media_variants-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "media_variants",
+      "column": "purpose",
+      "category": "system_managed",
+      "owner": "media_variants-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_variants",
+      "column": "kind",
+      "category": "system_managed",
+      "owner": "media_variants-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_variants",
+      "column": "storage_key",
+      "category": "system_managed",
+      "owner": "media_variants-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_variants",
+      "column": "content_type",
+      "category": "system_managed",
+      "owner": "media_variants-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_variants",
+      "column": "size_bytes",
+      "category": "system_managed",
+      "owner": "media_variants-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_variants",
+      "column": "image_properties",
+      "category": "system_managed",
+      "owner": "media_variants-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "media_variants",
+      "column": "audio_properties",
+      "category": "system_managed",
+      "owner": "media_variants-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_lease_commands",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "model_lease_commands-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "model_lease_commands",
+      "column": "owner_id",
+      "category": "system_managed",
+      "owner": "model_lease_commands-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "model_lease_commands",
+      "column": "model_id",
+      "category": "system_managed",
+      "owner": "model_lease_commands-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_lease_commands",
+      "column": "command_id",
+      "category": "system_managed",
+      "owner": "model_lease_commands-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_lease_commands",
+      "column": "lease_id",
+      "category": "system_managed",
+      "owner": "model_lease_commands-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_lease_commands",
+      "column": "control_revision",
+      "category": "system_managed",
+      "owner": "model_lease_commands-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_lease_commands",
+      "column": "expires_at",
+      "category": "system_managed",
+      "owner": "model_lease_commands-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "model_lease_controls",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "model_lease_controls-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "model_lease_controls",
+      "column": "model_id",
+      "category": "system_managed",
+      "owner": "model_lease_controls-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_lease_controls",
+      "column": "control_revision",
+      "category": "system_managed",
+      "owner": "model_lease_controls-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_lease_provider_failures",
+      "column": "model_id",
+      "category": "system_managed",
+      "owner": "model_lease_provider_failures-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_lease_provider_failures",
+      "column": "state",
+      "category": "system_managed",
+      "owner": "model_lease_provider_failures-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_lease_provider_failures",
+      "column": "updated_at",
+      "category": "system_managed",
+      "owner": "model_lease_provider_failures-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "model_leases",
+      "column": "lease_id",
+      "category": "system_managed",
+      "owner": "model_leases-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_leases",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "model_leases-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "model_leases",
+      "column": "model_id",
+      "category": "system_managed",
+      "owner": "model_leases-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_leases",
+      "column": "owner_id",
+      "category": "system_managed",
+      "owner": "model_leases-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "model_leases",
+      "column": "control_revision",
+      "category": "system_managed",
+      "owner": "model_leases-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "model_leases",
+      "column": "expires_at",
+      "category": "system_managed",
+      "owner": "model_leases-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "provider_configs",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "provider_configs",
+      "column": "name",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "provider_configs",
+      "column": "provider_type",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "provider_configs",
+      "column": "base_url",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "provider_configs",
+      "column": "api_key",
+      "category": "secret_or_hidden",
+      "owner": "provider_configs-owner",
+      "management_surface": "Credential boundary",
+      "rationale": "This value is sensitive and must not be exposed as a normal management field."
+    },
+    {
+      "table": "provider_configs",
+      "column": "timeout_seconds",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "provider_configs",
+      "column": "model_management_url",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "provider_configs",
+      "column": "stream_first_token_timeout_seconds",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "provider_configs",
+      "column": "stream_inter_chunk_timeout_seconds",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "provider_configs",
+      "column": "stream_model_load_timeout_seconds",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "provider_configs",
+      "column": "is_active",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "provider_configs",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "provider_configs",
+      "column": "updated_at",
+      "category": "system_managed",
+      "owner": "provider_configs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "refresh_sessions",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "refresh_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "refresh_sessions",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "refresh_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "refresh_sessions",
+      "column": "token_hash",
+      "category": "secret_or_hidden",
+      "owner": "refresh_sessions-owner",
+      "management_surface": "Credential boundary",
+      "rationale": "This value is sensitive and must not be exposed as a normal management field."
+    },
+    {
+      "table": "refresh_sessions",
+      "column": "token_family_id",
+      "category": "system_managed",
+      "owner": "refresh_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "refresh_sessions",
+      "column": "expires_at",
+      "category": "system_managed",
+      "owner": "refresh_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "refresh_sessions",
+      "column": "revoked_at",
+      "category": "system_managed",
+      "owner": "refresh_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "refresh_sessions",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "refresh_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "refresh_sessions",
+      "column": "rotated_from_id",
+      "category": "system_managed",
+      "owner": "refresh_sessions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "installation_state",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "installation_state-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The setup lifecycle owns this singleton identity field."
+    },
+    {
+      "table": "installation_state",
+      "column": "status",
+      "category": "system_managed",
+      "owner": "installation_state-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The setup lifecycle owns the durable installation admission state."
+    },
+    {
+      "table": "installation_state",
+      "column": "completed_at",
+      "category": "system_managed",
+      "owner": "installation_state-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The setup lifecycle records when installation admission was completed."
+    },
+    {
+      "table": "installation_state",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "installation_state-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The setup lifecycle records when the installation state was created."
+    },
+    {
+      "table": "setup_claims",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "setup_claims-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The setup lifecycle owns this singleton identity field."
+    },
+    {
+      "table": "setup_claims",
+      "column": "generation",
+      "category": "system_managed",
+      "owner": "setup_claims-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The setup claim issuer owns the monotonic claim generation counter."
+    },
+    {
+      "table": "setup_claims",
+      "column": "token_digest",
+      "category": "secret_or_hidden",
+      "owner": "setup_claims-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The claim token digest is a secret-derived value never displayed or edited outside setup claim issuance."
+    },
+    {
+      "table": "setup_claims",
+      "column": "status",
+      "category": "system_managed",
+      "owner": "setup_claims-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The setup completion entrypoint owns the claim lifecycle status transition."
+    },
+    {
+      "table": "setup_claims",
+      "column": "failed_attempts",
+      "category": "system_managed",
+      "owner": "setup_claims-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The setup completion entrypoint owns the failed-attempt counter used to lock out a claim."
+    },
+    {
+      "table": "setup_claims",
+      "column": "issued_at",
+      "category": "system_managed",
+      "owner": "setup_claims-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The setup claim issuer records when a claim generation was issued."
+    },
+    {
+      "table": "setup_claims",
+      "column": "expires_at",
+      "category": "system_managed",
+      "owner": "setup_claims-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The setup claim issuer owns the claim's fixed TTL expiry."
+    },
+    {
+      "table": "setup_claims",
+      "column": "consumed_at",
+      "category": "system_managed",
+      "owner": "setup_claims-owner",
+      "management_surface": "Setup CLI",
+      "rationale": "The setup completion entrypoint records when the claim was consumed."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "state",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "environment_identity",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "deployment_identity",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "migration_identity",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "schema_identity",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "release_identity",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "release_generation",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "transition_generation",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "proof",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "superseded_by",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "runtime_cutovers",
+      "column": "updated_at",
+      "category": "system_managed",
+      "owner": "runtime_cutovers-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "runtime_preflight_artifacts",
+      "column": "nonce",
+      "category": "system_managed",
+      "owner": "runtime_preflight_artifacts-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_preflight_artifacts",
+      "column": "cutover_id",
+      "category": "system_managed",
+      "owner": "runtime_preflight_artifacts-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "runtime_preflight_artifacts",
+      "column": "artifact_digest",
+      "category": "system_managed",
+      "owner": "runtime_preflight_artifacts-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_preflight_artifacts",
+      "column": "backup_identity",
+      "category": "system_managed",
+      "owner": "runtime_preflight_artifacts-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_preflight_artifacts",
+      "column": "environment_identity",
+      "category": "system_managed",
+      "owner": "runtime_preflight_artifacts-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_preflight_artifacts",
+      "column": "deployment_identity",
+      "category": "system_managed",
+      "owner": "runtime_preflight_artifacts-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_preflight_artifacts",
+      "column": "migration_identity",
+      "category": "system_managed",
+      "owner": "runtime_preflight_artifacts-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_preflight_artifacts",
+      "column": "schema_identity",
+      "category": "system_managed",
+      "owner": "runtime_preflight_artifacts-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_preflight_artifacts",
+      "column": "issued_at",
+      "category": "system_managed",
+      "owner": "runtime_preflight_artifacts-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "runtime_preflight_artifacts",
+      "column": "expires_at",
+      "category": "system_managed",
+      "owner": "runtime_preflight_artifacts-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "runtime_preflight_artifacts",
+      "column": "consumed_at",
+      "category": "system_managed",
+      "owner": "runtime_preflight_artifacts-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "runtime_write_epochs",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "runtime_write_epochs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "runtime_write_epochs",
+      "column": "token_digest",
+      "category": "system_managed",
+      "owner": "runtime_write_epochs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_write_epochs",
+      "column": "release_identity",
+      "category": "system_managed",
+      "owner": "runtime_write_epochs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_write_epochs",
+      "column": "release_generation",
+      "category": "system_managed",
+      "owner": "runtime_write_epochs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_write_epochs",
+      "column": "active",
+      "category": "system_managed",
+      "owner": "runtime_write_epochs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "runtime_write_epochs",
+      "column": "activated_at",
+      "category": "system_managed",
+      "owner": "runtime_write_epochs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "runtime_write_epochs",
+      "column": "retired_at",
+      "category": "system_managed",
+      "owner": "runtime_write_epochs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "runtime_write_epochs",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "runtime_write_epochs-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "system_config",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "system_config-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "system_config",
+      "column": "config_json",
+      "category": "cli_only",
+      "owner": "system_config-owner",
+      "management_surface": "CLI configuration",
+      "rationale": "Whole-system configuration is managed through the CLI configuration path."
+    },
+    {
+      "table": "federated_identities",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "federated_identities-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "federated_identities",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "federated_identities-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "federated_identities",
+      "column": "issuer",
+      "category": "secret_or_hidden",
+      "owner": "federated_identities-owner",
+      "management_surface": "Identity boundary",
+      "rationale": "External identity metadata is retained for authentication and is not a user management field."
+    },
+    {
+      "table": "federated_identities",
+      "column": "subject",
+      "category": "secret_or_hidden",
+      "owner": "federated_identities-owner",
+      "management_surface": "Identity boundary",
+      "rationale": "External identity metadata is retained for authentication and is not a user management field."
+    },
+    {
+      "table": "federated_identities",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "federated_identities-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "federated_identities",
+      "column": "last_authenticated_at",
+      "category": "system_managed",
+      "owner": "federated_identities-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "local_credentials",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "local_credentials-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "local_credentials",
+      "column": "password_hash",
+      "category": "secret_or_hidden",
+      "owner": "local_credentials-owner",
+      "management_surface": "Credential boundary",
+      "rationale": "This value is sensitive and must not be exposed as a normal management field."
+    },
+    {
+      "table": "local_credentials",
+      "column": "password_changed_at",
+      "category": "system_managed",
+      "owner": "local_credentials-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "user_settings",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "user_settings-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "user_settings",
+      "column": "settings_json",
+      "category": "not_managed",
+      "owner": "user_settings-owner",
+      "management_surface": "Internal persistence",
+      "rationale": "This internal persistence column is not exposed as an independent management field."
+    },
+    {
+      "table": "user_workflows",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "user_workflows-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "user_workflows",
+      "column": "user_id",
+      "category": "system_managed",
+      "owner": "user_workflows-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "user_workflows",
+      "column": "workflow_json",
+      "category": "not_managed",
+      "owner": "user_workflows-owner",
+      "management_surface": "Internal persistence",
+      "rationale": "This internal persistence column is not exposed as an independent management field."
+    },
+    {
+      "table": "user_workflows",
+      "column": "enabled",
+      "category": "not_managed",
+      "owner": "user_workflows-owner",
+      "management_surface": "Internal persistence",
+      "rationale": "This internal persistence column is not exposed as an independent management field."
+    },
+    {
+      "table": "user_workflows",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "user_workflows-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "user_workflows",
+      "column": "updated_at",
+      "category": "system_managed",
+      "owner": "user_workflows-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "users",
+      "column": "id",
+      "category": "system_managed",
+      "owner": "users-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "users",
+      "column": "username",
+      "category": "web_editable",
+      "owner": "users-owner",
+      "management_surface": "Admin API / Web UI",
+      "rationale": "The existing administrator user-management surface owns this user field."
+    },
+    {
+      "table": "users",
+      "column": "email",
+      "category": "web_editable",
+      "owner": "users-owner",
+      "management_surface": "Admin API / Web UI",
+      "rationale": "The existing administrator user-management surface owns this user field."
+    },
+    {
+      "table": "users",
+      "column": "role",
+      "category": "web_editable",
+      "owner": "users-owner",
+      "management_surface": "Admin API / Web UI",
+      "rationale": "The existing administrator user-management surface owns this user field."
+    },
+    {
+      "table": "users",
+      "column": "is_active",
+      "category": "web_editable",
+      "owner": "users-owner",
+      "management_surface": "Admin API / Web UI",
+      "rationale": "The existing administrator user-management surface owns this user field."
+    },
+    {
+      "table": "users",
+      "column": "token_version",
+      "category": "system_managed",
+      "owner": "users-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "users",
+      "column": "created_at",
+      "category": "system_managed",
+      "owner": "users-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "users",
+      "column": "expires_at",
+      "category": "web_editable",
+      "owner": "users-owner",
+      "management_surface": "Admin API / Web UI",
+      "rationale": "The existing administrator user-management surface owns this user field."
+    },
+    {
+      "table": "workflow_execution_steps",
+      "column": "execution_id",
+      "category": "system_managed",
+      "owner": "workflow_execution_steps-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_execution_steps",
+      "column": "step_index",
+      "category": "not_managed",
+      "owner": "workflow_execution_steps-owner",
+      "management_surface": "Internal persistence",
+      "rationale": "This internal persistence column is not exposed as an independent management field."
+    },
+    {
+      "table": "workflow_execution_steps",
+      "column": "step_id",
+      "category": "not_managed",
+      "owner": "workflow_execution_steps-owner",
+      "management_surface": "Internal persistence",
+      "rationale": "This internal persistence column is not exposed as an independent management field."
+    },
+    {
+      "table": "workflow_execution_steps",
+      "column": "step_type",
+      "category": "not_managed",
+      "owner": "workflow_execution_steps-owner",
+      "management_surface": "Internal persistence",
+      "rationale": "This internal persistence column is not exposed as an independent management field."
+    },
+    {
+      "table": "workflow_execution_steps",
+      "column": "control",
+      "category": "not_managed",
+      "owner": "workflow_execution_steps-owner",
+      "management_surface": "Internal persistence",
+      "rationale": "This internal persistence column is not exposed as an independent management field."
+    },
+    {
+      "table": "workflow_execution_steps",
+      "column": "started_at",
+      "category": "system_managed",
+      "owner": "workflow_execution_steps-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_execution_steps",
+      "column": "ended_at",
+      "category": "system_managed",
+      "owner": "workflow_execution_steps-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_execution_steps",
+      "column": "error_code",
+      "category": "not_managed",
+      "owner": "workflow_execution_steps-owner",
+      "management_surface": "Internal persistence",
+      "rationale": "This internal persistence column is not exposed as an independent management field."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "execution_id",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "session_id",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "run_id",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "workflow_id",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "event_id",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "trigger",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "emission_index",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "status",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "started_at",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "ended_at",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "error_code",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "summary",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The owning application component manages this persisted state as part of its transaction."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "action_id",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "action_owner_id",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "action_fence",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "action_opened_revision",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "action_lease_deadline",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    },
+    {
+      "table": "workflow_executions",
+      "column": "action_write_epoch_id",
+      "category": "system_managed",
+      "owner": "workflow_executions-owner",
+      "management_surface": "Application runtime",
+      "rationale": "The application owns this identity, lifecycle, or concurrency field."
+    }
+  ]
+}

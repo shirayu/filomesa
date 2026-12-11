@@ -1,0 +1,158 @@
+{
+  "_meta": {
+    "purpose": "Independent failure and non-effect expectations for readback."
+  },
+  "cases": [
+    {
+      "case": "version_below_minimum",
+      "upstream": {
+        "release": "v262",
+        "version_response": {
+          "status": 200,
+          "body": {
+            "version": "v262"
+          }
+        }
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "unsupported_version",
+        "version": "v262",
+        "existing_chat_behavior": "unchanged",
+        "existing_provider_crud_behavior": "unchanged"
+      }
+    },
+    {
+      "case": "mcp_endpoint_absent",
+      "upstream": {
+        "release": "deployment_specific",
+        "request": {
+          "method": "POST",
+          "path": "/api/mcp",
+          "headers": {
+            "Authorization": "Bearer <provider-api-key>",
+            "Content-Type": "application/json",
+            "Mcp-Protocol-Version": "2026-07-28",
+            "Mcp-Method": "tools/call",
+            "Mcp-Name": "config__get_config"
+          }
+        },
+        "response": {
+          "status": 404,
+          "body": "404 page not found"
+        }
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "mcp_not_found",
+        "existing_chat_behavior": "unchanged",
+        "existing_provider_crud_behavior": "unchanged"
+      }
+    },
+    {
+      "case": "authentication_unauthorized",
+      "upstream": {
+        "release": "v255",
+        "response": {
+          "status": 401,
+          "headers": {
+            "WWW-Authenticate": "Basic realm=\"llama-swap\""
+          },
+          "body": "unauthorized: invalid or missing API key"
+        }
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "auth_unauthorized",
+        "http_status": 401,
+        "existing_chat_behavior": "unchanged",
+        "existing_provider_crud_behavior": "unchanged"
+      }
+    },
+    {
+      "case": "authentication_forbidden",
+      "upstream": {
+        "release": "deployment_specific",
+        "response": {
+          "status": 403,
+          "body": "forbidden"
+        }
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "auth_forbidden",
+        "http_status": 403,
+        "existing_chat_behavior": "unchanged",
+        "existing_provider_crud_behavior": "unchanged"
+      }
+    },
+    {
+      "case": "transport_timeout",
+      "upstream": {
+        "release": "v255",
+        "response": "httpx2.TimeoutException"
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "timeout",
+        "existing_chat_behavior": "unchanged",
+        "existing_provider_crud_behavior": "unchanged"
+      }
+    },
+    {
+      "case": "malformed_tool_result",
+      "upstream": {
+        "release": "v255",
+        "response": {
+          "status": 200,
+          "body": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "not yaml and missing the expected config fields"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "malformed_result",
+        "existing_chat_behavior": "unchanged",
+        "existing_provider_crud_behavior": "unchanged"
+      }
+    },
+    {
+      "case": "version_unknown",
+      "upstream": {
+        "release": "unknown",
+        "version_response": {
+          "status": 200,
+          "body": {
+            "version": "dev",
+            "commit": "unknown"
+          }
+        }
+      },
+      "expected": {
+        "status": "unavailable",
+        "reason": "schema_unknown",
+        "version": "dev",
+        "existing_chat_behavior": "unchanged",
+        "existing_provider_crud_behavior": "unchanged"
+      }
+    }
+  ],
+  "non_effect_surface": [
+    "chat_completion",
+    "provider_create",
+    "provider_update",
+    "provider_delete",
+    "provider_model_discovery",
+    "provider_runtime_status"
+  ]
+}

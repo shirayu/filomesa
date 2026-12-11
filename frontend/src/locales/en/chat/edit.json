@@ -1,0 +1,11 @@
+{
+  "failed": "Failed to save edited message",
+  "discardConfirmTitle": "Discard changes?",
+  "discardConfirmMessageWithAttachments": "You have unsaved text or image changes. Are you sure you want to discard them?",
+  "discard": "Discard",
+  "emptyContent": "Add text or at least one image before saving.",
+  "saveBeforeContinue": "Save image changes before continuing this assistant message.",
+  "saveOptions": "Save options",
+  "keepDescendants": "Save with follow-ups",
+  "offscreenIndicator": "Jump to edit"
+}

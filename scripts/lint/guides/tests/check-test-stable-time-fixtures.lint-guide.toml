@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.test.stable.time.fixtures"
+source = "scripts/lint/ts/tests/check-test-stable-time-fixtures.ts"
+task = "lint:tests:stable-time-fixtures"
+category = "tests"
+priority = "medium"
+audiences = ["human"]
+title = "Tests Test Stable Time Fixtures"
+summary = "Prevent test fixtures from assigning fixed date/time literals to fields whose behavior changes with the current time."
+docs = []
+checks = []
+tags = ["tests", "time"]

@@ -1,0 +1,23 @@
+[[guides]]
+id = "architecture.chat.save-boundary"
+source = "scripts/lint/ts/architecture/check-chat-save-boundary.ts"
+task = "lint:architecture:chat-save-boundary"
+category = "architecture"
+priority = "medium"
+audiences = ["agent", "human"]
+title = "Architecture Chat Save Boundary"
+summary = "Keep chat save API calls, canonical stream metadata, saveable snapshots, renderable image parts, assistant edit continuation, and dirty-save stale guards behind their canonical boundaries."
+docs = [
+  "docs/frontend/architecture/chat/persistence.md",
+  "docs/frontend/architecture/chat/streaming.md",
+  "docs/frontend/architecture/chat/save-status.md",
+  "docs/frontend/architecture/chat/content.md",
+  "docs/frontend/architecture/chat/media.md",
+  "docs/frontend/architecture/chat/workflow.md",
+]
+checks = [
+  "lint:architecture:domain-model-spread",
+  "lint:architecture:sdk-client",
+  "lint:contracts:chat-boundary",
+]
+tags = ["architecture", "chat", "contracts"]

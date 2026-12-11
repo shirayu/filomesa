@@ -1,0 +1,204 @@
+{
+  "settings": [
+    {
+      "variable": "FILOMESA_AUTH__AUTH_SESSION_TOKEN_HASH_PEPPER_FILE",
+      "source": "generated_secret_or_config_file",
+      "owner": "deployment security",
+      "required_on_standard_path": true,
+      "secret": true,
+      "lifecycle": "stable_across_restart",
+      "web_ui_eligible": false,
+      "reason": "The standard secret bundle provides the owner-only file consumed by the runtime application."
+    },
+    {
+      "variable": "FILOMESA_AUTH__REFRESH_TOKEN_HASH_PEPPER_FILE",
+      "source": "generated_secret_or_config_file",
+      "owner": "deployment security",
+      "required_on_standard_path": true,
+      "secret": true,
+      "lifecycle": "stable_across_restart",
+      "web_ui_eligible": false,
+      "reason": "The standard secret bundle provides the owner-only file consumed by the runtime application."
+    },
+    {
+      "variable": "FILOMESA_BIND_ADDRESS",
+      "source": "fixed_default",
+      "owner": "deployment / proxy",
+      "required_on_standard_path": false,
+      "secret": false,
+      "lifecycle": "not_persisted",
+      "web_ui_eligible": false,
+      "reason": "The standard host publish binds to localhost; changing the bind address is an explicit override."
+    },
+    {
+      "variable": "FILOMESA_BUILD_REVISION",
+      "source": "cli_or_operator_config_file",
+      "owner": "production image build",
+      "required_on_standard_path": true,
+      "secret": false,
+      "lifecycle": "not_persisted",
+      "web_ui_eligible": false,
+      "reason": "The documented standard Compose build passes the checked-out source commit as Docker build metadata."
+    },
+    {
+      "variable": "FILOMESA_DATABASE_URL_FILE",
+      "source": "compose_internal_wiring",
+      "owner": "database lifecycle",
+      "required_on_standard_path": true,
+      "secret": true,
+      "lifecycle": "stable_across_restart",
+      "web_ui_eligible": false,
+      "reason": "Compose passes a project-scoped runtime URL file path; the URL value is never a Compose environment value."
+    },
+    {
+      "variable": "FILOMESA_MEDIA_TRANSFORM_ENDPOINT",
+      "source": "compose_internal_wiring",
+      "owner": "media processing boundary",
+      "required_on_standard_path": true,
+      "secret": false,
+      "lifecycle": "stable_across_restart",
+      "web_ui_eligible": false,
+      "reason": "Production Compose points the application at the private media-transform service endpoint."
+    },
+    {
+      "variable": "FILOMESA_PORT",
+      "source": "fixed_default",
+      "owner": "deployment / proxy",
+      "required_on_standard_path": false,
+      "secret": false,
+      "lifecycle": "not_persisted",
+      "web_ui_eligible": false,
+      "reason": "The standard host publish is localhost:26100; changing the host-side port is an explicit override."
+    },
+    {
+      "variable": "FILOMESA_PROXY_PEER",
+      "source": "cli_or_operator_config_file",
+      "owner": "reverse proxy",
+      "required_on_standard_path": false,
+      "secret": false,
+      "lifecycle": "not_persisted",
+      "web_ui_eligible": false,
+      "reason": "The operator may set the exact reverse-proxy peer or narrow CIDR; Compose keeps uvicorn's IPv4 and IPv6 loopback defaults when unset."
+    },
+    {
+      "variable": "FILOMESA_RUNTIME_WRITE__EPOCH_TOKEN_FILE",
+      "source": "generated_secret_or_config_file",
+      "owner": "deployment security",
+      "required_on_standard_path": true,
+      "secret": true,
+      "lifecycle": "stable_across_restart",
+      "web_ui_eligible": false,
+      "reason": "The active epoch token is consumed from the persisted owner-only secret file."
+    },
+    {
+      "variable": "FILOMESA_SECURITY_HEADERS__HSTS_ENABLED",
+      "source": "cli_or_operator_config_file",
+      "owner": "deployment security",
+      "required_on_standard_path": false,
+      "secret": false,
+      "lifecycle": "not_persisted",
+      "web_ui_eligible": false,
+      "reason": "The operator opts in for public HTTPS deployments; it is off by default because browsers remember HSTS per host name and it would lock out other HTTP services on the same host name."
+    },
+    {
+      "variable": "FILOMESA_STORAGE_CONFIG_DIR",
+      "source": "cli_or_operator_config_file",
+      "owner": "storage orchestration",
+      "required_on_standard_path": false,
+      "secret": false,
+      "lifecycle": "not_persisted",
+      "web_ui_eligible": false,
+      "reason": "The external S3 override accepts an explicitly mounted operator-owned configuration directory."
+    },
+    {
+      "variable": "FILOMESA_STORAGE_CONFIG_FILE",
+      "source": "compose_internal_wiring",
+      "owner": "storage orchestration",
+      "required_on_standard_path": false,
+      "secret": false,
+      "lifecycle": "not_persisted",
+      "web_ui_eligible": false,
+      "reason": "The external override passes the fixed in-container path to the mounted operator configuration file."
+    },
+    {
+      "variable": "FILOMESA_STORAGE__ACCESS_KEY_ID_FILE",
+      "source": "generated_secret_or_config_file",
+      "owner": "storage orchestration",
+      "required_on_standard_path": true,
+      "secret": true,
+      "lifecycle": "regenerated_on_empty_volume",
+      "web_ui_eligible": false,
+      "reason": "Bundled SeaweedFS credentials are consumed through a project-scoped owner-only file mount."
+    },
+    {
+      "variable": "FILOMESA_STORAGE__BUCKET",
+      "source": "fixed_default",
+      "owner": "storage orchestration",
+      "required_on_standard_path": true,
+      "secret": false,
+      "lifecycle": "not_persisted",
+      "web_ui_eligible": false,
+      "reason": "The bundled standard path uses the fixed filomesa-media bucket name."
+    },
+    {
+      "variable": "FILOMESA_STORAGE__ENDPOINT_URL",
+      "source": "compose_internal_wiring",
+      "owner": "storage orchestration",
+      "required_on_standard_path": true,
+      "secret": false,
+      "lifecycle": "not_persisted",
+      "web_ui_eligible": false,
+      "reason": "The bundled path wires the application to the project-local SeaweedFS S3 service."
+    },
+    {
+      "variable": "FILOMESA_STORAGE__REGION",
+      "source": "fixed_default",
+      "owner": "storage orchestration",
+      "required_on_standard_path": true,
+      "secret": false,
+      "lifecycle": "not_persisted",
+      "web_ui_eligible": false,
+      "reason": "The bundled path uses the fixed us-east-1 region expected by the local S3-compatible service."
+    },
+    {
+      "variable": "FILOMESA_STORAGE__SECRET_ACCESS_KEY_FILE",
+      "source": "generated_secret_or_config_file",
+      "owner": "storage orchestration",
+      "required_on_standard_path": true,
+      "secret": true,
+      "lifecycle": "regenerated_on_empty_volume",
+      "web_ui_eligible": false,
+      "reason": "Bundled SeaweedFS credentials are consumed through a project-scoped owner-only file mount."
+    },
+    {
+      "variable": "POSTGRES_DB",
+      "source": "fixed_default",
+      "owner": "database lifecycle",
+      "required_on_standard_path": false,
+      "secret": false,
+      "lifecycle": "regenerated_on_empty_volume",
+      "web_ui_eligible": false,
+      "reason": "The PostgreSQL image receives its fixed standard database name."
+    },
+    {
+      "variable": "POSTGRES_PASSWORD_FILE",
+      "source": "generated_secret_or_config_file",
+      "owner": "database lifecycle",
+      "required_on_standard_path": true,
+      "secret": true,
+      "lifecycle": "regenerated_on_empty_volume",
+      "web_ui_eligible": false,
+      "reason": "PostgreSQL reads its bootstrap password from the generated consumer-specific file mount."
+    },
+    {
+      "variable": "POSTGRES_USER",
+      "source": "fixed_default",
+      "owner": "database lifecycle",
+      "required_on_standard_path": false,
+      "secret": false,
+      "lifecycle": "regenerated_on_empty_volume",
+      "web_ui_eligible": false,
+      "reason": "The PostgreSQL image receives its fixed standard owner login name."
+    }
+  ]
+}

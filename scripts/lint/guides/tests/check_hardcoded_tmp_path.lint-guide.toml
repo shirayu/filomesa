@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.hardcoded.tmp.path"
+source = "scripts/lint/py/tests/check_hardcoded_tmp_path.py"
+task = "lint:tests:hardcoded-tmp-path"
+category = "tests"
+priority = "low"
+audiences = ["human"]
+title = "Tests Hardcoded Tmp Path"
+summary = "Check Python tests do not hardcode /tmp path literals."
+docs = []
+checks = []
+tags = ["tests"]

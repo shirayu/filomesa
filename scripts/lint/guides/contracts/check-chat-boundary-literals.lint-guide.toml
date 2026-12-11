@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.chat.boundary"
+source = "scripts/lint/ts/contracts/check-chat-boundary-literals.ts"
+task = "lint:contracts:chat-boundary"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts Chat Boundary"
+summary = "Chat boundary literals must come from the typed boundary helpers."
+docs = ["docs/frontend/architecture/chat/content.md"]
+checks = []
+tags = ["contracts", "frontend", "chat"]

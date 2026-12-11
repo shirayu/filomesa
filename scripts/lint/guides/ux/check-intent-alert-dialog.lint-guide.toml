@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.intent.alert.dialog"
+source = "scripts/lint/ts/ux/check-intent-alert-dialog.ts"
+task = "lint:ux:intent-alert-dialog"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Ux Modal Template"
+summary = "Require IntentAlertDialog for confirmations and modal templates for ordinary product dialogs (frontend UX)."
+docs = []
+checks = []
+tags = ["ux"]

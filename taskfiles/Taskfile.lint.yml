@@ -1,0 +1,137 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+  style:
+    taskfile: ./Taskfile.lint.style.yml
+    flatten: true
+    dir: ..
+  architecture:
+    taskfile: ./Taskfile.lint.architecture.yml
+    flatten: true
+    dir: ..
+  contracts:
+    taskfile: ./Taskfile.lint.contracts.yml
+    flatten: true
+    dir: ..
+  tests:
+    taskfile: ./Taskfile.lint.tests.yml
+    flatten: true
+    dir: ..
+  ux:
+    taskfile: ./Taskfile.lint.ux.yml
+    flatten: true
+    dir: ..
+  repo:
+    taskfile: ./Taskfile.lint.repo.yml
+    flatten: true
+    dir: ..
+  misc:
+    taskfile: ./Taskfile.lint.misc.yml
+    flatten: true
+    dir: ..
+
+tasks:
+  all:
+    deps:
+      # style
+      - style:ruff-format
+      - style:ruff-check
+      - style:biome
+      - style:toml
+      - style:hadolint
+      - style:typos
+      - style:character
+      - style:complexity
+      - style:line-count
+
+      # architecture
+      - architecture:backend
+      - architecture:regex-usage:backend
+      - architecture:ts-custom
+      - architecture:forbidden-usage:backend
+      - architecture:forbidden-usage:scripts
+      - architecture:fk-delete-rules
+      - architecture:chat-session-ownership-filter
+      - architecture:chat-usecase-owner-scope
+      - architecture:api-key-owner-scope
+      - architecture:async-shield-timeout
+      - architecture:async-task-ownership
+      - architecture:policy-defaults
+      - architecture:route-composition
+
+      # contracts
+      - contracts:workflow
+      - contracts:ts-custom
+      - contracts:error-codes
+      - contracts:database-migrations
+      - contracts:contract-discriminators
+      - contracts:configuration-management
+      - contracts:configuration-source-inventory
+      - contracts:database-column-management
+      - contracts:media-keys
+      - contracts:semantic-type-policy
+      - contracts:closed-contract-widening:artifacts
+      - contracts:closed-contract-widening:required-scenario-public-shape
+      - contracts:closed-contract-widening:scope-reference
+      - contracts:semantic-types
+
+      # providers
+      - providers:structured-streaming-errors
+      - providers:raw-provider-async-for
+      - providers:provider-contract-tests
+
+      # tests (warn mode: see tests:* section below; per-rule `*-error-promotion`
+      # tasks own the switch to error mode)
+      - tests
+
+      # hardcode
+      - hardcode:summary
+
+      # style:pyright
+      - style:pyright
+      - style:types:scripts
+
+      # ux
+      - ux:ts-custom
+
+      # repo
+      - repo:doc:static
+      - repo:cast-policy:python
+      - repo:ts-custom
+      - repo:regex-usage:non-production
+      - repo:empty-dirs
+      - repo:task-dependencies
+      - repo:task-docs
+      - repo:task-split-contracts
+      - repo:comment-exemption-ownership
+      - repo:lint-entrypoint-structure
+      - repo:lint-naming
+      - repo:lint-guides
+      - repo:package-manager
+      - repo:container-toolchain
+      - repo:container-image-references
+      - repo:container-inventory
+      - repo:export-schema
+      - repo:openapi-duplicates
+      - repo:vite-proxy
+      - repo:url-domains
+      - repo:forbidden-delete-false-tempfile
+
+      # deadcode
+      - deadcode:python
+      - deadcode:ts
+
+      # dependencies
+      - dependencies:python
+      - dependencies:ts
+
+      # compat-exports
+      - compat-exports:python
+      - compat-exports:ts
+
+      # landing
+      - landing
+      - licenses

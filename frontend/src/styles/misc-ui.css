@@ -1,0 +1,58 @@
+.context-usage-measuring-track {
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, var(--muted-foreground) 35%, transparent) 0,
+    color-mix(in srgb, var(--muted-foreground) 35%, transparent) 0.15rem,
+    transparent 0.15rem,
+    transparent 0.5rem
+  );
+  background-size: 1rem 1rem;
+}
+
+.model-select-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-foreground) transparent;
+}
+
+.model-select-scrollbar::-webkit-scrollbar {
+  width: 0.5rem;
+}
+
+.model-select-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.model-select-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--color-foreground);
+  border-radius: 9999px;
+}
+
+[data-sonner-toast][data-type="success"] {
+  background: var(--success);
+  color: var(--success-foreground);
+  border-color: var(--success-foreground);
+}
+
+[data-sonner-toast][data-type="info"] {
+  background: var(--info);
+  color: var(--info-foreground);
+  border-color: var(--info-foreground);
+}
+
+[data-sonner-toast][data-type="warning"] {
+  background: var(--warning);
+  color: var(--warning-foreground);
+  border-color: var(--warning-foreground);
+}
+
+[data-sonner-toast][data-type="error"] {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+  border-color: var(--destructive-foreground);
+}
+
+[data-sonner-toast][data-type] [data-description],
+[data-sonner-toast][data-type] [data-title],
+[data-sonner-toast][data-type] [data-icon] {
+  color: currentColor;
+}

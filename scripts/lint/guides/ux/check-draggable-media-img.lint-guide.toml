@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.draggable.media.img"
+source = "scripts/lint/ts/ux/check-draggable-media-img.ts"
+task = "lint:ux:draggable-media-img"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Ux Draggable Media Img"
+summary = "Ensure <img> elements set an explicit draggable attribute to avoid spurious media re-uploads (frontend UX)."
+docs = []
+checks = []
+tags = ["ux"]

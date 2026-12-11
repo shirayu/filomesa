@@ -1,0 +1,50 @@
+[
+  {
+    "id": "saved-session-auto-title",
+    "productionSource": "frontend/src/features/chat/hooks/useAutoChatTitleGeneration.ts",
+    "sourceMarker": "useGenerateChatSessionTitle",
+    "callingConsumer": "useGenerateChatSessionTitle",
+    "testConsumer": "frontend/src/features/chat/hooks/useAutoChatTitleGeneration.test.ts",
+    "testName": "uses the dedicated title model when the chat model is unselected",
+    "selectionExpectation": "configured title model is passed with no chat model selected",
+    "contextLimitExpectation": "setting value 1,500 is applied in the saved title request",
+    "contextMaxChars": 1500,
+    "contextLimitSource": "frontend/src/features/chat/sessions/useChatSessionTitleQueries.ts"
+  },
+  {
+    "id": "temporary-session-auto-title",
+    "productionSource": "frontend/src/features/chat/hooks/useAutoChatTitleGeneration.ts",
+    "sourceMarker": "titleGenerationService.generateTitle(",
+    "callingConsumer": "titleGenerationService.generateTitle",
+    "testConsumer": "frontend/src/features/chat/hooks/useAutoChatTitleGeneration.test.ts",
+    "testName": "uses the dedicated model for temporary-session automatic titles",
+    "selectionExpectation": "configured title model reaches temporary-session generation",
+    "contextLimitExpectation": "setting value 1,500 reaches temporary-session generation",
+    "contextMaxChars": 1500,
+    "contextLimitSource": "frontend/src/features/chat/hooks/useAutoChatTitleGeneration.settings.ts"
+  },
+  {
+    "id": "manual-title-candidates-and-regeneration",
+    "productionSource": "frontend/src/features/chat/sessions/useTitleCandidateGeneration.ts",
+    "sourceMarker": "useGenerateMultipleTitles",
+    "callingConsumer": "useGenerateMultipleTitles",
+    "testConsumer": "frontend/src/features/chat/sessions/useChatSessionQueries.titles.test.tsx",
+    "testName": "uses and leases the configured model for manual title candidates",
+    "selectionExpectation": "configured title model reaches candidate and regeneration mutation",
+    "contextLimitExpectation": "setting value 1,500 reaches candidate and regeneration generation",
+    "contextMaxChars": 1500,
+    "contextLimitSource": "frontend/src/features/chat/sessions/useChatSessionTitleQueries.ts"
+  },
+  {
+    "id": "saved-and-manual-title-generation-mutations",
+    "productionSource": "frontend/src/features/chat/sessions/useChatSessionTitleQueries.ts",
+    "sourceMarker": "titleGenerationService.generateTitle",
+    "callingConsumer": "titleGenerationService.generateTitle",
+    "testConsumer": "frontend/src/features/chat/sessions/useChatSessionQueries.titles.test.tsx",
+    "testName": "uses and leases the configured model for saved automatic title generation",
+    "selectionExpectation": "configured title model is passed to the service under a model lease",
+    "contextLimitExpectation": "setting value 1,500 reaches saved-session generation",
+    "contextMaxChars": 1500,
+    "contextLimitSource": "frontend/src/features/chat/sessions/useChatSessionTitleQueries.ts"
+  }
+]

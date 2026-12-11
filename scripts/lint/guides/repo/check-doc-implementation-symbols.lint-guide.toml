@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.doc.implementation-symbols"
+source = "scripts/lint/ts/repo/check-doc-implementation-symbols.ts"
+task = "lint:repo:doc:implementation-symbols"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Documentation Implementation Symbols"
+summary = "Check that implementation symbols declared by opt-in documentation manifests still exist."
+docs = ["docs/cross-cutting/repository-tools.md"]
+checks = []
+tags = ["repo", "docs"]

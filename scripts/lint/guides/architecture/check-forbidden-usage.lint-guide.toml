@@ -1,0 +1,25 @@
+[[guides]]
+id = "architecture.python.boundary-models"
+source = "scripts/lint/py/architecture/check_forbidden_usage.py"
+task = "lint:architecture:forbidden-usage:backend"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Boundary payload models"
+summary = "Use Pydantic models at I/O boundaries instead of raw dict, TypedDict, NamedTuple, or dataclass payloads."
+docs = ["docs/backend/architecture/usecases.md"]
+checks = ["lint:architecture:forbidden-usage:backend"]
+tags = ["boundary", "pydantic"]
+
+[[guides]]
+id = "architecture.forbidden.usage"
+source = "scripts/lint/py/architecture/check_forbidden_usage.py"
+task = "lint:architecture:forbidden-usage:scripts"
+category = "architecture"
+priority = "low"
+audiences = ["human"]
+title = "Architecture Forbidden Usage Scripts"
+summary = "Check for forbidden API usage in scripts."
+docs = []
+checks = ["lint:architecture:forbidden-usage:backend"]
+tags = ["architecture"]

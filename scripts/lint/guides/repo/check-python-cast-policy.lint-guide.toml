@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.cast.policy.python"
+source = "scripts/lint/py/repo/check_python_cast_policy.py"
+task = "lint:repo:cast-policy:python"
+category = "repo"
+priority = "high"
+audiences = ["human", "maintainer"]
+title = "Python Cast Policy"
+summary = "Enforce the closed Python cast policy and reject forbidden rows from live AST source."
+docs = ["docs/cross-cutting/lint-strategy/README.md"]
+checks = ["lint:repo:cast-policy:python"]
+tags = ["repo", "contracts", "type-safety"]

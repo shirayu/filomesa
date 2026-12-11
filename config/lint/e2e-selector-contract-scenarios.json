@@ -1,0 +1,656 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "scenario_id": "user-display-setting-save-readback",
+      "path": "tests/e2e/user/test_user_settings.py",
+      "test_function": "test_settings_persistence",
+      "selector_bindings": [
+        {
+          "selector": "settings-display-timezone",
+          "production_source": "frontend/src/pages/settings/display/root.tsx"
+        }
+      ],
+      "browser_evidence": "The production Display settings form sends a successful PUT for the selected timezone.",
+      "browser_evidence_source_fragments": ["response.request.method == 'PUT'", "assert response.ok"],
+      "outcome": "After reload, the visible timezone and independent settings API readback equal the selected value.",
+      "outcome_source_fragments": ["page.reload()", "_read_display_timezone(page, frontend_url) == selected_timezone"]
+    },
+    {
+      "scenario_id": "compact-authenticated-shell-navigation",
+      "path": "tests/e2e/auth/test_responsive_layout_shell.py",
+      "test_function": "test_compact_authenticated_shell_navigation_is_reachable",
+      "selector_bindings": [
+        {
+          "selector": "mobile-navigation-trigger",
+          "production_source": "frontend/src/components/layout/GlobalMobileHeader.tsx"
+        },
+        {
+          "selector": "mobile-navigation-sheet",
+          "production_source": "frontend/src/components/layout/MainLayout.tsx"
+        }
+      ],
+      "browser_evidence": "The compact authenticated shell opens its global navigation sheet from a non-chat route.",
+      "browser_evidence_source_fragments": ["navigation_trigger.click()", "navigation_sheet = page.get_by_test_id"],
+      "outcome": "Exactly one global trigger is reachable and its navigation sheet becomes visible.",
+      "outcome_source_fragments": ["to_have_count(1)", "to_be_visible()"]
+    },
+    {
+      "scenario_id": "compact-shell-sticky-contexts",
+      "path": "tests/e2e/auth/test_responsive_layout_shell.py",
+      "test_function": "test_compact_shell_sticky_contexts_keep_scroll_owners_separate",
+      "selector_bindings": [
+        {
+          "selector": "global-mobile-header",
+          "production_source": "frontend/src/components/layout/GlobalMobileHeader.tsx"
+        },
+        {
+          "selector": "page-scroll-container",
+          "production_source": "frontend/src/components/layout/PageContainer.tsx"
+        },
+        {
+          "selector": "page-chrome",
+          "production_source": "frontend/src/components/layout/PageContainer.tsx"
+        },
+        {
+          "selector": "chat-layout-header",
+          "production_source": "frontend/src/features/chat/components/layout/ChatLayout.tsx"
+        },
+        {
+          "selector": "message-list-scroll-owner",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        }
+      ],
+      "browser_evidence": "Compact settings and chat pages keep their scroll owners below the global mobile header without horizontal overflow.",
+      "browser_evidence_source_fragments": [
+        "page_scroll.evaluate",
+        "chat_scroll.evaluate",
+        "bounding_box()",
+        "scrollWidth <= document.documentElement.clientWidth"
+      ],
+      "outcome": "Page chrome and chat content remain below the global header and chat header after scroll-owner interaction.",
+      "outcome_source_fragments": ["page_chrome_box", "chat_scroll_box", "document.documentElement.clientWidth"]
+    },
+    {
+      "scenario_id": "chat-session-deletion",
+      "path": "tests/e2e/chat/test_chat_history.py",
+      "test_function": "test_chat_session_deletion",
+      "selector_bindings": [
+        {
+          "selector": "chat-session-row",
+          "production_source": "frontend/src/features/chat/sessions/ChatSessionList.tsx"
+        },
+        {
+          "selector": "chat-session-delete-button",
+          "production_source": "frontend/src/features/chat/sessions/DeleteSessionButton.tsx"
+        },
+        {
+          "selector": "intent-destructive",
+          "production_source": "frontend/src/components/ui/intent-alert-dialog.tsx"
+        },
+        {
+          "selector": "intent-alert-dialog-primary-action",
+          "production_source": "frontend/src/components/ui/intent-alert-dialog.tsx"
+        }
+      ],
+      "browser_evidence": "A DELETE request for the created session returns 200.",
+      "browser_evidence_source_fragments": ["response.request.method == 'DELETE'"],
+      "outcome": "The session row is detached and the browser returns to /chat.",
+      "outcome_source_fragments": ["not_to_be_attached"]
+    },
+    {
+      "scenario_id": "virtua-media-table-contract",
+      "path": "tests/e2e/frontend/test_virtua_media.py",
+      "test_function": "test_media_table_contract",
+      "selector_bindings": [
+        {
+          "selector": "virtua-media-table-row",
+          "production_source": "frontend/src/features/media/components/MediaTableRow.tsx"
+        }
+      ],
+      "browser_evidence": "The media table keeps native tbody/tr semantics while accumulated fixture pages remain inside the table container owner.",
+      "browser_evidence_source_fragments": ["table_rows", "table_container"],
+      "outcome": "The table fallback preserves its bounded owner, row identity, load-more accumulation, and keyboard focus.",
+      "outcome_source_fragments": ["to_have_count", "to_be_focused"]
+    },
+    {
+      "scenario_id": "virtua-sidebar-session-contract",
+      "path": "tests/e2e/frontend/test_virtua_sessions.py",
+      "test_function": "test_sidebar_session_contract",
+      "selector_bindings": [
+        {
+          "selector": "sidebar-navigation-region",
+          "production_source": "frontend/src/components/layout/Sidebar.tsx"
+        },
+        {
+          "selector": "sidebar-session-region",
+          "production_source": "frontend/src/components/layout/Sidebar.tsx"
+        },
+        {
+          "selector": "virtua-session-scroll-owner",
+          "production_source": "frontend/src/features/chat/sessions/ChatSessionList.tsx"
+        },
+        {
+          "selector": "virtua-session-row",
+          "production_source": "frontend/src/features/chat/sessions/ChatSessionList.tsx"
+        },
+        {
+          "selector": "chat-session-row",
+          "production_source": "frontend/src/features/chat/sessions/ChatSessionList.tsx"
+        },
+        {
+          "selector": "chat-session-edit-title-button",
+          "production_source": "frontend/src/features/chat/sessions/ChatSessionList.tsx"
+        },
+        {
+          "selector": "chat-session-delete-button",
+          "production_source": "frontend/src/features/chat/sessions/DeleteSessionButton.tsx"
+        },
+        {
+          "selector": "intent-destructive",
+          "production_source": "frontend/src/components/ui/intent-alert-dialog.tsx"
+        }
+      ],
+      "browser_evidence": "The sidebar keeps navigation and the accumulated session list in separate regions while the session VList retains actions and navigation after paging.",
+      "browser_evidence_source_fragments": [
+        "ancestor::nav",
+        "data-scroll-owner",
+        "page.mouse.wheel",
+        "get_by_role('button', name='Show More', exact=True)"
+      ],
+      "outcome": "Two hundred fixture sessions remain below the mount limit, the last session is reachable, modifier and normal navigation behave correctly, and title/delete actions remain reachable.",
+      "outcome_source_fragments": ["MOUNT_MAX", "last_row", "to_have_url", "to_be_focused", "intent-destructive"]
+    },
+    {
+      "scenario_id": "virtua-media-library-picker-contract",
+      "path": "tests/e2e/frontend/test_virtua_media.py",
+      "test_function": "test_media_library_picker_contract",
+      "selector_bindings": [
+        {
+          "selector": "virtua-media-picker-scroll-owner",
+          "production_source": "frontend/src/features/chat/components/MediaLibraryPicker.tsx"
+        },
+        {
+          "selector": "virtua-media-picker-row",
+          "production_source": "frontend/src/features/chat/components/MediaLibraryPicker.tsx"
+        }
+      ],
+      "browser_evidence": "The media picker uses one VList owner, mounts fewer rows than the fixed fixture, pages through the fixture, and reaches the final item after scrolling.",
+      "browser_evidence_source_fragments": ["scroll_owner", "page.mouse.wheel", "load_more"],
+      "outcome": "The picker preserves row focus and cleanly detaches its owner on close.",
+      "outcome_source_fragments": ["to_be_focused", "not_to_be_visible", "to_be_visible"]
+    },
+    {
+      "scenario_id": "virtua-global-search-contract",
+      "path": "tests/e2e/frontend/test_virtua_search.py",
+      "test_function": "test_global_search_virtual_list_contract",
+      "selector_bindings": [
+        {
+          "selector": "global-search-input",
+          "production_source": "frontend/src/features/global-search/GlobalSearchModal.tsx"
+        },
+        {
+          "selector": "global-search-chat-scroll-owner",
+          "production_source": "frontend/src/features/global-search/ChatSearchTab.tsx"
+        },
+        {
+          "selector": "global-search-chat-result-row",
+          "production_source": "frontend/src/features/global-search/ChatSearchTab.tsx"
+        }
+      ],
+      "browser_evidence": "The browser observes a fixed 200-result search fixture through offset pages while one VList owner keeps the mounted result rows bounded.",
+      "browser_evidence_source_fragments": ["expect_response", "row_probe.count", "owner_values"],
+      "outcome": "Global search preserves load more ordering, query reset, modifier-click behavior, focus, and normal result navigation without mounting all fixture rows.",
+      "outcome_source_fragments": ["Load more", "modifiers", "to_be_focused", "to_have_url"]
+    },
+    {
+      "scenario_id": "virtua-model-library-contract",
+      "path": "tests/e2e/frontend/test_virtua_models.py",
+      "test_function": "test_model_library_contract",
+      "selector_bindings": [
+        {
+          "selector": "virtua-model-library-row",
+          "production_source": "frontend/src/features/models/components/ModelLibraryTableRow.tsx"
+        }
+      ],
+      "browser_evidence": "The model library keeps native table semantics and bulk selection while vertical movement belongs to the page.",
+      "browser_evidence_source_fragments": ["rows", "table_container"],
+      "outcome": "The model library preserves filtering and bulk selection without giving its table container vertical scroll range.",
+      "outcome_source_fragments": ["to_have_count", "to_be_checked", "scrollHeight", "maxHeight"]
+    },
+    {
+      "scenario_id": "virtua-model-transfer-target-contract",
+      "path": "tests/e2e/frontend/test_virtua_models.py",
+      "test_function": "test_model_transfer_target_contract",
+      "selector_bindings": [
+        {
+          "selector": "model-transfer-target-scroll-owner",
+          "production_source": "frontend/src/features/models/components/ModelTransferPanelSections.tsx"
+        },
+        {
+          "selector": "virtua-model-target-row",
+          "production_source": "frontend/src/features/models/components/ModelTransferPanelSections.tsx"
+        }
+      ],
+      "browser_evidence": "The manual transfer target list uses one VList owner and retains target filtering, stable checkbox identity, and review admission.",
+      "browser_evidence_source_fragments": ["scroll_owner", "search", "target_checkbox"],
+      "outcome": "The target list remains bounded and a filtered target can be selected for review.",
+      "outcome_source_fragments": ["to_have_count", "to_be_checked", "to_be_enabled"]
+    },
+    {
+      "scenario_id": "virtua-saved-only-table-contract",
+      "path": "tests/e2e/frontend/test_virtua_models.py",
+      "test_function": "test_saved_only_table_contract",
+      "selector_bindings": [
+        {
+          "selector": "virtua-saved-only-row",
+          "production_source": "frontend/src/features/models/components/ModelTransferSavedOnlySection.tsx"
+        }
+      ],
+      "browser_evidence": "The saved-only annotation table keeps native table semantics and bulk selection while leaving vertical scrolling to its page.",
+      "browser_evidence_source_fragments": ["rows", "table_container"],
+      "outcome": "The saved-only table retains its rows and its select-all action reaches a row without a table scroll-owner attribute.",
+      "outcome_source_fragments": ["to_have_count", "to_be_checked", "data-scroll-owner"]
+    },
+    {
+      "scenario_id": "chat-history-responsive-collection",
+      "path": "tests/e2e/chat/test_chat_history.py",
+      "test_function": "test_chat_history_responsive_collection_browser_contract",
+      "selector_bindings": [
+        {
+          "selector": "history-session-row",
+          "production_source": "frontend/src/features/chat/ChatHistorySessionCollection.tsx"
+        },
+        {
+          "selector": "history-session-link",
+          "production_source": "frontend/src/features/chat/ChatHistorySessionCollection.tsx"
+        }
+      ],
+      "browser_evidence": "The history collection, row, and primary link remain within the viewport across the reviewed widths, with no horizontal document overflow.",
+      "browser_evidence_source_fragments": ["bounding_box()", "scrollWidth"],
+      "outcome": "The internal search action does not navigate, modified clicks preserve the history route, and a normal click opens the created session.",
+      "outcome_source_fragments": ["to_have_url", "button", "modifiers"]
+    },
+    {
+      "scenario_id": "chat-history-touch-session-action",
+      "path": "tests/e2e/chat/test_chat_history.py",
+      "test_function": "test_chat_history_touch_session_action_is_reachable",
+      "selector_bindings": [
+        {
+          "selector": "history-session-row",
+          "production_source": "frontend/src/features/chat/ChatHistorySessionCollection.tsx"
+        },
+        {
+          "selector": "history-session-link",
+          "production_source": "frontend/src/features/chat/ChatHistorySessionCollection.tsx"
+        }
+      ],
+      "browser_evidence": "A real touch-enabled browser context taps the session primary action.",
+      "browser_evidence_source_fragments": ["tap()"],
+      "outcome": "The browser navigates to the tapped session route.",
+      "outcome_source_fragments": ["to_have_url"]
+    },
+    {
+      "scenario_id": "chat-history-search-pagination",
+      "path": "tests/e2e/chat/test_chat_history.py",
+      "test_function": "test_chat_history_search_pagination_browser_contract",
+      "selector_bindings": [
+        {
+          "selector": "history-pagination",
+          "production_source": "frontend/src/features/chat/history-components.tsx"
+        },
+        {
+          "selector": "global-search-input",
+          "production_source": "frontend/src/features/global-search/GlobalSearchModal.tsx"
+        },
+        {
+          "selector": "global-search-chat-results",
+          "production_source": "frontend/src/features/global-search/ChatSearchTab.tsx"
+        }
+      ],
+      "browser_evidence": "The browser observes independent session-list and cross-session search responses with their own page/limit or offset/limit values and backend totals.",
+      "browser_evidence_source_fragments": ["expect_response", "offset", "limit"],
+      "outcome": "The history and search surfaces display the backend total and advance from page one to page two (session list) or accumulate via Load more (chat search) without mixing the two pagination contracts.",
+      "outcome_source_fragments": ["to_contain_text", "total_count"]
+    },
+    {
+      "scenario_id": "stream-error-retains-partial-for-copy",
+      "path": "tests/e2e/chat/test_stream_partial_retention_acceptance.py",
+      "test_function": "test_stream_backed_acceptance_error_keeps_partial_copyable",
+      "selector_bindings": [
+        {
+          "selector": "chat-send-button",
+          "production_source": "frontend/src/features/chat/components/ChatActions.tsx"
+        },
+        {
+          "selector": "message-list-viewport",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        },
+        {
+          "selector": "message-copy-action",
+          "production_source": "frontend/src/features/chat/messages/actions/CopyActionButtons.tsx"
+        },
+        {
+          "selector": "remote-change-indicator",
+          "production_source": "frontend/src/features/chat/components/RemoteChangeIndicator.tsx"
+        }
+      ],
+      "browser_evidence": "The saved-session and tempchat production send paths receive a partial provider chunk before disconnect; the user activates Copy message with Enter.",
+      "browser_evidence_source_fragments": ["composer(page).fill(prompt)", "ScriptDisconnect()", "copy_action.press("],
+      "outcome": "The non-streaming partial remains visible after saved-session fallback is pending; production Copy passes exactly that text to the browser clipboard API boundary, and tempchat retains its route.",
+      "outcome_source_fragments": [
+        "get_by_text(partial_answer, exact=True)",
+        "remote-change-indicator",
+        "window.retainedPartialCopies",
+        "== [partial_answer]"
+      ]
+    },
+    {
+      "scenario_id": "multi-tab-generation-hint",
+      "path": "tests/e2e/multi_tab/test_multi_tab_generation_hint.py",
+      "test_function": "test_generation_hint_started_and_matching_ended_clear_across_tabs",
+      "selector_bindings": [
+        {
+          "selector": "cross-tab-generation-hint",
+          "production_source": "frontend/src/features/chat/components/CrossTabGenerationHintBadge.tsx"
+        }
+      ],
+      "browser_evidence": "Tab A's production stream is gated after its first response chunk; releasing the gate allows the terminal response.",
+      "browser_evidence_source_fragments": ["send(tab_a, prompt)", "script_gate.release()"],
+      "outcome": "Tab B shows the generation hint before release and the hint is detached after the matching terminal.",
+      "outcome_source_fragments": ["not_to_be_attached"]
+    },
+    {
+      "scenario_id": "multi-tab-remote-presentation",
+      "path": "tests/e2e/multi_tab/test_multi_tab_remote_presentation.py",
+      "test_function": "test_remote_presentation_descendant_append_and_sibling_apply_across_tabs",
+      "selector_bindings": [
+        {
+          "selector": "message-list-viewport",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        },
+        {
+          "selector": "remote-change-indicator",
+          "production_source": "frontend/src/features/chat/components/RemoteChangeIndicator.tsx"
+        },
+        {
+          "selector": "remote-sibling-update",
+          "production_source": "frontend/src/features/chat/messages/components/MessageHeader.tsx"
+        }
+      ],
+      "browser_evidence": "Tab A uses a persisted descendant append for immediate presentation and edit-and-submit for sibling pending presentation.",
+      "browser_evidence_source_fragments": [
+        "send_and_expect_persisted_stream(tab_a, appended_prompt)",
+        "edit_and_submit_via_ui(tab_a, appended_prompt, edited_prompt)"
+      ],
+      "outcome": "Following mode auto-applies the descendant append without either update affordance, while a sibling branch preserves the visible branch and exposes global and target-message apply surfaces until explicit apply.",
+      "outcome_source_fragments": [
+        "not_to_be_attached",
+        "get_by_text(appended_answer, exact=True)",
+        "expect(tab_b.get_by_text(edited_answer, exact=True)).not_to_be_visible",
+        "contextual_update.click"
+      ]
+    },
+    {
+      "scenario_id": "chat-scroll-owner-non-streaming-wheel",
+      "path": "tests/e2e/chat/test_chat_scroll_continuity.py",
+      "test_function": "test_chat_scroll_owner_stays_stable_during_non_streaming_wheel",
+      "selector_bindings": [
+        {
+          "selector": "message-list-viewport",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        },
+        {
+          "selector": "message-list-scroll-owner",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        }
+      ],
+      "browser_evidence": "A real wheel journey starts at the bottom of a long history and reaches the top while the original VList owner remains connected.",
+      "browser_evidence_source_fragments": ["owner_handle", "mouse.wheel", "scrollHeight"],
+      "outcome": "The same message-list scroll owner reaches the top within TOP_TOLERANCE_PX and the obsolete native owner is absent.",
+      "outcome_source_fragments": ["isConnected", "scrollTop", "message-list-native-scroll", "TOP_TOLERANCE_PX"]
+    },
+    {
+      "scenario_id": "multi-tab-session-logout-redirect",
+      "path": "tests/e2e/multi_tab/test_multi_tab_session_convergence.py",
+      "test_function": "test_logout_in_one_tab_redirects_the_other_tab_to_login",
+      "selector_bindings": [
+        {
+          "selector": "logout-button",
+          "production_source": "frontend/src/components/layout/sidebar/LogoutDialog.tsx"
+        },
+        {
+          "selector": "intent-alert-dialog-primary-action",
+          "production_source": "frontend/src/components/ui/intent-alert-dialog.tsx"
+        }
+      ],
+      "browser_evidence": "A production logout action in one tab is triggered through the logout button and its confirmation dialog.",
+      "browser_evidence_source_fragments": [
+        "tab_a.get_by_test_id('logout-button').click()",
+        "tab_a.get_by_test_id('intent-alert-dialog-primary-action').click()"
+      ],
+      "outcome": "Both the acting tab and the other open tab land on the login screen.",
+      "outcome_source_fragments": ["expect_login(tab_a)", "expect_login(tab_b)"]
+    },
+    {
+      "scenario_id": "multi-tab-session-title-and-delete-convergence",
+      "path": "tests/e2e/multi_tab/test_multi_tab_session_convergence.py",
+      "test_function": "test_chat_title_update_and_delete_converge_across_tabs",
+      "selector_bindings": [
+        {
+          "selector": "chat-session-edit-title-button",
+          "production_source": "frontend/src/features/chat/sessions/ChatSessionList.tsx"
+        },
+        {
+          "selector": "chat-session-delete-button",
+          "production_source": "frontend/src/features/chat/sessions/DeleteSessionButton.tsx"
+        },
+        {
+          "selector": "intent-alert-dialog-primary-action",
+          "production_source": "frontend/src/components/ui/intent-alert-dialog.tsx"
+        }
+      ],
+      "browser_evidence": "Production title-edit and delete actions in one tab are triggered through their session-row test-ids and the shared confirmation dialog.",
+      "browser_evidence_source_fragments": [
+        "session_item.get_by_test_id('chat-session-edit-title-button').click(timeout=5000)",
+        "session_item.get_by_test_id('chat-session-delete-button').click(timeout=5000)",
+        "tab_a.get_by_test_id('intent-alert-dialog-primary-action').click()"
+      ],
+      "outcome": "The other open tab receives the updated title and then loses the session row and returns to /chat.",
+      "outcome_source_fragments": [
+        "expect(tab_b.get_by_text(updated_title, exact=True).first).to_be_visible(timeout=20000)",
+        "expect(tab_b).to_have_url(re.compile('.*/chat(?:\\\\?.*)?$'), timeout=20000)"
+      ]
+    },
+    {
+      "scenario_id": "chat-scroll-owner-streaming-touch",
+      "path": "tests/e2e/chat/test_chat_scroll_continuity.py",
+      "test_function": "test_chat_scroll_owner_stays_stable_during_streaming_touch",
+      "selector_bindings": [
+        {
+          "selector": "message-list-viewport",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        },
+        {
+          "selector": "message-list-scroll-owner",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        }
+      ],
+      "browser_evidence": "A provider-gated stream remains open while a real CDP touch gesture moves the VList to the top.",
+      "browser_evidence_source_fragments": ["owner_handle", "dispatchTouchEvent", "touchMove"],
+      "outcome": "Streaming touch keeps the same connected owner, reaches the top within TOP_TOLERANCE_PX, and never renders the obsolete native owner.",
+      "outcome_source_fragments": ["isConnected", "scrollTop", "message-list-native-scroll", "TOP_TOLERANCE_PX"]
+    },
+    {
+      "scenario_id": "chat-send-preparation-cancel-and-retry",
+      "path": "tests/e2e/chat/test_send_preparation.py",
+      "test_function": "test_canceling_send_preparation_preserves_new_draft_and_allows_next_send",
+      "selector_bindings": [
+        {
+          "selector": "chat-input",
+          "production_source": "frontend/src/features/chat/components/ChatInput.tsx"
+        },
+        {
+          "selector": "chat-send-button",
+          "production_source": "frontend/src/features/chat/components/ChatActions.tsx"
+        },
+        {
+          "selector": "chat-cancel-preparation-button",
+          "production_source": "frontend/src/features/chat/components/ChatActions.tsx"
+        },
+        {
+          "selector": "message-list-viewport",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        }
+      ],
+      "browser_evidence": "A provider completion gate holds the real preparation workflow while the browser fills a newer draft and clicks Cancel preparation.",
+      "browser_evidence_source_fragments": [
+        "preparation_gate.wait_until_blocked()",
+        "cancel_button.click()",
+        "input_box.fill(retry_prompt)"
+      ],
+      "outcome": "Canceled preparation starts no stream and persists no message, preserves the newer draft, and the next browser send completes visibly.",
+      "outcome_source_fragments": [
+        "assert stream_requests == []",
+        "assert exported.json()['messages'] == []",
+        "expect(input_box).to_have_value(retry_prompt)",
+        "stream_response.status == 200",
+        "get_by_text(answer, exact=True)).to_be_visible()"
+      ]
+    },
+    {
+      "scenario_id": "workflow-save-chat-execution-history-journey",
+      "path": "tests/e2e/chat/test_workflow_execution_journey.py",
+      "test_function": "test_saved_chat_workflow_runs_and_appears_in_execution_history",
+      "selector_bindings": [
+        {
+          "selector": "chat-parameters-open-trigger",
+          "production_source": "frontend/src/features/chat/components/layout/ChatHeader.tsx"
+        },
+        {
+          "selector": "chat-parameters-panel",
+          "production_source": "frontend/src/features/chat/parameters/panel/ParametersPanel.tsx"
+        },
+        {
+          "selector": "chat-parameters-expanded",
+          "production_source": "frontend/src/features/chat/parameters/panel/ParametersPanel.tsx"
+        },
+        {
+          "selector": "workflow-json-editor",
+          "production_source": "frontend/src/features/chat/parameters/workflows/WorkflowJsonEditor.tsx"
+        },
+        {
+          "selector": "save-workflow-button",
+          "production_source": "frontend/src/features/chat/parameters/workflows/WorkflowEditorDialog.tsx"
+        },
+        {
+          "selector": "chat-input",
+          "production_source": "frontend/src/features/chat/components/ChatInput.tsx"
+        },
+        {
+          "selector": "chat-send-button",
+          "production_source": "frontend/src/features/chat/components/ChatActions.tsx"
+        },
+        {
+          "selector": "message-list-viewport",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        },
+        {
+          "selector": "virtua-workflow-row",
+          "production_source": "frontend/src/features/chat/execution-history/WorkflowExecutionPanel.tsx"
+        }
+      ],
+      "browser_evidence": "The browser saves the fixture workflow in the production JSON editor, sends a chat message through the production composer, and saves the resulting activity trace through the production debug log action.",
+      "browser_evidence_source_fragments": [
+        "workflow_json_editor.fill",
+        "save-workflow-button",
+        "chat-send-button",
+        "Save execution history",
+        "_read_execution_for_session"
+      ],
+      "outcome": "The API readback contains one completed execution with its notification step for the saved workflow and session, and the execution history UI shows that same workflow execution.",
+      "outcome_source_fragments": [
+        "execution_record.status",
+        "execution_record.session_id",
+        "execution_entry.step_records",
+        "get_by_test_id('virtua-workflow-row')",
+        "get_by_text('Completed', exact=True)"
+      ]
+    },
+    {
+      "scenario_id": "temporary-media-upload-pending-delete-readback",
+      "path": "tests/e2e/chat/test_media_upload_cleanup.py",
+      "test_function": "test_temporary_media_upload_pending_delete_and_readback",
+      "selector_bindings": [
+        {
+          "selector": "file-attachment-input",
+          "production_source": "frontend/src/features/chat/components/ComposerAttachMenu.tsx"
+        },
+        {
+          "selector": "virtua-media-table-row",
+          "production_source": "frontend/src/features/media/components/MediaTableRow.tsx"
+        },
+        {
+          "selector": "media-delete-button",
+          "production_source": "frontend/src/features/media/components/MediaTableRow.tsx"
+        },
+        {
+          "selector": "intent-alert-dialog-primary-action",
+          "production_source": "frontend/src/components/ui/intent-alert-dialog.tsx"
+        }
+      ],
+      "browser_evidence": "The production composer uploads a synthetic PNG through the real API. The test keeps the unsent composer page open, creates a second page in the same browser context, and navigates it directly to /media.",
+      "browser_evidence_source_fragments": [
+        "set_input_files",
+        "response.request.method == 'POST'",
+        "get_by_test_id('file-attachment-input')",
+        "get_by_test_id('media-delete-button').click()"
+      ],
+      "outcome": "Independent media-list readbacks show the same uploaded asset as temporary before deletion and absent after the UI deletion; the pending-deletion request and response preserve its ID.",
+      "outcome_source_fragments": [
+        "uploaded_item['status']",
+        "deletion_request['media_asset_ids']",
+        "deleted_asset_ids",
+        "remaining_item is None"
+      ]
+    },
+    {
+      "scenario_id": "api-key-create-revoke-lifecycle",
+      "path": "tests/e2e/admin/test_api_keys.py",
+      "test_function": "test_api_key_create_and_revoke_lifecycle",
+      "selector_bindings": [
+        { "selector": "api-keys-create-button", "production_source": "frontend/src/pages/admin/api-keys.tsx" },
+        {
+          "selector": "api-key-create-name-input",
+          "production_source": "frontend/src/features/api-keys/components/CreateApiKeyDialog.tsx"
+        },
+        {
+          "selector": "api-key-create-form",
+          "production_source": "frontend/src/features/api-keys/components/CreateApiKeyDialog.tsx"
+        },
+        {
+          "selector": "api-key-scope-selector",
+          "production_source": "frontend/src/features/api-keys/components/ApiKeyScopeSelector.tsx"
+        },
+        {
+          "selector": "api-key-copy-button",
+          "production_source": "frontend/src/features/api-keys/components/ApiKeySuccessDialog.tsx"
+        },
+        { "selector": "api-key-deactivate-button", "production_source": "frontend/src/pages/admin/api-keys.tsx" }
+      ],
+      "browser_evidence": "The production form submits a user-scoped key, receives the created key, and displays its one-time secret with the copy control.",
+      "browser_evidence_source_fragments": [
+        "response.request.method == 'POST'",
+        "page.locator(\"button[type='submit'][form='api-key-create-form']\")",
+        "page.get_by_test_id('api-key-copy-button')"
+      ],
+      "outcome": "The same created key is deactivated through the production UI, then remains inactive after reload and independent admin API readback.",
+      "outcome_source_fragments": [
+        "response.request.method == 'DELETE'",
+        "deactivate_response.json()['deactivated_key_id']",
+        "page.reload()",
+        "_read_api_key(page, frontend_url, created_api_key_id)['is_active'] is False"
+      ]
+    }
+  ]
+}

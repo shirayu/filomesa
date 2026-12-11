@@ -1,0 +1,34 @@
+{
+  "schema_version": "1",
+  "split_id": "replace-with-split-id",
+  "lifecycle": "draft",
+  "expectation_adapter": "replace-with-adapter-id",
+  "source_inventories": [
+    {
+      "inventory_id": "replace-with-source-inventory-id",
+      "semantic_digest": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "implementation-task",
+      "dependencies": [],
+      "integration_only": false
+    },
+    {
+      "task_id": "integration-task",
+      "dependencies": ["implementation-task"],
+      "integration_only": true
+    }
+  ],
+  "item_parts": ["items.json"],
+  "source_assignment_parts": ["source-assignments.json"],
+  "integration_criteria": [
+    {
+      "criterion_id": "acceptance.required-path",
+      "owner": "integration-task",
+      "authoritative_input": "An independently owned acceptance input",
+      "expected_proof": "The production path satisfies the split contract"
+    }
+  ]
+}

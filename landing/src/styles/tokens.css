@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+:root {
+  --landing-background: hsl(40 20% 98%);
+  --landing-foreground: hsl(0 0% 15%);
+  --landing-muted-foreground: hsl(0 0% 40%);
+  --landing-accent: hsl(221 70% 45%);
+  --landing-accent-foreground: hsl(0 0% 100%);
+  --landing-border: hsl(0 0% 88%);
+  --landing-shadow: 0 1px 3px hsl(0 0% 0% / 0.06), 0 6px 16px hsl(0 0% 0% / 0.04);
+
+  --landing-font-sans: system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --landing-space-xs: 0.5rem;
+  --landing-space-sm: 1rem;
+  --landing-space-md: 1.5rem;
+  --landing-space-lg: 2.5rem;
+  --landing-space-xl: 4rem;
+  --landing-space-2xl: 6rem;
+
+  --landing-radius: 0.5rem;
+  --landing-leading-body: 1.75;
+  --landing-leading-heading: 1.2;
+}
+
+@theme inline {
+  --color-landing-background: var(--landing-background);
+  --color-landing-foreground: var(--landing-foreground);
+  --color-landing-muted-foreground: var(--landing-muted-foreground);
+  --color-landing-accent: var(--landing-accent);
+  --color-landing-accent-foreground: var(--landing-accent-foreground);
+  --color-landing-border: var(--landing-border);
+  --font-landing-sans: var(--landing-font-sans);
+  --radius-landing: var(--landing-radius);
+}
+
+body {
+  background-color: var(--landing-background);
+  color: var(--landing-foreground);
+  font-family: var(--landing-font-sans);
+  line-height: var(--landing-leading-body);
+}
+
+h1,
+h2,
+h3 {
+  line-height: var(--landing-leading-heading);
+}

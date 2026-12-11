@@ -1,0 +1,25 @@
+[[guides]]
+id = "repo.doc.links"
+source = "scripts/lint/py/repo/check_doc_links.py"
+task = "lint:repo:doc:index"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Doc Index"
+summary = "Ensure docs/README.md covers every markdown file, docs links resolve, code references avoid line numbers, and docs reference other docs markdown files with markdown links instead of inline code (replace `docs/a/b.md#anchor` or `b.md` with [label](relative/path/b.md#anchor); files outside docs/ such as AGENTS.md may stay inline code)."
+docs = []
+checks = []
+tags = ["repo"]
+
+[[guides]]
+id = "repo.doc.paths"
+source = "scripts/lint/py/repo/check_doc_links.py"
+task = "lint:repo:doc:paths"
+category = "repo"
+priority = "medium"
+audiences = ["human"]
+title = "Repo Doc Paths"
+summary = "Ensure repository-relative paths in docs inline code spans exist."
+docs = []
+checks = []
+tags = ["repo"]

@@ -1,0 +1,15 @@
+[[guides]]
+id = "architecture.api-key.owner-scope"
+source = "scripts/lint/py/architecture/check_api_key_owner_scope.py"
+task = "lint:architecture:api-key-owner-scope"
+category = "architecture"
+priority = "low"
+audiences = ["human"]
+title = "Architecture Api Key Owner Scope"
+summary = "Check api_key use cases and domain service use the owner-scoped API key lookup."
+docs = [
+  "docs/cross-cutting/auth.md",
+  "docs/backend/architecture/repository_persistence.md",
+]
+checks = ["lint:architecture:api-key-owner-scope"]
+tags = ["architecture", "auth", "api-key"]

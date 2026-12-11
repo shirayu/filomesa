@@ -1,0 +1,29 @@
+{
+  "contract_version": 1,
+  "protected_tables": [
+    {
+      "table": "chat_sessions",
+      "operations": ["INSERT", "UPDATE", "DELETE"]
+    },
+    {
+      "table": "chat_messages",
+      "operations": ["INSERT", "UPDATE", "DELETE"]
+    },
+    {
+      "table": "workflow_executions",
+      "operations": ["INSERT", "UPDATE", "DELETE"]
+    },
+    {
+      "table": "workflow_execution_steps",
+      "operations": ["INSERT", "UPDATE", "DELETE"]
+    },
+    {
+      "table": "chat_session_settlements",
+      "operations": ["INSERT", "UPDATE", "DELETE"]
+    },
+    {
+      "table": "durable_chat_actions",
+      "operations": ["INSERT", "UPDATE", "DELETE"]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.forbidden.process.execution"
+source = "scripts/lint/ts/repo/check-forbidden-process-execution.ts"
+task = "lint:repo:forbidden-process-execution"
+category = "repo"
+priority = "medium"
+audiences = ["human", "maintainer"]
+title = "Repo Forbidden Process Execution"
+summary = "Prohibit TypeScript and TSX code from launching external processes through child_process APIs."
+docs = []
+checks = []
+tags = ["repo", "security"]

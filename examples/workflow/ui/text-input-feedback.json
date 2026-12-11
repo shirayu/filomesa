@@ -1,0 +1,53 @@
+{
+  "schema_version": 4,
+  "id": "4c9e2a10-78b3-4d5f-a6c1-9e7b0d2f4a81",
+  "name": "Text Input Feedback",
+  "description": "Shows a workflow text input and inserts the submitted feedback text into the composer with a cooldown guard.",
+  "enabled": true,
+  "execution_priority": 210,
+  "events": [
+    {
+      "id": "show-feedback-input",
+      "trigger": "trigger.chat.session_opened",
+      "steps": [
+        {
+          "id": "show-input",
+          "type": "step.ui.show_interaction",
+          "params": {
+            "interaction_id": "feedback-input",
+            "interaction_kind": "input",
+            "component": "text_input",
+            "label": "Draft feedback",
+            "placeholder": "Write feedback to turn into a prompt"
+          }
+        }
+      ]
+    },
+    {
+      "id": "handle-feedback-input",
+      "trigger": "trigger.chat.workflow_ui_action",
+      "when": {
+        "==": [{ "var": "event.interaction.interaction_id" }, "feedback-input"]
+      },
+      "steps": [
+        {
+          "id": "cooldown-feedback-submit",
+          "type": "step.guard.cooldown",
+          "params": {
+            "cooldown_ms": 5000
+          }
+        },
+        {
+          "id": "fill-feedback-prompt",
+          "type": "step.ui.set_compose_input",
+          "params": {
+            "text_template": "Use this feedback to revise the previous answer: {{event.interaction.value}}"
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "ui/text-input-feedback",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

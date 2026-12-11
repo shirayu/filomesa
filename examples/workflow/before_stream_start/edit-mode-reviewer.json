@@ -1,0 +1,56 @@
+{
+  "schema_version": 4,
+  "id": "11111111-1111-4111-8111-111111111111",
+  "name": "Edit Mode Reviewer",
+  "description": "When a request comes from editing a message, favor precise correction over novelty.",
+  "enabled": true,
+  "execution_priority": 120,
+  "on_error": "fail",
+  "events": [
+    {
+      "id": "on-edit",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "==": [
+          {
+            "var": "event.request.source.kind"
+          },
+          "message_edit"
+        ]
+      },
+      "steps": [
+        {
+          "id": "tighten-chat-params",
+          "type": "step.set.chat_params",
+          "params": {
+            "patch": {
+              "temperature": 0.15,
+              "top_p": 0.7,
+              "presence_penalty": 0.0,
+              "frequency_penalty": 0.0
+            }
+          }
+        },
+        {
+          "id": "keep-more-context",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "history_message_count": 16
+            }
+          }
+        },
+        {
+          "id": "set-reviewer-system",
+          "type": "step.set.system",
+          "params": {
+            "content_template": "The user is retrying after editing an earlier message. Prefer precise correction, preserve the original intent, and avoid unnecessary novelty."
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "before_stream_start/edit-mode-reviewer",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

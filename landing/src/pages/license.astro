@@ -1,0 +1,35 @@
+---
+import "../styles/tokens.css";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import SiteFavicon from "../components/SiteFavicon.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import SiteHeader from "../components/SiteHeader.astro";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SiteFavicon />
+    <title>License - FiloMesa</title>
+    <meta name="description" content="FiloMesa is open-source software licensed under AGPL-3.0-only." />
+  </head>
+  <body>
+    <SiteHeader />
+    <main class="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-20">
+      <h1 class="text-4xl font-semibold text-landing-foreground sm:text-5xl">Open source under AGPL-3.0</h1>
+      <p class="mt-6 text-lg text-landing-muted-foreground">
+        FiloMesa is open-source software licensed under the GNU Affero General Public License, version 3
+        (AGPL-3.0-only).
+      </p>
+      <p class="mt-6 text-landing-muted-foreground">
+        Read the <a
+          class="font-medium text-landing-accent underline hover:opacity-80"
+          href="https://github.com/shirayu/filomesa/blob/main/LICENSE.txt"
+          target="_blank"
+          rel="noopener noreferrer"
+        >full license text</a>.
+      </p>
+    </main>
+  </body>
+</html>

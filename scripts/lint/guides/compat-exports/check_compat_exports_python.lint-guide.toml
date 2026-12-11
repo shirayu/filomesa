@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.compat.exports.python"
+source = "scripts/lint/py/compat-exports/check_compat_exports_python.py"
+task = "lint:compat-exports:python"
+category = "compat-exports"
+priority = "low"
+audiences = ["human"]
+title = "Repo Compat Exports Python"
+summary = "Check Python __init__.py facades have their own implementation or a reasoned exemption."
+docs = []
+checks = []
+tags = ["compat-exports"]

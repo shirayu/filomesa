@@ -1,0 +1,189 @@
+{
+  "contract_version": 1,
+  "endpoints": [
+    {
+      "inventory_id": "admin-user-delete",
+      "method": "DELETE",
+      "path": "/api/admin/users/{user_id}",
+      "discriminator": "none",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "session-create",
+      "method": "POST",
+      "path": "/api/sessions",
+      "discriminator": "save",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "session-import",
+      "method": "POST",
+      "path": "/api/sessions/import",
+      "discriminator": "import",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "session-import-zip",
+      "method": "POST",
+      "path": "/api/sessions/import/zip",
+      "discriminator": "import",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "session-replace",
+      "method": "PUT",
+      "path": "/api/sessions/{session_id}",
+      "discriminator": "replace",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "session-title",
+      "method": "PATCH",
+      "path": "/api/sessions/{session_id}",
+      "discriminator": "title",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "session-delete",
+      "method": "DELETE",
+      "path": "/api/sessions/{session_id}",
+      "discriminator": "none",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "message-delete",
+      "method": "DELETE",
+      "path": "/api/sessions/{session_id}/messages/{message_id:uuid}",
+      "discriminator": "none",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "branch-delete",
+      "method": "DELETE",
+      "path": "/api/sessions/{session_id}/messages/branches",
+      "discriminator": "none",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "stream-open-send",
+      "method": "POST",
+      "path": "/api/sessions/{session_id}/messages",
+      "discriminator": "action_kind=send",
+      "provider_effect": true,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "stream-open-edit-submit",
+      "method": "POST",
+      "path": "/api/sessions/{session_id}/messages",
+      "discriminator": "action_kind=edit-submit",
+      "provider_effect": true,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "stream-open-resend",
+      "method": "POST",
+      "path": "/api/sessions/{session_id}/messages",
+      "discriminator": "action_kind=resend",
+      "provider_effect": true,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "stream-open-regenerate",
+      "method": "POST",
+      "path": "/api/sessions/{session_id}/messages",
+      "discriminator": "action_kind=regenerate",
+      "provider_effect": true,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "stream-continue",
+      "method": "POST",
+      "path": "/api/sessions/{session_id}/messages/{message_id}/continue",
+      "discriminator": "fixed=continue",
+      "provider_effect": true,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "stream-stop",
+      "method": "POST",
+      "path": "/api/sessions/{session_id}/messages/{message_id}/stop",
+      "discriminator": "action_id",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "runtime-history",
+      "method": "GET",
+      "path": "/api/sessions/{session_id}/runtime/history",
+      "discriminator": "none",
+      "provider_effect": false,
+      "db_effect": false
+    },
+    {
+      "inventory_id": "runtime-history-probe",
+      "method": "GET",
+      "path": "/api/sessions/{session_id}/runtime/history/probe",
+      "discriminator": "none",
+      "provider_effect": false,
+      "db_effect": false
+    },
+    {
+      "inventory_id": "export-job-list",
+      "method": "GET",
+      "path": "/api/exports",
+      "discriminator": "export-job-list",
+      "provider_effect": false,
+      "db_effect": false
+    },
+    {
+      "inventory_id": "export-job-create",
+      "method": "POST",
+      "path": "/api/exports",
+      "discriminator": "export-job-create",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "export-job-status",
+      "method": "GET",
+      "path": "/api/exports/{job_id}",
+      "discriminator": "export-job-create",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "export-job-cancel",
+      "method": "POST",
+      "path": "/api/exports/{job_id}/cancel",
+      "discriminator": "export-job-cancel",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "export-job-delete",
+      "method": "DELETE",
+      "path": "/api/exports/{job_id}",
+      "discriminator": "export-job-delete",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
+      "inventory_id": "workflow-execution-append",
+      "method": "POST",
+      "path": "/api/workflows/executions",
+      "discriminator": "none",
+      "provider_effect": false,
+      "db_effect": true
+    }
+  ]
+}

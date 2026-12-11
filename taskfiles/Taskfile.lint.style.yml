@@ -1,0 +1,160 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  # ---------------------------------------------------------------------------
+  # style:*
+  # ---------------------------------------------------------------------------
+
+  style:ruff-format:
+    desc: "Check Python code formatting with ruff"
+    cmds:
+      - "{{.RUFF}} format --respect-gitignore --check"
+
+  style:ruff-check:
+    desc: "Lint Python code with ruff"
+    cmds:
+      - "{{.RUFF}} check --respect-gitignore"
+
+  style:biome:
+    desc: "Lint JSON, YAML, frontend code with biome"
+    cmds:
+      - "{{.PNPM}} exec biome check --error-on-warnings"
+
+  style:toml:
+    desc: "Lint TOML files"
+    cmds:
+      - >-
+        git -C {{.ROOT_DIR}} ls-files --cached --others --exclude-standard -z -- "*.toml" |
+        xargs -0 {{.TAPLO}} format --check
+
+  style:hadolint:
+    desc: "Lint container Dockerfiles"
+    cmds:
+      - hadolint {{.FILE_DOCKER_DEV}}
+      - hadolint {{.FILE_DOCKER_PROD}}
+
+  style:typos:
+    desc: "Check for typos across the repository"
+    cmds:
+      - typos -V && typos
+
+  style:character:
+    desc: "Check for non-ASCII characters (except emojis) in source code"
+    cmds:
+      - git ls-files --cached --others --exclude-standard -z | {{.PYTHON}} {{.FILE_SCRIPT_CHECK_CHARACTER}}
+
+  style:complexity:
+    desc: "Check Python cognitive complexity with complexipy"
+    deps:
+      - style:complexity:python-backend
+      - style:complexity:python-scripts
+
+  style:complexity:python-backend:
+    desc: "Check cognitive complexity for backend application code"
+    cmds:
+      - >-
+        {{.COMPLEXIPY}}
+        --max-complexity-allowed 15
+        --failed
+        --sort desc
+        {{.DIR_BACKEND}}
+
+  style:complexity:python-scripts:
+    desc: "Check cognitive complexity for scripts"
+    cmds:
+      - >-
+        {{.COMPLEXIPY}}
+        --max-complexity-allowed 35
+        --failed
+        --sort desc
+        {{.DIR_SCRIPTS}}
+
+  style:line-count:
+    desc: "Check file line counts for oversize files"
+    deps:
+      - style:line-count:frontend
+      - style:line-count:backend
+      - style:line-count:scripts
+      - style:line-count:docs
+      - style:line-count:taskfiles
+
+  style:line-count:frontend:
+    deps:
+      - style:line-count:frontend:main
+      - style:line-count:frontend:test
+
+  style:line-count:frontend:main:
+    desc: "Check frontend (non-test) file line counts"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_LINE_COUNTS}}
+        --config config/lint/line-counts.json
+        --profile frontend-main
+
+  style:line-count:frontend:test:
+    desc: "Check frontend test file line counts"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_LINE_COUNTS}}
+        --config config/lint/line-counts.json
+        --profile frontend-test
+
+  style:line-count:backend:
+    deps:
+      - style:line-count:backend:main
+      - style:line-count:backend:test
+
+  style:line-count:backend:main:
+    desc: "Check backend (non-test) file line counts"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_LINE_COUNTS}}
+        --config config/lint/line-counts.json
+        --profile backend-main
+
+  style:line-count:backend:test:
+    desc: "Check backend test file line counts"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_LINE_COUNTS}}
+        --config config/lint/line-counts.json
+        --profile backend-test
+
+  style:line-count:scripts:
+    desc: "Check scripts file line counts"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_LINE_COUNTS}}
+        --config config/lint/line-counts.json
+        --profile scripts
+
+  style:line-count:docs:
+    desc: "Check documentation file line counts"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_LINE_COUNTS}}
+        --config config/lint/line-counts.json
+        --profile docs
+
+  style:line-count:taskfiles:
+    desc: "Check Taskfile line counts"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_LINE_COUNTS}}
+        --config config/lint/line-counts.json
+        --profile taskfiles
+
+  style:pyright:
+    desc: "Type check Python code with pyright"
+    cmds:
+      - "{{.PNPM}} exec pyright"
+
+  style:types:scripts:
+    desc: "Type check scripts/ with tsc (frontend/src is checked separately via build:frontend)"
+    cmds:
+      - "{{.PNPM}} exec tsc --noEmit -p tsconfig.scripts.json"

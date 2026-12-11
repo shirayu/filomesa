@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.navigation.links"
+source = "scripts/lint/ts/ux/check-navigation-links.ts"
+task = "lint:ux:navigation-links"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Ux Navigation Links"
+summary = "Require real links for user-initiated navigation and menu entries."
+docs = []
+checks = []
+tags = ["ux"]

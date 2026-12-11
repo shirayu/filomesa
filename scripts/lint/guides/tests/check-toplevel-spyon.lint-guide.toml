@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.toplevel.spyon"
+source = "scripts/lint/ts/tests/check-toplevel-spyon.ts"
+task = "lint:tests:toplevel-spyon"
+category = "tests"
+priority = "low"
+audiences = ["human"]
+title = "Tests Toplevel Spyon"
+summary = "Detect top-level vi.spyOn() calls in test files that break with restoreMocks:true."
+docs = []
+checks = []
+tags = ["tests"]

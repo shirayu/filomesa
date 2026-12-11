@@ -1,0 +1,125 @@
+"""Chat parameters value object."""
+
+from enum import StrEnum
+
+from openai.types.chat import (
+    ChatCompletionAudioParam,
+    ChatCompletionPredictionContentParam,
+    ChatCompletionStreamOptionsParam,
+    ChatCompletionToolChoiceOptionParam,
+    ChatCompletionToolUnionParam,
+    completion_create_params,
+)
+from openai.types.shared_params.metadata import Metadata
+from pydantic import BaseModel, ConfigDict, Field
+
+from filomesa.domain.value_objects.model_metadata import CapabilitySupport, ModelCapabilities
+from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
+
+
+class ChatModality(StrEnum):
+    """Allowed chat modalities."""
+
+    TEXT = "text"
+    AUDIO = "audio"
+
+
+class ChatServiceTier(StrEnum):
+    """Allowed chat service tiers."""
+
+    AUTO = "auto"
+    DEFAULT = "default"
+    FLEX = "flex"
+    SCALE = "scale"
+    PRIORITY = "priority"
+
+
+class ChatVerbosity(StrEnum):
+    """Allowed chat verbosity levels."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
+class ChatParameterKey(StrEnum):
+    """Closed vocabulary of composer-exposed generation parameters.
+
+    This is the single public contract shared by ``RecommendedChatParams`` and any future
+    composer consumer. Values not in this vocabulary are intentionally outside the
+    composer-facing generation parameter surface; provider-only and session-scoped fields remain
+    separate.
+    """
+
+    TEMPERATURE = "temperature"
+    TOP_P = "top_p"
+    FREQUENCY_PENALTY = "frequency_penalty"
+    PRESENCE_PENALTY = "presence_penalty"
+    MAX_COMPLETION_TOKENS = "max_completion_tokens"
+    SEED = "seed"
+
+
+class RecommendedChatParams(BaseModel):
+    """Model-recommended default values for the composer-exposed parameter vocabulary.
+
+    Mirrors ``ChatParams``' type and range for each of the six ``ChatParameterKey`` fields.
+    Strict and closed: normalization at the adapter boundary (see
+    ``filomesa.usecase.chat.model_capability_signals``) independently validates each field and
+    drops invalid ones rather than failing the whole model.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    temperature: float | None = Field(default=None, ge=0.0, le=2.0)
+    top_p: float | None = Field(default=None, ge=0.0, le=1.0)
+    frequency_penalty: float | None = Field(default=None, ge=-2.0, le=2.0)
+    presence_penalty: float | None = Field(default=None, ge=-2.0, le=2.0)
+    max_completion_tokens: int | None = Field(default=None, ge=1)
+    seed: int | None = None
+
+
+class ChatParams(BaseModel):
+    """Type-safe chat completion parameter configuration."""
+
+    model_config = ConfigDict(arbitrary_types_allowed=True, extra="allow", use_enum_values=True)
+
+    audio: ChatCompletionAudioParam | None = None
+    frequency_penalty: float | None = Field(default=None, ge=-2.0, le=2.0)
+    function_call: completion_create_params.FunctionCall | None = None
+    functions: list[completion_create_params.Function] | None = None
+    logit_bias: dict[str, float] | None = None
+    logprobs: bool | None = None
+    max_completion_tokens: int | None = Field(default=None, ge=1)
+    max_tokens: int | None = Field(default=None, ge=1)
+    metadata: Metadata | None = None
+    modalities: list[ChatModality] | None = None
+    n: int | None = Field(default=None, ge=1)
+    parallel_tool_calls: bool | None = None
+    prediction: ChatCompletionPredictionContentParam | None = None
+    presence_penalty: float | None = Field(default=None, ge=-2.0, le=2.0)
+    prompt_cache_key: str | None = None
+    reasoning_effort: ReasoningEffort | None = None
+    response_format: completion_create_params.ResponseFormat | None = None
+    safety_identifier: str | None = None
+    seed: int | None = None
+    service_tier: ChatServiceTier | None = None
+    stop: str | list[str] | None = None
+    store: bool | None = None
+    stream_options: ChatCompletionStreamOptionsParam | None = None
+    temperature: float | None = Field(default=None, ge=0.0, le=2.0)
+    tool_choice: ChatCompletionToolChoiceOptionParam | None = None
+    tools: list[ChatCompletionToolUnionParam] | None = None
+    top_k: int | None = Field(default=None, ge=0)
+    repetition_penalty: float | None = Field(default=None, gt=0.0, allow_inf_nan=False)
+    top_logprobs: int | None = Field(default=None, ge=1, le=20)
+    top_p: float | None = Field(default=None, ge=0.0, le=1.0)
+    user: str | None = None
+    verbosity: ChatVerbosity | None = None
+    web_search_options: completion_create_params.WebSearchOptions | None = None
+
+
+def apply_reasoning_capability_gate(params: ChatParams, capabilities: ModelCapabilities) -> ChatParams:
+    """Remove reasoning effort unless the selected model explicitly supports it."""
+    if capabilities.reasoning == CapabilitySupport.SUPPORTED:
+        return params
+    return params.model_copy(update={"reasoning_effort": None})

@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.props.count"
+source = "scripts/lint/ts/ux/check-frontend-props-count.ts"
+task = "lint:ux:props-count"
+category = "ux"
+priority = "medium"
+audiences = ["human"]
+title = "Ux Props Count"
+summary = "Detect oversized frontend Props contracts and product component props re-publication."
+docs = ["docs/frontend/architecture/ui.md"]
+checks = ["lint:ux:props-count"]
+tags = ["ux", "frontend", "react"]

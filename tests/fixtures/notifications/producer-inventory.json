@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "inventory_id": "chat-notification-producers",
+  "production_sources": [
+    {
+      "id": "user-message-and-workflow",
+      "path": "frontend/src/features/chat/facade/useChatWorkflowState.ts",
+      "markers": ["useChatNotificationScope", "notify({"]
+    },
+    {
+      "id": "api-error",
+      "path": "frontend/src/features/notifications/useApiErrorHandler.ts",
+      "markers": ["useChatNotificationScope", "reportOperationFailure"]
+    },
+    {
+      "id": "query-bridge",
+      "path": "frontend/src/hooks/api/useApiQueryRuntime.ts",
+      "markers": ["useChatNotificationScope", "notificationScope"]
+    },
+    {
+      "id": "mutation-bridge",
+      "path": "frontend/src/hooks/api/useApiMutation.ts",
+      "markers": ["useApiErrorHandler", "runErrorHandlers"]
+    },
+    {
+      "id": "stream-terminal",
+      "path": "frontend/src/features/chat/facade/useChatOperationFailureReporter.ts",
+      "markers": ["useApiErrorHandler", "notifyError"]
+    },
+    {
+      "id": "attachment-feedback",
+      "path": "frontend/src/features/chat/attachments/useAttachmentIngestionFeedback.ts",
+      "markers": ["useChatNotificationScope", "notify({"]
+    },
+    {
+      "id": "export-fallback-warning",
+      "path": "frontend/src/features/chat/import-export/useChatExport.ts",
+      "markers": ["useNotificationActions", "notify({"]
+    },
+    {
+      "id": "history-export-results",
+      "path": "frontend/src/features/chat/history-components.tsx",
+      "markers": ["useNotificationActions", "notify({"]
+    },
+    {
+      "id": "all-sessions-export-results",
+      "path": "frontend/src/features/chat/export-all/ExportAllSessionsControl.tsx",
+      "markers": ["useNotificationActions", "notify({"]
+    },
+    {
+      "id": "manual-save",
+      "path": "frontend/src/features/chat/sessions/useTempSessionPersistence.ts",
+      "markers": ["useChatNotificationScope", "promoteScope"]
+    },
+    {
+      "id": "autosave",
+      "path": "frontend/src/features/chat/facade/useChatAutoSaveError.ts",
+      "markers": ["handleError", "chat-auto-save"]
+    },
+    {
+      "id": "global-runtime-bridge",
+      "path": "frontend/src/features/notifications/GlobalErrorNotificationProvider.tsx",
+      "markers": ["useNotificationActions", "notifyRuntimeError"]
+    }
+  ],
+  "direct_notification_sources": [
+    "frontend/src/features/chat/attachments/useAttachmentIngestionFeedback.ts",
+    "frontend/src/features/chat/facade/useChatWorkflowState.ts",
+    "frontend/src/features/chat/export-all/ExportAllSessionsControl.tsx",
+    "frontend/src/features/chat/history-components.tsx",
+    "frontend/src/features/chat/import-export/useChatExport.ts"
+  ],
+  "non_notification_callbacks": [
+    {
+      "path": "frontend/src/features/chat/sessions/runtimeHistoryQueries.ts",
+      "markers": ["onPersistedActionOutcome", "notifyPersistedActionOutcome"]
+    }
+  ]
+}

@@ -1,0 +1,365 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  frontend:
+    desc: "Build frontend for production"
+    deps: [setup]
+    sources:
+      - "{{.DIR_BACKEND}}/**/*.py"
+      - "{{.DIR_FRONTEND_SRC}}/**/*"
+      - "{{.FILE_FRONTEND_INDEX}}"
+      - "{{.DIR_FRONTEND}}/public/favicon.ico"
+      - "{{.FILE_SCRIPT_FIX_OPENAPI}}"
+      - "{{.FILE_SCRIPT_GENERATE_ROUTES}}"
+      - "{{.FILE_MISE_TOML}}"
+      - "{{.FILE_MISE_LOCK}}"
+      - "{{.FILE_PYPROJECT}}"
+      - "{{.FILE_UV_LOCK}}"
+      - "{{.FILE_PACKAGE_JSON}}"
+      - "{{.FILE_PNPM_LOCK}}"
+      - "{{.FILE_VITE_CONFIG}}"
+      - "{{.FILE_TSCONFIG}}"
+    generates:
+      - "{{.DIR_DIST}}/**"
+    cmds:
+      # Rolldown resolves react-dom's CJS `if (process.env.NODE_ENV === 'production')`
+      # branch against the actual process environment, not Vite's build mode. A
+      # shell with NODE_ENV=development (common in dev containers) silently
+      # bundles development React into the production build, enabling React
+      # StrictMode's double-effect behavior in what should be a production
+      # artifact. A task-level `env:` block does not win over an already-set
+      # shell variable in go-task, so this is forced as a command-line
+      # assignment instead, which does win.
+      - "NODE_ENV=production VITE_BUILD_CHECKS=false VITE_BUNDLE_ANALYZE=false pnpm exec vite build --emptyOutDir"
+      - "NODE_ENV=production VITE_SETUP_BUILD=true VITE_BUILD_CHECKS=false VITE_BUNDLE_ANALYZE=false pnpm exec vite build --emptyOutDir"
+      - "cp {{.DIR_DIST}}/setup/setup.html {{.DIR_DIST}}/setup/index.html"
+      - "pnpm exec tsc --noEmit"
+      - task: :lint:repo:bundle-size
+      - task: :landing:build
+
+  licenses:
+    desc: "Generate the development license inventory for the Vite server"
+    deps: [setup]
+    cmds:
+      - |
+        set -eu
+        TMP_LICENSES=$(mktemp -d)
+        trap 'rm -rf "$TMP_LICENSES"' EXIT
+        NODE_ENV=production VITE_LICENSE_MANIFEST=true VITE_BUILD_CHECKS=false VITE_BUNDLE_ANALYZE=false pnpm exec vite build --emptyOutDir --outDir "$TMP_LICENSES/normal"
+        NODE_ENV=production VITE_SETUP_BUILD=true VITE_LICENSE_MANIFEST=true VITE_BUILD_CHECKS=false VITE_BUNDLE_ANALYZE=false pnpm exec vite build --emptyOutDir --outDir "$TMP_LICENSES/setup"
+        UV_PROJECT_ENVIRONMENT="$TMP_LICENSES/python-runtime" {{.UV}} sync --locked --no-dev
+        pnpm exec license-checker --production --json --start "{{.ROOT_DIR}}" --out "$TMP_LICENSES/npm-licenses.json"
+        {{.UV}} run --group license-inventory pip-licenses --python "$TMP_LICENSES/python-runtime/bin/python" --with-system --from=classifier --format=json --output-file "$TMP_LICENSES/python-classifiers.json"
+        {{.UV}} run --group license-inventory pip-licenses --python "$TMP_LICENSES/python-runtime/bin/python" --with-system --from=meta --format=json --output-file "$TMP_LICENSES/python-metadata.json"
+        mkdir -p "{{.DIR_FRONTEND}}/public"
+        {{.PYTHON}} {{.ROOT_DIR}}/containers/prod/license_inventory.py \
+          --normal-ui-manifest "$TMP_LICENSES/normal/license-modules.json" \
+          --setup-ui-manifest "$TMP_LICENSES/setup/license-modules.json" \
+          --npm-license-report "$TMP_LICENSES/npm-licenses.json" \
+          --python-classifier-report "$TMP_LICENSES/python-classifiers.json" \
+          --python-metadata-report "$TMP_LICENSES/python-metadata.json" \
+          --compatibility-policy "{{.ROOT_DIR}}/config/licenses/compatibility.json" \
+          --project-metadata "{{.ROOT_DIR}}/pyproject.toml" \
+          --development-environment \
+          --output "{{.DIR_FRONTEND}}/public/licenses.json"
+
+  setup:
+    desc: "Set up toolchain, dependencies, and generated artifacts"
+    cmds:
+      - task: setup:generate
+
+  setup:toolchain:
+    desc: "Install mise-managed toolchain from the lockfile"
+    env:
+      MISE_IGNORED_CONFIG_PATHS: "{{.HOME}}/.config/mise/config.toml"
+    cmds:
+      - task: setup:toolchain:lock
+      - mise install --locked
+
+  setup:toolchain:lock:
+    desc: "Refresh mise.lock when mise.toml changes"
+    env:
+      MISE_IGNORED_CONFIG_PATHS: "{{.HOME}}/.config/mise/config.toml"
+    sources:
+      - "{{.FILE_MISE_TOML}}"
+    generates:
+      - "{{.FILE_MISE_LOCK}}"
+    cmds:
+      - mise lock
+
+  setup:deps:
+    desc: "Install project dependencies"
+    deps: [setup:toolchain]
+    cmds:
+      - task: setup:deps:python
+      - task: setup:deps:node
+
+  setup:deps:python:
+    desc: "Sync Python dependencies"
+    sources:
+      - "{{.FILE_PYPROJECT}}"
+      - "{{.FILE_UV_LOCK}}"
+      - "{{.FILE_MISE_TOML}}"
+      - "{{.FILE_MISE_LOCK}}"
+    generates:
+      - "{{.ROOT_DIR}}/.venv-container/pyvenv.cfg"
+    cmds:
+      - "{{.UV}} sync"
+
+  setup:deps:node:
+    desc: "Install Node dependencies"
+    sources:
+      - "{{.FILE_PACKAGE_JSON}}"
+      - "{{.FILE_PNPM_LOCK}}"
+      - "{{.FILE_MISE_TOML}}"
+      - "{{.FILE_MISE_LOCK}}"
+    generates:
+      - "{{.DIR_NODE_MODULES}}/.modules.yaml"
+    cmds:
+      - "pnpm i --frozen-lockfile"
+
+  setup:generate:
+    desc: "Generate frontend contracts, routes, and repository artifacts"
+    deps: [setup:deps]
+    cmds:
+      - task: setup:generate:brand-assets
+      - task: setup:generate:api
+      - task: setup:generate:setup-api
+      - task: setup:generate:workflow
+      - task: setup:generate:routes
+      - task: setup:generate:semantic-types
+      - task: setup:generate:closed-contract-widening
+      - task: setup:generate:closed-contract-widening-scope-reference
+      - task: setup:generate:lint-guides
+
+  setup:generate:brand-assets:
+    internal: true
+    desc: "Generate app and landing favicon assets from the canonical brand SVG"
+    sources:
+      - "{{.ROOT_DIR}}/assets/brand/filomesa-mark.svg"
+      - "{{.ROOT_DIR}}/scripts/generate/brand-assets.ts"
+      - "{{.FILE_PACKAGE_JSON}}"
+      - "{{.FILE_PNPM_LOCK}}"
+    generates:
+      - "{{.DIR_FRONTEND}}/public/favicon.ico"
+      - "{{.DIR_LANDING}}/public/favicon.png"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.ROOT_DIR}}/scripts/generate/brand-assets.ts"
+
+  setup:generate:api:
+    internal: true
+    desc: "Generate OpenAPI SDK/Zod/client contracts for frontend"
+    sources:
+      - "{{.DIR_BACKEND}}/**/*.py"
+      - "{{.DIR_SCRIPTS}}/packages/semantic_types/**/*.py"
+      - "{{.FILE_SEMANTIC_TYPES_POLICY}}"
+      - "{{.FILE_SCRIPT_FIX_OPENAPI}}"
+      - "{{.FILE_SCRIPT_INJECT_BRAND_TAGS}}"
+      - "{{.FILE_SCRIPT_BRAND_OPENAPI_TYPES}}"
+      - "{{.FILE_SCRIPT_BRAND_OPENAPI_ZOD}}"
+      - "{{.DIR_SCRIPTS}}/generate/api_contracts/**/*.py"
+      - "{{.FILE_PYPROJECT}}"
+      - "{{.FILE_UV_LOCK}}"
+      - "{{.FILE_PACKAGE_JSON}}"
+      - "{{.FILE_PNPM_LOCK}}"
+      - "{{.FILE_BIOME_CONFIG}}"
+    generates:
+      - "{{.DIR_OPENAPI_TS}}/**"
+      - "{{.FILE_API_CONTRACTS_GEN}}"
+    cmds:
+      - |
+        TMP_OPENAPI_JSON=$(mktemp --suffix=.openapi.json)
+        trap "rm -f $TMP_OPENAPI_JSON" EXIT
+        {{.PYTHON}} -m {{.PACKAGE_NAME}} server schema --output "$TMP_OPENAPI_JSON"
+        {{.PYTHON}} {{.FILE_SCRIPT_FIX_OPENAPI}} "$TMP_OPENAPI_JSON" "$TMP_OPENAPI_JSON"
+        {{.PYTHON}} {{.FILE_SCRIPT_INJECT_BRAND_TAGS}} "$TMP_OPENAPI_JSON" "$TMP_OPENAPI_JSON"
+        {{.PNPM}} exec openapi-ts --input "$TMP_OPENAPI_JSON" --output {{.DIR_OPENAPI_TS}} --plugins @hey-api/typescript,@hey-api/sdk,zod
+        {{.PNPM}} exec tsx {{.FILE_SCRIPT_BRAND_OPENAPI_TYPES}} "$TMP_OPENAPI_JSON"
+        {{.PNPM}} exec tsx {{.FILE_SCRIPT_BRAND_OPENAPI_ZOD}} "$TMP_OPENAPI_JSON"
+        {{.PYTHON}} {{.FILE_SCRIPT_GENERATE_API_CONTRACTS}} --output {{.FILE_API_CONTRACTS_GEN}}
+
+  setup:generate:setup-api:
+    internal: true
+    desc: "Generate the setup-only OpenAPI SDK and contracts"
+    sources:
+      - "{{.DIR_BACKEND}}/**/*.py"
+      - "{{.FILE_SCRIPT_INJECT_BRAND_TAGS}}"
+      - "{{.FILE_SCRIPT_BRAND_OPENAPI_TYPES}}"
+      - "{{.FILE_SCRIPT_BRAND_OPENAPI_ZOD}}"
+      - "{{.FILE_PYPROJECT}}"
+      - "{{.FILE_UV_LOCK}}"
+      - "{{.FILE_PACKAGE_JSON}}"
+      - "{{.FILE_PNPM_LOCK}}"
+      - "{{.FILE_BIOME_CONFIG}}"
+    generates:
+      - "{{.DIR_SETUP_OPENAPI_TS}}/**"
+    cmds:
+      - |
+        TMP_SETUP_OPENAPI_JSON=$(mktemp --suffix=.setup.openapi.json)
+        trap "rm -f $TMP_SETUP_OPENAPI_JSON" EXIT
+        {{.PYTHON}} -m {{.PACKAGE_NAME}} server schema --setup --output "$TMP_SETUP_OPENAPI_JSON"
+        {{.PYTHON}} {{.FILE_SCRIPT_INJECT_BRAND_TAGS}} "$TMP_SETUP_OPENAPI_JSON" "$TMP_SETUP_OPENAPI_JSON"
+        {{.PNPM}} exec openapi-ts --input "$TMP_SETUP_OPENAPI_JSON" --output {{.DIR_SETUP_OPENAPI_TS}} --plugins @hey-api/typescript,@hey-api/sdk,zod
+        {{.PNPM}} exec tsx {{.FILE_SCRIPT_BRAND_OPENAPI_TYPES}} "$TMP_SETUP_OPENAPI_JSON" "{{.DIR_SETUP_OPENAPI_TS}}/types.gen.ts"
+        {{.PNPM}} exec tsx {{.FILE_SCRIPT_BRAND_OPENAPI_ZOD}} "$TMP_SETUP_OPENAPI_JSON" "{{.DIR_SETUP_OPENAPI_TS}}/zod.gen.ts"
+
+  setup:generate:workflow:
+    internal: true
+    desc: "Generate workflow type/contracts for frontend"
+    sources:
+      - "{{.DIR_BACKEND}}/**/*.py"
+      - "{{.FILE_SCRIPT_GENERATE_WORKFLOW_TYPES}}"
+      - "{{.DIR_SCRIPTS}}/generate/workflow_types/**/*.py"
+      - "{{.FILE_SCRIPT_INJECT_BRAND_TAGS}}"
+      - "{{.FILE_SCRIPT_BRAND_OPENAPI_TYPES}}"
+      - "{{.DIR_SCRIPTS}}/packages/semantic_types/**/*.py"
+      - "{{.FILE_SEMANTIC_TYPES_POLICY}}"
+      - "{{.FILE_PYPROJECT}}"
+      - "{{.FILE_UV_LOCK}}"
+      - "{{.FILE_PACKAGE_JSON}}"
+      - "{{.FILE_PNPM_LOCK}}"
+      - "{{.FILE_BIOME_CONFIG}}"
+    generates:
+      - "{{.DIR_WORKFLOW_TS}}/**"
+      - "{{.FILE_WORKFLOW_TYPES_GEN}}"
+      - "{{.FILE_WORKFLOW_CONTRACTS_GEN}}"
+    cmds:
+      - |
+        TMP_WORKFLOW_OPENAPI_JSON=$(mktemp --suffix=.workflow.openapi.json)
+        trap "rm -f $TMP_WORKFLOW_OPENAPI_JSON" EXIT
+        {{.PYTHON}} {{.FILE_SCRIPT_GENERATE_WORKFLOW_TYPES}} --output "$TMP_WORKFLOW_OPENAPI_JSON"
+        {{.PYTHON}} {{.FILE_SCRIPT_INJECT_BRAND_TAGS}} "$TMP_WORKFLOW_OPENAPI_JSON" "$TMP_WORKFLOW_OPENAPI_JSON"
+        {{.PNPM}} exec openapi-ts --input "$TMP_WORKFLOW_OPENAPI_JSON" --output {{.DIR_WORKFLOW_TS}} --plugins @hey-api/typescript
+        {{.PNPM}} exec tsx {{.FILE_SCRIPT_BRAND_OPENAPI_TYPES}} "$TMP_WORKFLOW_OPENAPI_JSON" {{.FILE_WORKFLOW_TYPES_GEN}}
+        {{.PYTHON}} {{.FILE_SCRIPT_GENERATE_WORKFLOW_TYPES}} --output "$TMP_WORKFLOW_OPENAPI_JSON" --runtime-output {{.FILE_WORKFLOW_CONTRACTS_GEN}}
+        {{.PNPM}} exec biome check --write {{.DIR_WORKFLOW_TS}}
+
+  setup:generate:routes:
+    internal: true
+    desc: "Generate route constants"
+    sources:
+      - "{{.FILE_ROUTE_MANIFEST}}"
+      - "{{.FILE_SCRIPT_GENERATE_ROUTES}}"
+      - "{{.FILE_BIOME_CONFIG}}"
+    generates:
+      - "{{.FILE_CONST_ROUTES}}"
+    cmds:
+      - node {{.FILE_SCRIPT_GENERATE_ROUTES}}
+      - "{{.PNPM}} exec biome check --write {{.FILE_CONST_ROUTES}}"
+
+  setup:generate:semantic-types:
+    internal: true
+    desc: "Generate semantic type artifact and frontend brands"
+    sources:
+      - "{{.FILE_SEMANTIC_TYPES_POLICY}}"
+      - "{{.FILE_SCRIPT_CHECK_SEMANTIC_TYPE_POLICY}}"
+      - "{{.FILE_DOMAIN_IDENTIFIERS}}"
+      - "{{.FILE_BIOME_CONFIG}}"
+    generates:
+      - "{{.FILE_SEMANTIC_TYPES_ARTIFACT}}"
+      - "{{.FILE_SEMANTIC_TYPES_POLICY_CONTRACT}}"
+      - "{{.FILE_SEMANTIC_TYPES_POLICY_CONTRACT_DIGEST}}"
+      - "{{.FILE_SEMANTIC_TYPES_FRONTEND_BRANDS}}"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_SEMANTIC_TYPE_POLICY}} --generate --policy-path {{.FILE_SEMANTIC_TYPES_POLICY}} --artifact-path {{.FILE_SEMANTIC_TYPES_ARTIFACT}} --frontend-brands-path {{.FILE_SEMANTIC_TYPES_FRONTEND_BRANDS}} --policy-contract-path {{.FILE_SEMANTIC_TYPES_POLICY_CONTRACT}} --policy-contract-digest-path {{.FILE_SEMANTIC_TYPES_POLICY_CONTRACT_DIGEST}}"
+      - "{{.PNPM}} exec biome check --write {{.FILE_SEMANTIC_TYPES_FRONTEND_BRANDS}}"
+
+  setup:generate:closed-contract-widening:
+    internal: true
+    desc: "Generate closed contract widening vocabulary artifacts"
+    sources:
+      - "{{.DIR_SCRIPTS}}/packages/closed_contract_widening/**/*.py"
+      - "{{.FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING}}"
+      - "{{.FILE_BIOME_CONFIG}}"
+    generates:
+      - "{{.FILE_CLOSED_CONTRACT_WIDENING_SCHEMA}}"
+      - "{{.FILE_CLOSED_CONTRACT_WIDENING_TS_CONTRACTS}}"
+      - "{{.FILE_CLOSED_CONTRACT_WIDENING_REQUIRED_SCENARIOS_SCHEMA}}"
+      - "{{.FILE_CLOSED_CONTRACT_WIDENING_REQUIRED_SCENARIOS_TS}}"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING}} --generate --schema-path {{.FILE_CLOSED_CONTRACT_WIDENING_SCHEMA}} --ts-path {{.FILE_CLOSED_CONTRACT_WIDENING_TS_CONTRACTS}} --required-scenarios-schema-path {{.FILE_CLOSED_CONTRACT_WIDENING_REQUIRED_SCENARIOS_SCHEMA}} --required-scenarios-ts-path {{.FILE_CLOSED_CONTRACT_WIDENING_REQUIRED_SCENARIOS_TS}}"
+      - "{{.PNPM}} exec biome check --write {{.FILE_CLOSED_CONTRACT_WIDENING_TS_CONTRACTS}} {{.FILE_CLOSED_CONTRACT_WIDENING_SCHEMA}} {{.FILE_CLOSED_CONTRACT_WIDENING_REQUIRED_SCENARIOS_TS}} {{.FILE_CLOSED_CONTRACT_WIDENING_REQUIRED_SCENARIOS_SCHEMA}}"
+
+  setup:generate:closed-contract-widening-scope-reference:
+    internal: true
+    desc: "Generate the closed contract widening scope reference doc from the acceptance inventory"
+    sources:
+      - "{{.DIR_SCRIPTS}}/lint/ts/contracts/closed-contract-widening/inventory-rows.ts"
+      - "{{.DIR_SCRIPTS}}/lint/ts/contracts/closed-contract-widening/inventory-required.ts"
+      - "{{.DIR_SCRIPTS}}/lint/ts/contracts/closed-contract-widening/render-scope-reference.ts"
+      - "{{.FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING_SCOPE_REFERENCE}}"
+    generates:
+      - "{{.FILE_CLOSED_CONTRACT_WIDENING_SCOPE_REFERENCE_DOC}}"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING_SCOPE_REFERENCE}} --generate --output-path {{.FILE_CLOSED_CONTRACT_WIDENING_SCOPE_REFERENCE_DOC}}"
+
+  setup:generate:lint-guides:
+    desc: "Generate lint guide metadata artifacts"
+    sources:
+      - "{{.DIR_SCRIPTS}}/**/*.lint-guide.toml"
+      - "{{.DIR_SCRIPTS}}/**/lint-guide.toml"
+      - "{{.DIR_SCRIPTS}}/packages/lint_guides/**/*.py"
+      - "{{.DIR_SCRIPTS}}/packages/lint_guides/**/*.json"
+      - "{{.FILE_SCRIPT_GENERATE_LINT_GUIDES}}"
+      - "{{.FILE_BIOME_CONFIG}}"
+    generates:
+      - "{{.FILE_LINT_GUIDES_ARTIFACT}}"
+      - "{{.FILE_LINT_GUIDE_SCHEMA}}"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_GENERATE_LINT_GUIDES}} --artifact-path {{.FILE_LINT_GUIDES_ARTIFACT}} --schema-path {{.FILE_LINT_GUIDE_SCHEMA}}"
+      - "{{.PNPM}} exec biome check --write {{.FILE_LINT_GUIDES_ARTIFACT}} {{.FILE_LINT_GUIDE_SCHEMA}}"
+
+  generate:schema:session:
+    desc: "Generate session export format JSON schema"
+    cmds:
+      - "{{.PYTHON}} -m {{.PACKAGE_NAME}} server schema --export-schema ChatPortableDocument | {{.PNPM}} exec biome format --stdin-file-path=session.schema.gen.json > {{.FILE_SCHEMA_EXPORT}}"
+
+  # One-shot snapshot regeneration entrypoints. The source trees live in
+  # local checkouts outside this repository, so these are manual tools, not
+  # part of the setup:generate pipeline.
+  generate:schema:llama-swap-performance:
+    desc: "One-shot: regenerate the llama-swap performance snapshot from a local checkout (pass SOURCE=<path>)"
+    requires:
+      vars:
+        - SOURCE
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_GENERATE_LLAMA_SWAP_PERFORMANCE_SCHEMA}} --source {{.SOURCE}} --output {{.FILE_SNAPSHOT_LLAMA_SWAP_PERFORMANCE}}"
+      - "{{.PNPM}} exec biome check --write {{.FILE_SNAPSHOT_LLAMA_SWAP_PERFORMANCE}}"
+
+  generate:schema:llama-swap-models:
+    desc: "One-shot: regenerate the llama-swap /v1/models snapshot from a local checkout (pass SOURCE=<path>)"
+    requires:
+      vars:
+        - SOURCE
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_GENERATE_LLAMA_SWAP_MODELS_SCHEMA}} --source {{.SOURCE}} --output {{.FILE_SNAPSHOT_LLAMA_SWAP_MODELS}}"
+      - "{{.PNPM}} exec biome check --write {{.FILE_SNAPSHOT_LLAMA_SWAP_MODELS}}"
+
+  generate:schema:litellm-catalog:
+    desc: "One-shot: regenerate the LiteLLM catalog schema snapshot from a local checkout (pass SOURCE=<path>)"
+    requires:
+      vars:
+        - SOURCE
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_GENERATE_LITELLM_CATALOG_SCHEMA}} --source {{.SOURCE}} --output {{.FILE_SNAPSHOT_LITELLM_MODEL_PRICES}}"
+      - "{{.PNPM}} exec biome check --write {{.FILE_SNAPSHOT_LITELLM_MODEL_PRICES}}"
+
+  clean:
+    desc: "Clean generated files and caches"
+    cmds:
+      - rm -rf {{.DIR_DIST}}/
+      - rm -rf {{.DIR_FRONTEND_DIST}}/
+      - rm -rf {{.DIR_PYTEST_CACHE}}/
+      - find {{.ROOT_DIR}} \( -name .venv -o -name node_modules -o -name .git \) -prune -o -name "*.pyc" -type f -exec rm -f {} +
+      - find {{.ROOT_DIR}} \( -name .venv -o -name node_modules -o -name .git \) -prune -o -name "{{.DIR_PY_CACHE}}" -type d -exec rm -rf {} + 2>/dev/null || true
+      - rm -rf {{.DIR_NODE_MODULES_CACHE}}
+      - rm -rf {{.DIR_OPENAPI_TS}}
+      - rm -rf {{.DIR_WORKFLOW_TS}}
+      - rm -rf {{.FILE_CONST_ROUTES}}
+      - rm -rf {{.DIR_COVERAGE}}
+      - rm -rf {{.ROOT_DIR}}/.task

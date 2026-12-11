@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.hardcode.audit"
+source = "scripts/lint/ts/hardcode/check-hardcode-audit.ts"
+task = "lint:hardcode:summary"
+category = "hardcode"
+priority = "low"
+audiences = ["human"]
+title = "Repo Hardcode Audit"
+summary = "Report hardcode candidates by category without failing on findings."
+docs = ["docs/cross-cutting/tasks.md"]
+checks = ["lint:hardcode:audit"]
+tags = ["repo", "hardcode", "audit"]

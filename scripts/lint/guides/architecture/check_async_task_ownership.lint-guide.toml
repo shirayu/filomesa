@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.async.task.ownership"
+source = "scripts/lint/py/architecture/check_async_task_ownership.py"
+task = "lint:architecture:async-task-ownership"
+category = "architecture"
+priority = "medium"
+audiences = ["human", "maintainer"]
+title = "Async Task Exception Ownership"
+summary = "Use the infrastructure async-task owner so terminal exceptions are retrieved even when no waiter remains."
+docs = ["docs/backend/architecture/providers.md"]
+checks = ["lint:architecture:async-task-ownership"]
+tags = ["architecture", "asyncio", "exceptions", "tasks"]

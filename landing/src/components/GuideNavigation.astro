@@ -1,0 +1,37 @@
+---
+// biome-ignore lint/correctness/noUnusedVariables: Props is consumed implicitly by Astro
+interface Props {
+  sections: { title: string; links: { label: string; href: string }[] }[];
+}
+
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; Biome does not trace template usage
+const { sections } = Astro.props;
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; Biome does not trace template usage
+const currentPath = Astro.url.pathname;
+---
+
+<nav aria-label="User guide pages" class="space-y-6">
+  {
+    sections.map((section) => (
+      <section>
+        <h2 class="text-sm font-semibold text-landing-foreground">{section.title}</h2>
+        <ul class="mt-2 space-y-1 text-sm">
+          {section.links.map((link) => (
+            <li>
+              <a
+                href={link.href}
+                aria-current={currentPath === link.href ? "page" : undefined}
+                class:list={[
+                  "block rounded-landing px-2.5 py-2 text-landing-muted-foreground transition-colors hover:bg-landing-background hover:text-landing-foreground",
+                  { "bg-landing-background font-semibold text-landing-foreground": currentPath === link.href },
+                ]}
+              >
+                {link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))
+  }
+</nav>

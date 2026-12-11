@@ -1,0 +1,43 @@
+---
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; Biome does not trace template usage
+const currentPath = Astro.url.pathname;
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; Biome does not trace template usage
+const navigationLinks = [
+  { label: "Get started", href: "/docs/get-started/", primary: true },
+  { label: "Guides", href: "/docs/" },
+  { label: "Quality", href: "/quality" },
+  { label: "License", href: "/license" },
+  { label: "GitHub", href: "https://github.com/shirayu/filomesa" },
+];
+---
+
+<header class="border-b border-landing-border bg-white">
+  <nav
+    class="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:py-4"
+    aria-label="Main navigation"
+  >
+    <a class="w-fit text-lg font-semibold tracking-tight text-landing-foreground" href="/">FiloMesa</a>
+    <div class="flex w-full max-w-full flex-nowrap items-center gap-0 overflow-x-auto text-sm [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:w-auto sm:flex-wrap sm:gap-1 sm:overflow-visible">
+      {
+        navigationLinks.map((link) => (
+          <a
+            href={link.href}
+            target={link.href.startsWith("https://") ? "_blank" : undefined}
+            rel={link.href.startsWith("https://") ? "noopener noreferrer" : undefined}
+            aria-current={currentPath === link.href ? "page" : undefined}
+            class:list={[
+              "inline-flex min-h-9 shrink-0 items-center justify-center rounded-full px-1.5 py-2 font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-accent sm:px-3",
+              link.primary
+                ? "bg-landing-accent text-landing-accent-foreground shadow-[var(--landing-shadow)] hover:opacity-90"
+                : currentPath === link.href
+                  ? "bg-landing-background text-landing-accent"
+                  : "text-landing-muted-foreground hover:bg-landing-background hover:text-landing-foreground",
+            ]}
+          >
+            {link.label}
+          </a>
+        ))
+      }
+    </div>
+  </nav>
+</header>

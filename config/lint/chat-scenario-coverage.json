@@ -1,0 +1,527 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "normal-send-terminal-saved-visible",
+      "description": "Normal send must use the production UI request path, finish visibly in the same tab, persist canonical user and assistant messages, expose saved proof, and converge another tab from canonical history.",
+      "e2e_policy": "representative",
+      "evidence": [
+        {
+          "case_id": "normal-send-terminal-saved-visible",
+          "path": "tests/e2e/chat/test_stream_backed_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": [
+            "production_ui_wiring",
+            "same_tab_visible_terminal",
+            "canonical_persistence",
+            "saved_proof",
+            "request_payload",
+            "metadata"
+          ],
+          "reason": "The stream-backed send browser journey verifies the selected production send action, request payload, saved proof metadata, canonical export, and reload-visible terminal state.",
+          "test_name": "test_stream_backed_acceptance_send_uses_selected_model_and_survives_reload"
+        },
+        {
+          "case_id": "normal-send-terminal-saved-visible",
+          "path": "tests/e2e/multi_tab/test_multi_tab_stream_convergence.py",
+          "policy": "production_e2e",
+          "proof_layers": ["multi_tab_convergence", "canonical_persistence"],
+          "reason": "The representative multi-tab send scenario verifies a production send terminal in tab A converges tab B through canonical history.",
+          "test_name": "test_send_terminal_converges_the_other_tab_to_canonical_history"
+        }
+      ],
+      "required_proof_layers": [
+        "production_ui_wiring",
+        "same_tab_visible_terminal",
+        "canonical_persistence",
+        "saved_proof",
+        "multi_tab_convergence",
+        "request_payload",
+        "metadata"
+      ]
+    },
+    {
+      "id": "plain-continue-terminal-canonical-convergence",
+      "description": "Plain assistant Continue must finish visibly, persist the canonical continuation, expose saved proof metadata, and converge another tab from canonical history.",
+      "e2e_policy": "representative",
+      "evidence": [
+        {
+          "case_id": "plain-continue-terminal-canonical-convergence",
+          "path": "tests/e2e/chat/test_stream_backed_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": [
+            "production_ui_wiring",
+            "same_tab_visible_terminal",
+            "canonical_persistence",
+            "saved_proof",
+            "request_payload",
+            "metadata"
+          ],
+          "reason": "The stream-backed Continue browser journey verifies production action wiring, request model/action payload, stream saved proof, canonical export, and reload-visible continuation.",
+          "test_name": "test_stream_backed_acceptance_continue_has_saved_canonical_state"
+        },
+        {
+          "case_id": "plain-continue-terminal-canonical-convergence",
+          "path": "tests/e2e/test_multi_tab_continue.py",
+          "policy": "production_e2e",
+          "proof_layers": ["multi_tab_convergence", "canonical_persistence", "saved_proof"],
+          "reason": "The multi-tab Continue browser journey verifies revision proof, canonical persistence, branch preservation, and tab B convergence after explicit apply.",
+          "test_name": "test_continue_terminal_stays_pending_until_the_other_tab_applies"
+        }
+      ],
+      "required_proof_layers": [
+        "production_ui_wiring",
+        "same_tab_visible_terminal",
+        "canonical_persistence",
+        "saved_proof",
+        "multi_tab_convergence",
+        "request_payload",
+        "metadata"
+      ]
+    },
+    {
+      "id": "stream-error-retains-partial-for-copy",
+      "description": "A same-tab provider failure keeps the validated partial response visible so the user can copy it.",
+      "e2e_policy": "representative",
+      "evidence": [
+        {
+          "case_id": "stream-error-retains-partial-for-copy",
+          "path": "tests/e2e/chat/test_stream_partial_retention_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": ["production_ui_wiring", "same_tab_visible_terminal"],
+          "reason": "The saved-session and tempchat browser journeys disconnect after a partial chunk, verify non-streaming retention, and click Copy message to verify the clipboard API payload; the saved-session fallback remains pending.",
+          "test_name": "test_stream_backed_acceptance_error_keeps_partial_copyable"
+        },
+        {
+          "case_id": "stream-error-retains-partial-for-copy",
+          "path": "frontend/src/features/chat/facade/remotePresentationProductionContract.test.ts",
+          "policy": "frontend_facade",
+          "proof_layers": ["production_caller_wiring", "settled_apply"],
+          "reason": "The production history apply owner creates a real local-proven pending snapshot without revision effects and accepts it through explicit Apply.",
+          "test_name": "hands a same-action fallback to real local-proven pending state and explicit Apply: stream-error-retains-partial-for-copy"
+        }
+      ],
+      "required_proof_layers": [
+        "production_ui_wiring",
+        "same_tab_visible_terminal",
+        "production_caller_wiring",
+        "settled_apply"
+      ]
+    },
+    {
+      "id": "stop-partial-terminal-saved-visible",
+      "description": "Stop partial terminal must keep the partial assistant visible, persist canonical partial state, expose saved proof, survive reload, and converge another tab.",
+      "e2e_policy": "representative",
+      "evidence": [
+        {
+          "case_id": "stop-partial-terminal-saved-visible",
+          "path": "tests/e2e/chat/test_stream_backed_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": [
+            "production_ui_wiring",
+            "same_tab_visible_terminal",
+            "canonical_persistence",
+            "saved_proof",
+            "reload_parity"
+          ],
+          "reason": "The edit/stop acceptance journey verifies production Stop UI, terminal-complete partial response, saved indicator, canonical export, and reload-visible partial assistant.",
+          "test_name": "test_stream_backed_acceptance_edit_submit_and_stop_commit_partial_survive_reload"
+        },
+        {
+          "case_id": "stop-partial-terminal-saved-visible",
+          "path": "tests/e2e/multi_tab/test_multi_tab_stream_convergence.py",
+          "policy": "production_e2e",
+          "proof_layers": ["multi_tab_convergence", "canonical_persistence"],
+          "reason": "The multi-tab stop partial scenario verifies tab B convergence to the canonical partial assistant after tab A finalizes the stream.",
+          "test_name": "test_stop_commit_partial_converges_the_other_tab_to_canonical_history"
+        },
+        {
+          "case_id": "stop-partial-terminal-saved-visible",
+          "path": "frontend/src/features/chat/hooks/useChatPersistedActionOutcome.stop.node.test.ts",
+          "policy": "frontend_hook",
+          "proof_layers": ["saved_proof"],
+          "reason": "The stop persisted-action outcome classifier accepts only complete partial proof as saved.",
+          "test_name": "turns complete stop settlement proof for a partial send into a saved outcome"
+        }
+      ],
+      "required_proof_layers": [
+        "production_ui_wiring",
+        "same_tab_visible_terminal",
+        "canonical_persistence",
+        "saved_proof",
+        "multi_tab_convergence",
+        "reload_parity"
+      ]
+    },
+    {
+      "id": "regenerate-terminal-saved-visible",
+      "description": "Regenerate must use production action wiring, finish visibly, persist canonical assistant state, expose saved proof, and survive reload as a representative branch-producing terminal action.",
+      "e2e_policy": "representative",
+      "evidence": [
+        {
+          "case_id": "regenerate-terminal-saved-visible",
+          "path": "tests/e2e/chat/test_stream_backed_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": [
+            "production_ui_wiring",
+            "same_tab_visible_terminal",
+            "canonical_persistence",
+            "saved_proof",
+            "reload_parity",
+            "request_payload",
+            "metadata"
+          ],
+          "reason": "The branch action browser journey verifies production Regenerate UI, request action/model payload, saved proof metadata, canonical export, and reload parity.",
+          "test_name": "test_stream_backed_acceptance_regenerate_and_resend_have_saved_canonical_state"
+        }
+      ],
+      "required_proof_layers": [
+        "production_ui_wiring",
+        "same_tab_visible_terminal",
+        "canonical_persistence",
+        "saved_proof",
+        "reload_parity",
+        "request_payload",
+        "metadata"
+      ]
+    },
+    {
+      "id": "resend-terminal-saved-visible",
+      "description": "Resend must use production action wiring, finish visibly, persist canonical user and assistant branch state, expose saved proof, and survive reload as a representative branch-producing terminal action.",
+      "e2e_policy": "representative",
+      "evidence": [
+        {
+          "case_id": "resend-terminal-saved-visible",
+          "path": "tests/e2e/chat/test_stream_backed_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": [
+            "production_ui_wiring",
+            "same_tab_visible_terminal",
+            "canonical_persistence",
+            "saved_proof",
+            "reload_parity",
+            "request_payload",
+            "metadata"
+          ],
+          "reason": "The branch action browser journey verifies production Resend UI, request action/model payload, saved proof metadata, canonical export, and reload parity.",
+          "test_name": "test_stream_backed_acceptance_regenerate_and_resend_have_saved_canonical_state"
+        },
+        {
+          "case_id": "resend-terminal-saved-visible",
+          "path": "frontend/src/features/chat/hooks/useChat.resendUserMessage.core.test.ts",
+          "policy": "frontend_hook",
+          "proof_layers": ["saved_proof", "visible_projection"],
+          "reason": "The focused resend hook regression verifies saved outcome proof and active visible branch projection for the resent branch.",
+          "test_name": "should create sibling message and not duplicate in request"
+        }
+      ],
+      "required_proof_layers": [
+        "production_ui_wiring",
+        "same_tab_visible_terminal",
+        "canonical_persistence",
+        "saved_proof",
+        "visible_projection",
+        "reload_parity",
+        "request_payload",
+        "metadata"
+      ]
+    },
+    {
+      "id": "user-edit-submit-terminal-visible",
+      "description": "User edit-submit must use production editor wiring, finish with the edited user and assistant visible, persist canonical state, expose saved proof, and survive reload.",
+      "e2e_policy": "representative",
+      "evidence": [
+        {
+          "case_id": "user-edit-submit-terminal-visible",
+          "path": "tests/e2e/chat/test_stream_backed_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": [
+            "production_ui_wiring",
+            "same_tab_visible_terminal",
+            "canonical_persistence",
+            "saved_proof",
+            "reload_parity",
+            "request_payload",
+            "metadata"
+          ],
+          "reason": "The edit-submit browser journey verifies production inline editor wiring, request action/model payload, saved proof metadata, canonical export, and reload-visible edited branch.",
+          "test_name": "test_stream_backed_acceptance_edit_submit_and_stop_commit_partial_survive_reload"
+        },
+        {
+          "case_id": "user-edit-submit-terminal-visible",
+          "path": "frontend/src/features/chat/hooks/useChat.editMessageCanonical.test.ts",
+          "policy": "frontend_hook",
+          "proof_layers": ["canonical_persistence", "same_tab_visible_terminal"],
+          "reason": "The focused hook regression verifies edit-submit streams from the saved canonical edited user and keeps the resulting branch visible.",
+          "test_name": "uses the saved canonical edited user as the stream target and keeps the resulting branch visible"
+        }
+      ],
+      "required_proof_layers": [
+        "production_ui_wiring",
+        "same_tab_visible_terminal",
+        "canonical_persistence",
+        "saved_proof",
+        "reload_parity",
+        "request_payload",
+        "metadata"
+      ]
+    },
+    {
+      "description": "Assistant edit-save-and-continue must save through the inline editor path, continue from the saved assistant replacement, apply the settled graph, avoid duplicating the source assistant message, and keep browser E2E non-required while focused production component and hook/reducer proof own the composed path.",
+      "e2e_policy": "not_required",
+      "e2e_reason": "The assistant edit-save-and-continue path is owned by production component wiring plus focused stream persistence and settled graph apply tests. Browser E2E remains representative at the stream-backed continue, edit-submit, sibling, and reload layers.",
+      "evidence": [
+        {
+          "case_id": "assistant-edit-continue-terminal-settled-apply",
+          "path": "frontend/src/features/chat/messages/hooks/__tests__/useMessageEditing.save.test.ts",
+          "policy": "production_component",
+          "proof_layers": ["production_ui_wiring", "same_tab_visible_terminal"],
+          "reason": "The inline message editor save-and-submit path waits for the saved assistant replacement and calls continue with the saved visible message.",
+          "test_name": "continues after the saved assistant edit replaces the source in the visible branch: assistant-edit-continue-terminal-settled-apply"
+        },
+        {
+          "case_id": "assistant-edit-continue-terminal-settled-apply",
+          "path": "frontend/src/features/chat/hooks/useChat.continueAssistantMessage.persistence.test.ts",
+          "policy": "frontend_hook",
+          "proof_layers": ["canonical_persistence", "saved_proof", "source_non_duplication"],
+          "reason": "The stream continuation hook records saved evidence and removes the deleted source assistant from the visible state.",
+          "test_name": "returns saved continuation evidence from persisted stream metadata: assistant-edit-continue-terminal-settled-apply"
+        },
+        {
+          "case_id": "assistant-edit-continue-terminal-settled-apply",
+          "path": "frontend/src/features/chat/hooks/useChatState.loadChatHistory.test.ts",
+          "policy": "frontend_reducer",
+          "proof_layers": ["settled_apply", "visible_projection"],
+          "reason": "The history load reducer uses the settled graph as the source of truth for source deletion and continuation replacement.",
+          "test_name": "uses the settled graph as the only source for source delete and continuation replacement: assistant-edit-continue-terminal-settled-apply stream-terminal-hint-not-canonical-graph"
+        }
+      ],
+      "id": "assistant-edit-continue-terminal-replacement",
+      "required_proof_layers": [
+        "production_ui_wiring",
+        "same_tab_visible_terminal",
+        "settled_apply",
+        "visible_projection",
+        "canonical_persistence",
+        "saved_proof",
+        "source_non_duplication"
+      ]
+    },
+    {
+      "id": "source-delete-continuation-proof",
+      "description": "Continuation source delete proof must come from persisted continuation evidence and settled graph apply, not from a runtime hint alone.",
+      "e2e_policy": "not_required",
+      "e2e_reason": "Source delete continuation is a persistence evidence and settled reducer ownership contract. Representative browser coverage stays on plain Continue and assistant edit-continue production component wiring.",
+      "evidence": [
+        {
+          "case_id": "assistant-edit-continue-terminal-settled-apply",
+          "path": "frontend/src/features/chat/hooks/useChat.continueAssistantMessage.persistence.test.ts",
+          "policy": "frontend_hook",
+          "proof_layers": ["canonical_persistence", "saved_proof", "source_delete_proof", "source_non_duplication"],
+          "reason": "The continuation hook records deleted source message evidence and does not keep the deleted source assistant in visible state.",
+          "test_name": "returns saved continuation evidence from persisted stream metadata: assistant-edit-continue-terminal-settled-apply"
+        },
+        {
+          "case_id": "assistant-edit-continue-terminal-settled-apply",
+          "path": "frontend/src/features/chat/hooks/useChatState.loadChatHistory.test.ts",
+          "policy": "frontend_reducer",
+          "proof_layers": ["settled_apply", "visible_projection", "source_delete_proof"],
+          "reason": "The settled graph reducer applies source delete and continuation replacement from canonical history.",
+          "test_name": "uses the settled graph as the only source for source delete and continuation replacement: assistant-edit-continue-terminal-settled-apply stream-terminal-hint-not-canonical-graph"
+        }
+      ],
+      "required_proof_layers": [
+        "source_delete_proof",
+        "canonical_persistence",
+        "saved_proof",
+        "settled_apply",
+        "visible_projection",
+        "source_non_duplication"
+      ]
+    },
+    {
+      "id": "selected-model-stream-action-payload",
+      "description": "The selected model must be carried into production stream action request payloads and stream metadata for representative send/continue/regenerate/resend/edit-submit coverage.",
+      "e2e_policy": "representative",
+      "evidence": [
+        {
+          "case_id": "selected-model-stream-action-payload",
+          "path": "tests/e2e/chat/test_stream_backed_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": ["production_ui_wiring", "request_payload", "metadata"],
+          "reason": "The stream-backed browser acceptance suite verifies selected model request payloads for send, continue, regenerate, resend, and edit-submit actions.",
+          "test_name": "test_stream_backed_acceptance_send_uses_selected_model_and_survives_reload"
+        },
+        {
+          "case_id": "selected-model-stream-action-payload",
+          "path": "tests/e2e/chat/test_stream_backed_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": ["request_payload", "metadata"],
+          "reason": "The stream-backed Continue browser journey verifies the selected model in the continue request payload.",
+          "test_name": "test_stream_backed_acceptance_continue_has_saved_canonical_state"
+        },
+        {
+          "case_id": "selected-model-stream-action-payload",
+          "path": "tests/e2e/chat/test_stream_backed_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": ["request_payload", "metadata"],
+          "reason": "The branch action browser journey verifies the selected model in regenerate and resend request payloads.",
+          "test_name": "test_stream_backed_acceptance_regenerate_and_resend_have_saved_canonical_state"
+        },
+        {
+          "case_id": "selected-model-stream-action-payload",
+          "path": "tests/e2e/chat/test_stream_backed_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": ["request_payload", "metadata"],
+          "reason": "The edit-submit browser journey verifies the selected model in the edit-submit request payload.",
+          "test_name": "test_stream_backed_acceptance_edit_submit_and_stop_commit_partial_survive_reload"
+        }
+      ],
+      "required_proof_layers": ["production_ui_wiring", "request_payload", "metadata"]
+    },
+    {
+      "description": "Stream terminal sibling creation must leave the selected visible branch, sibling count, canonical persistence, and reload result in agreement.",
+      "e2e_policy": "representative",
+      "evidence": [
+        {
+          "case_id": "stream-terminal-sibling-count-reload-parity",
+          "path": "tests/e2e/chat/test_stream_backed_acceptance.py",
+          "policy": "production_e2e",
+          "proof_layers": [
+            "production_ui_wiring",
+            "same_tab_visible_terminal",
+            "canonical_persistence",
+            "reload_parity"
+          ],
+          "reason": "The stream-backed regenerate/resend browser journey verifies production UI actions, saved canonical state, and reload parity for sibling-producing actions.",
+          "test_name": "test_stream_backed_acceptance_regenerate_and_resend_have_saved_canonical_state"
+        },
+        {
+          "case_id": "stream-terminal-sibling-count-reload-parity",
+          "path": "frontend/src/features/chat/hooks/useChatState.loadChatHistory.test.ts",
+          "policy": "frontend_reducer",
+          "proof_layers": ["visible_projection", "sibling_count"],
+          "reason": "The settled history load keeps sibling branches in the tree while preserving the active branch projection.",
+          "test_name": "keeps a still-valid active branch when a refetch adds a sibling: stream-terminal-sibling-count-reload-parity"
+        },
+        {
+          "case_id": "stream-terminal-sibling-count-reload-parity",
+          "path": "frontend/src/features/chat/messages/branch/ChatBranchNavigator.test.tsx",
+          "policy": "component_projection",
+          "proof_layers": ["visible_projection", "sibling_count"],
+          "reason": "The branch navigator renders sibling choices from the applied chat tree and selects the latest descendant when changing branch.",
+          "test_name": "should render sibling options and call onSelectNode with latest descendant: stream-terminal-sibling-count-reload-parity"
+        }
+      ],
+      "id": "stream-terminal-sibling-count-reload-parity",
+      "required_proof_layers": [
+        "production_ui_wiring",
+        "same_tab_visible_terminal",
+        "canonical_persistence",
+        "visible_projection",
+        "reload_parity",
+        "sibling_count"
+      ]
+    },
+    {
+      "description": "Stream terminal hints may trigger reconciliation but must not be treated as canonical graph authority.",
+      "e2e_policy": "not_required",
+      "e2e_reason": "This is a reducer and reconciliation ownership contract. Browser tests cover representative terminal UI behavior, while focused tests verify that the applied settled graph owns final projection.",
+      "evidence": [
+        {
+          "case_id": "stream-terminal-hint-not-canonical-graph",
+          "path": "frontend/src/features/chat/hooks/useChatState.loadChatHistory.test.ts",
+          "policy": "frontend_reducer",
+          "proof_layers": ["settled_apply", "visible_projection", "hint_not_canonical_graph"],
+          "reason": "The reducer replaces source-delete continuation state from the settled graph rather than terminal hints.",
+          "test_name": "uses the settled graph as the only source for source delete and continuation replacement: assistant-edit-continue-terminal-settled-apply stream-terminal-hint-not-canonical-graph"
+        },
+        {
+          "case_id": "stream-terminal-hint-not-canonical-graph",
+          "path": "frontend/src/features/chat/messages/tree/__tests__/mutation/update.node.test.ts",
+          "policy": "frontend_reducer",
+          "proof_layers": ["settled_apply", "visible_projection"],
+          "reason": "Canonical parent and ID changes rebuild children and active path from applied graph data.",
+          "test_name": "cascades children when a canonical parent move also replaces the message id: stream-terminal-hint-not-canonical-graph"
+        }
+      ],
+      "id": "stream-terminal-hint-not-canonical-graph",
+      "required_proof_layers": ["settled_apply", "visible_projection", "hint_not_canonical_graph"]
+    },
+    {
+      "description": "A visible runtime-history probe that overlaps a local stream must defer mutation-gate closure until the stream terminates and canonical recovery is accepted before the next send.",
+      "e2e_policy": "representative",
+      "evidence": [
+        {
+          "case_id": "same-tab-visible-probe-local-stream-gate-race",
+          "path": "tests/e2e/chat/test_multi_stream_gate_race.py",
+          "policy": "production_e2e",
+          "proof_layers": [
+            "production_ui_wiring",
+            "same_tab_visible_terminal",
+            "canonical_persistence",
+            "request_payload"
+          ],
+          "reason": "The representative browser journey holds the production visible probe while a local stream is active, releases the stream first, then proves a subsequent composer action reaches the real persisted stream POST after canonical recovery.",
+          "test_name": "test_same_tab_visible_probe_does_not_block_next_stream_admission"
+        },
+        {
+          "case_id": "same-tab-visible-probe-local-stream-gate-race",
+          "path": "frontend/src/features/chat/facade/useChatPageEffects.visibleRecovery.localStreamRace.test.ts",
+          "policy": "frontend_facade",
+          "proof_layers": ["production_caller_wiring", "settled_apply"],
+          "reason": "The focused visible-recovery fixture fixes probe capture, local episode terminal ordering, multi-episode waiting, and one recovery request independently of browser timing.",
+          "test_name": "defers an unsettled response until an already-active stream terminates"
+        }
+      ],
+      "id": "same-tab-visible-probe-local-stream-gate-race",
+      "required_proof_layers": [
+        "production_ui_wiring",
+        "same_tab_visible_terminal",
+        "canonical_persistence",
+        "request_payload",
+        "production_caller_wiring",
+        "settled_apply"
+      ]
+    },
+    {
+      "description": "Same-tab stream terminal reconciliation must use the settled selected leaf for terminal convergence instead of replaying a stale pre-terminal active leaf.",
+      "e2e_policy": "not_required",
+      "e2e_reason": "The browser-level stream-backed acceptance remains covered by sibling/reload E2E rows. This row owns the focused production caller chain from mutation-completion trigger through page history apply plus the selection priority helper.",
+      "evidence": [
+        {
+          "case_id": "same-tab-terminal-selection-continuity",
+          "path": "frontend/src/features/chat/hooks/useChatFacade.runtimeHistoryReconciliation.test.ts",
+          "policy": "frontend_hook",
+          "proof_layers": ["production_caller_wiring", "same_tab_visible_terminal"],
+          "reason": "The stream terminal hook records the production mutation-completion reconciliation reason after successful persisted stream completion.",
+          "test_name": "triggers same-tab runtime-history settled apply after a persisted stream terminal: same-tab-terminal-selection-continuity"
+        },
+        {
+          "case_id": "same-tab-terminal-selection-continuity",
+          "path": "frontend/src/features/chat/sessions/runtimeReconciliation.acceptance.test.ts",
+          "policy": "frontend_facade",
+          "proof_layers": ["production_caller_wiring", "settled_apply", "selected_leaf_priority"],
+          "reason": "The integrated facade-to-page-effect harness carries the settled selected leaf through runtime history and applies it instead of a stale preserved active leaf.",
+          "test_name": "applies same-tab terminal selected leaf instead of preserving the pre-terminal branch: same-tab-terminal-selection-continuity"
+        },
+        {
+          "case_id": "same-tab-terminal-selection-continuity",
+          "path": "frontend/src/features/chat/facade/useChatPageEffects.helpers.test.ts",
+          "policy": "frontend_reducer",
+          "proof_layers": ["selected_leaf_priority", "visible_projection"],
+          "reason": "The active selection helper gives terminal selected leaf priority over stale preserved active leaf while keeping pending delete and cross-tab latest leaf branches explicit.",
+          "test_name": "uses same-tab terminal selected leaf instead of replaying a stale preserved active leaf: same-tab-terminal-selection-continuity"
+        }
+      ],
+      "id": "same-tab-terminal-selection-continuity",
+      "required_proof_layers": [
+        "production_caller_wiring",
+        "same_tab_visible_terminal",
+        "settled_apply",
+        "visible_projection",
+        "selected_leaf_priority"
+      ]
+    }
+  ]
+}

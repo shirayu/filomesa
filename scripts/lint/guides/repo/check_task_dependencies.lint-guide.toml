@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.task.dependencies"
+source = "scripts/lint/py/repo/check_task_dependencies.py"
+task = "lint:repo:task-dependencies"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Task Dependencies"
+summary = "Audit Taskfile and CI cache dependencies for correctness."
+docs = []
+checks = []
+tags = ["repo"]

@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.reactnode.inline.wrapper"
+source = "scripts/lint/ts/ux/check-reactnode-inline-wrapper.ts"
+task = "lint:ux:reactnode-inline-wrapper"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Ux Reactnode Inline Wrapper"
+summary = "Detect ReactNode named slots rendered through inline-restricted HTML wrappers."
+docs = ["docs/frontend/architecture/ui.md"]
+checks = []
+tags = ["ux", "frontend", "react"]

@@ -1,0 +1,204 @@
+{
+  "rows": [
+    {
+      "row_id": "supervisor.start",
+      "area": "supervisor",
+      "input": "new start",
+      "result": "fresh generation",
+      "effect": "startup sweep once",
+      "next_state": "starting",
+      "proof": "generation and task identity",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.stop-new",
+      "area": "supervisor",
+      "input": "new stop",
+      "result": "stopped-before-start",
+      "effect": "readiness false resource zero",
+      "next_state": "stopped",
+      "proof": "readiness and resource count",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.started",
+      "area": "supervisor",
+      "input": "starting startup-succeeded",
+      "result": "started",
+      "effect": "readiness true worker start",
+      "next_state": "running",
+      "proof": "current generation",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.start-failed",
+      "area": "supervisor",
+      "input": "starting startup-failed",
+      "result": "first fatal cause",
+      "effect": "fatal cleanup readiness false",
+      "next_state": "stopping-fatal-start",
+      "proof": "cause identity",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.stop-starting",
+      "area": "supervisor",
+      "input": "starting stop",
+      "result": "clean stop primary",
+      "effect": "await startup outcome",
+      "next_state": "stopping-start",
+      "proof": "linearization trace",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.stop-running",
+      "area": "supervisor",
+      "input": "running stop",
+      "result": "clean stop",
+      "effect": "readiness false cleanup",
+      "next_state": "stopping-clean",
+      "proof": "readiness order",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.runtime-fatal",
+      "area": "supervisor",
+      "input": "running worker exit batch failure deadline breach or runtime resource failure",
+      "result": "first fatal cause",
+      "effect": "readiness false fatal cleanup",
+      "next_state": "stopping-fatal-runtime",
+      "proof": "cause identity",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.stopping-start-success",
+      "area": "supervisor",
+      "input": "stopping-start startup-succeeded",
+      "result": "stopped-during-start",
+      "effect": "never ready then clean cleanup",
+      "next_state": "stopping-clean",
+      "proof": "readiness trace",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.stopping-start-failure",
+      "area": "supervisor",
+      "input": "stopping-start startup-failed",
+      "result": "stopped-during-start",
+      "effect": "secondary cause and clean cleanup",
+      "next_state": "stopping-clean",
+      "proof": "primary identity",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.clean-secondary",
+      "area": "supervisor",
+      "input": "stopping-clean fatal event",
+      "result": "clean primary preserved",
+      "effect": "secondary cause",
+      "next_state": "stopping-clean",
+      "proof": "primary identity",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.clean-complete",
+      "area": "supervisor",
+      "input": "stopping-clean shutdown-complete",
+      "result": "clean-exit zero",
+      "effect": "resource zero",
+      "next_state": "stopped",
+      "proof": "process result",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.fatal-start-complete",
+      "area": "supervisor",
+      "input": "stopping-fatal-start shutdown-complete",
+      "result": "fatal-start-exit one",
+      "effect": "resource zero",
+      "next_state": "failed-start",
+      "proof": "process result",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.fatal-runtime-complete",
+      "area": "supervisor",
+      "input": "stopping-fatal-runtime shutdown-complete",
+      "result": "fatal-runtime-exit one",
+      "effect": "resource zero",
+      "next_state": "failed-runtime",
+      "proof": "process result",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.restart",
+      "area": "supervisor",
+      "input": "stopped start",
+      "result": "fresh generation",
+      "effect": "startup sweep once",
+      "next_state": "starting",
+      "proof": "new generation",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "supervisor.reject",
+      "area": "supervisor",
+      "input": "duplicate start failure restart table-external event or generation mismatch",
+      "result": "reject",
+      "effect": "none",
+      "next_state": "unchanged",
+      "proof": "closed transition validation",
+      "owner": "supervisor"
+    },
+    {
+      "row_id": "endpoint.mismatch",
+      "area": "endpoint",
+      "input": "missing or wrong version on every inventory row",
+      "result": "stable mismatch",
+      "effect": "no auth provider DB or history effect",
+      "next_state": "rejected",
+      "proof": "endpoint matrix",
+      "owner": "version fence"
+    },
+    {
+      "row_id": "endpoint.match",
+      "area": "endpoint",
+      "input": "matching version",
+      "result": "continue request pipeline",
+      "effect": "delegate to route",
+      "next_state": "route-owned",
+      "proof": "wrapper trace",
+      "owner": "version fence"
+    },
+    {
+      "row_id": "epoch.current",
+      "area": "epoch",
+      "input": "protected operation with current token",
+      "result": "allow",
+      "effect": "transaction-local protected write",
+      "next_state": "committed or caller rollback",
+      "proof": "trigger catalog and row",
+      "owner": "write fence"
+    },
+    {
+      "row_id": "epoch.reject",
+      "area": "epoch",
+      "input": "protected operation with missing wrong or previous token",
+      "result": "reject",
+      "effect": "rollback",
+      "next_state": "unchanged",
+      "proof": "zero changed rows",
+      "owner": "write fence"
+    },
+    {
+      "row_id": "cutover.full-matrix",
+      "area": "cutover",
+      "input": "17 states by 20 commands plus failure progress",
+      "result": "use cutover/manifest.json",
+      "effect": "348 literal rows",
+      "next_state": "row-defined",
+      "proof": "independent cutover oracle",
+      "owner": "cutover ledger"
+    }
+  ]
+}

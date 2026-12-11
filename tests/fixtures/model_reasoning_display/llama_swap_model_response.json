@@ -1,0 +1,16 @@
+{
+  "id": "reasoning-model",
+  "object": "model",
+  "created": 0,
+  "owned_by": "llama-swap",
+  "architecture": {
+    "input_modalities": ["text", "image"],
+    "output_modalities": ["text", "audio"]
+  },
+  "meta": {
+    "llamaswap": {
+      "reasoning_supported": true,
+      "reasoning": "on"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.frontend.singleton-effects"
+source = "scripts/lint/ts/architecture/check-frontend-singleton-effects.ts"
+task = "lint:architecture:frontend:singleton-effects"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Frontend singleton effects"
+summary = "App-global frontend lifecycle effects must be owned by a Provider, Manager, PageEffects, or Facade, or carry a reasoned exemption."
+docs = ["docs/frontend/architecture/overview.md"]
+checks = ["lint:architecture:frontend:singleton-effects"]
+tags = ["frontend", "effects", "architecture"]

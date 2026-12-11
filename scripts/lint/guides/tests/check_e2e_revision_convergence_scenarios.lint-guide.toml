@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.e2e-revision-convergence-scenarios"
+source = "scripts/lint/py/tests/check_e2e_revision_convergence_scenarios.py"
+task = "lint:tests:e2e-revision-convergence-scenarios"
+category = "tests"
+priority = "high"
+audiences = ["human", "agent"]
+title = "Closed revision convergence acceptance-contract manifest"
+summary = "The reviewed revision convergence scenario inventory must stay closed: manifest rows must connect their event, recovery, mutation, revision_source, and selector fields to their test consumer and production source."
+docs = ["docs/cross-cutting/test.e2e.md"]
+checks = []
+tags = ["tests", "e2e", "revision", "selector", "inventory"]

@@ -1,0 +1,361 @@
+name: filomesa
+
+services:
+  secret-bootstrap:
+    build:
+      context: ../..
+      dockerfile: containers/prod/Dockerfile
+      args:
+        FILOMESA_BUILD_REVISION: ${FILOMESA_BUILD_REVISION:-unknown}
+    image: localhost/filomesa-prod:latest
+    restart: "no"
+    command:
+      - filomesa
+      - bootstrap
+      - compose-secrets
+      - --provisioning-bundle
+      - /run/filomesa-provisioning/secrets
+      - --runtime-bundle
+      - /run/filomesa/secrets
+      - --provisioning-database-root
+      - /run/filomesa-provisioning/database
+      - --runtime-database-root
+      - /run/filomesa/database
+    volumes:
+      - filomesa-provisioning-state:/run/filomesa-provisioning
+      - filomesa-runtime-state:/run/filomesa
+
+  db:
+    image: postgres:19.0-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: filomesa
+      POSTGRES_PASSWORD_FILE: /run/filomesa-provisioning/secrets/postgres-password
+      POSTGRES_DB: filomesa
+    volumes:
+      - filomesa-postgres-data:/var/lib/postgresql
+      - filomesa-provisioning-state:/run/filomesa-provisioning:ro
+    depends_on:
+      secret-bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 5s
+
+  seaweedfs-master:
+    image: chrislusf/seaweedfs:4.57
+    restart: unless-stopped
+    command: master -ip.bind=0.0.0.0 -mdir=/data -volumeSizeLimitMB=128
+    volumes:
+      - filomesa-seaweedfs-master-data:/data
+    depends_on:
+      secret-bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO/dev/null http://localhost:9333/dir/status"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+
+  seaweedfs-volume:
+    image: chrislusf/seaweedfs:4.57
+    restart: unless-stopped
+    command: volume -ip.bind=0.0.0.0 -mserver=seaweedfs-master:9333 -dir=/data -port=8080
+    volumes:
+      - filomesa-seaweedfs-volume-data:/data
+    depends_on:
+      seaweedfs-master:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "8080"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+
+  seaweedfs-filer:
+    image: chrislusf/seaweedfs:4.57
+    restart: unless-stopped
+    command: filer -ip.bind=0.0.0.0 -master=seaweedfs-master:9333
+    volumes:
+      - filomesa-seaweedfs-filer-data:/data
+    depends_on:
+      seaweedfs-master:
+        condition: service_healthy
+      seaweedfs-volume:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "8888"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+
+  seaweedfs-s3:
+    image: chrislusf/seaweedfs:4.57
+    restart: unless-stopped
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - >-
+        set -eu;
+        mkdir -p /etc/seaweedfs;
+        access_key="$$(cat /run/filomesa/secrets/storage-access-key-id)";
+        secret_key="$$(cat /run/filomesa/secrets/storage-secret-access-key)";
+        printf '{"identities":[{"name":"admin","credentials":[{"accessKey":"%s","secretKey":"%s"}],"actions":["Admin","Read","Write","List","Tagging"]}]}'
+        "$${access_key}" "$${secret_key}" > /etc/seaweedfs/s3.json;
+        exec weed s3 -ip.bind=0.0.0.0 -port=8333 -filer=seaweedfs-filer:8888 -config=/etc/seaweedfs/s3.json
+    volumes:
+      - filomesa-runtime-state:/run/filomesa:ro
+      - filomesa-seaweedfs-s3-scratch:/data
+    depends_on:
+      seaweedfs-filer:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "8333"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+      start_period: 2s
+
+  seaweedfs-s3-init:
+    build:
+      context: ../..
+      dockerfile: containers/prod/Dockerfile
+      args:
+        FILOMESA_BUILD_REVISION: ${FILOMESA_BUILD_REVISION:-unknown}
+    image: localhost/filomesa-prod:latest
+    restart: "no"
+    command: ["filomesa", "storage", "provision"]
+    environment:
+      FILOMESA_STORAGE__BUCKET: filomesa-media
+      FILOMESA_STORAGE__ENDPOINT_URL: http://seaweedfs-s3:8333
+      FILOMESA_STORAGE__ACCESS_KEY_ID_FILE: /run/filomesa/secrets/storage-access-key-id
+      FILOMESA_STORAGE__SECRET_ACCESS_KEY_FILE: /run/filomesa/secrets/storage-secret-access-key
+      FILOMESA_STORAGE__REGION: us-east-1
+    volumes:
+      - filomesa-runtime-state:/run/filomesa:ro
+    depends_on:
+      seaweedfs-s3:
+        condition: service_healthy
+      db-bootstrap:
+        condition: service_completed_successfully
+
+  runtime-epoch-recovery:
+    build:
+      context: ../..
+      dockerfile: containers/prod/Dockerfile
+      args:
+        FILOMESA_BUILD_REVISION: ${FILOMESA_BUILD_REVISION:-unknown}
+    image: localhost/filomesa-prod:latest
+    restart: "no"
+    command:
+      - filomesa
+      - bootstrap
+      - runtime-epoch
+      - --provisioning-database-url-file
+      - /run/filomesa-provisioning/database/provisioning/database-url
+      - --runtime-bundle
+      - /run/filomesa/secrets
+      - --legacy-bundle
+      - /run/filomesa-legacy/secrets
+    volumes:
+      - filomesa-provisioning-state:/run/filomesa-provisioning:ro
+      - filomesa-runtime-state:/run/filomesa
+      - filomesa-legacy-deployment-state:/run/filomesa-legacy:ro
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db-bootstrap:
+    build:
+      context: ../..
+      dockerfile: containers/prod/Dockerfile
+      args:
+        FILOMESA_BUILD_REVISION: ${FILOMESA_BUILD_REVISION:-unknown}
+    image: localhost/filomesa-prod:latest
+    restart: "no"
+    command:
+      - /bin/sh
+      - -c
+      - >-
+        filomesa db provision
+        --database-url-file /run/filomesa-provisioning/database/provisioning/database-url
+        --runtime-write-epoch-token-file /run/filomesa/secrets/runtime-write-epoch-token
+        --non-interactive
+        --initialize-if-empty
+        && filomesa db provision-capability-logins
+        --provisioning-url-file /run/filomesa-provisioning/database/provisioning/database-url
+        --operator-url-file /run/filomesa-provisioning/database/operator/database-url
+        --secret-bundle /run/filomesa-provisioning/secrets
+    volumes:
+      - filomesa-provisioning-state:/run/filomesa-provisioning:ro
+      - filomesa-runtime-state:/run/filomesa:ro
+    depends_on:
+      runtime-epoch-recovery:
+        condition: service_completed_successfully
+
+  setup-web:
+    build:
+      context: ../..
+      dockerfile: containers/prod/Dockerfile
+      args:
+        FILOMESA_BUILD_REVISION: ${FILOMESA_BUILD_REVISION:-unknown}
+    image: localhost/filomesa-prod:latest
+    restart: "no"
+    command:
+      - filomesa
+      - setup
+      - server
+      - --database-url-file
+      - /run/filomesa/database/runtime/database-url
+      - --host
+      - 0.0.0.0
+      - --port
+      - "41000"
+    environment:
+      FILOMESA_DATABASE_URL_FILE: /run/filomesa/database/runtime/database-url
+    volumes:
+      - filomesa-runtime-state:/run/filomesa:ro
+    depends_on:
+      db-bootstrap:
+        condition: service_completed_successfully
+      seaweedfs-s3-init:
+        condition: service_completed_successfully
+
+  phase-gateway:
+    build:
+      context: ../..
+      dockerfile: containers/prod/Dockerfile
+      args:
+        FILOMESA_BUILD_REVISION: ${FILOMESA_BUILD_REVISION:-unknown}
+    image: localhost/filomesa-prod:latest
+    restart: unless-stopped
+    command:
+      - uvicorn
+      - filomesa.presentation.phase_gateway:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "41000"
+    ports:
+      - "${FILOMESA_BIND_ADDRESS:-127.0.0.1}:${FILOMESA_PORT:-26100}:41000"
+    environment:
+      FORWARDED_ALLOW_IPS: ${FILOMESA_PROXY_PEER:-127.0.0.1,::1}
+    depends_on:
+      setup-web:
+        condition: service_started
+    healthcheck:
+      test: ["CMD-SHELL", 'python3 -c "from urllib.request import urlopen; urlopen(''http://localhost:41000/health'')"']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  app:
+    build:
+      context: ../..
+      dockerfile: containers/prod/Dockerfile
+      args:
+        FILOMESA_BUILD_REVISION: ${FILOMESA_BUILD_REVISION:-unknown}
+    image: localhost/filomesa-prod:latest
+    restart: unless-stopped
+    cpus: 2.0
+    mem_limit: 2g
+    environment:
+      FILOMESA_MEDIA_TRANSFORM_ENDPOINT: http://media-transform:41001
+      FILOMESA_DATABASE_URL_FILE: /run/filomesa/database/runtime/database-url
+      FILOMESA_AUTH__REFRESH_TOKEN_HASH_PEPPER_FILE: /run/filomesa/secrets/auth-refresh-token-hash-pepper
+      FILOMESA_AUTH__AUTH_SESSION_TOKEN_HASH_PEPPER_FILE: /run/filomesa/secrets/auth-session-token-hash-pepper
+      FILOMESA_RUNTIME_WRITE__EPOCH_TOKEN_FILE: /run/filomesa/secrets/runtime-write-epoch-token
+      FILOMESA_STORAGE__BUCKET: filomesa-media
+      FILOMESA_STORAGE__ENDPOINT_URL: http://seaweedfs-s3:8333
+      FILOMESA_STORAGE__ACCESS_KEY_ID_FILE: /run/filomesa/secrets/storage-access-key-id
+      FILOMESA_STORAGE__SECRET_ACCESS_KEY_FILE: /run/filomesa/secrets/storage-secret-access-key
+      FILOMESA_STORAGE__REGION: us-east-1
+      FILOMESA_SECURITY_HEADERS__HSTS_ENABLED: ${FILOMESA_SECURITY_HEADERS__HSTS_ENABLED:-false}
+    volumes:
+      - filomesa-runtime-state:/run/filomesa:ro
+    depends_on:
+      setup-web:
+        condition: service_completed_successfully
+      media-transform:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", 'python3 -c "from urllib.request import urlopen; urlopen(''http://localhost:41000/health'')"']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - default
+      - media-transform
+
+  media-transform:
+    build:
+      context: ../..
+      dockerfile: containers/prod/Dockerfile
+      args:
+        FILOMESA_BUILD_REVISION: ${FILOMESA_BUILD_REVISION:-unknown}
+    image: localhost/filomesa-prod:latest
+    restart: unless-stopped
+    command:
+      - uvicorn
+      - filomesa.infrastructure.media_transform.app:app
+      - --host
+      - 0.0.0.0
+      - --port
+      - "41001"
+      - --workers
+      - "1"
+      - --limit-concurrency
+      - "4"
+      - --timeout-keep-alive
+      - "5"
+    cpus: 2.0
+    mem_limit: 3g
+    healthcheck:
+      test: ["CMD-SHELL", 'python3 -c "from urllib.request import urlopen; urlopen(''http://localhost:41001/health'')"']
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 5s
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - media-transform
+
+volumes:
+  filomesa-provisioning-state:
+  filomesa-runtime-state:
+  # Read-only recovery source: the shared state volume used before credential volumes were split.
+  filomesa-legacy-deployment-state:
+    name: filomesa_filomesa-deployment-state
+  filomesa-postgres-data:
+  filomesa-seaweedfs-master-data:
+  filomesa-seaweedfs-volume-data:
+  filomesa-seaweedfs-filer-data:
+  filomesa-seaweedfs-s3-scratch:
+
+networks:
+  media-transform:
+    internal: true

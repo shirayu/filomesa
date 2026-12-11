@@ -1,0 +1,54 @@
+---
+// biome-ignore lint/correctness/noUnusedVariables: Props is consumed implicitly by Astro
+interface Props {
+  id: string;
+  label: string;
+  type?: "text" | "number" | "url";
+  inputmode?: "decimal" | "numeric" | "url";
+  placeholder?: string;
+  value?: string;
+  autocomplete?: string;
+  min?: number;
+  max?: number;
+  step?: number;
+  maxlength?: number;
+  help?: string;
+  fieldId?: string;
+  class?: string;
+  hidden?: boolean;
+  prefix?: string;
+  optional?: boolean;
+  disabled?: boolean;
+}
+
+const props = Astro.props;
+// biome-ignore lint/correctness/noUnusedVariables: spread into the inputs in the template; Biome does not trace template usage
+const inputAttrs = {
+  id: props.id,
+  type: props.type ?? "text",
+  inputmode: props.inputmode,
+  placeholder: props.placeholder,
+  value: props.value,
+  autocomplete: props.autocomplete,
+  min: props.min,
+  max: props.max,
+  step: props.step,
+  maxlength: props.maxlength,
+  disabled: props.disabled,
+  "aria-describedby": props.help ? `${props.id}-help` : undefined,
+};
+---
+
+<label class:list={["block text-base font-bold leading-tight text-landing-foreground", props.class]} for={props.id} id={props.fieldId} hidden={props.hidden ?? false}>
+  <span class="flex items-center gap-2">
+    <span>{props.label}</span>
+    {props.optional && <span class="rounded-full bg-landing-background px-2 py-0.5 text-xs font-medium uppercase tracking-wide text-landing-muted-foreground">Optional</span>}
+  </span>
+  <span class="mt-2 flex overflow-hidden rounded-xl border border-landing-border bg-white shadow-sm transition duration-150 hover:border-landing-accent/60 focus-within:border-landing-accent focus-within:shadow-md focus-within:ring-4 focus-within:ring-landing-accent/15 has-[:disabled]:cursor-not-allowed has-[:disabled]:bg-landing-background has-[:disabled]:opacity-60 has-[:disabled]:hover:border-landing-border has-[[aria-invalid=true]]:border-red-600 has-[[aria-invalid=true]]:ring-red-600/15">
+    {props.prefix && (
+      <span class="flex select-none items-center border-r border-landing-border bg-landing-background px-3.5 text-sm font-medium text-landing-muted-foreground" aria-hidden="true">{props.prefix}</span>
+    )}
+    <input {...inputAttrs} class="block w-full min-w-0 bg-transparent px-3.5 py-2.5 text-base font-normal text-landing-foreground placeholder:text-landing-muted-foreground/60 aria-invalid:bg-red-50 focus:outline-none disabled:cursor-not-allowed" />
+  </span>
+  {props.help && <span class="mt-1.5 block text-sm font-normal leading-snug text-landing-muted-foreground" id={`${props.id}-help`}>{props.help}</span>}
+</label>

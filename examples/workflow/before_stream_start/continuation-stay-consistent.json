@@ -1,0 +1,56 @@
+{
+  "schema_version": 4,
+  "id": "33333333-3333-4333-8333-333333333333",
+  "name": "Continuation Stay Consistent",
+  "description": "When continuing an assistant answer, keep the same voice, structure, and line of reasoning.",
+  "enabled": true,
+  "execution_priority": 320,
+  "on_error": "fail",
+  "events": [
+    {
+      "id": "on-continue",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "==": [
+          {
+            "var": "event.request.source.kind"
+          },
+          "assistant_continue"
+        ]
+      },
+      "steps": [
+        {
+          "id": "steady-continuation",
+          "type": "step.set.chat_params",
+          "params": {
+            "patch": {
+              "temperature": 0.2,
+              "top_p": 0.8,
+              "presence_penalty": 0.0,
+              "frequency_penalty": 0.0
+            }
+          }
+        },
+        {
+          "id": "keep-extra-history",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "history_message_count": 24
+            }
+          }
+        },
+        {
+          "id": "set-continuation-system",
+          "type": "step.set.system",
+          "params": {
+            "content_template": "Continue seamlessly from the current assistant answer. Do not restart, reframe, or summarize unless the conversation itself requires it."
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "before_stream_start/continuation-stay-consistent",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

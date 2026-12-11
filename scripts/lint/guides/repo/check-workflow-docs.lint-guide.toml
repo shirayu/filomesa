@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.workflow.docs"
+source = "scripts/lint/ts/repo/check-workflow-docs.ts"
+task = "lint:repo:doc:workflow-contracts"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Doc Workflow Contracts"
+summary = "Check workflow doc template namespaces and step/trigger vocabulary against generated contracts."
+docs = []
+checks = []
+tags = ["repo"]

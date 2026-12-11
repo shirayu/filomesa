@@ -1,0 +1,1072 @@
+{
+  "schema_version": 4,
+  "id": "4f0a7d2e-7e43-4b80-9d8e-c00bff31ab91",
+  "name": "Hy-MT3 Translator",
+  "description": "Official Hy-MT3 translation instructions and model-size sampling for Hy-MT3 model variants.",
+  "enabled": true,
+  "execution_priority": 90,
+  "on_error": "fail",
+  "composer_visibility": {
+    "model_id_contains": ["hy-mt3"]
+  },
+  "inputs": {
+    "target_language": {
+      "type": "select",
+      "label": "Target language",
+      "default": "Japanese",
+      "options": [
+        {
+          "value": "Chinese",
+          "label": "Chinese"
+        },
+        {
+          "value": "Italian",
+          "label": "Italian"
+        },
+        {
+          "value": "Khmer",
+          "label": "Khmer"
+        },
+        {
+          "value": "English",
+          "label": "English"
+        },
+        {
+          "value": "German",
+          "label": "German"
+        },
+        {
+          "value": "Burmese",
+          "label": "Burmese"
+        },
+        {
+          "value": "French",
+          "label": "French"
+        },
+        {
+          "value": "Vietnamese",
+          "label": "Vietnamese"
+        },
+        {
+          "value": "Persian",
+          "label": "Persian"
+        },
+        {
+          "value": "Portuguese",
+          "label": "Portuguese"
+        },
+        {
+          "value": "Malay",
+          "label": "Malay"
+        },
+        {
+          "value": "Gujarati",
+          "label": "Gujarati"
+        },
+        {
+          "value": "Spanish",
+          "label": "Spanish"
+        },
+        {
+          "value": "Indonesian",
+          "label": "Indonesian"
+        },
+        {
+          "value": "Urdu",
+          "label": "Urdu"
+        },
+        {
+          "value": "Japanese",
+          "label": "Japanese"
+        },
+        {
+          "value": "Filipino",
+          "label": "Filipino"
+        },
+        {
+          "value": "Telugu",
+          "label": "Telugu"
+        },
+        {
+          "value": "Turkish",
+          "label": "Turkish"
+        },
+        {
+          "value": "Hindi",
+          "label": "Hindi"
+        },
+        {
+          "value": "Marathi",
+          "label": "Marathi"
+        },
+        {
+          "value": "Russian",
+          "label": "Russian"
+        },
+        {
+          "value": "Traditional Chinese",
+          "label": "Traditional Chinese"
+        },
+        {
+          "value": "Hebrew",
+          "label": "Hebrew"
+        },
+        {
+          "value": "Arabic",
+          "label": "Arabic"
+        },
+        {
+          "value": "Polish",
+          "label": "Polish"
+        },
+        {
+          "value": "Bengali",
+          "label": "Bengali"
+        },
+        {
+          "value": "Korean",
+          "label": "Korean"
+        },
+        {
+          "value": "Czech",
+          "label": "Czech"
+        },
+        {
+          "value": "Tamil",
+          "label": "Tamil"
+        },
+        {
+          "value": "Thai",
+          "label": "Thai"
+        },
+        {
+          "value": "Dutch",
+          "label": "Dutch"
+        },
+        {
+          "value": "Ukrainian",
+          "label": "Ukrainian"
+        },
+        {
+          "value": "Tibetan",
+          "label": "Tibetan"
+        },
+        {
+          "value": "Traditional Mongolian",
+          "label": "Traditional Mongolian"
+        },
+        {
+          "value": "Cantonese",
+          "label": "Cantonese"
+        },
+        {
+          "value": "Arabic Kazakh",
+          "label": "Arabic Kazakh"
+        },
+        {
+          "value": "Uyghur",
+          "label": "Uyghur"
+        },
+        {
+          "value": "Greek",
+          "label": "Greek"
+        },
+        {
+          "value": "Welsh",
+          "label": "Welsh"
+        },
+        {
+          "value": "Sinhala",
+          "label": "Sinhala"
+        },
+        {
+          "value": "Romanian",
+          "label": "Romanian"
+        },
+        {
+          "value": "Catalan",
+          "label": "Catalan"
+        },
+        {
+          "value": "Punjabi",
+          "label": "Punjabi"
+        },
+        {
+          "value": "Hungarian",
+          "label": "Hungarian"
+        },
+        {
+          "value": "Galician",
+          "label": "Galician"
+        },
+        {
+          "value": "Sindhi",
+          "label": "Sindhi"
+        },
+        {
+          "value": "Bulgarian",
+          "label": "Bulgarian"
+        },
+        {
+          "value": "Basque",
+          "label": "Basque"
+        },
+        {
+          "value": "Assamese",
+          "label": "Assamese"
+        },
+        {
+          "value": "Serbian",
+          "label": "Serbian"
+        },
+        {
+          "value": "Afrikaans",
+          "label": "Afrikaans"
+        },
+        {
+          "value": "Odia",
+          "label": "Odia"
+        },
+        {
+          "value": "Croatian",
+          "label": "Croatian"
+        },
+        {
+          "value": "Luxembourgish",
+          "label": "Luxembourgish"
+        },
+        {
+          "value": "Kannada",
+          "label": "Kannada"
+        },
+        {
+          "value": "Slovak",
+          "label": "Slovak"
+        },
+        {
+          "value": "Maltese",
+          "label": "Maltese"
+        },
+        {
+          "value": "Malayalam",
+          "label": "Malayalam"
+        },
+        {
+          "value": "Slovenian",
+          "label": "Slovenian"
+        },
+        {
+          "value": "Esperanto",
+          "label": "Esperanto"
+        },
+        {
+          "value": "Sanskrit",
+          "label": "Sanskrit"
+        },
+        {
+          "value": "Albanian",
+          "label": "Albanian"
+        },
+        {
+          "value": "Yiddish",
+          "label": "Yiddish"
+        },
+        {
+          "value": "Lao",
+          "label": "Lao"
+        },
+        {
+          "value": "Macedonian",
+          "label": "Macedonian"
+        },
+        {
+          "value": "Armenian",
+          "label": "Armenian"
+        },
+        {
+          "value": "Javanese",
+          "label": "Javanese"
+        },
+        {
+          "value": "Belarusian",
+          "label": "Belarusian"
+        },
+        {
+          "value": "Georgian",
+          "label": "Georgian"
+        },
+        {
+          "value": "Sundanese",
+          "label": "Sundanese"
+        },
+        {
+          "value": "Lithuanian",
+          "label": "Lithuanian"
+        },
+        {
+          "value": "Azerbaijani",
+          "label": "Azerbaijani"
+        },
+        {
+          "value": "Cebuano",
+          "label": "Cebuano"
+        },
+        {
+          "value": "Latvian",
+          "label": "Latvian"
+        },
+        {
+          "value": "Uzbek",
+          "label": "Uzbek"
+        },
+        {
+          "value": "Waray",
+          "label": "Waray"
+        },
+        {
+          "value": "Estonian",
+          "label": "Estonian"
+        },
+        {
+          "value": "Kyrgyz",
+          "label": "Kyrgyz"
+        },
+        {
+          "value": "Swahili",
+          "label": "Swahili"
+        },
+        {
+          "value": "Finnish",
+          "label": "Finnish"
+        },
+        {
+          "value": "Turkmen",
+          "label": "Turkmen"
+        },
+        {
+          "value": "Amharic",
+          "label": "Amharic"
+        },
+        {
+          "value": "Swedish",
+          "label": "Swedish"
+        },
+        {
+          "value": "Tajik",
+          "label": "Tajik"
+        },
+        {
+          "value": "Somali",
+          "label": "Somali"
+        },
+        {
+          "value": "Danish",
+          "label": "Danish"
+        },
+        {
+          "value": "Tatar",
+          "label": "Tatar"
+        },
+        {
+          "value": "Malagasy",
+          "label": "Malagasy"
+        },
+        {
+          "value": "Norwegian",
+          "label": "Norwegian"
+        },
+        {
+          "value": "Bashkir",
+          "label": "Bashkir"
+        },
+        {
+          "value": "Haitian Creole",
+          "label": "Haitian Creole"
+        },
+        {
+          "value": "Norwegian Nynorsk",
+          "label": "Norwegian Nynorsk"
+        },
+        {
+          "value": "Kurdish",
+          "label": "Kurdish"
+        },
+        {
+          "value": "Cyrillic Kazakh",
+          "label": "Cyrillic Kazakh"
+        },
+        {
+          "value": "Icelandic",
+          "label": "Icelandic"
+        },
+        {
+          "value": "Central Kurdish",
+          "label": "Central Kurdish"
+        },
+        {
+          "value": "Cyrillic Mongolian",
+          "label": "Cyrillic Mongolian"
+        },
+        {
+          "value": "Irish",
+          "label": "Irish"
+        },
+        {
+          "value": "Pashto",
+          "label": "Pashto"
+        },
+        {
+          "value": "Scottish Gaelic",
+          "label": "Scottish Gaelic"
+        },
+        {
+          "value": "Nepali",
+          "label": "Nepali"
+        }
+      ]
+    },
+    "history_mode": {
+      "type": "select",
+      "label": "Conversation history",
+      "default": "current_input_only",
+      "options": [
+        {
+          "value": "generation_parameters",
+          "label": "Use Generation parameters"
+        },
+        {
+          "value": "previous_message_only",
+          "label": "Only the previous message"
+        },
+        {
+          "value": "current_input_only",
+          "label": "Current input only"
+        }
+      ]
+    },
+    "title_strategy": {
+      "type": "select",
+      "label": "Automatic title strategy",
+      "default": "fixed",
+      "options": [
+        { "value": "fixed", "label": "Fixed title" },
+        { "value": "model_generated", "label": "Model-generated title" }
+      ]
+    },
+    "title_format": {
+      "type": "text",
+      "label": "Fixed title format",
+      "default": "Translation {date}",
+      "max_length": 120,
+      "visible_if": { "input": "title_strategy", "equals": "fixed" }
+    },
+    "translation_task": {
+      "type": "select",
+      "label": "Translation task",
+      "default": "default_translation",
+      "options": [
+        {
+          "value": "default_translation",
+          "label": "Default Translation"
+        },
+        {
+          "value": "terminology",
+          "label": "Terminology"
+        },
+        {
+          "value": "style",
+          "label": "Style"
+        },
+        {
+          "value": "personalization",
+          "label": "Personalization"
+        },
+        {
+          "value": "delimiters",
+          "label": "Delimiters"
+        },
+        {
+          "value": "structured_data",
+          "label": "Structured Data 1"
+        },
+        {
+          "value": "structured_data_context",
+          "label": "Structured Data 2"
+        }
+      ]
+    },
+    "terminology_pairs": {
+      "type": "textarea",
+      "label": "Terminology pairs",
+      "default": "",
+      "max_length": 10000,
+      "visible_if": {
+        "input": "translation_task",
+        "equals": "terminology"
+      }
+    },
+    "target_style": {
+      "type": "text",
+      "label": "Target style",
+      "default": "",
+      "max_length": 1000,
+      "visible_if": {
+        "input": "translation_task",
+        "equals": "style"
+      }
+    },
+    "user_preferences": {
+      "type": "textarea",
+      "label": "User preferences",
+      "default": "",
+      "max_length": 2000,
+      "visible_if": {
+        "input": "translation_task",
+        "equals": "personalization"
+      }
+    },
+    "format_type": {
+      "type": "text",
+      "label": "Data format",
+      "default": "JSON",
+      "max_length": 128,
+      "visible_if": {
+        "input": "translation_task",
+        "equals": "structured_data"
+      }
+    },
+    "background_text": {
+      "type": "textarea",
+      "label": "Background information",
+      "default": "",
+      "max_length": 4000,
+      "visible_if": {
+        "input": "translation_task",
+        "equals": "structured_data_context"
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "set-fixed-auto-title",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          { "==": [{ "var": "event.request.source.kind" }, "conversation_title_generate"] },
+          { "==": [{ "var": "event.request.source.mode" }, "auto"] },
+          { "==": [{ "var": "inputs.title_strategy" }, "fixed"] },
+          {
+            "or": [
+              { "in": ["hy-mt3", { "var": "event.chat.conversation_model" }] },
+              { "in": ["Hy-MT3", { "var": "event.chat.conversation_model" }] }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "return-fixed-auto-title",
+          "type": "step.set.title_override",
+          "params": { "title_format": "{{ inputs.title_format }}" }
+        }
+      ]
+    },
+    {
+      "id": "translate-default-translation",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "inputs.translation_task"
+              },
+              "default_translation"
+            ]
+          },
+          {
+            "or": [
+              {
+                "in": [
+                  "hy-mt3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              },
+              {
+                "in": [
+                  "Hy-MT3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-default-translation-prompt",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "manual_prompt_template": {
+                "before_user": "Translate the following text into {{ inputs.target_language }}. Note that you should only output the translated result without any additional explanation:\n\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "translate-terminology",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "inputs.translation_task"
+              },
+              "terminology"
+            ]
+          },
+          {
+            "or": [
+              {
+                "in": [
+                  "hy-mt3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              },
+              {
+                "in": [
+                  "Hy-MT3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-terminology-prompt",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "manual_prompt_template": {
+                "before_user": "Reference the following translations:\n{{ inputs.terminology_pairs }}\n\nTranslate the following text into {{ inputs.target_language }}. Note that you must ONLY output the translated result without any additional explanation:\n\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "translate-style",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "inputs.translation_task"
+              },
+              "style"
+            ]
+          },
+          {
+            "or": [
+              {
+                "in": [
+                  "hy-mt3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              },
+              {
+                "in": [
+                  "Hy-MT3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-style-prompt",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "manual_prompt_template": {
+                "before_user": "Please translate the following text into {{ inputs.target_language }}. Note that the translation style must strictly conform to [{{ inputs.target_style }}]:\n\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "translate-personalization",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "inputs.translation_task"
+              },
+              "personalization"
+            ]
+          },
+          {
+            "or": [
+              {
+                "in": [
+                  "hy-mt3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              },
+              {
+                "in": [
+                  "Hy-MT3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-personalization-prompt",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "manual_prompt_template": {
+                "before_user": "[Source Text]\n",
+                "after_user": "\n\n[Translation Tasks]\n{{ inputs.user_preferences }}\nTranslate the [Source Text] into {{ inputs.target_language }}."
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "translate-delimiters",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "inputs.translation_task"
+              },
+              "delimiters"
+            ]
+          },
+          {
+            "or": [
+              {
+                "in": [
+                  "hy-mt3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              },
+              {
+                "in": [
+                  "Hy-MT3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-delimiters-prompt",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "manual_prompt_template": {
+                "before_user": "Please accurately translate the following text into {{ inputs.target_language }}.\nYou must retain the exact same number of delimiters in the translation. Strictly do not omit, escape, or translate these symbols, and pay close attention to their placement.\n\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "translate-structured-data",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "inputs.translation_task"
+              },
+              "structured_data"
+            ]
+          },
+          {
+            "or": [
+              {
+                "in": [
+                  "hy-mt3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              },
+              {
+                "in": [
+                  "Hy-MT3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-structured-data-prompt",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "manual_prompt_template": {
+                "before_user": "### Task\nTranslate the user-facing text within the following {{ inputs.format_type }} data into {{ inputs.target_language }}.\n\n### Strict Rules\n1. Structure Preservation: You MUST preserve the original {{ inputs.format_type }} data structure, nesting, hierarchy, and indentation exactly as they are.\n2. Selective Translation: Translate ONLY the visible, user-facing text content/values.\n3. Strict Non-Translation: NEVER translate or alter code tags, keys, properties, object names, or variable placeholders. Leave them exactly in their original English/code form.\n\n### Source Data\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "translate-structured-data-context",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "inputs.translation_task"
+              },
+              "structured_data_context"
+            ]
+          },
+          {
+            "or": [
+              {
+                "in": [
+                  "hy-mt3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              },
+              {
+                "in": [
+                  "Hy-MT3",
+                  {
+                    "var": "event.chat.selected_model"
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-structured-data-context-prompt",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "manual_prompt_template": {
+                "before_user": "[Background Information]\n{{ inputs.background_text }}\n\nPlease translate the following text into {{ inputs.target_language }}, taking the provided background information into consideration.\n\n[Source Text]\n"
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "history-previous-message-only",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          {
+            "==": [{ "var": "inputs.history_mode" }, "previous_message_only"]
+          },
+          {
+            "or": [
+              { "in": ["hy-mt3", { "var": "event.chat.selected_model" }] },
+              { "in": ["Hy-MT3", { "var": "event.chat.selected_model" }] }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-previous-message-only",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "history_message_count": 1
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "history-current-input-only",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          {
+            "==": [{ "var": "inputs.history_mode" }, "current_input_only"]
+          },
+          {
+            "or": [
+              { "in": ["hy-mt3", { "var": "event.chat.selected_model" }] },
+              { "in": ["Hy-MT3", { "var": "event.chat.selected_model" }] }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-current-input-only",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "history_message_count": 0
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sampling-18b-and-7b",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "or": [
+          {
+            "in": [
+              "hy-mt3-1.8b",
+              {
+                "var": "event.chat.selected_model"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Hy-MT3-1.8B",
+              {
+                "var": "event.chat.selected_model"
+              }
+            ]
+          },
+          {
+            "in": [
+              "hy-mt3-7b",
+              {
+                "var": "event.chat.selected_model"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Hy-MT3-7B",
+              {
+                "var": "event.chat.selected_model"
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-sampling-18b-and-7b",
+          "type": "step.set.chat_params",
+          "params": {
+            "patch": {
+              "temperature": 0.7,
+              "top_p": 0.6,
+              "top_k": 20,
+              "repetition_penalty": 1.05,
+              "max_tokens": 4096
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sampling-30b-a3b",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "or": [
+          {
+            "in": [
+              "hy-mt3-30b-a3b",
+              {
+                "var": "event.chat.selected_model"
+              }
+            ]
+          },
+          {
+            "in": [
+              "Hy-MT3-30B-A3B",
+              {
+                "var": "event.chat.selected_model"
+              }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-sampling-30b-a3b",
+          "type": "step.set.chat_params",
+          "params": {
+            "patch": {
+              "temperature": 0.7,
+              "top_p": 1.0,
+              "top_k": 0,
+              "repetition_penalty": 1.0,
+              "max_tokens": 4096
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "before_stream_start/hymt3-translate",
+  "version": "v2026-11-25 00:15 JST",
+  "update_note": "Adds fixed automatic title formatting and defaults translation requests to the current input."
+}

@@ -1,0 +1,25 @@
+---
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import InputField from "./InputField.astro";
+
+// biome-ignore lint/correctness/noUnusedVariables: Props is consumed implicitly by Astro
+interface Props {
+  id?: string;
+  hidden?: boolean;
+  portId: string;
+  portLabel: string;
+  portHelp?: string;
+  portPlaceholder?: string;
+  portOptional?: boolean;
+  portValue?: string;
+  class?: string;
+}
+
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template; Biome does not trace props in templates
+const props = Astro.props;
+---
+
+<div id={props.id} hidden={props.hidden ?? false} class:list={["grid grid-cols-1 gap-5", props.class]}>
+  <InputField id={props.portId} label={props.portLabel} type="number" inputmode="numeric" min={1} max={65535} step={1} placeholder={props.portPlaceholder} optional={props.portOptional} value={props.portValue} help={props.portHelp} class="sm:max-w-xs" />
+  <slot />
+</div>

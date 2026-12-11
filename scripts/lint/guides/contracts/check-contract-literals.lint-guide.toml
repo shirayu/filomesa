@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.contract.literals"
+source = "scripts/lint/ts/contracts/check-contract-literals.ts"
+task = "lint:contracts:contract-literals"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts Contract Literals"
+summary = "Check contract literals require SoT annotation."
+docs = []
+checks = []
+tags = ["contracts"]

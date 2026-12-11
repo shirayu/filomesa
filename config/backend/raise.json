@@ -1,0 +1,128 @@
+{
+  "enforce_app_exception": true,
+  "rules": [
+    {
+      "allowed_exceptions": ["ProviderModelListCacheInvalidatedError"],
+      "locations": ["*/filomesa/infrastructure/providers/model_list_cache.py"],
+      "reason": "Provider cache invalidation is an internal control-flow signal caught by ListModelsUseCase before the application boundary"
+    },
+    {
+      "allowed_exceptions": ["HeartbeatFailedError", "LeaseLostError", "StopRequestedError"],
+      "locations": [
+        "*/filomesa/usecase/chat/stream_stop_lifecycle.py",
+        "*/filomesa/usecase/chat/send_chat_message_streaming.py",
+        "*/filomesa/usecase/chat/continuation_streaming.py"
+      ],
+      "reason": "These exceptions are internal control-flow signals used to unwind the shared provider-chunk-vs-runtime-signal race; stream owners catch them before the use case boundary"
+    },
+    {
+      "allowed_exceptions": ["ValueError"],
+      "locations": [
+        "*/filomesa/domain/entities/*",
+        "*/filomesa/domain/value_objects/*",
+        "*/filomesa/presentation/schemas/requests/*",
+        "*/filomesa/presentation/route_matcher.py"
+      ],
+      "contexts": ["pydantic_validator"],
+      "reason": "Pydantic validators must raise ValueError for validation errors"
+    },
+    {
+      "allowed_exceptions": ["ValueError"],
+      "locations": [
+        "*/filomesa/presentation/schemas/requests/chat.py",
+        "*/filomesa/presentation/schemas/requests/chat_part_validation.py",
+        "*/filomesa/presentation/schemas/requests/export.py"
+      ],
+      "reason": "Helper functions in chat/export request schemas need ValueError to propagate validation errors up to Pydantic"
+    },
+    {
+      "allowed_exceptions": ["ValueError"],
+      "locations": ["*/filomesa/domain/entities/api_key.py", "*/filomesa/domain/entities/user.py"],
+      "reason": "Domain helpers temporarily expose ValueError for compatibility"
+    },
+    {
+      "allowed_exceptions": ["ValueError"],
+      "locations": ["*/filomesa/infrastructure/config/*"],
+      "reason": "Configuration loaders surface ValueError when secrets or settings are invalid"
+    },
+    {
+      "allowed_exceptions": ["ValueError"],
+      "locations": ["*/filomesa/infrastructure/server/startup_report.py"],
+      "contexts": ["pydantic_validator"],
+      "reason": "Startup report Pydantic validators use ValueError for model validation failures"
+    },
+    {
+      "allowed_exceptions": ["ValueError"],
+      "locations": ["*/filomesa/infrastructure/database/repositories/*"],
+      "reason": "Repositories validate identifiers before hitting the database"
+    },
+    {
+      "allowed_exceptions": ["ValueError"],
+      "locations": ["*/filomesa/infrastructure/security/*", "*/filomesa/infrastructure/database/migration.py"],
+      "reason": "Security and migration services need ValueError for framework integration"
+    },
+    {
+      "allowed_exceptions": ["FileNotFoundError"],
+      "locations": ["*/filomesa/infrastructure/config/settings.py"],
+      "reason": "Missing configuration files propagate FileNotFoundError"
+    },
+    {
+      "allowed_exceptions": ["RuntimeError"],
+      "locations": [
+        "*/filomesa/infrastructure/database/unit_of_work.py",
+        "*/filomesa/infrastructure/server/lifecycle.py"
+      ],
+      "reason": "RuntimeError guards ensure correct UnitOfWork and server lifecycle usage"
+    },
+    {
+      "allowed_exceptions": ["StartupFailure"],
+      "locations": [
+        "*/filomesa/infrastructure/server/lifecycle.py",
+        "*/filomesa/infrastructure/server/startup_initialization.py",
+        "*/filomesa/infrastructure/server/startup_components.py"
+      ],
+      "reason": "StartupFailure is an AppException carrying the safe startup report while retaining the lifecycle RuntimeError boundary"
+    },
+    {
+      "allowed_exceptions": ["NotImplementedError"],
+      "locations": ["*/filomesa/infrastructure/database/migration.py"],
+      "reason": "Unsupported migration backends raise NotImplementedError"
+    },
+    {
+      "allowed_exceptions": ["HTTPException"],
+      "locations": ["*/filomesa/infrastructure/server/static_files.py"],
+      "reason": "Static file adapter mirrors FastAPI HTTPException semantics"
+    },
+    {
+      "allowed_exceptions": ["TypeError"],
+      "locations": ["*/filomesa/domain/errors/response.py"],
+      "reason": "Response serialization guard enforces type safety"
+    },
+    {
+      "allowed_exceptions": ["TypeError"],
+      "locations": ["*/filomesa/domain/value_objects/model_identifier.py"],
+      "reason": "ModelIdentifier rejects ambiguous implicit string serialization"
+    },
+    {
+      "allowed_exceptions": ["TypeError", "ValueError"],
+      "locations": ["*/filomesa/domain/value_objects/media_object_key.py"],
+      "reason": "Shared Pydantic validation helpers raise ValueError and semantic storage paths reject implicit string serialization"
+    },
+    {
+      "allowed_exceptions": ["TypeError"],
+      "locations": ["*/filomesa/domain/value_objects/workflow_when_field_derivation.py"],
+      "reason": "Auto-derivation from chat/stream payload model annotations rejects unsupported type shapes at import time"
+    },
+    {
+      "allowed_exceptions": ["PydanticCustomError"],
+      "locations": ["*/filomesa/domain/value_objects/api_key.py"],
+      "reason": "Custom Pydantic core schema validators emit structured errors"
+    },
+    {
+      "allowed_exceptions": ["PydanticCustomError"],
+      "locations": ["*/filomesa/infrastructure/config/environment_models.py"],
+      "contexts": ["pydantic_validator"],
+      "reason": "EnvironmentAuthSettings emits a stable structured identity for the rejected SameSite=None/Secure=false combination"
+    }
+  ]
+}

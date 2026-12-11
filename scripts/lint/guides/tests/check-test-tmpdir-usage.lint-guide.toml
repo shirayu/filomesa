@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.test.tmpdir.usage"
+source = "scripts/lint/ts/tests/check-test-tmpdir-usage.ts"
+task = "lint:tests:tmpdir-usage"
+category = "tests"
+priority = "low"
+audiences = ["human"]
+title = "Tests Test Tmpdir Usage"
+summary = "Ensure test files use os.tmpdir() instead of process.cwd() for temporary directories."
+docs = []
+checks = []
+tags = ["tests"]

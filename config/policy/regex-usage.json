@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "candidate_kinds": {
+    "python": ["python-re-import", "python-re-api", "python-schema-pattern"],
+    "typescript": ["typescript-regex-literal", "typescript-regexp-constructor", "typescript-schema-regex"]
+  },
+  "rows": [
+    {
+      "id": "backend.identifiers-schema",
+      "source_locator": "filomesa/domain/value_objects/identifiers.py",
+      "scope": "backend",
+      "construct": "python-ast-candidate-set",
+      "candidate_counts": {
+        "python-schema-pattern": 7
+      },
+      "disposition": "generated-contract-exception",
+      "owner": "backend-domain",
+      "source_of_truth": "filomesa/domain/value_objects/identifiers.py",
+      "generator": "OpenAPI generation",
+      "consumer": "frontend generated API contracts",
+      "proof": "tests/unit/scripts/test_check_regex_usage.py",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on schema change"
+    },
+    {
+      "id": "backend.runtime-cutover-identifiers",
+      "source_locator": "filomesa/domain/value_objects/runtime_cutover_identifiers.py",
+      "scope": "backend",
+      "construct": "python-ast-candidate-set",
+      "candidate_counts": {
+        "python-schema-pattern": 1
+      },
+      "disposition": "generated-contract-exception",
+      "owner": "backend-domain",
+      "source_of_truth": "filomesa/domain/value_objects/runtime_cutover_identifiers.py",
+      "generator": "OpenAPI generation",
+      "consumer": "frontend generated API contracts",
+      "proof": "tests/unit/scripts/test_check_regex_usage.py",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on schema change"
+    },
+    {
+      "id": "backend.workflow-definition-schema",
+      "source_locator": "filomesa/domain/value_objects/workflow_definition_models.py",
+      "scope": "backend",
+      "construct": "python-ast-candidate-set",
+      "candidate_counts": {
+        "python-re-api": 2,
+        "python-schema-pattern": 2,
+        "python-re-import": 1
+      },
+      "disposition": "public-contract-exception",
+      "owner": "workflow-runtime",
+      "source_of_truth": "filomesa/domain/value_objects/workflow_definition_models.py",
+      "generator": "workflow type generator",
+      "consumer": "frontend workflow editor",
+      "proof": "tests/unit/scripts/test_check_regex_usage.py",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on workflow contract change"
+    },
+    {
+      "id": "backend.database-migrations-schema",
+      "source_locator": "filomesa/infrastructure/database/migrations.py",
+      "scope": "backend",
+      "construct": "python-ast-candidate-set",
+      "candidate_counts": {
+        "python-schema-pattern": 1
+      },
+      "disposition": "analysis-implementation-exception",
+      "owner": "database-tooling",
+      "source_of_truth": "filomesa/infrastructure/database/migrations.py",
+      "generator": "none",
+      "consumer": "migration validation",
+      "proof": "tests/unit/scripts/test_check_regex_usage.py",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on migration tooling change"
+    },
+    {
+      "id": "backend.startup-report",
+      "source_locator": "filomesa/infrastructure/server/startup_report.py",
+      "scope": "backend",
+      "construct": "python-ast-candidate-set",
+      "candidate_counts": {
+        "python-re-api": 1,
+        "python-re-import": 1
+      },
+      "disposition": "analysis-implementation-exception",
+      "owner": "server-runtime",
+      "source_of_truth": "filomesa/infrastructure/server/startup_report.py",
+      "generator": "none",
+      "consumer": "startup diagnostics",
+      "proof": "tests/unit/scripts/test_check_regex_usage.py",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on diagnostic format change"
+    },
+    {
+      "id": "frontend.workflow-executor-shared",
+      "source_locator": "frontend/src/features/chat/automation/executor.shared.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regex-literal": 2
+      },
+      "disposition": "public-contract-exception",
+      "owner": "workflow-runtime",
+      "source_of_truth": "frontend/src/features/chat/automation/executor.shared.ts",
+      "generator": "workflow type generator",
+      "consumer": "workflow executor",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on workflow contract change"
+    },
+    {
+      "id": "frontend.workflow-executor-transform",
+      "source_locator": "frontend/src/features/chat/automation/executor.transform.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regex-literal": 5,
+        "typescript-regexp-constructor": 1
+      },
+      "disposition": "public-contract-exception",
+      "owner": "workflow-runtime",
+      "source_of_truth": "frontend/src/features/chat/automation/executor.transform.ts",
+      "generator": "workflow type generator",
+      "consumer": "regex_extract and regex_replace workflow steps",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on public workflow contract change"
+    },
+    {
+      "id": "frontend.workflow-import-export",
+      "source_locator": "frontend/src/features/chat/automation/importExport.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regex-literal": 1
+      },
+      "disposition": "public-contract-exception",
+      "owner": "workflow-runtime",
+      "source_of_truth": "frontend/src/features/chat/automation/importExport.ts",
+      "generator": "workflow type generator",
+      "consumer": "workflow import and export",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on workflow contract change"
+    },
+    {
+      "id": "frontend.workflow-templating",
+      "source_locator": "frontend/src/features/chat/automation/templating.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regex-literal": 2
+      },
+      "disposition": "public-contract-exception",
+      "owner": "workflow-runtime",
+      "source_of_truth": "frontend/src/features/chat/automation/templating.ts",
+      "generator": "workflow type generator",
+      "consumer": "workflow template syntax",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on workflow contract change"
+    },
+    {
+      "id": "frontend.workflow-validation-step",
+      "source_locator": "frontend/src/features/chat/automation/usecases.validation.step.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regexp-constructor": 1
+      },
+      "disposition": "public-contract-exception",
+      "owner": "workflow-runtime",
+      "source_of_truth": "frontend/src/features/chat/automation/usecases.validation.step.ts",
+      "generator": "workflow type generator",
+      "consumer": "workflow step validation",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on workflow contract change"
+    },
+    {
+      "id": "frontend.workflow-validation",
+      "source_locator": "frontend/src/features/chat/automation/usecases.validation.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regexp-constructor": 1
+      },
+      "disposition": "public-contract-exception",
+      "owner": "workflow-runtime",
+      "source_of_truth": "frontend/src/features/chat/automation/usecases.validation.ts",
+      "generator": "workflow type generator",
+      "consumer": "workflow validation",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on workflow contract change"
+    },
+    {
+      "id": "frontend.semantic-type-builders",
+      "source_locator": "frontend/src/test/utils/semantic-type-builders.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regex-literal": 3
+      },
+      "disposition": "analysis-implementation-exception",
+      "owner": "frontend-test-support",
+      "source_of_truth": "frontend/src/test/utils/semantic-type-builders.ts",
+      "generator": "none",
+      "consumer": "test semantic builders",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "review on test support change"
+    },
+    {
+      "id": "frontend.generated-sse",
+      "source_locator": "frontend/src/types/api/core/serverSentEvents.gen.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regex-literal": 5
+      },
+      "disposition": "generated-contract-exception",
+      "owner": "api-contracts",
+      "source_of_truth": "backend OpenAPI schema",
+      "generator": "openapi-ts",
+      "consumer": "frontend API client",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "regenerate from source of truth"
+    },
+    {
+      "id": "frontend.generated-api-utils",
+      "source_locator": "frontend/src/types/api/core/utils.gen.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regex-literal": 1
+      },
+      "disposition": "generated-contract-exception",
+      "owner": "api-contracts",
+      "source_of_truth": "backend OpenAPI schema",
+      "generator": "openapi-ts",
+      "consumer": "frontend API client",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "regenerate from source of truth"
+    },
+    {
+      "id": "frontend.generated-zod",
+      "source_locator": "frontend/src/types/api/zod.gen.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regexp-constructor": 2,
+        "typescript-schema-regex": 42,
+        "typescript-regex-literal": 40
+      },
+      "disposition": "generated-contract-exception",
+      "owner": "api-contracts",
+      "source_of_truth": "backend OpenAPI schema",
+      "generator": "openapi-ts",
+      "consumer": "frontend Zod validators",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "regenerate from source of truth"
+    },
+    {
+      "id": "frontend.generated-semantic-types",
+      "source_locator": "frontend/src/types/semantic-types.gen.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regex-literal": 23
+      },
+      "disposition": "generated-contract-exception",
+      "owner": "semantic-types",
+      "source_of_truth": "config/policy/semantic-types.json",
+      "generator": "semantic type generator",
+      "consumer": "frontend semantic brands",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "01-01",
+      "expiry_or_follow_up": "regenerate from source of truth"
+    },
+    {
+      "id": "frontend.generated-setup-sse",
+      "source_locator": "frontend/src/types/setup-api/core/serverSentEvents.gen.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regex-literal": 5
+      },
+      "disposition": "generated-contract-exception",
+      "owner": "api-contracts",
+      "source_of_truth": "backend OpenAPI schema",
+      "generator": "openapi-ts",
+      "consumer": "frontend setup API client",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "02-01",
+      "expiry_or_follow_up": "regenerate from source of truth"
+    },
+    {
+      "id": "frontend.generated-setup-api-utils",
+      "source_locator": "frontend/src/types/setup-api/core/utils.gen.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regex-literal": 1
+      },
+      "disposition": "generated-contract-exception",
+      "owner": "api-contracts",
+      "source_of_truth": "backend OpenAPI schema",
+      "generator": "openapi-ts",
+      "consumer": "frontend setup API client",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "02-01",
+      "expiry_or_follow_up": "regenerate from source of truth"
+    },
+    {
+      "id": "frontend.generated-setup-zod",
+      "source_locator": "frontend/src/types/setup-api/zod.gen.ts",
+      "scope": "frontend",
+      "construct": "typescript-ast-candidate-set",
+      "candidate_counts": {
+        "typescript-regex-literal": 2,
+        "typescript-schema-regex": 2
+      },
+      "disposition": "generated-contract-exception",
+      "owner": "api-contracts",
+      "source_of_truth": "backend OpenAPI schema",
+      "generator": "openapi-ts",
+      "consumer": "frontend setup API validators",
+      "proof": "scripts/lint/ts/architecture/check-regex-usage.test.ts",
+      "status": "active",
+      "introduced_by": "02-01",
+      "expiry_or_follow_up": "regenerate from source of truth"
+    }
+  ]
+}

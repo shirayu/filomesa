@@ -1,0 +1,58 @@
+{
+  "cases": [
+    {
+      "description": "exact match requires full case-sensitive equality",
+      "matcher": { "kind": "exact_match", "value": "id" },
+      "names": [
+        { "name": "id", "matches": true },
+        { "name": "user_id", "matches": false },
+        { "name": "Id", "matches": false }
+      ]
+    },
+    {
+      "description": "partial match is case-insensitive substring matching",
+      "matcher": { "kind": "partial_match", "value": "file_size" },
+      "names": [
+        { "name": "total_file_size_variant", "matches": true },
+        { "name": "FILE_SIZE", "matches": true },
+        { "name": "filesize", "matches": false }
+      ]
+    },
+    {
+      "description": "suffix uses require_longer_than as a strict boundary",
+      "matcher": { "kind": "suffix", "value": "Id", "require_longer_than": 2 },
+      "names": [
+        { "name": "Id", "matches": false },
+        { "name": "plain", "matches": false },
+        { "name": "fooId", "matches": true }
+      ]
+    },
+    {
+      "description": "prefix uses require_longer_than as a strict boundary",
+      "matcher": { "kind": "prefix", "value": "raw_", "require_longer_than": 4 },
+      "names": [
+        { "name": "raw_", "matches": false },
+        { "name": "raw_payload", "matches": true },
+        { "name": "payload_raw_", "matches": false }
+      ]
+    },
+    {
+      "description": "suffix defaults require_longer_than to zero",
+      "matcher": { "kind": "suffix", "value": "_id" },
+      "names": [
+        { "name": "_id", "matches": true },
+        { "name": "session_id", "matches": true },
+        { "name": "session", "matches": false }
+      ]
+    },
+    {
+      "description": "prefix defaults require_longer_than to zero",
+      "matcher": { "kind": "prefix", "value": "id_" },
+      "names": [
+        { "name": "id_", "matches": true },
+        { "name": "id_value", "matches": true },
+        { "name": "value_id_", "matches": false }
+      ]
+    }
+  ]
+}

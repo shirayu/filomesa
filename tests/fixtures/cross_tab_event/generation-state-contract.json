@@ -1,0 +1,85 @@
+{
+  "schema_version": "1",
+  "note": "Additive contract rows for the cross-tab generation hint, fixed before the implementation enum, generated artifacts, producer, and subscriber exist. The pre-migration wire vocabulary fixture must stay byte-identical; contract tests compare the union of both fixtures against the Python SoT and generated frontend values in both directions. Values here are hand-written, not derived from the implementation enum or generated contract.",
+  "pre_migration_fixture_path": "tests/fixtures/cross_tab_event/wire-vocabulary.json",
+  "pre_migration_fixture_sha256": "0f40788b1f543a321906a437e0cbdd9a2e7656235d32adfcb712d8c7e29cb428",
+  "cross_tab_event_type_additions": {
+    "CHAT_SESSION_GENERATION_STATE": "chat.session.generation-state",
+    "MODEL_LEASES_CHANGED": "model.leases.changed"
+  },
+  "chat_session_generation_phase": {
+    "STARTED": "started",
+    "HEARTBEAT": "heartbeat",
+    "ENDED": "ended"
+  },
+  "generation_state_payload_fields": ["episodeId", "phase", "sessionId"],
+  "producers": ["frontend/src/features/chat/sessions/chatSessionGenerationEvents.ts"],
+  "subscribers": ["frontend/src/features/chat/sessions/useChatCrossTabGenerationHint.ts"],
+  "lifecycle_paths": [
+    {
+      "slug": "started-creates-episode-hint",
+      "kind": "phase",
+      "description": "A started event records the episode under its session and activates the hint."
+    },
+    {
+      "slug": "heartbeat-refreshes-matching-episode",
+      "kind": "phase",
+      "description": "A heartbeat refreshes or re-establishes the hint only for the episode it names."
+    },
+    {
+      "slug": "matching-ended-clears-episode",
+      "kind": "clear",
+      "description": "An ended event clears only the episode whose identity matches."
+    },
+    {
+      "slug": "stale-ended-non-effect",
+      "kind": "non-effect",
+      "description": "An ended event for an episode the receiver never tracked is ignored."
+    },
+    {
+      "slug": "other-episode-ended-non-effect",
+      "kind": "non-effect",
+      "description": "An ended event for a different active episode of the same session does not clear the tracked episode."
+    },
+    {
+      "slug": "concurrent-episode-terminal-keeps-other-active",
+      "kind": "non-effect",
+      "description": "When two episodes share a session, ending one episode does not clear the other active episode."
+    },
+    {
+      "slug": "concurrent-episode-heartbeat-keeps-other-active",
+      "kind": "non-effect",
+      "description": "A heartbeat for one concurrent episode refreshes only that episode and cannot replace the other active episode."
+    },
+    {
+      "slug": "session-changed-saved-non-effect",
+      "kind": "non-effect",
+      "description": "chat.session.changed(saved) starts canonical recovery but does not directly clear another episode's hint."
+    },
+    {
+      "slug": "session-deleted-clears-all-episodes",
+      "kind": "clear",
+      "description": "Session deletion clears every episode recorded for the deleted session."
+    },
+    {
+      "slug": "heartbeat-expiry-clears-episode",
+      "kind": "clear",
+      "description": "An episode without a fresh heartbeat expires after the named deadline and self-clears."
+    },
+    {
+      "slug": "focus-recovery-clears-hints",
+      "kind": "clear",
+      "description": "Focus or visibility return performs canonical re-check by dropping hints; heartbeats repopulate a still-active episode."
+    },
+    {
+      "slug": "session-change-clears-left-behind-hint",
+      "kind": "clear",
+      "description": "Switching sessions clears the hint entry for the session being left behind."
+    },
+    {
+      "slug": "unmount-clears-all-episodes",
+      "kind": "clear",
+      "description": "Unmounting the hint owner clears every tracked episode and timer."
+    }
+  ]
+}

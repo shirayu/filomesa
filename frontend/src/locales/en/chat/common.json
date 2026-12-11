@@ -1,0 +1,79 @@
+{
+  "messageInputLabel": "Chat message",
+  "messageInputPlaceholder": "Type a message...",
+  "messageTextLimitExceeded": "Message text exceeds the configured size limit.",
+  "copied": "Copied!",
+  "sessionNotReady": "Please wait until this chat session finishes saving before editing or resending messages.",
+  "reasoning": {
+    "title": "Reasoning"
+  },
+  "regenerate": {
+    "failed": "Failed to regenerate response."
+  },
+  "resend": {
+    "failed": "Failed to resend message."
+  },
+  "temp": {
+    "saveSuccess": "Conversation saved to chat history.",
+    "saveFailed": "Failed to save conversation."
+  },
+  "url": {
+    "invalidModel": "Could not apply the requested model. Using your default model instead."
+  },
+  "failure": {
+    "sendFailed": "Failed to send message.",
+    "sendBlocked": "This chat is still finishing a previous change. Please try sending again in a moment.",
+    "workflowFailed": "A workflow step failed and blocked the message.",
+    "actionBusy": "This chat is still finishing a previous action. Please try again in a moment.",
+    "actionUnavailable": "This action is no longer available for that message."
+  },
+  "workflow": {
+    "stoppedAfterStepFailed": "Workflow stopped after a step failed.",
+    "sessionRunLimitReached": "Workflow stopped: too many executions in a single response.",
+    "actionRequiresModel": "Select a model before using this action."
+  },
+  "generation": {
+    "modelLoading": "Model loading",
+    "generating": "Generating",
+    "completed": "Completed",
+    "pauseAutoScroll": "Pause auto-scroll",
+    "resumeAutoScroll": "Resume auto-scroll",
+    "elapsed": "Elapsed {{time}}",
+    "generationElapsed": "Gen {{time}}",
+    "reasoningElapsed": "Reason {{time}}",
+    "ttft": "TTFT {{time}}",
+    "speed": "{{speed}} {{unit}}",
+    "tokensPerSecond": "tok/s",
+    "chunksPerSecond": "chunks/s",
+    "remoteHint": "Generating in another tab"
+  },
+  "remoteChange": {
+    "pendingTitle": "New chat update available",
+    "pendingDescription": "Changes to this chat are paused. Your draft and any retained partial response stay until you show the update, which replaces the current chat view.",
+    "apply": "Show update",
+    "applyingTitle": "Applying chat update",
+    "applyingDescription": "Applying the latest chat update. Your draft is kept.",
+    "applying": "Applying chat update",
+    "appliedTitle": "Chat update applied",
+    "appliedDescription": "The latest chat update is now shown. Your draft is kept.",
+    "staleTitle": "Chat update is out of date",
+    "staleDescription": "This update changed before it could be shown. Try again to load the latest version.",
+    "unsafeTitle": "Chat update is waiting",
+    "unsafeDescription": "This chat is busy. Try again when it is ready.",
+    "failedTitle": "Couldn't load chat update",
+    "failedDescription": "The latest chat update could not be loaded. Try again.",
+    "retry": "Try again",
+    "siblingApply": "Show new branch",
+    "canonicalUpdateRequired": "Review the newer chat update before changing this chat.",
+    "recoveryInProgress": "Loading the latest canonical chat update.",
+    "recoveryStalled": "Loading the latest canonical chat update is paused.",
+    "unsafe": {
+      "generic": "This chat is busy. Try again when it is ready.",
+      "inFlightStream": "A response is still generating.",
+      "inFlightPersistedMutation": "A chat change is still being saved.",
+      "dirtyOptimistic": "A local chat change is still being saved.",
+      "messageEditDraft": "Finish or discard the inline message edit before showing the update.",
+      "justFinishedAwaitingReconciliation": "The latest response is still being reconciled."
+    }
+  }
+}

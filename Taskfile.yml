@@ -1,0 +1,62 @@
+---
+version: "3"
+
+includes:
+  format: ./taskfiles/Taskfile.format.yml
+  lint: ./taskfiles/Taskfile.lint.yml
+  test: ./taskfiles/Taskfile.test.yml
+  build: ./taskfiles/Taskfile.build.yml
+  dev: ./taskfiles/Taskfile.dev.yml
+  db: ./taskfiles/Taskfile.db.yml
+  storage: ./taskfiles/Taskfile.storage.yml
+  tool: ./taskfiles/Taskfile.tool.yml
+  landing: ./taskfiles/Taskfile.landing.yml
+
+tasks:
+  default:
+    desc: "Set up, format, lint, build, and test everything"
+    cmds:
+      - task: build:setup
+      - task: format:all
+      - task: lint:all
+      - task: build
+      - task: test:all
+
+  serve:
+    desc: "Start production server (backend + frontend; host/port from SystemConfig; forward CLI options after --)"
+    deps: [build:frontend]
+    cmds:
+      - "{{.PYTHON}} -m {{.PACKAGE_NAME}} server start {{.CLI_ARGS}}"
+
+  diagnose:
+    desc: "Run read-only backend startup diagnosis with the runtime URL"
+    deps: [build:setup:deps:python]
+    cmds:
+      - ': "${FILOMESA_DATABASE_URL:?Set FILOMESA_DATABASE_URL for backend diagnosis}"'
+      - "{{.PYTHON}} -m {{.PACKAGE_NAME}} server diagnose"
+
+  # Convenience aliases for common tasks
+  format:
+    desc: "Alias for format:all"
+    cmds:
+      - task: format:all
+
+  lint:
+    desc: "Alias for lint:all"
+    cmds:
+      - task: lint:all
+
+  test:
+    desc: "Alias for test:all"
+    cmds:
+      - task: test:all
+
+  build:
+    desc: "Alias for build:frontend"
+    cmds:
+      - task: build:frontend
+
+  clean:
+    desc: "Alias for build:clean"
+    cmds:
+      - task: build:clean

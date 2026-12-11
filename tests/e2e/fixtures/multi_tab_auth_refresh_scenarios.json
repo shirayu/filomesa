@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "production_sources": [
+    "frontend/src/features/chat/sessions/useChatSessionQueries.ts",
+    "frontend/src/hooks/api/authRecovery.ts",
+    "frontend/src/hooks/auth/authRecoveryService.ts"
+  ],
+  "scenarios": {
+    "auth-refresh-rotation-recovery": {
+      "expected": {
+        "losing_refresh_status": 401,
+        "competing_refresh_status": 200,
+        "losing_me_status": 200
+      },
+      "production_sources": [
+        "frontend/src/features/chat/sessions/useChatSessionQueries.ts",
+        "frontend/src/hooks/api/authRecovery.ts",
+        "frontend/src/hooks/auth/authRecoveryService.ts"
+      ]
+    },
+    "auth-refresh-unrecoverable": {
+      "expected": {
+        "losing_refresh_status": 401,
+        "losing_me_status": 401
+      },
+      "production_sources": [
+        "frontend/src/features/chat/sessions/useChatSessionQueries.ts",
+        "frontend/src/hooks/api/authRecovery.ts",
+        "frontend/src/hooks/auth/authRecoveryService.ts"
+      ]
+    },
+    "auth-logout-missed-visibility-recovery": {
+      "expected": {
+        "logout_status": 200,
+        "recovery_refresh_status": 401,
+        "recovery_me_status": 401,
+        "route": "/chat/history",
+        "final_auth_state": "expired"
+      },
+      "production_sources": [
+        "frontend/src/hooks/api/authRecovery.ts",
+        "frontend/src/hooks/auth/authRecoveryService.ts",
+        "frontend/src/hooks/auth/useAuth.tsx"
+      ]
+    }
+  }
+}

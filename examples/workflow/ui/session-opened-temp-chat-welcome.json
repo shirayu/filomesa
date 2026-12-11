@@ -1,0 +1,51 @@
+{
+  "schema_version": 4,
+  "id": "7d1f5e1c-6bd7-4f35-93e8-4f8b27f9b7a1",
+  "name": "UI Temp Chat Welcome Notice",
+  "description": "Shows a clear notice when a temporary chat is opened so the user remembers that the session is not persisted.",
+  "enabled": true,
+  "execution_priority": 100,
+  "events": [
+    {
+      "id": "on-temp-chat-open",
+      "trigger": "trigger.chat.session_opened",
+      "when": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "event.chat.is_temp_session"
+              },
+              true
+            ]
+          },
+          {
+            "in": [
+              {
+                "var": "event.chat.open_reason"
+              },
+              ["new_temp_chat", "page_load"]
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "show-temp-chat-notice",
+          "type": "step.ui.show_interaction",
+          "params": {
+            "interaction_id": "temp-chat-welcome",
+            "interaction_kind": "display",
+            "component": "notice",
+            "label": "Temporary chat",
+            "title": "This chat is temporary",
+            "description": "Messages in this session are not saved unless you explicitly save the chat."
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "ui/session-opened-temp-chat-welcome",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

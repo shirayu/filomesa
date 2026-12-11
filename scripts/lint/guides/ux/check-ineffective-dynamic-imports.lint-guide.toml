@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.ineffective.dynamic.imports"
+source = "scripts/lint/ts/ux/check-ineffective-dynamic-imports.ts"
+task = "lint:ux:ineffective-dynamic-imports"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Ux Ineffective Dynamic Imports"
+summary = "Check for dynamic imports that are ineffective due to static imports of the same module (frontend UX)."
+docs = []
+checks = []
+tags = ["ux"]

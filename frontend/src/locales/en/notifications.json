@@ -1,0 +1,67 @@
+{
+  "bell": {
+    "label": "Notifications",
+    "unreadCount": "{{count, number}} unread notifications"
+  },
+  "center": {
+    "title": "Notifications",
+    "empty": "No notifications yet.",
+    "clearAll": "Clear all",
+    "clearAllConfirmTitle": "Clear all notifications?",
+    "clearAllConfirmMessage": "This removes every notification from your history. This cannot be undone.",
+    "dismiss": "Dismiss",
+    "viewDetails": "View details",
+    "detailPanel": {
+      "message": "Message",
+      "code": "Code",
+      "reason": "Reason",
+      "detail": "Detail",
+      "context": "Context",
+      "retryable": "Retryable"
+    },
+    "copy": "Copy {{label}}",
+    "copied": "{{label}} copied",
+    "filters": {
+      "allLevels": "All levels",
+      "allSources": "All sources",
+      "selectedCount": "{{count, number}} selected",
+      "clear": "Clear",
+      "level": "Level",
+      "source": "Source"
+    },
+    "levels": {
+      "info": "Info",
+      "success": "Success",
+      "warning": "Warning",
+      "error": "Error"
+    },
+    "sources": {
+      "api": "API",
+      "workflow": "Workflow",
+      "chat": "Chat",
+      "media": "Media",
+      "settings": "Settings",
+      "auth": "Auth",
+      "system": "System"
+    }
+  },
+  "runtime": {
+    "message": "Something went wrong in the app.",
+    "detail": "Open details for diagnostic information.",
+    "fallback": "Something went wrong. The error has been added to notification history."
+  },
+  "test": {
+    "trigger": "Send test notification",
+    "title": "Test notifications",
+    "description": "Send a sample notification to check toast display, history, and detail view against your current settings.",
+    "errorWithDetail": "Error with detail",
+    "messages": {
+      "success": "This is a test success notification.",
+      "info": "This is a test info notification.",
+      "warning": "This is a test warning notification.",
+      "warningDetail": "This is a sample warning detail without an error code.",
+      "error": "This is a test error notification.",
+      "errorDetail": "This is a sample error detail shown in the notification history."
+    }
+  }
+}

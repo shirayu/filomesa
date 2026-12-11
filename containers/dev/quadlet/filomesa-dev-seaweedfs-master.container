@@ -1,0 +1,23 @@
+[Unit]
+Description=FiloMesa dev SeaweedFS master
+PartOf=filomesa-dev.target
+Requires=filomesa-dev-network-network.service
+After=filomesa-dev-network-network.service
+
+[Container]
+Image=docker.io/chrislusf/seaweedfs:4.57
+Pull=missing
+Network=filomesa-dev-network.network
+NetworkAlias=seaweedfs-master
+Exec=master -ip.bind=0.0.0.0 -mdir=/data -volumeSizeLimitMB=128
+Volume=filomesa-dev-seaweedfs-master.volume:/data
+HealthCmd=CMD-SHELL wget -qO/dev/null http://localhost:9333/dir/status
+HealthInterval=2s
+HealthTimeout=3s
+HealthRetries=30
+HealthStartPeriod=2s
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300

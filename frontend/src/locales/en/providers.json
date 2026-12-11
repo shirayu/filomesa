@@ -1,0 +1,197 @@
+{
+  "title": "Provider Management",
+  "listTitle": "LLM Providers",
+  "empty": "No providers configured. Add a provider to get started.",
+  "columns": {
+    "id": "ID",
+    "name": "$t(common.labels.name)",
+    "type": "Type",
+    "baseUrl": "Base URL",
+    "status": "$t(common.labels.status)",
+    "createdAt": "Created At",
+    "resources": "Resources"
+  },
+  "detail": {
+    "title": "Provider Info",
+    "titleWithProvider": "Provider Info: {{provider}}",
+    "autoRefresh": "Auto refresh",
+    "statusTitle": "Runtime Resources",
+    "notFound": "Provider not found.",
+    "openProviderManagement": "Provider Management"
+  },
+  "fields": {
+    "id": "Provider ID",
+    "idImmutable": "Provider ID cannot be changed after creation.",
+    "name": "Display Name",
+    "type": "Provider Type",
+    "baseUrl": "Base URL",
+    "apiKey": "API Key",
+    "apiKeyPlaceholder": "Leave empty to keep current",
+    "timeout_seconds": "Timeout (seconds)",
+    "streamFirstTokenTimeoutSeconds": "First token timeout (seconds)",
+    "streamInterChunkTimeoutSeconds": "Chunk interval timeout (seconds)",
+    "streamModelLoadTimeoutSeconds": "Model load timeout (seconds)",
+    "modelManagementUrl": "Model Management URL",
+    "isActive": "$t(common.status.active)"
+  },
+  "providerTypes": {
+    "openaiCompatible": "OpenAI Compatible",
+    "llamaSwap": "Llama Swap",
+    "llamaCpp": "llama.cpp"
+  },
+  "llamaSwapGuide": {
+    "values": {
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    },
+    "refresh": "Refresh llama-swap settings"
+  },
+  "applyTiming": "Changes apply to new requests after saving. Active streams keep their current settings; no restart is needed.",
+  "llamaSwapFields": {
+    "title": "Llama Swap-specific settings"
+  },
+  "connectionCheck": {
+    "title": "Connection test",
+    "running": "Testing…",
+    "retry": "Retry connection test",
+    "resultCount": "Retrieved {{count, number}} models.",
+    "empty": "No models returned for this draft.",
+    "partial": "Retrieved {{count, number}} models with {{warningCount, number}} skipped entries.",
+    "error": "Failed to retrieve models.",
+    "compatibility": {
+      "supported": "llama-swap {{version}} is supported (minimum {{minimum}}).",
+      "unsupported": "llama-swap {{version}} is not supported (minimum {{minimum}}). Upgrade llama-swap to use this integration.",
+      "unknown": "Could not confirm whether this llama-swap version is supported (minimum {{minimum}}). Retry the connection test.",
+      "versionUnknown": "unknown",
+      "saveAllowed": "You can still save this provider, but it is not a supported configuration.",
+      "reasons": {
+        "below_minimum": "Detected version {{version}} is older than the minimum {{minimum}}.",
+        "version_missing": "The upstream did not report a version.",
+        "version_unparseable": "The reported version could not be compared to the minimum.",
+        "version_timeout": "The version check timed out.",
+        "version_upstream_unavailable": "The upstream was unavailable for the version check.",
+        "version_malformed_response": "The upstream returned a malformed version response."
+      }
+    }
+  },
+  "sections": {
+    "configuration": "Provider configuration"
+  },
+  "readback": {
+    "title": "Saved llama-swap configuration",
+    "version": "Version",
+    "status": "Availability",
+    "reason": "Reason",
+    "healthCheckTimeout": "Upstream health timeout",
+    "sendLoadingState": "Global loading state",
+    "modelOverrides": "Model overrides",
+    "modelOverrideCount": "{{count, number}} explicit overrides",
+    "streamModelLoadTimeout": "Model-load timeout",
+    "saved": "Saved",
+    "observed": "Observed",
+    "recommended": "Recommended",
+    "recommendedMinimum": "Recommended minimum",
+    "nextActionLabel": "Next action",
+    "configKeys": {
+      "healthCheckTimeout": "healthCheckTimeout",
+      "sendLoadingState": "sendLoadingState"
+    },
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "authorizedError": "You are not authorized to read the llama-swap snapshot.",
+    "upstreamUnavailable": "The llama-swap snapshot is unavailable. Provider save and runtime status are unaffected.",
+    "loading": "Loading saved llama-swap configuration…",
+    "reasons": {
+      "unsupported_version": "Unsupported upstream version",
+      "mcp_not_found": "Management endpoint not found",
+      "auth_unauthorized": "Upstream authentication failed",
+      "auth_forbidden": "Upstream access was forbidden",
+      "timeout": "Upstream request timed out",
+      "malformed_result": "Malformed upstream response",
+      "schema_unknown": "Unknown upstream schema",
+      "upstream_unavailable": "Upstream service unavailable"
+    },
+    "recommendationStatuses": {
+      "aligned": "Aligned",
+      "too_short": "Saved timeout is too short",
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "unavailable": "Unavailable"
+    },
+    "nextActions": {
+      "none": "No action needed",
+      "increase_stream_model_load_timeout": "Increase the saved model-load timeout",
+      "enable_global_send_loading_state": "Enable global loading state",
+      "inspect_provider_configuration": "Inspect the saved provider configuration",
+      "inspect_upstream_snapshot": "Inspect the upstream snapshot"
+    }
+  },
+  "actions": {
+    "add": "Add Provider",
+    "create": "Create Provider",
+    "update": "Update Provider",
+    "testModels": "Test Model Fetch"
+  },
+  "baseUrlPresets": {
+    "quickFill": "Quick fill"
+  },
+  "create": {
+    "title": "Create Provider"
+  },
+  "edit": {
+    "title": "Edit Provider"
+  },
+  "delete": {
+    "title": "Delete Provider",
+    "confirmMessage": "Are you sure you want to delete provider \"{{name}}\" ({{id}})? $t(common.messages.actionIrreversible)"
+  },
+  "placeholders": {
+    "id": "openai",
+    "name": "OpenAI",
+    "baseUrl": "https://api.openai.com/v1"
+  },
+  "validation": {
+    "idRequired": "Provider ID is required",
+    "nameRequired": "Display name is required",
+    "providerTypeRequired": "Choose a provider type",
+    "baseUrlRequired": "Base URL is required",
+    "chunkTimeoutExceedsRequest": "Chunk timeout must not exceed request timeout"
+  },
+  "errors": {
+    "loadFailed": "Failed to load providers",
+    "createFailed": "Failed to create provider",
+    "updateFailed": "Failed to update provider",
+    "deleteFailed": "Failed to delete provider"
+  },
+  "runtimeStatus": {
+    "openDetails": "Open provider info",
+    "refresh": "$t(common.actions.refresh)",
+    "unsupported": "Not available",
+    "loading": "Checking...",
+    "error": "Unable to check",
+    "unavailable": "Unavailable",
+    "noGpuStats": "No GPU data",
+    "gpuWaitingForModel": "GPU monitoring is paused until a model is loaded",
+    "vramUsage": "{{usedSize}} / {{totalSize}} ({{percent}})",
+    "sampledAt": "Sampled",
+    "checkedAt": "Checked",
+    "sampledTime": "{{time}} ({{relativeTime}})",
+    "cpuCoresSummary": "{{count, number}} cores, min {{minPercent}}, max {{maxPercent}}",
+    "system": "System",
+    "cpu": "CPU avg",
+    "cpuCores": "CPU cores",
+    "ram": "RAM",
+    "ramFree": "RAM free",
+    "swap": "Swap",
+    "loadAverage": "Load avg",
+    "network": "Network",
+    "networkBytes": "Rx {{received}} / Tx {{sent}}",
+    "gpus": "GPUs",
+    "vram": "VRAM",
+    "gpuUtilization": "GPU util",
+    "temperature": "Temp",
+    "vramTemperature": "VRAM temp",
+    "fanSpeed": "Fan",
+    "powerDraw": "Power"
+  }
+}

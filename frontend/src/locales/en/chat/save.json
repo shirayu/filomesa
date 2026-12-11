@@ -1,0 +1,8 @@
+{
+  "saving": "$t(common.states.saving)",
+  "saved": "Saved messages",
+  "failedRetryable": "Couldn't save changes.",
+  "offlineRetry": "Offline. Changes will retry when you're back online.",
+  "unsaved": "Changes not saved.",
+  "retry": "Retry"
+}

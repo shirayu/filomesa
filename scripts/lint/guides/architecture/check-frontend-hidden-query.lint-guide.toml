@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.frontend.hidden-query"
+source = "scripts/lint/ts/architecture/check-frontend-hidden-query.ts"
+task = "lint:architecture:frontend:hidden-query"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Frontend hidden queries"
+summary = "Query hooks inside hidden Dialog, Sheet, or Popover content must be gated by open state, conditionally mounted, or explicitly exempted."
+docs = ["docs/frontend/architecture/overview.md"]
+checks = ["lint:architecture:frontend:hidden-query"]
+tags = ["frontend", "query", "architecture"]

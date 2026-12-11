@@ -1,0 +1,40 @@
+{
+  "profiles": {
+    "frontend-main": {
+      "paths": ["frontend"],
+      "error": 300,
+      "exclude_patterns": ["*__tests__/*", "*.test.*"]
+    },
+    "frontend-test": {
+      "paths": ["frontend"],
+      "error": 500,
+      "include_patterns": ["*__tests__/*", "*.test.*"]
+    },
+    "backend-main": {
+      "paths": ["filomesa"],
+      "error": 315,
+      "exclude_patterns": []
+    },
+    "backend-test": {
+      "paths": ["tests"],
+      "error": 500,
+      "exclude_patterns": ["*__pycache__/*"]
+    },
+    "scripts": {
+      "paths": ["scripts"],
+      "error": 400,
+      "exclude_patterns": ["*__pycache__/*"]
+    },
+    "taskfiles": {
+      "paths": ["Taskfile.yml", "taskfiles"],
+      "error": 400,
+      "include_patterns": ["*.yml"]
+    },
+    "docs": {
+      "paths": ["docs"],
+      "error": 300,
+      "include_patterns": ["*.md"],
+      "exclude_patterns": []
+    }
+  }
+}

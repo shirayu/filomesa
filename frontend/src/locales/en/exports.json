@@ -1,0 +1,54 @@
+{
+  "title": "Export",
+  "tableLabel": "Export history",
+  "loading": "Loading export history...",
+  "resultCount": "{{count, number}} exports",
+  "pagination": {
+    "pageNumber": "Go to page {{page, number}}",
+    "morePages": "More pages",
+    "first": "First page",
+    "previous": "Previous page",
+    "next": "Next page",
+    "last": "Last page"
+  },
+  "refreshing": "Refreshing export history...",
+  "empty": "No exports yet",
+  "loadError": "Failed to load export history",
+  "started": "Export started. This page will update when it is ready.",
+  "createError": "Could not start the export. Please try again.",
+  "download": "Download",
+  "downloaded": "Export downloaded successfully.",
+  "downloadError": "Could not download this export. It may have expired.",
+  "exportAll": "Export all sessions",
+  "exportAgain": "Export again",
+  "delete": "Delete",
+  "deleted": "Export deleted.",
+  "deleteError": "Could not delete this export. Please try again.",
+  "deleteTitle": "Delete export?",
+  "deleteDescription": "This removes the export archive and its history. This action cannot be undone.",
+  "cancel": "Cancel export",
+  "cancelPending": "Cancellation pending",
+  "cancelRequested": "Export cancellation requested.",
+  "cancelError": "Could not cancel this export. Please try again.",
+  "cancelTitle": "Cancel export?",
+  "cancelDescription": "The export will stop and its archive will be removed.",
+  "partialWarning": "Some sessions were omitted because the archive size limit was reached.",
+  "partialPageWarning": "Some completed exports contain only part of the account because of the archive size limit.",
+  "metadata": {
+    "remaining": "{{days}}d {{hours}}h {{minutes}}m remaining",
+    "expired": "Expired"
+  },
+  "outcomes": {
+    "processing_failed": "Processing failed",
+    "shutdown_interrupted": "Interrupted by server shutdown",
+    "total_size_limit_reached": "Archive size limit reached"
+  },
+  "columns": {
+    "created": "Created",
+    "completed": "Completed",
+    "expires": "Expires",
+    "remaining": "Remaining",
+    "issue": "Issue",
+    "actions": "Actions"
+  }
+}

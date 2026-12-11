@@ -1,0 +1,24 @@
+{
+  "moreActions": "More workflow actions",
+  "showDetails": "Show workflow details",
+  "hideDetails": "Hide workflow details",
+  "debug": {
+    "title": "Log",
+    "empty": "No logs yet.",
+    "clear": "Clear logs",
+    "copy": "Copy",
+    "copyAll": "Copy all",
+    "copied": "Copied",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "expandAll": "Expand all",
+    "collapseAll": "Collapse all",
+    "expandDialog": "Open large debug log view",
+    "outcomeOk": "OK",
+    "outcomeFail": "FAIL",
+    "outcomeStopped": "STOPPED",
+    "save": "Save execution history",
+    "saved": "Execution history saved",
+    "saveFailed": "Failed to save execution history"
+  }
+}

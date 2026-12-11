@@ -1,0 +1,6 @@
+{
+  "empty": "No messages yet.",
+  "branchPoint": "{{count, number}} branches at this point",
+  "branchPosition": "Branch {{position, number}} of {{count, number}}",
+  "rowLabel": "Jump to message #{{position, number}}"
+}

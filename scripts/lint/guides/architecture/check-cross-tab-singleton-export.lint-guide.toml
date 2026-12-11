@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.frontend.cross-tab-singleton-export"
+source = "scripts/lint/ts/architecture/check-cross-tab-singleton-export.ts"
+task = "lint:architecture:frontend:cross-tab-singleton-export"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Cross-tab singleton export"
+summary = "No file under frontend/src may call createCrossTabEventService() at module scope under any name, except CrossTabEventProvider; feature code consumes the service through crossTabEventBus instead."
+docs = ["docs/cross-cutting/multi-tab/events.md"]
+checks = ["lint:architecture:frontend:cross-tab-singleton-export"]
+tags = ["frontend", "architecture", "cross-tab"]

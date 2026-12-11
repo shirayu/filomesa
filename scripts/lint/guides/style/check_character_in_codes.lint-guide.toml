@@ -1,0 +1,12 @@
+[[guides]]
+id = "style.character.in.codes"
+source = "scripts/lint/py/style/check_character_in_codes.py"
+task = "lint:style:character"
+category = "style"
+priority = "low"
+audiences = ["human"]
+title = "Style Character"
+summary = "Check for non-ASCII characters (except emojis) in source code."
+docs = []
+checks = []
+tags = ["style"]

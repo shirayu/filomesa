@@ -1,0 +1,27 @@
+[Unit]
+Description=FiloMesa dev PostgreSQL
+PartOf=filomesa-dev.target
+Requires=filomesa-dev-secret-bootstrap.service filomesa-dev-network-network.service
+After=filomesa-dev-secret-bootstrap.service filomesa-dev-network-network.service
+
+[Container]
+Image=docker.io/library/postgres:19.0-alpine
+Pull=missing
+Network=filomesa-dev-network.network
+NetworkAlias=db
+Environment=POSTGRES_USER=filomesa
+Environment=POSTGRES_PASSWORD_FILE=/run/filomesa-provisioning/secrets/postgres-password
+Environment=POSTGRES_DB=filomesa
+PublishPort=127.0.0.1:25432:5432
+Volume=filomesa-dev-postgres.volume:/var/lib/postgresql
+Volume=filomesa-dev-provisioning-state.volume:/run/filomesa-provisioning:ro
+HealthCmd=pg_isready -U filomesa
+HealthInterval=10s
+HealthTimeout=5s
+HealthRetries=5
+Notify=healthy
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300

@@ -1,0 +1,31 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  all:
+    deps: [python, biome, markdown, toml, ":landing:format"]
+
+  python:
+    desc: "Format Python code with ruff"
+    cmds:
+      - "{{.RUFF}} format --respect-gitignore"
+      - "{{.RUFF}} check --fix"
+
+  biome:
+    desc: "Format code with biome"
+    cmds:
+      - "{{.PNPM}} exec biome check --write"
+
+  markdown:
+    desc: "Format markdown files"
+    cmds:
+      - "{{.PNPM}} exec markdownlint-cli2 --fix"
+
+  toml:
+    desc: "Format TOML files"
+    cmds:
+      - "{{.TAPLO}} format {{.ROOT_DIR}}/*.toml"

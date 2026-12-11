@@ -1,0 +1,172 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  # ---------------------------------------------------------------------------
+  # contracts:*
+  # ---------------------------------------------------------------------------
+
+  contracts:semantic-type-policy:
+    desc: "Validate the semantic type policy and generated artifact"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_SEMANTIC_TYPE_POLICY}} --policy-path {{.FILE_SEMANTIC_TYPES_POLICY}} --artifact-path {{.FILE_SEMANTIC_TYPES_ARTIFACT}} --policy-contract-path {{.FILE_SEMANTIC_TYPES_POLICY_CONTRACT}} --policy-contract-digest-path {{.FILE_SEMANTIC_TYPES_POLICY_CONTRACT_DIGEST}}"
+
+  contracts:closed-contract-widening:
+    desc: "Validate closed contract widening policy and generated artifacts"
+    deps:
+      - contracts:closed-contract-widening:artifacts
+      - contracts:closed-contract-widening:config
+      - contracts:closed-contract-widening:inventory
+      - contracts:closed-contract-widening:required-scenario-public-shape
+      - contracts:closed-contract-widening:scope-reference
+
+  contracts:closed-contract-widening:artifacts:
+    desc: "Check closed contract widening generated vocabulary and required-scenario artifacts are fresh"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING}}"
+
+  contracts:closed-contract-widening:config:
+    desc: "Check closed contract widening policy shape and stale boundary selectors"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING_CONFIG}}"
+
+  # lint:exempt - standalone entrypoint remains available; lint:all runs it via contracts:ts-custom
+  contracts:closed-contract-widening:inventory:
+    desc: "Check the resolver inventory scenario/expectation/stage-expectation contract"
+    cmds:
+      - "{{.PNPM}} exec tsx scripts/lint/ts/contracts/closed-contract-widening/check-closed-contract-widening-inventory.ts"
+
+  contracts:closed-contract-widening:scope-reference:
+    desc: "Check the generated closed contract widening scope reference doc is fresh"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING_SCOPE_REFERENCE}} --output-path {{.FILE_CLOSED_CONTRACT_WIDENING_SCOPE_REFERENCE_DOC}}"
+
+  contracts:closed-contract-widening:required-scenario-public-shape:
+    desc: "Check generated required scenario TypeScript public contract shape"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING_REQUIRED_SCENARIO_PUBLIC_SHAPE}}"
+
+  contracts:semantic-types:
+    desc: "Check semantic type policy, types, and exemptions"
+    deps:
+      - contracts:semantic-types:backend
+      - contracts:semantic-types:frontend
+      - contracts:semantic-types:scripts
+
+  contracts:semantic-types:backend:
+    desc: "Check backend semantic type policy, types, and exemptions"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_SEMANTIC_TYPES_BACKEND}}"
+
+  contracts:semantic-types:frontend:
+    desc: "Check frontend semantic type policy, types, and exemptions"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_SEMANTIC_TYPES_FRONTEND}}"
+
+  contracts:semantic-types:scripts:
+    desc: "Check scripts semantic contract fields do not regress to plain primitives"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_SCRIPTS_SEMANTIC_CONTRACT_TYPES}}"
+
+  contracts:semantic-types:audit:
+    # lint:exempt - audit-only, not part of default pipeline
+    desc: "Print current semantic type exemption inventories without creating a baseline"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_SEMANTIC_TYPES_BACKEND}} --inventory"
+      - "{{.PNPM}} exec tsx scripts/lint/ts/contracts/semantic-types-frontend/audit-semantic-type-exemptions.ts"
+
+  contracts:workflow:
+    desc: "Validate workflow definitions"
+    deps:
+      - contracts:workflow:definitions
+      - contracts:workflow:when-field-specs
+
+  contracts:workflow:definitions:
+    desc: "Validate workflow definition JSON files"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_WORKFLOW_DEFINITIONS}}
+        --paths
+        frontend/src/features/chat/automation/workflows/**/*.json
+        frontend/src/features/chat/automation/__fixtures__/*workflow*.json
+        examples/workflow/**/*.json
+
+  contracts:workflow:when-field-specs:
+    desc: "Ensure *_VALUES constants in workflow_when_fields.py are derived from StrEnum"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_WHEN_FIELD_SPECS}}"
+
+  contracts:i18n:
+    desc: "Check i18n keys synchronization"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_I18N_KEYS}}"
+
+  contracts:error-codes:
+    desc: "Check synchronization between error codes, HTTP status mappings, and localization files"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_ERROR_CODES}} --codes-file {{.FILE_ERROR_CODES}} --locales-dir {{.DIR_LOCALES}} --http-codes-file {{.FILE_HTTP_CODES}}"
+
+  contracts:database-migrations:
+    desc: "Check the Alembic revision graph and migration source boundary"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_DATABASE_MIGRATIONS}} --root {{.ROOT_DIR}}"
+
+  contracts:chat-boundary:
+    desc: "Check chat boundary literals use typed helpers"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CHAT_BOUNDARY_LITERALS}}"
+
+  contracts:contract-literals:
+    desc: "Check contract literals require SoT annotation"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CONTRACT_LITERALS}}"
+
+  contracts:contract-discriminators:
+    desc: "Check ContentPart discriminator fields are required literals in backend and generated frontend types"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_CONTRACT_DISCRIMINATORS}}"
+
+  contracts:configuration-management:
+    desc: "Check configuration management access coverage"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_CONFIGURATION_MANAGEMENT}} --project-root {{.ROOT_DIR}}"
+
+  contracts:configuration-source-inventory:
+    desc: "Check the configuration source inventory against containers/prod sources"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_CONFIGURATION_SOURCE_INVENTORY}} --project-root {{.ROOT_DIR}}"
+
+  contracts:database-column-management:
+    desc: "Check database column management coverage"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_DATABASE_COLUMN_MANAGEMENT}} --project-root {{.ROOT_DIR}}"
+
+  contracts:output-version-literals:
+    desc: "Check output format/schema version literals are sourced from generated types"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_OUTPUT_VERSION_LITERALS}}"
+
+  contracts:media-keys:
+    desc: "Check that media keys are built using MediaKeyBuilder, not raw string literals"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_MEDIA_KEYS}}"
+
+  contracts:frontend-duplicates:
+    desc: "Check frontend code for duplicated generated contract value sets"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_CONTRACT_DUPLICATES}}"
+
+  contracts:semantic-widening-expected-failure-boundary:
+    desc: "Ensure semantic widening expected-failure tests only compare debug summaries"
+    cmds:
+      - "{{.PNPM}} exec tsx scripts/lint/ts/contracts/check-semantic-widening-expected-failure-boundary.ts"
+
+  contracts:ts-custom:
+    internal: true
+    desc: "Run custom TypeScript contract lint checks in one bounded process"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_RUN_TS_LINTS}} contracts"

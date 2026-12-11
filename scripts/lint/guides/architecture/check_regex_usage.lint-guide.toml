@@ -1,0 +1,32 @@
+[[guides]]
+id = "architecture.regex.usage.python"
+source = "scripts/lint/py/architecture/check_regex_usage.py"
+task = "lint:architecture:regex-usage:backend"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Backend Regex Usage Policy"
+summary = "Check Python regex candidates against the reviewed baseline, exceptions, and migration ownership contract."
+docs = ["docs/cross-cutting/regex-usage.md"]
+checks = [
+  "lint:architecture:regex-usage:backend",
+  "lint:repo:regex-usage:non-production",
+]
+tags = ["architecture", "regex", "policy"]
+
+[[guides]]
+id = "architecture.regex.usage.typescript"
+source = "scripts/lint/ts/architecture/check-regex-usage.ts"
+task = "lint:architecture:regex-usage:frontend"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "TypeScript Regex Usage Policy"
+summary = "Check TypeScript regex candidates against the reviewed baseline, generated contracts, and public workflow exceptions."
+docs = ["docs/cross-cutting/regex-usage.md"]
+checks = [
+  "lint:architecture:regex-usage:frontend",
+  "lint:architecture:ts-custom",
+  "lint:repo:regex-usage:non-production",
+]
+tags = ["architecture", "regex", "policy"]

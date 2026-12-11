@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.container.toolchain"
+source = "scripts/lint/py/repo/check_container_toolchain.py"
+task = "lint:repo:container-toolchain"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Production Container Toolchain"
+summary = "Keep production container tool versions aligned with the resolved repository toolchain."
+docs = []
+checks = []
+tags = ["repo", "containers"]

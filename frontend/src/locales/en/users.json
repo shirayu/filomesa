@@ -1,0 +1,64 @@
+{
+  "title": "User Management",
+  "empty": "No users found",
+  "listSummary": "Showing {{count, number}} of {{total, number}} users",
+  "pagination": "Page {{page, number}} of {{total, number}}",
+  "columns": {
+    "id": "ID",
+    "username": "$t(common.labels.username)",
+    "email": "Email",
+    "role": "$t(common.labels.role)",
+    "status": "$t(common.labels.status)",
+    "createdAt": "Created At",
+    "expiresAt": "Expiration",
+    "actions": "$t(common.labels.actions)"
+  },
+  "id": {
+    "copy": "Copy user ID {{id}}"
+  },
+  "expiration": {
+    "label": "Expiration",
+    "never": "No expiration",
+    "expired": "Expired",
+    "clear": "Clear expiration"
+  },
+  "sections": {
+    "account": "Account details",
+    "expiration": "Expiration"
+  },
+  "create": {
+    "title": "Create User",
+    "selectRole": "Select role",
+    "creating": "Creating..."
+  },
+  "edit": {
+    "title": "Edit User",
+    "updating": "Updating...",
+    "submit": "Update User"
+  },
+  "reset": {
+    "title": "Reset user password",
+    "action": "Reset password for {{username}}",
+    "description": "Set a new password for {{username}}. This signs the user out of all sessions.",
+    "confirmPassword": "Confirm new password",
+    "submit": "Reset password",
+    "resetting": "Resetting...",
+    "success": "User password reset successfully",
+    "validation": {
+      "passwordRequired": "Password is required",
+      "confirmPasswordRequired": "Password confirmation is required",
+      "passwordMismatch": "Passwords do not match"
+    }
+  },
+  "delete": {
+    "title": "Delete User",
+    "confirmMessage": "Are you sure you want to delete user \"{{username}}\"? $t(common.messages.actionIrreversible)",
+    "cannotDeleteSelf": "You cannot delete your own account."
+  },
+  "errors": {
+    "createFailed": "Failed to create user",
+    "updateFailed": "Failed to update user",
+    "deleteFailed": "Failed to delete user",
+    "resetPasswordFailed": "Failed to reset user password"
+  }
+}

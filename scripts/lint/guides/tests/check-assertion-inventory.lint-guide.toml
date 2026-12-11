@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.assertion-inventory-ts"
+source = "scripts/lint/ts/tests/check-assertion-inventory.ts"
+task = "lint:tests:assertion-inventory:ts"
+category = "tests"
+priority = "high"
+audiences = ["human"]
+title = "TypeScript assertion inventory closure check"
+summary = "Fails bidirectional drift between TypeScript trivial expectation findings and the closed production inventory."
+docs = ["docs/cross-cutting/lint-strategy/test-quality.md"]
+checks = []
+tags = ["tests", "assertion-quality"]

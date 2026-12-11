@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.domain.model.spread"
+source = "scripts/lint/ts/architecture/check-domain-model-spread.ts"
+task = "lint:architecture:domain-model-spread"
+category = "architecture"
+priority = "low"
+audiences = ["human"]
+title = "Architecture Domain Model Spread"
+summary = "Check domain models are not cloned into new contexts with direct spread."
+docs = []
+checks = []
+tags = ["architecture"]

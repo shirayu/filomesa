@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.sdk.client"
+source = "scripts/lint/ts/architecture/check-sdk-client.ts"
+task = "lint:architecture:sdk-client"
+category = "architecture"
+priority = "low"
+audiences = ["human"]
+title = "Architecture Sdk Client"
+summary = "Ensure SDK calls include client: apiClient."
+docs = []
+checks = []
+tags = ["architecture"]

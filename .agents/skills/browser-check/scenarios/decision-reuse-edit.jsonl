@@ -1,0 +1,28 @@
+{"op":"nav","path":"/"}
+{"op":"wait_for","selector":"[data-testid=model-select-trigger]"}
+{"op":"click","selector":"[data-testid=model-select-trigger]"}
+{"op":"wait_for","selector":"[data-model-select-row$=\"/fake-decision-model\"] button"}
+{"op":"click","selector":"[data-model-select-row$=\"/fake-decision-model\"] button"}
+{"op":"wait_for","selector":"[data-testid=decision-panel]"}
+{"op":"fill","selector":"[data-testid=decision-panel] textarea[placeholder=\"Describe the situation or paste the content to evaluate\"]","value":"The ticket is open."}
+{"op":"fill","selector":"[data-testid=decision-panel] textarea[placeholder=\"What should the model choose between?\"]","value":"Is it urgent?"}
+{"op":"fill","selector":"[data-testid=decision-panel] input[aria-label=\"Option 1 name\"]","value":"urgent"}
+{"op":"fill","selector":"[data-testid=decision-panel] input[aria-label=\"Option 2 name\"]","value":"not urgent"}
+{"op":"reload"}
+{"op":"wait_for","selector":"[data-testid=model-select-trigger]"}
+{"op":"click","selector":"[data-testid=model-select-trigger]"}
+{"op":"wait_for","selector":"[data-model-select-row$=\"/fake-decision-model\"] button"}
+{"op":"click","selector":"[data-model-select-row$=\"/fake-decision-model\"] button"}
+{"op":"wait_for","selector":"[data-testid=decision-panel]"}
+{"op":"fill","selector":"[data-testid=decision-panel] textarea[placeholder=\"Describe the situation or paste the content to evaluate\"]","value":"The ticket is open."}
+{"op":"fill","selector":"[data-testid=decision-panel] textarea[placeholder=\"What should the model choose between?\"]","value":"Is it urgent?"}
+{"op":"fill","selector":"[data-testid=decision-panel] input[aria-label=\"Option 1 name\"]","value":"urgent"}
+{"op":"fill","selector":"[data-testid=decision-panel] input[aria-label=\"Option 2 name\"]","value":"not urgent"}
+{"op":"click","selector":"[data-testid=decision-panel] button:has-text(\"Run decision\")"}
+{"op":"wait_for","selector":"[data-testid=decision-output-card]"}
+{"op":"hover","selector":"[data-testid=decision-input-card]"}
+{"op":"click","selector":"button[aria-label=\"Reuse as new decision\"]"}
+{"op":"wait_for","selector":"[data-testid=decision-panel]"}
+{"op":"fill","selector":"[data-testid=decision-panel] textarea[placeholder=\"Describe the situation or paste the content to evaluate\"]","value":"The ticket is closed."}
+{"op":"click","selector":"[data-testid=decision-panel] button:has-text(\"Run decision\")"}
+{"op":"wait_for","selector":"[data-testid=decision-input-card] pre:has-text(\"The ticket is closed.\")"}

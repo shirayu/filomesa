@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.time-inventory"
+source = "scripts/lint/py/tests/check_time_inventory.py"
+task = "lint:tests:time-inventory"
+category = "tests"
+priority = "high"
+audiences = ["human"]
+title = "Time inventory closure check"
+summary = "Fails bidirectional drift between time-dependence findings and the closed production inventory."
+docs = ["docs/cross-cutting/lint-strategy/test-quality.md"]
+checks = []
+tags = ["tests", "time-dependence"]

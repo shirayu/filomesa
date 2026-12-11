@@ -1,0 +1,123 @@
+{
+  "title": "Run a decision",
+  "collapse": "Collapse the decision panel",
+  "expand": "Expand the decision panel",
+  "collapsedSummary": "Questions: {{count, number}}",
+  "run": "Run decision",
+  "reuse": "Reuse as new decision",
+  "retrySave": "Retry saving",
+  "discardResult": "Discard result",
+  "clearInputs": "Clear",
+  "clearConfirm": {
+    "title": "Clear all inputs?",
+    "message": "The state, questions and attached images will be removed.",
+    "cancel": "Keep",
+    "confirm": "Clear"
+  },
+  "removeConfirm": {
+    "title": "Remove this item?",
+    "message": "The text you entered in it will be lost.",
+    "cancel": "Keep",
+    "confirm": "Remove"
+  },
+  "failure": "The decision could not be completed.",
+  "model": {
+    "empty": "No decision models are available. Enable a decision model in the model catalog to use this action.",
+    "loading": "Loading the decision model catalog...",
+    "loadError": "The decision model catalog could not be loaded. Check the provider and try again.",
+    "requirement": "Use llama-swap v278 or later and mark the model output capability as decisions.",
+    "configuration": "Open the llama-swap model configuration reference",
+    "unavailable": "The selected decision model is not available. Choose another decision model above.",
+    "unavailableNamed": "{{model}} (unavailable)"
+  },
+  "state": {
+    "label": "State to evaluate",
+    "format": "State format",
+    "formatText": "Text",
+    "formatJson": "JSON",
+    "placeholderText": "Describe the situation or paste the content to evaluate",
+    "placeholderJson": "{\"key\": \"value\"}"
+  },
+  "addQuestion": {
+    "choice": "Add a choose-one question",
+    "score": "Add a rating question",
+    "noul": "Add a yes/no question"
+  },
+  "addQuestionMenu": "Add question",
+  "questionType": {
+    "choice": "Choose one option",
+    "score": "Rate on a scale",
+    "noul": "Yes/no judgement"
+  },
+  "question": {
+    "legend": "Question {{number}}: {{type}}",
+    "instructions": "Question {{number}}",
+    "placeholder": {
+      "choice": "What should the model choose between?",
+      "score": "What should the model rate?",
+      "noul": "A statement for the model to judge as yes or no"
+    },
+    "remove": "Remove question {{number}}"
+  },
+  "choice": {
+    "optionName": "Option {{number}} name",
+    "optionNamePlaceholder": "Option name",
+    "optionDescription": "Option {{number}} description",
+    "optionDescriptionPlaceholder": "Description (optional)",
+    "removeOption": "Remove option {{number}}",
+    "addOption": "Add option"
+  },
+  "score": {
+    "levelText": "Level {{level}} description",
+    "levelPlaceholder": "What this level means, lowest to highest ({{min, number}} to {{max, number}} levels)",
+    "removeLevel": "Remove level {{level}}",
+    "addLevel": "Add level"
+  },
+  "noul": {
+    "yesMeaning": "What yes means",
+    "yesPlaceholder": "Yes means... (optional)",
+    "noMeaning": "What no means",
+    "noPlaceholder": "No means... (optional)"
+  },
+  "attachments": {
+    "reused": "{{count, number}} saved image(s) from the original request will be sent again.",
+    "unsupported": "Only images can be sent to a decision model. Remove the other attachments first.",
+    "modelWithoutImages": "The selected decision model does not accept images. Choose another model or remove the images."
+  },
+  "status": {
+    "inferring": "Running the decision model...",
+    "saving": "Saving the result to this conversation...",
+    "inferenceFailed": "The decision could not be run. Your input is kept; fix it or try again.",
+    "saveFailed": "The result was received but could not be saved. Retry saving: the decision model will not run again.",
+    "saveBlocked": "The result cannot be saved right now because the conversation changed. Retry saving after it recovers, or discard the result."
+  },
+  "issues": {
+    "modelRequired": "Choose a decision model.",
+    "stateRequired": "Enter the state to evaluate.",
+    "stateInvalidJson": "The state is not valid JSON.",
+    "questionRequired": "Add at least one question.",
+    "tooManyQuestions": "There are too many questions.",
+    "instructionsRequired": "Enter the question.",
+    "optionsTooFew": "Add at least two options.",
+    "optionsTooMany": "There are too many options.",
+    "optionNameRequired": "Every option needs a name.",
+    "optionNameDuplicate": "Option names must be different.",
+    "levelsOutOfRange": "Use between 2 and 10 levels.",
+    "levelTextRequired": "Every level needs a description."
+  },
+  "request": {
+    "title": "Decision request",
+    "state": "State"
+  },
+  "result": {
+    "title": "Decision result",
+    "usage": "{{input, number}} input tokens",
+    "selected": "Selected:",
+    "expectedLevel": "Expected level:",
+    "levelRange": "(0 to {{max, number}})",
+    "yesProbability": "Probability of yes:",
+    "yes": "Yes",
+    "disclaimer": "Probabilities are model scores, not calibrated confidence. The decision model gives no reasons."
+  },
+  "loading": "The conversation is still loading."
+}

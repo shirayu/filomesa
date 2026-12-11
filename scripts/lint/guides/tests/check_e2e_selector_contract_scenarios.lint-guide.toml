@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.e2e-selector-contract-scenarios"
+source = "scripts/lint/py/tests/check_e2e_selector_contract_scenarios.py"
+task = "lint:tests:e2e-selector-contract-scenarios"
+category = "tests"
+priority = "high"
+audiences = ["human", "agent"]
+title = "Closed E2E stable selector contract"
+summary = "Reviewed E2E interactions must keep each selector connected to both its test consumer and its production source."
+docs = ["docs/cross-cutting/test.e2e.md"]
+checks = []
+tags = ["tests", "e2e", "selector", "inventory"]

@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.audit.semantic.type.exemptions"
+source = "scripts/lint/ts/contracts/semantic-types-frontend/audit-semantic-type-exemptions.ts"
+task = "lint:contracts:semantic-types:audit"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts Semantic Types Audit"
+summary = "Print current semantic type exemption inventories without creating a baseline."
+docs = []
+checks = []
+tags = ["contracts"]

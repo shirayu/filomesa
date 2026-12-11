@@ -1,0 +1,101 @@
+.contextual-action {
+  transition: opacity 150ms ease;
+}
+
+[data-message-action-region] {
+  pointer-events: none;
+}
+
+[data-message-action-region] > * {
+  pointer-events: auto;
+}
+
+@media (pointer: fine) {
+  .contextual-action,
+  .contextual-action-fine,
+  .contextual-header-fine {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Floats the header action card above the message body instead of
+     reserving always-on layout space for it. */
+  .message-header-overlay {
+    position: absolute;
+    right: 0.5rem;
+    top: 0;
+    transform: translateY(-100%);
+  }
+
+  .contextual-action:focus,
+  .contextual-action-fine:focus {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  [data-contextual-owner]:hover .contextual-action,
+  [data-contextual-owner]:focus-within .contextual-action,
+  [data-contextual-owner]:hover .contextual-action-fine,
+  [data-contextual-owner]:focus-within .contextual-action-fine,
+  [data-contextual-owner]:hover .contextual-header-fine,
+  [data-contextual-owner]:focus-within .contextual-header-fine,
+  .contextual-actions:hover .contextual-action,
+  .contextual-actions:focus-within .contextual-action,
+  .contextual-actions:hover .contextual-action-fine,
+  .contextual-actions:focus-within .contextual-action-fine {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  [data-contextual-owner]:hover .contextual-action:disabled,
+  [data-contextual-owner]:focus-within .contextual-action:disabled,
+  [data-contextual-owner]:hover .contextual-action-fine:disabled,
+  [data-contextual-owner]:focus-within .contextual-action-fine:disabled,
+  .contextual-actions:hover .contextual-action:disabled,
+  .contextual-actions:focus-within .contextual-action:disabled,
+  .contextual-actions:hover .contextual-action-fine:disabled,
+  .contextual-actions:focus-within .contextual-action-fine:disabled {
+    opacity: 0.5;
+    pointer-events: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .contextual-action {
+    display: none;
+  }
+
+  /* Frequently used actions (copy/regenerate/resend) stay always-on next to
+     the overflow menu trigger even though the rest of the action row is
+     collapsed, since the row already reserves this height. */
+  .contextual-action-coarse {
+    display: inline-flex;
+  }
+
+  /* Coarse pointers can't hover, so the floating overlay used on fine
+     pointers (positioned outside the message body) would sit permanently
+     visible and overlap the previous message. Render it as a normal,
+     always-visible header row instead, without the floating-card chrome. */
+  .message-header-overlay {
+    position: static;
+    justify-content: flex-end;
+    border: none;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  /* On coarse pointers the position/branch-nav/details controls are
+     collapsed until the overflow menu trigger is opened, so every message
+     doesn't spend layout height on controls that are rarely used. */
+  .contextual-action-fine {
+    display: none;
+  }
+
+  .contextual-menu-trigger {
+    display: inline-flex;
+  }
+
+  [data-contextual-owner][data-contextual-open="true"] .contextual-action-fine {
+    display: inline-flex;
+  }
+}

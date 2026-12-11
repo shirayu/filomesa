@@ -1,0 +1,672 @@
+{
+  "schema_version": 4,
+  "id": "9ab0d119-28d3-4f6e-a151-6a53b764e312",
+  "name": "PLaMo 3 Translator",
+  "description": "PLaMo 3 Translate GGUF request options for the model's chat template.",
+  "enabled": true,
+  "execution_priority": 90,
+  "on_error": "fail",
+  "composer_visibility": {
+    "model_id_contains": ["plamo-3", "plamo3"]
+  },
+  "inputs": {
+    "source_language": {
+      "type": "select",
+      "label": "Source language",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "Auto-detect"
+        },
+        {
+          "value": "ja",
+          "label": "Japanese (ja)"
+        },
+        {
+          "value": "en",
+          "label": "English (en)"
+        },
+        {
+          "value": "zh-hans",
+          "label": "Chinese, Simplified (zh-hans)"
+        },
+        {
+          "value": "zh-hant",
+          "label": "Chinese, Traditional (zh-hant)"
+        },
+        {
+          "value": "ko",
+          "label": "Korean (ko)"
+        },
+        {
+          "value": "ar",
+          "label": "Arabic (ar)"
+        },
+        {
+          "value": "az",
+          "label": "Azerbaijani (az)"
+        },
+        {
+          "value": "be",
+          "label": "Belarusian (be)"
+        },
+        {
+          "value": "bg",
+          "label": "Bulgarian (bg)"
+        },
+        {
+          "value": "bn",
+          "label": "Bengali (bn)"
+        },
+        {
+          "value": "ca",
+          "label": "Catalan (ca)"
+        },
+        {
+          "value": "ceb",
+          "label": "Cebuano (ceb)"
+        },
+        {
+          "value": "de",
+          "label": "German (de)"
+        },
+        {
+          "value": "es",
+          "label": "Spanish (es)"
+        },
+        {
+          "value": "et",
+          "label": "Estonian (et)"
+        },
+        {
+          "value": "eu",
+          "label": "Basque (eu)"
+        },
+        {
+          "value": "fa",
+          "label": "Persian (fa)"
+        },
+        {
+          "value": "fr",
+          "label": "French (fr)"
+        },
+        {
+          "value": "gu",
+          "label": "Gujarati (gu)"
+        },
+        {
+          "value": "he",
+          "label": "Hebrew (he)"
+        },
+        {
+          "value": "hi",
+          "label": "Hindi (hi)"
+        },
+        {
+          "value": "hr",
+          "label": "Croatian (hr)"
+        },
+        {
+          "value": "hu",
+          "label": "Hungarian (hu)"
+        },
+        {
+          "value": "hy",
+          "label": "Armenian (hy)"
+        },
+        {
+          "value": "id",
+          "label": "Indonesian (id)"
+        },
+        {
+          "value": "it",
+          "label": "Italian (it)"
+        },
+        {
+          "value": "jv",
+          "label": "Javanese (jv)"
+        },
+        {
+          "value": "ka",
+          "label": "Georgian (ka)"
+        },
+        {
+          "value": "kk",
+          "label": "Kazakh (kk)"
+        },
+        {
+          "value": "km",
+          "label": "Khmer (km)"
+        },
+        {
+          "value": "lt",
+          "label": "Lithuanian (lt)"
+        },
+        {
+          "value": "lv",
+          "label": "Latvian (lv)"
+        },
+        {
+          "value": "ml",
+          "label": "Malayalam (ml)"
+        },
+        {
+          "value": "mr",
+          "label": "Marathi (mr)"
+        },
+        {
+          "value": "ms",
+          "label": "Malay (ms)"
+        },
+        {
+          "value": "my",
+          "label": "Burmese (my)"
+        },
+        {
+          "value": "ne",
+          "label": "Nepali (ne)"
+        },
+        {
+          "value": "nl",
+          "label": "Dutch (nl)"
+        },
+        {
+          "value": "pa",
+          "label": "Punjabi (pa)"
+        },
+        {
+          "value": "pl",
+          "label": "Polish (pl)"
+        },
+        {
+          "value": "ru",
+          "label": "Russian (ru)"
+        },
+        {
+          "value": "si",
+          "label": "Sinhala (si)"
+        },
+        {
+          "value": "sk",
+          "label": "Slovak (sk)"
+        },
+        {
+          "value": "sl",
+          "label": "Slovenian (sl)"
+        },
+        {
+          "value": "sr",
+          "label": "Serbian (sr)"
+        },
+        {
+          "value": "sw",
+          "label": "Swahili (sw)"
+        },
+        {
+          "value": "ta",
+          "label": "Tamil (ta)"
+        },
+        {
+          "value": "te",
+          "label": "Telugu (te)"
+        },
+        {
+          "value": "th",
+          "label": "Thai (th)"
+        },
+        {
+          "value": "tl",
+          "label": "Tagalog (tl)"
+        },
+        {
+          "value": "ur",
+          "label": "Urdu (ur)"
+        },
+        {
+          "value": "uz",
+          "label": "Uzbek (uz)"
+        },
+        {
+          "value": "vi",
+          "label": "Vietnamese (vi)"
+        }
+      ]
+    },
+    "target_language": {
+      "type": "select",
+      "label": "Target language",
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "label": "Auto-detect Japanese or English"
+        },
+        {
+          "value": "ja",
+          "label": "Japanese (ja)"
+        },
+        {
+          "value": "en",
+          "label": "English (en)"
+        },
+        {
+          "value": "zh-hans",
+          "label": "Chinese, Simplified (zh-hans)"
+        },
+        {
+          "value": "zh-hant",
+          "label": "Chinese, Traditional (zh-hant)"
+        },
+        {
+          "value": "ko",
+          "label": "Korean (ko)"
+        },
+        {
+          "value": "ar",
+          "label": "Arabic (ar)"
+        },
+        {
+          "value": "az",
+          "label": "Azerbaijani (az)"
+        },
+        {
+          "value": "be",
+          "label": "Belarusian (be)"
+        },
+        {
+          "value": "bg",
+          "label": "Bulgarian (bg)"
+        },
+        {
+          "value": "bn",
+          "label": "Bengali (bn)"
+        },
+        {
+          "value": "ca",
+          "label": "Catalan (ca)"
+        },
+        {
+          "value": "ceb",
+          "label": "Cebuano (ceb)"
+        },
+        {
+          "value": "de",
+          "label": "German (de)"
+        },
+        {
+          "value": "es",
+          "label": "Spanish (es)"
+        },
+        {
+          "value": "et",
+          "label": "Estonian (et)"
+        },
+        {
+          "value": "eu",
+          "label": "Basque (eu)"
+        },
+        {
+          "value": "fa",
+          "label": "Persian (fa)"
+        },
+        {
+          "value": "fr",
+          "label": "French (fr)"
+        },
+        {
+          "value": "gu",
+          "label": "Gujarati (gu)"
+        },
+        {
+          "value": "he",
+          "label": "Hebrew (he)"
+        },
+        {
+          "value": "hi",
+          "label": "Hindi (hi)"
+        },
+        {
+          "value": "hr",
+          "label": "Croatian (hr)"
+        },
+        {
+          "value": "hu",
+          "label": "Hungarian (hu)"
+        },
+        {
+          "value": "hy",
+          "label": "Armenian (hy)"
+        },
+        {
+          "value": "id",
+          "label": "Indonesian (id)"
+        },
+        {
+          "value": "it",
+          "label": "Italian (it)"
+        },
+        {
+          "value": "jv",
+          "label": "Javanese (jv)"
+        },
+        {
+          "value": "ka",
+          "label": "Georgian (ka)"
+        },
+        {
+          "value": "kk",
+          "label": "Kazakh (kk)"
+        },
+        {
+          "value": "km",
+          "label": "Khmer (km)"
+        },
+        {
+          "value": "lt",
+          "label": "Lithuanian (lt)"
+        },
+        {
+          "value": "lv",
+          "label": "Latvian (lv)"
+        },
+        {
+          "value": "ml",
+          "label": "Malayalam (ml)"
+        },
+        {
+          "value": "mr",
+          "label": "Marathi (mr)"
+        },
+        {
+          "value": "ms",
+          "label": "Malay (ms)"
+        },
+        {
+          "value": "my",
+          "label": "Burmese (my)"
+        },
+        {
+          "value": "ne",
+          "label": "Nepali (ne)"
+        },
+        {
+          "value": "nl",
+          "label": "Dutch (nl)"
+        },
+        {
+          "value": "pa",
+          "label": "Punjabi (pa)"
+        },
+        {
+          "value": "pl",
+          "label": "Polish (pl)"
+        },
+        {
+          "value": "ru",
+          "label": "Russian (ru)"
+        },
+        {
+          "value": "si",
+          "label": "Sinhala (si)"
+        },
+        {
+          "value": "sk",
+          "label": "Slovak (sk)"
+        },
+        {
+          "value": "sl",
+          "label": "Slovenian (sl)"
+        },
+        {
+          "value": "sr",
+          "label": "Serbian (sr)"
+        },
+        {
+          "value": "sw",
+          "label": "Swahili (sw)"
+        },
+        {
+          "value": "ta",
+          "label": "Tamil (ta)"
+        },
+        {
+          "value": "te",
+          "label": "Telugu (te)"
+        },
+        {
+          "value": "th",
+          "label": "Thai (th)"
+        },
+        {
+          "value": "tl",
+          "label": "Tagalog (tl)"
+        },
+        {
+          "value": "ur",
+          "label": "Urdu (ur)"
+        },
+        {
+          "value": "uz",
+          "label": "Uzbek (uz)"
+        },
+        {
+          "value": "vi",
+          "label": "Vietnamese (vi)"
+        }
+      ]
+    },
+    "output_form": {
+      "type": "select",
+      "label": "Japanese output style",
+      "default": "",
+      "options": [
+        {
+          "value": "",
+          "label": "Default"
+        },
+        {
+          "value": "plain",
+          "label": "Plain"
+        },
+        {
+          "value": "polite",
+          "label": "Polite"
+        }
+      ],
+      "visible_if": {
+        "input": "target_language",
+        "equals": "ja"
+      }
+    },
+    "context": {
+      "type": "textarea",
+      "label": "Context",
+      "default": "",
+      "max_length": 4000
+    },
+    "glossary": {
+      "type": "rows",
+      "label": "Glossary",
+      "columns": [
+        {
+          "name": "source",
+          "label": "Source",
+          "required": true
+        },
+        {
+          "name": "target",
+          "label": "Target",
+          "required": true
+        }
+      ],
+      "default": []
+    },
+    "history_mode": {
+      "type": "select",
+      "label": "Conversation history",
+      "default": "current_input_only",
+      "options": [
+        { "value": "generation_parameters", "label": "Use Generation parameters" },
+        { "value": "current_input_only", "label": "Current input only" },
+        { "value": "translation_pairs", "label": "Include translation pairs" }
+      ]
+    },
+    "title_strategy": {
+      "type": "select",
+      "label": "Automatic title strategy",
+      "default": "fixed",
+      "options": [
+        {
+          "value": "fixed",
+          "label": "Fixed title"
+        },
+        {
+          "value": "model_generated",
+          "label": "Model-generated title"
+        }
+      ]
+    },
+    "title_format": {
+      "type": "text",
+      "label": "Fixed title format",
+      "default": "Translation {date}",
+      "max_length": 120,
+      "visible_if": {
+        "input": "title_strategy",
+        "equals": "fixed"
+      }
+    }
+  },
+  "events": [
+    {
+      "id": "set-fixed-auto-title",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "event.request.source.kind"
+              },
+              "conversation_title_generate"
+            ]
+          },
+          {
+            "==": [
+              {
+                "var": "event.request.source.mode"
+              },
+              "auto"
+            ]
+          },
+          {
+            "==": [
+              {
+                "var": "inputs.title_strategy"
+              },
+              "fixed"
+            ]
+          },
+          {
+            "or": [
+              { "in": ["plamo-3", { "var": "event.chat.conversation_model" }] },
+              { "in": ["plamo3", { "var": "event.chat.conversation_model" }] }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "return-fixed-auto-title",
+          "type": "step.set.title_override",
+          "params": {
+            "title_format": "{{ inputs.title_format }}"
+          }
+        }
+      ]
+    },
+    {
+      "id": "translate-before-stream",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "or": [
+          { "in": ["plamo-3", { "var": "event.chat.selected_model" }] },
+          { "in": ["plamo3", { "var": "event.chat.selected_model" }] }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-plamo-translation-options",
+          "type": "step.set.provider_options",
+          "params": {
+            "chat_template_kwargs": {
+              "target_lang": "{{ inputs.target_language }}",
+              "source_lang": "{{ inputs.source_language }}",
+              "form": "{{ inputs.output_form }}",
+              "context": "{{ inputs.context }}",
+              "glossary": "{{ inputs.glossary }}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "include-translation-pairs",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          { "==": [{ "var": "inputs.history_mode" }, "translation_pairs"] },
+          {
+            "or": [
+              { "in": ["plamo-3", { "var": "event.chat.selected_model" }] },
+              { "in": ["plamo3", { "var": "event.chat.selected_model" }] }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "use-completed-translation-pairs",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "history_message_count": null,
+              "history_message_selection": "completed_user_assistant_pairs"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "current-input-only",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          { "==": [{ "var": "inputs.history_mode" }, "current_input_only"] },
+          {
+            "or": [
+              { "in": ["plamo-3", { "var": "event.chat.selected_model" }] },
+              { "in": ["plamo3", { "var": "event.chat.selected_model" }] }
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "restrict-to-current-input",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "history_message_count": 0,
+              "history_message_selection": null
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "before_stream_start/plamo3-translate",
+  "version": "v2026-11-25 00:00 JST",
+  "update_note": "Defaults translation requests to the current input without saved history."
+}

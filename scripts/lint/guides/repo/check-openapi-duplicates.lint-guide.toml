@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.openapi.duplicates"
+source = "scripts/lint/py/repo/check-openapi-duplicates.py"
+task = "lint:repo:openapi-duplicates"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Openapi Duplicates"
+summary = "Check for duplicate schema names in OpenAPI spec."
+docs = []
+checks = []
+tags = ["repo"]

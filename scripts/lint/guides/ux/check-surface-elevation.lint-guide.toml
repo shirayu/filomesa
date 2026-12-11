@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.surface.elevation"
+source = "scripts/lint/ts/ux/check-surface-elevation.ts"
+task = "lint:ux:surface-elevation"
+category = "ux"
+priority = "medium"
+audiences = ["human", "maintainer"]
+title = "Ux Surface Elevation"
+summary = "Enforce semantic borders and shared elevation treatment for structural and floating frontend surfaces."
+docs = ["docs/frontend/architecture/ui.md"]
+checks = ["lint:ux:surface-elevation"]
+tags = ["ux", "frontend", "react", "surface", "visual"]

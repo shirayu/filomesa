@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "unregistered_id_matchers": [],
+  "excluded_name_matchers": [],
+  "diagnostic_codes": {
+    "SEMTYP001": "unclassified primitive identifier",
+    "SEMTYP002": "incorrect semantic identifier type",
+    "SEMTYP003": "unauthorized semantic identifier assertion",
+    "SEMTYP004": "invalid semantic identifier exemption",
+    "SEMTYP005": "semantic identifier policy or artifact mismatch",
+    "SEMTYP006": "raw byte-size unit conversion outside sanctioned formatter",
+    "SEMTYP007": "semantic identifier exemption budget exceeded",
+    "SEMTYP011": "primitive to brand cast bypassing generated parser",
+    "SEMTYP012": "trusted brand constructor argument cast to never"
+  },
+  "identifiers": [
+    {
+      "category": "workflow_run",
+      "names": ["run_id"],
+      "python_type": "WorkflowRunId",
+      "typescript_type": "WorkflowRunId",
+      "runtime": "string",
+      "owner": "workflow execution",
+      "parser": "workflow API, SSE, and UI entry boundaries",
+      "boundaries": ["api", "event", "frontend-state"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "workflow_step",
+      "names": ["step_id"],
+      "python_type": "WorkflowStepId",
+      "typescript_type": "WorkflowStepId",
+      "runtime": "string",
+      "owner": "workflow execution",
+      "parser": "workflow API, SSE, and UI entry boundaries",
+      "boundaries": ["api", "event", "frontend-state"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "workflow_interaction",
+      "names": ["interaction_id"],
+      "python_type": "WorkflowInteractionId",
+      "typescript_type": "WorkflowInteractionId",
+      "runtime": "string",
+      "owner": "workflow interaction UI",
+      "parser": "workflow API, SSE, and UI entry boundaries",
+      "boundaries": ["api", "event", "frontend-state"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "duration_seconds",
+      "names": ["timeout_seconds"],
+      "matchers": [
+        { "kind": "suffix", "value": "_older_than_seconds" },
+        { "kind": "suffix", "value": "_expire_seconds" }
+      ],
+      "python_type": "DurationSeconds",
+      "typescript_type": "DurationSeconds",
+      "runtime": "integer",
+      "owner": "provider configuration",
+      "parser": "non-negative integer seconds at configuration boundaries",
+      "boundaries": ["api", "configuration"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "duration_milliseconds",
+      "names": ["duration_ms", "loading_elapsed_ms"],
+      "matchers": [
+        { "kind": "suffix", "value": "time_to_first_token_ms" },
+        { "kind": "suffix", "value": "minimum_retry_after_ms" },
+        { "kind": "suffix", "value": "timeout_ms" }
+      ],
+      "python_type": "DurationMilliseconds",
+      "typescript_type": "DurationMilliseconds",
+      "runtime": "integer",
+      "owner": "workflow execution",
+      "parser": "non-negative integer milliseconds at workflow boundaries",
+      "boundaries": ["api", "event"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "runtime_cutover_release_generation",
+      "names": ["release_generation"],
+      "python_type": "ReleaseGeneration",
+      "typescript_type": "ReleaseGeneration",
+      "runtime": "integer",
+      "owner": "runtime write epoch",
+      "parser": "positive release generation at the runtime write epoch boundary",
+      "boundaries": ["runtime", "storage"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"]
+    },
+    {
+      "category": "runtime_cutover_transition_generation",
+      "names": ["transition_generation"],
+      "python_type": "TransitionGeneration",
+      "typescript_type": "TransitionGeneration",
+      "runtime": "integer",
+      "owner": "runtime cutover ledger",
+      "parser": "positive transition generation at the cutover transition boundary",
+      "boundaries": ["usecase", "storage"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"]
+    },
+    {
+      "category": "epoch_token_digest",
+      "names": ["token_digest"],
+      "python_type": "EpochTokenDigest",
+      "typescript_type": "EpochTokenDigest",
+      "runtime": "string",
+      "owner": "runtime write epoch",
+      "parser": "SHA-256 hex validation at runtime and storage boundaries",
+      "boundaries": ["runtime", "storage"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"]
+    }
+  ],
+  "forbidden_frontend_casts": [],
+  "forbidden_frontend_comparisons": [],
+  "allowed_categories": ["transport", "local", "external", "false_positive"],
+  "backend_allowed_contexts": [],
+  "backend_structured_contexts": [],
+  "exemption_reasons": { "minimum_length": 12, "forbidden_terms": ["todo"] },
+  "frontend_exemption_budget": { "max_total": 0, "by_reason": {} }
+}

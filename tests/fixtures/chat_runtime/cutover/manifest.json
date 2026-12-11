@@ -1,0 +1,17 @@
+{
+  "contract_version": 1,
+  "parts": [
+    "part-01.json",
+    "part-02.json",
+    "part-03.json",
+    "part-04.json",
+    "part-05.json",
+    "part-06.json",
+    "part-07.json",
+    "part-08.json",
+    "part-09.json",
+    "part-10.json",
+    "part-11.json",
+    "part-12.json"
+  ]
+}

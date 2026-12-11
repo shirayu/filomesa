@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.contract.discriminators"
+source = "scripts/lint/py/contracts/check_contract_discriminators.py"
+task = "lint:contracts:contract-discriminators"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts Contract Discriminators"
+summary = "Check ContentPart discriminator fields are required literals in backend and generated frontend types."
+docs = []
+checks = []
+tags = ["contracts"]

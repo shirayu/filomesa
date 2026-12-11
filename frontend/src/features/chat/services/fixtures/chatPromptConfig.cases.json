@@ -1,0 +1,54 @@
+{
+  "history": [
+    {
+      "id": "10000000-0000-4000-8000-000000000001",
+      "role": "user",
+      "parts": [{ "type": "text", "text": "question 1" }]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000002",
+      "role": "assistant",
+      "parts": [{ "type": "text", "text": "answer 1" }]
+    },
+    {
+      "id": "10000000-0000-4000-8000-000000000003",
+      "role": "user",
+      "parts": [{ "type": "text", "text": "question " }, { "type": "text", "text": "2" }]
+    }
+  ],
+  "current": {
+    "id": "10000000-0000-4000-8000-000000000004",
+    "role": "user",
+    "parts": [{ "type": "text", "text": "current" }]
+  },
+  "template": {
+    "before_system": "[system]",
+    "after_system": "[/system]",
+    "before_user": "[user]",
+    "after_user": "[/user]",
+    "before_assistant": "[assistant]"
+  },
+  "expected": {
+    "all_history_ids": [
+      "10000000-0000-4000-8000-000000000001",
+      "10000000-0000-4000-8000-000000000002",
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "current_only_ids": [],
+    "last_two_ids": ["10000000-0000-4000-8000-000000000002", "10000000-0000-4000-8000-000000000003"],
+    "completed_pair_ids": ["10000000-0000-4000-8000-000000000001", "10000000-0000-4000-8000-000000000002"],
+    "continue_completed_pair_ids": [
+      "10000000-0000-4000-8000-000000000001",
+      "10000000-0000-4000-8000-000000000002",
+      "10000000-0000-4000-8000-000000000003"
+    ],
+    "templated_messages": [
+      ["system", ["[system][/system]"]],
+      ["user", ["[user]question 1[/user]"]],
+      ["assistant", ["answer 1"]],
+      ["user", ["[user]question  2[/user]", "[user]question  2[/user]"]],
+      ["user", ["[user]current[/user]"]],
+      ["assistant", ["[assistant]"]]
+    ]
+  }
+}

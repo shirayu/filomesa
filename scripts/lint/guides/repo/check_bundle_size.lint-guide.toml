@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.bundle.size"
+source = "scripts/lint/py/repo/check_bundle_size.py"
+task = "lint:repo:bundle-size"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Bundle Size"
+summary = "Check bundle size."
+docs = []
+checks = []
+tags = ["repo"]

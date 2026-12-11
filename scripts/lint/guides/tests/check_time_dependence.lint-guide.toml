@@ -1,0 +1,15 @@
+[[guides]]
+id = "tests.time.dependence"
+source = "scripts/lint/py/tests/check_time_dependence.py"
+task = "lint:tests:time-dependence"
+category = "tests"
+priority = "medium"
+audiences = ["human", "agent"]
+title = "Test Time Dependence"
+summary = "Fail positive literal time or asyncio sleeps, direct elapsed or duration thresholds, and unseeded module-random calls in Python test sources."
+docs = [
+  "docs/backend/testing.md",
+  "docs/cross-cutting/lint-strategy/test-quality.md",
+]
+checks = []
+tags = ["tests", "flakiness", "time"]

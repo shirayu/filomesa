@@ -1,0 +1,208 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  # ---------------------------------------------------------------------------
+  # architecture:*
+  # ---------------------------------------------------------------------------
+
+  architecture:backend:
+    desc: "Check architecture dependency rules for backend code"
+    deps:
+      - architecture:chat-usecase-request-contracts
+      - architecture:raw-sql
+      - architecture:domain-usecase-imports
+    cmds:
+      # The media cleanup contract owns one deletion lifecycle across admin, user, chat, and maintenance entry points.
+      - "{{.PYTHON}} {{.FILE_SCRIPT_ARCHITECTURE_CHECKER}} {{.DIR_BACKEND}} {{.PACKAGE_NAME}} --tests {{.DIR_TESTS}} --aggregate-config {{.FILE_BACKEND_AGGREGATES}} --raise-config {{.FILE_BACKEND_RAISE}} --check-interface-segregation --isp-exclude MediaAssetCleanupRepositoryInterface ChatSessionCommandRepositoryInterface ChatMessageByIdQueryRepositoryInterface"
+
+  architecture:domain-usecase-imports:
+    desc: "Check domain and use-case third-party import boundaries"
+    cmds:
+      - "{{.PYTHON}} scripts/lint/py/architecture/check_domain_usecase_imports.py {{.DIR_BACKEND}}"
+
+  architecture:chat-usecase-request-contracts:
+    desc: "Check persisted chat stream use-case requests require assistant message IDs"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_CHAT_USECASE_REQUEST_CONTRACTS}}"
+
+  architecture:frontend:
+    desc: "Check architecture dependency rules for frontend code"
+    deps:
+      - architecture:raw-api-calls
+      - architecture:frontend:tempchat-export-timeout
+      - architecture:frontend:cross-tab-provider-composition
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_ARCH}} {{.DIR_FRONTEND}}"
+
+  architecture:frontend:singleton-effects:
+    desc: "Check app-global frontend effects have explicit owners or reasoned exemptions"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_SINGLETON_EFFECTS}}"
+
+  architecture:frontend:cross-tab-singleton-export:
+    desc: "Check crossTabEvents.ts does not export a module-level cross-tab service singleton"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CROSS_TAB_SINGLETON_EXPORT}}"
+
+  architecture:frontend:cross-tab-provider-composition:
+    desc: "Check App.tsx exclusively owns one CrossTabEventProvider composition"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CROSS_TAB_EVENT_PROVIDER_COMPOSITION}}"
+
+  architecture:frontend:tempchat-export-timeout:
+    desc: "Check temporary chat export requests use a finite deadline"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TEMPORARY_CHAT_EXPORT_DEADLINE}}"
+
+  architecture:frontend:hidden-query:
+    desc: "Check hidden UI query hooks are connected to open state"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_HIDDEN_QUERY}}"
+
+  architecture:frontend:notification-preference-usage:
+    desc: "Check the app-global notification tree does not depend on UserSettingProvider"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_NOTIFICATION_PREFERENCE_USAGE}}"
+
+  architecture:raw-api-calls:
+    desc: "Check frontend API endpoints are called through generated SDK clients"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_RAW_API_CALLS}}"
+
+  architecture:domain-model-spread:
+    desc: "Check domain models are not cloned into new contexts with direct spread"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_DOMAIN_MODEL_SPREAD}}"
+
+  architecture:chat-save-boundary:
+    desc: "Check chat session save API calls use the canonical save boundary"
+    deps:
+      - architecture:chat-save-boundary-extensions
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CHAT_SAVE_BOUNDARY}}"
+
+  architecture:chat-save-boundary-extensions:
+    desc: "Check extended chat save and continuation boundary rules"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CHAT_SAVE_BOUNDARY_EXTENSIONS}}"
+
+  architecture:chat-history-reconciliation-boundary:
+    desc: "Check chat history reconciliation stays behind its owned trigger boundary"
+    deps:
+      - architecture:chat-history-reconciliation-caller-closure
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CHAT_HISTORY_RECONCILIATION_BOUNDARY}}"
+
+  architecture:chat-history-reconciliation-caller-closure:
+    desc: "Check the chat history reconciliation accepted-apply caller inventory stays closed"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_CHAT_HISTORY_RECONCILIATION_CALLER_CLOSURE}}"
+
+  architecture:persisted-action-save-proof:
+    desc: "Check persisted action saved results retain their proof boundary"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_PERSISTED_ACTION_SAVE_PROOF}}"
+
+  # lint:exempt - convenience aggregate for manual runs; lint:all uses backend/scripts directly and frontend through architecture:ts-custom
+  architecture:forbidden-usage:
+    desc: "Check for forbidden APIs usage"
+    deps:
+      - architecture:forbidden-usage:backend
+      - architecture:forbidden-usage:scripts
+      - architecture:forbidden-usage:frontend
+
+  architecture:forbidden-usage:backend:
+    desc: "Check for forbidden API usage in backend code"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_FORBIDDEN_USAGE}} {{.DIR_BACKEND}} {{.DIR_TESTS}}"
+
+  architecture:forbidden-usage:scripts:
+    desc: "Check for forbidden API usage in scripts"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_FORBIDDEN_USAGE}} {{.DIR_SCRIPTS}}"
+
+  architecture:forbidden-usage:frontend:
+    desc: "Check for forbidden API usage in frontend code"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FORBIDDEN_USAGE_FRONTEND}}"
+
+  architecture:fk-delete-rules:
+    desc: "Check all SQLModel ForeignKey fields have an explicit ondelete rule in an allowlist"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_FK_DELETE_RULES}}"
+
+  architecture:sdk-client:
+    desc: "Ensure SDK calls include client: apiClient"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_SDK_CLIENT}}"
+
+  architecture:chat-session-ownership-filter:
+    desc: "Check repository queries joining ChatSession filter ChatSession.user_id against the caller's user_id"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_CHAT_SESSION_OWNERSHIP_FILTER}}"
+
+  architecture:chat-usecase-owner-scope:
+    desc: "Check chat use cases use owner-scoped session and message lookups"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_CHAT_USECASE_OWNER_SCOPE}}"
+
+  architecture:api-key-owner-scope:
+    desc: "Check api_key use cases and domain service use owner-scoped API key lookups"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_API_KEY_OWNER_SCOPE}}"
+
+  architecture:async-shield-timeout:
+    desc: "Check asyncio.shield calls are guarded by asyncio.wait_for"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_ASYNC_SHIELD_TIMEOUT}} {{.DIR_BACKEND}}"
+
+  architecture:raw-sql:
+    desc: "Check production database calls do not execute unreviewed SQL strings"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_RAW_SQL}}"
+
+  architecture:async-task-ownership:
+    desc: "Check infrastructure async tasks use the exception-observing owner"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_ASYNC_TASK_OWNERSHIP}} {{.DIR_BACKEND}}/infrastructure"
+
+  architecture:policy-defaults:
+    desc: "Check policy-looking defaults are sourced from owned constants or settings"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_POLICY_DEFAULTS}} --policy-path {{.FILE_POLICY_DEFAULTS}}"
+
+  architecture:route-composition:
+    desc: "Check production dispatch entries use the sealed application route composer"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_ROUTE_COMPOSITION}} --root {{.ROOT_DIR}}"
+
+  architecture:regex-usage:backend:
+    desc: "Check backend regex candidates against the reviewed usage policy"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_REGEX_USAGE_PY}} --root {{.ROOT_DIR}} --scope backend --policy-path {{.FILE_REGEX_USAGE_POLICY}}"
+
+  architecture:regex-usage:frontend:
+    desc: "Check frontend regex candidates against the reviewed usage policy"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_REGEX_USAGE_TS}} frontend"
+
+  architecture:ts-custom:
+    internal: true
+    desc: "Run custom TypeScript architecture lint checks in one bounded process"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_RUN_TS_LINTS}} architecture"
+
+  architecture:frontend:static-contract-tests:
+    desc: "Ensure frontend test sources do not own repository-wide static contract analysis"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_STATIC_CONTRACT_TESTS}}"
+
+  architecture:frontend:production-test-imports:
+    desc: "Ensure production frontend sources do not import test-only modules"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_PRODUCTION_TEST_IMPORTS}}"

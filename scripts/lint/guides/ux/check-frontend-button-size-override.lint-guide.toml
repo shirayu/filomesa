@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.button.size-override"
+source = "scripts/lint/ts/ux/check-frontend-button-size-override.ts"
+task = "lint:ux:button-size-override"
+category = "ux"
+priority = "medium"
+audiences = ["human"]
+title = "Ux Button Size Override"
+summary = "Detect Button className overrides that bypass the size variant instead of using icon/icon-sm/icon-lg."
+docs = ["docs/frontend/architecture/ui.md"]
+checks = ["lint:ux:button-size-override"]
+tags = ["ux", "frontend", "react", "button"]

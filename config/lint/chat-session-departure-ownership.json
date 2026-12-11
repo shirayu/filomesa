@@ -1,0 +1,19 @@
+{
+  "stop_owner_files": [
+    {
+      "path": "frontend/src/features/chat/facade/useChatPageState.ts",
+      "required_symbols": ["useChatSessionDeparture", "onSessionGone"]
+    },
+    {
+      "path": "frontend/src/features/chat/sessions/useChatSessionDeparture.ts",
+      "required_symbols": ["createSessionDepartureCommand"]
+    }
+  ],
+  "non_stop_caller_files": [
+    "frontend/src/features/chat/sessions/DeleteSessionDialog.tsx",
+    "frontend/src/features/chat/sessions/ChatSessionList.tsx",
+    "frontend/src/features/chat/sessions/useChatSessionQueries.ts",
+    "frontend/src/features/chat/sessions/useChatCrossTabSessionSync.ts"
+  ],
+  "forbidden_symbols": ["useChatSessionDeparture", "createSessionDepartureCommand"]
+}

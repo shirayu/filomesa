@@ -1,0 +1,19 @@
+{
+  "modal": {
+    "title": "Search"
+  },
+  "tabs": {
+    "chat": "Chat messages",
+    "settings": "Settings"
+  },
+  "search": {
+    "placeholder": "Search...",
+    "noResults": "No results found",
+    "loadMore": "Load more",
+    "searching": "Searching...",
+    "unknownSession": "Unknown session"
+  },
+  "settingsResult": {
+    "breadcrumb": "{{breadcrumb}} → {{label}}"
+  }
+}

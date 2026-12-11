@@ -1,0 +1,22 @@
+{
+  "declaration": {
+    "type": "rows",
+    "label": "Glossary",
+    "columns": [
+      { "name": "source", "label": "Source", "required": true },
+      { "name": "target", "label": "Target", "required": true },
+      { "name": "note", "label": "Note", "required": false }
+    ],
+    "default": []
+  },
+  "input_rows": [
+    { "source": "cat", "target": "neko", "note": "animal" },
+    { "source": "", "target": "", "note": "" },
+    { "source": "hello", "target": "hola", "note": "" },
+    { "source": "", "target": "", "note": "" }
+  ],
+  "expected_rows": [{ "source": "cat", "target": "neko", "note": "animal" }, { "source": "hello", "target": "hola" }],
+  "all_empty_input_rows": [{ "source": "", "target": "", "note": "" }, { "source": "", "target": "", "note": "" }],
+  "expected_all_empty_rows": [],
+  "invalid_required_input_rows": [{ "source": "hello", "target": "", "note": "greeting" }]
+}

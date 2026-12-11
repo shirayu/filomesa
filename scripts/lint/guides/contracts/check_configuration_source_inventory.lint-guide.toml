@@ -1,0 +1,15 @@
+[[guides]]
+id = "contracts.configuration-source-inventory"
+source = "scripts/lint/py/contracts/check_configuration_source_inventory.py"
+task = "lint:contracts:configuration-source-inventory"
+category = "contracts"
+priority = "medium"
+audiences = ["agent", "human"]
+title = "Configuration Source Inventory"
+summary = "Keep the hand-authored configuration source/owner/lifecycle inventory closed over containers/prod environment and Compose variables."
+docs = [
+  "docs/backend/architecture/configuration.md",
+  "docs/cross-cutting/infrastructure.md",
+]
+checks = ["lint:contracts:configuration-source-inventory"]
+tags = ["contracts", "configuration", "source", "compose"]

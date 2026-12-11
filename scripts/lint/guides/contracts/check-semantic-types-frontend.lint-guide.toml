@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.semantic.types.frontend"
+source = "scripts/lint/ts/contracts/semantic-types-frontend/check-semantic-types-frontend.ts"
+task = "lint:contracts:semantic-types:frontend"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts Semantic Types Frontend"
+summary = "Check frontend semantic type policy, types, exemptions, and unsafe brand construction that bypasses the generated parsers."
+docs = []
+checks = []
+tags = ["contracts"]

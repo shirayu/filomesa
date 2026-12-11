@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.semantic.widening.expected-failure-boundary"
+source = "scripts/lint/ts/contracts/check-semantic-widening-expected-failure-boundary.ts"
+task = "lint:contracts:semantic-widening-expected-failure-boundary"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Semantic Widening Expected-Failure Boundary"
+summary = "Keep semantic widening matrix expected-failure callbacks limited to debug-summary comparison."
+docs = []
+checks = ["lint:contracts:ts-custom"]
+tags = ["contracts", "semantic-types"]

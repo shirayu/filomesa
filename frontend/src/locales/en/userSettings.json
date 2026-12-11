@@ -1,0 +1,248 @@
+{
+  "title": "$t(navigation.settings)",
+  "dashboard": {
+    "back": "Back to settings",
+    "shortcuts": {
+      "experience": {
+        "title": "Experience"
+      },
+      "account": {
+        "title": "Account"
+      },
+      "data": {
+        "title": "Data"
+      },
+      "runtime": {
+        "title": "Runtime"
+      },
+      "relatedPages": {
+        "title": "Related pages"
+      }
+    },
+    "cards": {
+      "/settings/display": {
+        "title": "Display"
+      },
+      "/settings/chat": {
+        "title": "Chat"
+      },
+      "/settings/title-generation": {
+        "title": "Title Generation"
+      },
+      "/settings/media": {
+        "title": "Media Settings"
+      },
+      "/settings/notifications": {
+        "title": "Notifications"
+      },
+      "/settings/profile": {
+        "title": "Profile"
+      },
+      "/settings/password": {
+        "title": "Password"
+      },
+      "/settings/sessions": {
+        "title": "Sessions"
+      }
+    }
+  },
+  "exportImport": {
+    "export": {
+      "title": "Export Settings",
+      "action": "Download settings",
+      "messages": {
+        "success": "Settings exported successfully",
+        "failure": "Failed to export settings"
+      }
+    },
+    "import": {
+      "title": "Import Settings",
+      "action": "Choose file to import",
+      "messages": {
+        "success": "Settings imported successfully",
+        "partialFailure": "Some settings could not be imported",
+        "failure": "Failed to import settings"
+      },
+      "errors": {
+        "invalidJson": "The selected file is not valid JSON.",
+        "schemaVersionMismatch": "The selected file was exported with an incompatible settings format.",
+        "invalidShape": "The selected file does not match the expected settings export format."
+      },
+      "regions": {
+        "display": "Display",
+        "chat": "Chat",
+        "attachments": "Attachments",
+        "notifications": "Notifications",
+        "mediaCleanup": "Media cleanup",
+        "modelRuntime": "Model runtime",
+        "modelLibrary": "Model library"
+      },
+      "results": {
+        "failed": "Failed: {{regions}}. Your previous settings for these groups were kept.",
+        "regionSucceeded": "Applied",
+        "regionFailed": "Failed"
+      }
+    }
+  },
+  "dirty": {
+    "unsaved": "Unsaved",
+    "title": "Discard unsaved changes?",
+    "description": "This page has unsaved changes. Discard them and continue?",
+    "keepEditing": "Keep editing",
+    "discard": "Discard"
+  },
+  "sections": {
+    "display": "Display Settings",
+    "imageProcessing": "Image Processing",
+    "textAttachments": "Text Attachments",
+    "mediaRetention": "Media Retention"
+  },
+  "groups": {
+    "titleGeneration": "Title Generation",
+    "titleGenerationModel": "Title Generation Model",
+    "chatDisplay": "Chat Display",
+    "sessionList": "Chat History",
+    "draftPersistence": "Draft Recovery",
+    "workflowExecutionHistory": "Workflow Execution History",
+    "reasoningEffort": "Reasoning Effort",
+    "attachments": "Attachments",
+    "clientImageResize": "Image Upload Settings",
+    "mediaCleanupPolicy": "Automatic Deletion of Unused Media"
+  },
+  "fields": {
+    "titleGenerationModelEnabled": "Use a dedicated title model",
+    "titleGenerationModel": "Title generation model",
+    "timezone": "Time Display",
+    "timezoneOptions": {
+      "localtime": "Local Time",
+      "UTC": "UTC"
+    },
+    "autoTitleGenerationEnabled": "Enable automatic title generation",
+    "titleGenerationMediaEnabled": "Allow images and audio in title generation (resends data to the provider)",
+    "autoTitleGenerationPrompt": "Title generation prompt",
+    "autoTitleGenerationPromptPlaceholder": "Enter the prompt for generating chat titles",
+    "autoMultipleTitleGenerationPrompt": "Multiple title generation prompt",
+    "autoMultipleTitleGenerationPromptPlaceholder": "Enter the prompt for generating multiple title options",
+    "autoMultipleTitleGenerationMaxTokens": "Multiple Title Max Tokens",
+    "titleGenerationContextMaxChars": "Title generation context character limit",
+    "titleGenerationContextMaxCharsHelp": "Use 1,000 to 12,000 characters. This counts conversation and text attachment bodies, not tokens or the model context window. Custom prompts, images, and audio are not counted.",
+    "sessionOpenScrollPosition": "Position when opening a session",
+    "sessionOpenScrollPositionOptions": {
+      "top": "Start at the beginning",
+      "bottom": "Start at the latest message"
+    },
+    "showGenerationTime": "Show generation time",
+    "keepGenerationTimeAfterCompletion": "Keep generation time visible after completion",
+    "showSessionMessageCount": "Show message count in session list",
+    "showSessionPreview": "Show message preview in session list",
+    "composerTextDraftPersistenceEnabled": "Restore typed text after a browser reload",
+    "autoSaveWorkflowExecutionHistoryEnabled": "Automatically save workflow execution history to the server",
+    "reasoningEffortDefault": "Default reasoning effort",
+    "reasoningEffortDefaultOptions": {
+      "default": "Default",
+      "none": "None",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "max": "Max"
+    },
+    "longTextPasteAutoAttachEnabled": "Convert long pasted text to an attachment",
+    "longTextPasteAutoAttachThresholdBytes": "Long paste threshold (bytes)",
+    "clientImageResizeEnabled": "Resize large images before upload",
+    "notificationToastDisplay": "Toast display",
+    "showSuccessToasts": "Show success notifications",
+    "showInfoToasts": "Show info notifications",
+    "notificationHistoryStorage": "History storage",
+    "recordSuccessHistory": "Keep success notifications in history",
+    "recordInfoHistory": "Keep info notifications in history",
+    "workflowNotificationSources": "Workflow notification sources",
+    "workflowNotificationsEnabled": "Show workflow notifications",
+    "saveErrorContext": "Keep error details in notification history",
+    "notificationHistoryMaxItems": "Notification history size",
+    "mediaCleanupPolicy": "When media is no longer used",
+    "mediaCleanupPolicyDescription": "Controls when uploaded images and audio are automatically deleted after they are no longer referenced by a message. Media still used in a chat is not affected.",
+    "mediaCleanupPolicyDelayedSeconds": "Delete unused media after (seconds)",
+    "mediaCleanupPolicyInheritCurrent": "Current",
+    "mediaCleanupPolicyOptions": {
+      "inherit": "Use administrator default",
+      "never": "Keep unused media",
+      "delayed": "Delete unused media after a delay",
+      "immediate": "Delete unused media immediately"
+    }
+  },
+  "messages": {
+    "saved": "Settings saved successfully",
+    "saveError": "Failed to save settings",
+    "loadFallback": "Settings could not be loaded. Default settings are being used."
+  },
+  "account": {
+    "actions": {
+      "saveProfile": "Save profile",
+      "changePassword": "Change password"
+    },
+    "profile": {
+      "title": "Profile"
+    },
+    "password": {
+      "title": "Password",
+      "apiKeysInvalidated": "Changing your password also deactivates all API keys. Create replacement keys in the web UI if needed."
+    },
+    "fields": {
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password"
+    },
+    "validation": {
+      "usernameRequired": "Username is required",
+      "currentPasswordRequired": "Current password is required",
+      "newPasswordRequired": "New password is required",
+      "confirmPasswordRequired": "Password confirmation is required"
+    },
+    "messages": {
+      "profileSaved": "Profile saved successfully"
+    },
+    "errors": {
+      "profileUpdateFailed": "Failed to update profile",
+      "passwordChangeFailed": "Failed to change password"
+    }
+  },
+  "sessions": {
+    "title": "Sessions",
+    "description": "Browser sessions currently signed in to your account.",
+    "current": "Current session",
+    "columns": {
+      "session": "Session",
+      "created": "Created",
+      "lastSeen": "Last seen",
+      "expires": "Expires",
+      "actions": "Actions"
+    },
+    "timestampUnavailable": "Unavailable",
+    "deviceUnavailable": "Device unavailable",
+    "actions": {
+      "revoke": "Revoke",
+      "logoutAllDevices": "Log out all devices"
+    },
+    "revoke": {
+      "title": "Revoke this session?",
+      "message": "This will sign out that device. It will need to sign in again to continue.",
+      "confirm": "Revoke session",
+      "cancel": "Cancel"
+    },
+    "logoutAll": {
+      "title": "Log out all devices?",
+      "messageOne": "This will end every session, including this device, right now. You and anyone signed in on {{count, number}} other device will need to sign in again.",
+      "messageOther": "This will end every session, including this device, right now. You and anyone signed in on {{count, number}} other devices will need to sign in again.",
+      "confirm": "End all sessions",
+      "cancel": "Cancel"
+    },
+    "messages": {
+      "revoked": "Session revoked"
+    },
+    "errors": {
+      "loadFailed": "Could not load your sessions",
+      "revokeFailed": "Failed to revoke the session"
+    },
+    "empty": "No active sessions found."
+  }
+}

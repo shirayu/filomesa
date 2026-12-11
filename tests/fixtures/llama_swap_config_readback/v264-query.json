@@ -1,0 +1,97 @@
+{
+  "_meta": {
+    "release": "v264",
+    "source_repo_commit": "a025e0373addc2cd76e77a5064d60c517f05dcf8",
+    "argument_shape": "query"
+  },
+  "version_probe": {
+    "request": {
+      "method": "GET",
+      "path": "/api/version",
+      "headers": {
+        "Authorization": "Bearer <provider-api-key>"
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "version": "v264",
+        "commit": "a025e0373addc2cd76e77a5064d60c517f05dcf8",
+        "build_date": "2026-09-22"
+      }
+    },
+    "expected": {
+      "version": "v264",
+      "source": "api_version",
+      "argument_shape": "query"
+    }
+  },
+  "readback_call": {
+    "request": {
+      "method": "POST",
+      "path": "/api/mcp",
+      "headers": {
+        "Authorization": "Bearer <provider-api-key>",
+        "Content-Type": "application/json",
+        "Mcp-Protocol-Version": "2026-07-28",
+        "Mcp-Method": "tools/call",
+        "Mcp-Name": "config__get_config"
+      },
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "method": "tools/call",
+        "params": {
+          "name": "config__get_config",
+          "arguments": {
+            "query": "{healthCheckTimeout: .healthCheckTimeout, sendLoadingState: .sendLoadingState, models: (.models | to_entries | map({id: .key, sendLoadingState: .value.sendLoadingState}))}"
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "body": {
+        "jsonrpc": "2.0",
+        "id": 2,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Current llama-swap configuration, jq query result (credentials redacted, values resolved):\n\n```yaml\nhealthCheckTimeout: 500\nsendLoadingState: true\nmodels:\n  - id: qwen3\n    sendLoadingState: false\n  - id: mistral\n    sendLoadingState: null\n```\n"
+            }
+          ]
+        }
+      }
+    },
+    "expected": {
+      "status": "available",
+      "version": "v264",
+      "health_check_timeout": {
+        "state": "explicit",
+        "seconds": 500
+      },
+      "global_send_loading_state": {
+        "state": "explicit",
+        "value": true
+      },
+      "models": {
+        "qwen3": {
+          "state": "explicit",
+          "value": false
+        },
+        "mistral": {
+          "state": "inherited",
+          "value": true,
+          "source": "global_send_loading_state"
+        }
+      }
+    }
+  },
+  "query_contract": {
+    "preserve_false": true,
+    "null_means": ["omitted_or_default"],
+    "query_is_narrow": true,
+    "raw_config_public": false
+  }
+}

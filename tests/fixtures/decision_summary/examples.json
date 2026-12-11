@@ -1,0 +1,121 @@
+[
+  {
+    "name": "choice with string state",
+    "input": {
+      "type": "decision_input",
+      "model": "llama/decider",
+      "state": "The package arrived damaged.",
+      "questions": {
+        "kind": {
+          "type": "choice",
+          "instructions": "What is the main problem?",
+          "options": [
+            {
+              "name": "damage",
+              "description": "Item is broken"
+            },
+            {
+              "name": "delay",
+              "description": ""
+            }
+          ]
+        }
+      }
+    },
+    "input_summary": "Decision request to model llama/decider.\nState: The package arrived damaged.\nQuestions:\n- kind [choose one option]: What is the main problem?\n  Options: damage (Item is broken); delay",
+    "output": {
+      "type": "decision_output",
+      "model": "llama/decider",
+      "answers": {
+        "kind": {
+          "type": "choice",
+          "choice": "damage",
+          "probabilities": {
+            "damage": 0.8,
+            "delay": 0.2
+          }
+        }
+      },
+      "usage": {
+        "input_tokens": 40,
+        "output_tokens": 0
+      }
+    },
+    "output_summary": "Decision result from model llama/decider. Probabilities are uncalibrated model outputs and the decision model gave no reasoning.\n- kind: chose damage (damage 0.800, delay 0.200)"
+  },
+  {
+    "name": "score with JSON state",
+    "input": {
+      "type": "decision_input",
+      "model": "llama/decider",
+      "state": "{\"a\":[1,true],\"b\":2}",
+      "questions": {
+        "quality": {
+          "type": "score",
+          "instructions": "How good is it?",
+          "criteria": ["poor", "fair", "good"]
+        }
+      }
+    },
+    "input_summary": "Decision request to model llama/decider.\nState: {\"a\":[1,true],\"b\":2}\nQuestions:\n- quality [rate on an ordered scale, lowest level first]: How good is it?\n  Levels: 0 = poor; 1 = fair; 2 = good",
+    "output": {
+      "type": "decision_output",
+      "model": "llama/decider",
+      "answers": {
+        "quality": {
+          "type": "score",
+          "score": 1.4,
+          "legend": ["poor", "fair", "good"],
+          "probabilities": [0.1, 0.4, 0.5]
+        }
+      },
+      "usage": {
+        "input_tokens": 52,
+        "output_tokens": 0
+      }
+    },
+    "output_summary": "Decision result from model llama/decider. Probabilities are uncalibrated model outputs and the decision model gave no reasoning.\n- quality: expected level 1.40 (0 0.100, 1 0.400, 2 0.500)"
+  },
+  {
+    "name": "noul with partial criteria and a second noul without",
+    "input": {
+      "type": "decision_input",
+      "model": "llama/decider",
+      "state": "Customer asks for money back.",
+      "questions": {
+        "refund": {
+          "type": "noul",
+          "instructions": "Should we refund?",
+          "criteria": {
+            "true": "Refund is due",
+            "false": null
+          }
+        },
+        "angry": {
+          "type": "noul",
+          "instructions": "Is the customer angry?"
+        }
+      }
+    },
+    "input_summary": "Decision request to model llama/decider.\nState: Customer asks for money back.\nQuestions:\n- refund [yes/no judgement]: Should we refund?\n  Yes means: Refund is due; No means: -\n- angry [yes/no judgement]: Is the customer angry?",
+    "output": {
+      "type": "decision_output",
+      "model": "llama/decider",
+      "answers": {
+        "refund": {
+          "type": "noul",
+          "noul": 0.91
+        },
+        "angry": {
+          "type": "noul",
+          "noul": 0.125
+        }
+      },
+      "usage": {
+        "input_tokens": 61,
+        "output_tokens": 0
+      }
+    },
+    "output_summary": "Decision result from model llama/decider. Probabilities are uncalibrated model outputs and the decision model gave no reasoning.\n- refund: probability of yes 0.910\n- angry: probability of yes 0.125"
+  }
+]

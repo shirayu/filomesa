@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.forbidden.delete.false.tempfile"
+source = "scripts/lint/py/repo/check_forbidden_delete_false_tempfile.py"
+task = "lint:repo:forbidden-delete-false-tempfile"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Forbidden Delete False Tempfile"
+summary = "Check backend code does not create tempfiles with delete=False without cleanup."
+docs = []
+checks = []
+tags = ["repo"]

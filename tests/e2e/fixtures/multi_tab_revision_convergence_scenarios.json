@@ -1,0 +1,128 @@
+{
+  "version": 1,
+  "production_sources": [
+    "frontend/src/features/chat/sessions/chatSaveCoordinator.ts",
+    "frontend/src/features/chat/sessions/chatSessionService.ts",
+    "frontend/src/features/chat/sessions/useChatCrossTabSessionSync.ts",
+    "frontend/src/features/chat/facade/useChatPageEffects.sessionHistory.ts",
+    "frontend/src/features/chat/facade/useChatPageEffects.sessionHistory.presentationGate.ts",
+    "frontend/src/features/chat/facade/remotePresentationGraphShape.ts"
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "event-immediate-mutation",
+      "event": "chat-session-changed",
+      "recovery": "runtime-history",
+      "mutation": "send-message",
+      "revision_source": "runtime-history-recovery",
+      "expected": {
+        "persisted_request_count": 0,
+        "gate": "closed",
+        "status_role": "status",
+        "status_reason": "canonical-update-required",
+        "status_phase": "in-progress",
+        "pending_apply": "absent",
+        "composer_draft": "retained",
+        "attachments": "retained"
+      },
+      "selector_bindings": [
+        {
+          "selector": "message-list-viewport",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        },
+        {
+          "selector": "chat-recovery-status",
+          "production_source": "frontend/src/features/chat/components/ChatComposer.tsx"
+        }
+      ]
+    },
+    {
+      "scenario_id": "pending-mutation",
+      "event": "chat-session-changed",
+      "recovery": "pending-remote-presentation",
+      "mutation": "send-message",
+      "revision_source": "runtime-history-recovery",
+      "expected": {
+        "persisted_request_count": 0,
+        "gate": "closed"
+      },
+      "selector_bindings": [
+        {
+          "selector": "message-list-viewport",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        },
+        {
+          "selector": "message-list-scroll-owner",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        },
+        {
+          "selector": "remote-change-indicator",
+          "production_source": "frontend/src/features/chat/components/RemoteChangeIndicator.tsx"
+        }
+      ]
+    },
+    {
+      "scenario_id": "accepted-apply-mutation",
+      "event": "chat-session-changed",
+      "recovery": "pending-remote-presentation",
+      "mutation": "title-update",
+      "revision_source": "accepted-apply",
+      "expected": {
+        "persisted_request_count": 1,
+        "gate": "open-after-accepted-apply"
+      },
+      "selector_bindings": [
+        {
+          "selector": "message-list-viewport",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        },
+        {
+          "selector": "message-list-scroll-owner",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        },
+        {
+          "selector": "remote-change-indicator",
+          "production_source": "frontend/src/features/chat/components/RemoteChangeIndicator.tsx"
+        }
+      ]
+    },
+    {
+      "scenario_id": "conflict-recovery-no-retry",
+      "event": "none",
+      "recovery": "409-canonical-recovery",
+      "mutation": "title-update",
+      "revision_source": "canonical-recovery",
+      "expected": {
+        "first_status": 409,
+        "first_request_count": 1,
+        "retry_request_count": 0,
+        "second_status": 200,
+        "presentation_action": "auto-apply"
+      },
+      "selector_bindings": [
+        {
+          "selector": "message-list-viewport",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        }
+      ]
+    },
+    {
+      "scenario_id": "title-only-after-graph-hint-loss",
+      "event": "title-updated",
+      "recovery": "runtime-history-with-graph-difference",
+      "mutation": "title-update",
+      "revision_source": "runtime-history-recovery",
+      "expected": {
+        "persisted_request_count_before_recovery": 0,
+        "persisted_request_count_after_recovery": 1,
+        "presentation_action": "auto-apply"
+      },
+      "selector_bindings": [
+        {
+          "selector": "message-list-viewport",
+          "production_source": "frontend/src/features/chat/messages/display/MessageList/MessageListViewport.tsx"
+        }
+      ]
+    }
+  ]
+}

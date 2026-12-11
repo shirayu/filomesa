@@ -1,0 +1,36 @@
+{
+  "schema_version": 4,
+  "id": "05c07057-bd64-48a9-9b23-14c1fe3f2d5f",
+  "name": "Stream Chunk Flow Control",
+  "description": "Demonstrates guarded stream chunk flow-control steps for advanced stream automation samples.",
+  "enabled": true,
+  "events": [
+    {
+      "id": "pause-and-resume-first-chunk",
+      "trigger": "trigger.chat.stream_chunk_received",
+      "when": {
+        "==": [{ "var": "event.stream.sequence" }, 1]
+      },
+      "steps": [
+        {
+          "id": "limit-to-first-run",
+          "type": "step.guard.max_runs",
+          "params": {
+            "max_runs": 1
+          }
+        },
+        {
+          "id": "pause-active-stream",
+          "type": "step.control.pause_generation"
+        },
+        {
+          "id": "resume-active-stream",
+          "type": "step.control.resume_generation"
+        }
+      ]
+    }
+  ],
+  "preset_id": "ui/stream-chunk-flow-control",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

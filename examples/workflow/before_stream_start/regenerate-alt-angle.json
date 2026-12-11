@@ -1,0 +1,46 @@
+{
+  "schema_version": 4,
+  "id": "22222222-2222-4222-8222-222222222222",
+  "name": "Regenerate Alternate Angle",
+  "description": "When the user regenerates an answer, keep the intent but try a meaningfully different angle.",
+  "enabled": true,
+  "execution_priority": 220,
+  "events": [
+    {
+      "id": "on-regenerate",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "==": [
+          {
+            "var": "event.request.source.kind"
+          },
+          "assistant_regenerate"
+        ]
+      },
+      "steps": [
+        {
+          "id": "raise-variation",
+          "type": "step.set.chat_params",
+          "params": {
+            "patch": {
+              "temperature": 0.95,
+              "top_p": 0.98,
+              "presence_penalty": 0.35,
+              "frequency_penalty": 0.1
+            }
+          }
+        },
+        {
+          "id": "set-alt-angle-system",
+          "type": "step.set.system",
+          "params": {
+            "content_template": "The user requested a regeneration. Avoid repeating the previous framing and produce a meaningfully different angle while staying aligned with the same request."
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "before_stream_start/regenerate-alt-angle",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

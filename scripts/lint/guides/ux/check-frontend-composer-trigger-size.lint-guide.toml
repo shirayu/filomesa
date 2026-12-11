@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.composer.trigger-size"
+source = "scripts/lint/ts/ux/check-frontend-composer-trigger-size.ts"
+task = "lint:ux:composer-trigger-size"
+category = "ux"
+priority = "medium"
+audiences = ["human"]
+title = "Ux Composer Trigger Size"
+summary = "Detect fixed-size className overrides and size-prop drift on chat composer icon triggers."
+docs = ["docs/frontend/architecture/ui.md"]
+checks = ["lint:ux:composer-trigger-size"]
+tags = ["ux", "frontend", "react", "button", "chat"]

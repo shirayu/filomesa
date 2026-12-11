@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.i18n.keys"
+source = "scripts/lint/ts/contracts/check-i18n-keys.ts"
+task = "lint:contracts:i18n"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts I18N"
+summary = "Check i18n keys, locale references, interpolation arguments, and numeric formatting."
+docs = []
+checks = []
+tags = ["contracts"]

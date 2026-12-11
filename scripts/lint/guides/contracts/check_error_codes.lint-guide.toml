@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.error.codes"
+source = "scripts/lint/py/contracts/check_error_codes.py"
+task = "lint:contracts:error-codes"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts Error Codes"
+summary = "Check synchronization between error codes, HTTP status mappings, and localization files."
+docs = []
+checks = []
+tags = ["contracts"]

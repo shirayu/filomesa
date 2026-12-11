@@ -1,0 +1,15 @@
+[[guides]]
+id = "repo.lint-entrypoint-structure"
+source = "scripts/lint/py/repo/check_lint_entrypoint_structure.py"
+task = "lint:repo:lint-entrypoint-structure"
+category = "repo"
+priority = "medium"
+audiences = ["agent", "human"]
+title = "Python Lint Entrypoint Structure"
+summary = "Require public Python lint entrypoints with main() to expose a top-level run_check()."
+docs = [
+  "docs/cross-cutting/repository-tools.md",
+  "docs/cross-cutting/lint-strategy/README.md",
+]
+checks = ["lint:repo:lint-entrypoint-structure"]
+tags = ["repo", "lint"]

@@ -1,0 +1,129 @@
+{
+  "_meta": {
+    "source_repository": "mostlygeek/llama-swap",
+    "release": "v279",
+    "commit": "8c8589e415363db3d203a85fba43710e1cd78658",
+    "observed_on": "2026-12-11",
+    "source_files": ["internal/router/loading.go"],
+    "capture": "data payloads written by loadingWriter.sendData during startup plus one sendData('Queue position: #2')"
+  },
+  "frames": [
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": "\u2501\u2501\u2501\u2501\u2501"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": "\u2501\u2501\u2501\u2501\u2501"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": "\n"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": "llama"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": "-swap"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": " load"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": "ing m"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": "odel:"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": " test"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": "-mode"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": "l"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": "\n"
+          }
+        }
+      ]
+    },
+    {
+      "choices": [
+        {
+          "delta": {
+            "reasoning_content": "Queue position: #2"
+          }
+        }
+      ]
+    }
+  ]
+}

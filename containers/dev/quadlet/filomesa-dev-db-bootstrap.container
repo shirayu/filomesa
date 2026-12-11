@@ -1,0 +1,22 @@
+[Unit]
+Description=FiloMesa dev database bootstrap
+PartOf=filomesa-dev.target
+Requires=filomesa-dev-runtime-epoch-recovery.service filomesa-dev-provisioning-state-volume.service filomesa-dev-runtime-state-volume.service filomesa-dev-network-network.service
+After=filomesa-dev-runtime-epoch-recovery.service filomesa-dev-provisioning-state-volume.service filomesa-dev-runtime-state-volume.service filomesa-dev-network-network.service
+
+[Container]
+Image=localhost/filomesa-dev-runtime:latest
+Pull=never
+UserNS=keep-id
+Network=filomesa-dev-network.network
+NetworkAlias=db-bootstrap
+Volume=filomesa-dev-provisioning-state.volume:/run/filomesa-provisioning:ro
+Volume=filomesa-dev-runtime-state.volume:/run/filomesa
+Volume=%h/.local/share/filomesa-dev/repo/containers/dev/quadlet/bootstrap_dev_database.sh:/usr/local/bin/bootstrap_dev_database:ro,z
+Entrypoint=["/bin/sh"]
+Exec=/usr/local/bin/bootstrap_dev_database
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=900

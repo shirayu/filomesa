@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.vite.proxy"
+source = "scripts/lint/py/repo/check_vite_proxy.py"
+task = "lint:repo:vite-proxy"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Vite Proxy"
+summary = "Ensure vite.config.ts proxy covers all backend API prefixes."
+docs = []
+checks = []
+tags = ["repo"]

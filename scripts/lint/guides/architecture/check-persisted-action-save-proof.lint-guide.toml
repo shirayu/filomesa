@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.persisted-action-save-proof"
+source = "scripts/lint/ts/architecture/check-persisted-action-save-proof.ts"
+task = "lint:architecture:persisted-action-save-proof"
+category = "architecture"
+priority = "low"
+audiences = ["human"]
+title = "Persisted Action Save Proof"
+summary = "Keep persisted action saved results behind their owned proof boundary."
+docs = ["docs/frontend/architecture/chat/save-status.md"]
+checks = []
+tags = ["architecture", "chat"]

@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.settings.ui.template"
+source = "scripts/lint/ts/ux/check-settings-ui-template.ts"
+task = "lint:ux:settings-ui-template"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Settings UI must use approved body components"
+summary = "Keep Settings and Admin form structure, read-only rows, and editable Admin page actions behind shared layout body components."
+docs = ["docs/frontend/architecture/settings.md"]
+checks = ["lint:ux:settings-ui-template"]
+tags = ["ux", "settings"]

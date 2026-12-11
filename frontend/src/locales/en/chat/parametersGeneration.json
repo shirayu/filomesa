@@ -1,0 +1,16 @@
+{
+  "openPopover": "Generation parameters",
+  "title": "Generation parameters",
+  "historyRange": "Conversation history",
+  "historyAll": "All",
+  "historyRangeHint": "Leave blank for all history, enter 0 for current message only, or a positive number for recent messages.",
+  "resetHistoryRange": "Reset to all history",
+  "seedRandomPlaceholder": "Random",
+  "resetToRecommended": "Reset to recommended",
+  "resetToRecommendedFor": "Reset {{name}} to recommended",
+  "pin": "Pin for quick access",
+  "unpin": "Unpin from quick access",
+  "pinFor": "Pin {{name}} for quick access",
+  "unpinFor": "Unpin {{name}} from quick access",
+  "pinSaveFailed": "Failed to save pinned parameters"
+}

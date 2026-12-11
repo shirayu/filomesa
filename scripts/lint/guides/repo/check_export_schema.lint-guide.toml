@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.export.schema"
+source = "scripts/lint/py/repo/check_export_schema.py"
+task = "lint:repo:export-schema"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Export Schema"
+summary = "Check that export schema file matches generated output."
+docs = []
+checks = []
+tags = ["repo"]

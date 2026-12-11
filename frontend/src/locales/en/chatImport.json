@@ -1,0 +1,7 @@
+{
+  "title": "Import chat",
+  "description": "Upload a chat export archive (.zip) to restore it as a new chat session.",
+  "action": "Choose file",
+  "importing": "Importing...",
+  "success": "Chat imported successfully."
+}

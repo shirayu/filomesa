@@ -1,0 +1,53 @@
+{
+  "schema_version": "1",
+  "inventory_id": "multi-tab-trigger-hygiene-stop-terminal-sequences",
+  "contract_item_id": "contract.stop-causal-deduplication",
+  "integration_criterion_id": "acceptance.trigger-hygiene-production-sequences",
+  "proof_consumption": "Each row names a closed Stop terminal sequence whose deduplication must be carried by action, stream, or episode identity. Session-unit suppression shapes are forbidden in the scanned stop owner files; a sequence row is proven by a production hook sequence, never by mocking the mark or consume side of the suppression apart.",
+  "rows": [
+    {
+      "row_id": "sequence.terminal-stop-aborted-finish-next-send",
+      "causal_identity_dimension": "action",
+      "dispatch_expectation": "Exactly one stop-complete dispatch settles the stopped action and the next persisted action still dispatches exactly one mutation-completion."
+    },
+    {
+      "row_id": "sequence.stop-pending-then-terminal-finish",
+      "causal_identity_dimension": "stream",
+      "dispatch_expectation": "The stop-pending trigger and the later persisted terminal of the same stream converge into one reconciliation episode instead of two independent dispatches."
+    },
+    {
+      "row_id": "sequence.terminal-session-deleted",
+      "causal_identity_dimension": "action",
+      "dispatch_expectation": "A terminal-session-deleted Stop departs the session and leaves no suppression receipt for any later action."
+    },
+    {
+      "row_id": "sequence.stale-stop-response",
+      "causal_identity_dimension": "action",
+      "dispatch_expectation": "A stale Stop response for a changed target neither consumes nor leaves a receipt; the live target keeps its own dispatch."
+    },
+    {
+      "row_id": "sequence.session-removal-during-stop",
+      "causal_identity_dimension": "episode",
+      "dispatch_expectation": "Removing the session while a Stop is pending cancels the episode and leaves no receipt behind."
+    },
+    {
+      "row_id": "sequence.stop-retry-after-stop-failed",
+      "causal_identity_dimension": "action",
+      "dispatch_expectation": "A retried Stop after stop-failed targets the pinned identity and produces at most one stop-complete dispatch for that action."
+    },
+    {
+      "row_id": "sequence.unmount-during-stop",
+      "causal_identity_dimension": "episode",
+      "dispatch_expectation": "Unmounting while a Stop is in flight aborts the episode and leaves no receipt behind."
+    }
+  ],
+  "forbidden_session_unit_shapes": {
+    "shapes": ["Set<SessionId>", "Map<SessionId, boolean>", "Record<SessionId, boolean>"],
+    "scanned_owner_files": [
+      "frontend/src/features/chat/hooks/useChatStreaming.stop.ts",
+      "frontend/src/features/chat/hooks/useChatStreaming.stop.hook.ts",
+      "frontend/src/features/chat/hooks/useChatFacade.ts",
+      "frontend/src/features/chat/sessions/chatHistoryReconciliationTrigger.ts"
+    ]
+  }
+}

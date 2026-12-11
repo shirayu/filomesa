@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.page.layout.contract"
+source = "scripts/lint/ts/ux/check-page-layout-contract.ts"
+task = "lint:ux:page-layout-contract"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Admin and Settings pages must use shared layout primitives"
+summary = "Keep page width, outer padding, large stack spacing, and surface elevation behind components/layout templates and body primitives."
+docs = ["docs/frontend/architecture/layout.md"]
+checks = ["lint:ux:page-layout-contract"]
+tags = ["ux", "layout"]

@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "scenarios": {
+    "remote-presentation-descendant-append": {
+      "outcome": "immediate-apply-no-indicator",
+      "graph_shape": "identity-preserving-descendant-append",
+      "scroll_state": "following",
+      "indicator": "absent"
+    },
+    "remote-presentation-sibling-pending-apply": {
+      "outcome": "pending-with-apply-affordance",
+      "graph_shape": "sibling-branch",
+      "scroll_state": "following",
+      "indicator": "present",
+      "global_notice": "present-above-composer",
+      "contextual_affordance": "target-message-header",
+      "visible_branch": "preserved-before-apply",
+      "apply": "explicit"
+    }
+  }
+}

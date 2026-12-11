@@ -1,0 +1,64 @@
+{
+  "tabs": {
+    "active": "$t(common.status.active)",
+    "inactive": "$t(common.status.inactive)"
+  },
+  "columns": {
+    "name": "$t(common.labels.name)",
+    "scope": "$t(common.labels.scope)",
+    "status": "$t(common.labels.status)",
+    "lastUsed": "Last Used",
+    "expiresAt": "$t(common.labels.expiresAt)",
+    "createdAt": "Created",
+    "createdBy": "Created By",
+    "actions": "$t(common.labels.actions)"
+  },
+  "actions": {
+    "copy": "Copy",
+    "create": "Create API Key",
+    "hide": "Hide API Key",
+    "show": "Show API Key"
+  },
+  "create": {
+    "title": "Create New API Key",
+    "sections": {
+      "details": "Key details",
+      "scopes": "Permissions"
+    },
+    "form": {
+      "name": "$t(common.labels.name)",
+      "namePlaceholder": "Enter a descriptive name",
+      "scope": "$t(common.labels.scope)",
+      "scopeOptions": {
+        "user": "$t(common.roles.user)",
+        "admin": "$t(common.roles.admin)"
+      },
+      "scopeRequired": "At least one scope must be selected",
+      "expiresAt": "$t(common.labels.expiresAt)",
+      "expiresAtPlaceholder": "Leave empty for no expiration"
+    },
+    "success": "API key created successfully! Please copy and save it securely - it won't be shown again.",
+    "apiKeyLabel": "Your new API key:"
+  },
+  "deactivate": {
+    "title": "Deactivate API Key",
+    "message": "Are you sure you want to deactivate the API key \"{{name}}\"? $t(common.messages.actionIrreversible)",
+    "confirm": "Deactivate",
+    "cancel": "$t(common.actions.cancel)"
+  },
+  "errors": {
+    "createFailed": "Failed to create API key",
+    "deactivateFailed": "Failed to deactivate API key"
+  },
+  "status": {
+    "active": "$t(common.status.active)",
+    "inactive": "$t(common.status.inactive)",
+    "expired": "Expired"
+  },
+  "messages": {
+    "copied": "API key copied to clipboard!",
+    "noKeys": "No API keys found",
+    "loadError": "Failed to load API keys",
+    "neverUsed": "Never used"
+  }
+}

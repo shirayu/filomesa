@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.form.field.type.escape.hatches"
+source = "scripts/lint/ts/ux/check-form-field-type-escape-hatches.ts"
+task = "lint:ux:form-field-type-escape-hatches"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Ux Form Field Type Escape Hatches"
+summary = "Ensure FormField type= stays a string literal so it is checked against the field's value type (frontend UX)."
+docs = []
+checks = []
+tags = ["ux"]

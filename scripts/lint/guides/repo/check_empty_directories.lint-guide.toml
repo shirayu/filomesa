@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.empty.directories"
+source = "scripts/lint/py/repo/check_empty_directories.py"
+task = "lint:repo:empty-dirs"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Empty Dirs"
+summary = "Check for empty or nearly-empty directories."
+docs = []
+checks = []
+tags = ["repo"]

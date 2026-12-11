@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.chat.session.ownership.filter"
+source = "scripts/lint/py/architecture/check_chat_session_ownership_filter.py"
+task = "lint:architecture:chat-session-ownership-filter"
+category = "architecture"
+priority = "low"
+audiences = ["human"]
+title = "Architecture Chat Session Ownership Filter"
+summary = "Check repository queries joining ChatSession filter ChatSession.user_id against the caller's user_id."
+docs = []
+checks = []
+tags = ["architecture"]

@@ -1,0 +1,38 @@
+{
+  "schema_version": 4,
+  "id": "5e2d8a3b-1c47-4f6a-8b95-d0a7c3e1f246",
+  "name": "Stream Error Notifier",
+  "description": "Shows a toast when an assistant stream ends with an error or user abort instead of normal completion.",
+  "enabled": true,
+  "execution_priority": 130,
+  "on_error": "continue",
+  "events": [
+    {
+      "id": "notify-stream-error-or-abort",
+      "trigger": "trigger.chat.stream_finished",
+      "when": {
+        "or": [
+          {
+            "==": [{ "var": "event.stream.status" }, "error"]
+          },
+          {
+            "==": [{ "var": "event.stream.status" }, "aborted"]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "show-stream-warning",
+          "type": "step.notify.user",
+          "params": {
+            "level": "warning",
+            "message_template": "The stream ended with status {{event.stream.status}}. {{event.stream.error_message}}"
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "ui/stream-error-notifier",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

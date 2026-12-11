@@ -1,0 +1,15 @@
+[[guides]]
+id = "architecture.backend.uow-boundary"
+source = "scripts/lint/py/architecture/check_architecture.py"
+task = "lint:architecture:backend"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "UnitOfWork boundaries"
+summary = "Access repositories through UnitOfWorkInterface and let use cases own transaction boundaries."
+docs = [
+  "docs/backend/architecture/repository_persistence.md",
+  "docs/backend/architecture/usecases.md",
+]
+checks = ["lint:architecture:backend"]
+tags = ["architecture", "uow"]

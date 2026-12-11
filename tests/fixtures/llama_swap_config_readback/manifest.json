@@ -1,0 +1,180 @@
+{
+  "_meta": {
+    "source_repository": "mostlygeek/llama-swap",
+    "reference_checkout_commit": "a025e0373addc2cd76e77a5064d60c517f05dcf8",
+    "observed_on": "2026-10-12",
+    "source_files": [
+      "internal/server/server.go",
+      "internal/server/apigroup.go",
+      "internal/server/apimcp.go",
+      "internal/server/auth.go",
+      "internal/config/config.go",
+      "internal/config/load.go",
+      "internal/config/model_config.go",
+      "internal/config/mcpprovider.go",
+      "docs/kb/guides/api-integration/mcp-endpoint.md"
+    ]
+  },
+  "feature_commits": {
+    "mcp_endpoint_and_config_tool": "6ffd67fdf2d935e1c564cd8c52078164e46327ab"
+  },
+  "version_matrix": [
+    {
+      "release": "v263",
+      "commit": "e33e97bb36e1efb4572d135e3f9811744d1ac592",
+      "config_readback": "unavailable",
+      "reason": "below_minimum_supported_version"
+    },
+    {
+      "release": "v264",
+      "commit": "a025e0373addc2cd76e77a5064d60c517f05dcf8",
+      "config_readback": "query",
+      "reason": "minimum_supported_version"
+    }
+  ],
+  "protocol_contract": {
+    "endpoint": "/api/mcp",
+    "method": "POST",
+    "protocol_version": "2026-07-28",
+    "required_headers": {
+      "Mcp-Protocol-Version": "2026-07-28",
+      "Mcp-Method": "must_equal_json_rpc_method",
+      "Mcp-Name": "must_equal_tools_call_params_name"
+    },
+    "tools_call_body": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "config__get_config",
+        "arguments": "version-specific"
+      }
+    },
+    "tool_name": "config__get_config",
+    "response_content_type": "application/json",
+    "protocol_error_http_status": 200,
+    "transport_failure_http_status": "upstream-specific"
+  },
+  "auth_contract": {
+    "header": "Authorization",
+    "format": "Bearer <provider-api-key>",
+    "accepted_upstream_alternatives": ["x-api-key", "Authorization: Basic"],
+    "selected_client_format": "Authorization: Bearer",
+    "send_when_key_is_unset": false,
+    "secret_in_public_response": false,
+    "secret_in_logs": false
+  },
+  "response_contract": {
+    "route": "GET /api/admin/providers/{provider_id}/config",
+    "authorization": "admin-only",
+    "success_http_status": 200,
+    "unavailable_http_status": 200,
+    "provider_resolution_failure": "existing_provider_error",
+    "raw_yaml_public": false,
+    "status_values": ["available", "unavailable"],
+    "unavailable_reasons": [
+      "unsupported_version",
+      "mcp_not_found",
+      "auth_unauthorized",
+      "auth_forbidden",
+      "timeout",
+      "malformed_result",
+      "schema_unknown",
+      "upstream_unavailable"
+    ],
+    "version": {
+      "value_type": "string_or_null",
+      "source_values": ["api_version", "unknown"]
+    },
+    "health_check_timeout": {
+      "value_type": "positive_integer_or_null",
+      "state_values": ["explicit", "upstream_default", "unavailable"],
+      "default_seconds": 120
+    },
+    "global_send_loading_state": {
+      "value_type": "boolean_or_null",
+      "state_values": ["explicit", "upstream_default", "unavailable"],
+      "default_value": false
+    },
+    "model_send_loading_state": {
+      "value_type": "boolean_or_null",
+      "state_values": ["explicit", "inherited", "upstream_default", "unavailable"],
+      "inherited_value_source": "global_send_loading_state"
+    }
+  },
+  "management_call_inventory": [
+    {
+      "call": "get_model_state",
+      "method": "GET",
+      "path": "/running",
+      "auth_current": "not_sent_by_model_manager",
+      "auth_target": "same_provider_bearer_key_when_configured",
+      "auth_target_owner": "task_01_02",
+      "timeout": "explicit_3_seconds",
+      "retry": "none",
+      "cancellation": "propagates",
+      "failure": "return_none_and_continue_chat"
+    },
+    {
+      "call": "stream_model_status",
+      "method": "GET",
+      "path": "/api/events",
+      "auth_current": "not_sent_by_model_manager",
+      "auth_target": "same_provider_bearer_key_when_configured",
+      "auth_target_owner": "task_01_02",
+      "timeout": "per_read_60_seconds; stream_request_timeout_disabled",
+      "retry": "reconnect_after_3_seconds",
+      "cancellation": "propagates",
+      "failure": "yield_empty_update_then_reconnect"
+    },
+    {
+      "call": "load_model",
+      "method": "GET",
+      "path": "/upstream/{provider_model_id}/",
+      "auth_current": "not_sent_by_model_manager",
+      "auth_target": "same_provider_bearer_key_when_configured",
+      "auth_target_owner": "task_01_02",
+      "timeout": "shared_http_client_default",
+      "retry": "none",
+      "cancellation": "propagates",
+      "failure": "raise_MODEL_LOAD_ERROR"
+    },
+    {
+      "call": "unload_model",
+      "method": "POST",
+      "path": "/api/models/unload/{provider_model_id}",
+      "auth_current": "not_sent_by_model_manager",
+      "auth_target": "same_provider_bearer_key_when_configured",
+      "auth_target_owner": "task_01_02",
+      "timeout": "shared_http_client_default",
+      "retry": "none",
+      "cancellation": "propagates",
+      "failure": "raise_MODEL_UNLOAD_ERROR"
+    },
+    {
+      "call": "get_performance_stats",
+      "method": "GET",
+      "path": "/api/performance",
+      "auth_current": "not_sent_by_model_manager",
+      "auth_target": "same_provider_bearer_key_when_configured",
+      "auth_target_owner": "task_01_02",
+      "timeout": "shared_http_client_default",
+      "retry": "none",
+      "cancellation": "propagates",
+      "failure": "return_none_without_affecting_chat_or_crud"
+    },
+    {
+      "call": "get_config_readback",
+      "method": "POST",
+      "path": "/api/mcp",
+      "auth_current": "not_sent_by_model_manager",
+      "auth_target": "same_provider_bearer_key_when_configured",
+      "auth_target_owner": "task_01_02",
+      "timeout": "bounded_readback_request",
+      "retry": "none",
+      "cancellation": "propagates",
+      "failure": "return_typed_unavailable_without_affecting_chat_or_crud"
+    }
+  ],
+  "fixture_files": ["v264-query.json", "unavailable.json"]
+}

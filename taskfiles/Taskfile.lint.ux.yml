@@ -1,0 +1,166 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  # ---------------------------------------------------------------------------
+  # ux:*
+  # ---------------------------------------------------------------------------
+
+  ux:page-title:
+    desc: "Ensure all page components use usePageTitle hook (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_USE_PAGE_TITLE}} {{.DIR_FRONTEND_PAGES}}"
+
+  ux:page-template:
+    desc: "Ensure route pages use approved page templates (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_PAGE_TEMPLATE}}"
+
+  ux:page-layout-contract:
+    desc: "Ensure Admin and Settings pages keep layout classes behind shared layout primitives (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_PAGE_LAYOUT_CONTRACT}}"
+
+  ux:layout-contract:
+    desc: "Ensure tables use named responsive modes and modal templates keep structural layout ownership (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_LAYOUT_CONTRACT}}"
+
+  ux:modal-form-sections:
+    desc: "Ensure FormModalTemplate consumers group fields through ModalFormBody/ModalFormSection (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_MODAL_FORM_SECTIONS}}"
+
+  ux:persistent-positioning:
+    desc: "Ensure sticky and fixed positioning stay behind owned layout surfaces (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_PERSISTENT_POSITIONING}}"
+
+  ux:settings-ui-template:
+    desc: "Ensure settings UI uses approved body components (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_SETTINGS_UI_TEMPLATE}}"
+
+  ux:dashboard-card-template:
+    desc: "Ensure dashboard shortcuts use approved body components (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_DASHBOARD_CARD_TEMPLATE}}"
+
+  ux:page-state-template:
+    desc: "Ensure page states use approved body components (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_PAGE_STATE_TEMPLATE}}"
+
+  ux:autocomplete-input:
+    desc: "Ensure password/email inputs have autoComplete attribute (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_AUTOCOMPLETE_INPUT}}"
+
+  ux:draggable-media-img:
+    desc: "Ensure <img> elements set an explicit draggable attribute to avoid spurious media re-uploads (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_DRAGGABLE_MEDIA_IMG}}"
+
+  ux:form-field-type-escape-hatches:
+    desc: "Ensure FormField type= stays a string literal so it is checked against the field's value type (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FORM_FIELD_TYPE_ESCAPE_HATCHES}}"
+
+  ux:intent-alert-dialog:
+    desc: "Require IntentAlertDialog for product confirmation dialogs (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_INTENT_ALERT_DIALOG}}"
+
+  ux:reactnode-inline-wrapper:
+    desc: "Detect ReactNode named slots rendered through inline-restricted HTML wrappers (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_REACTNODE_INLINE_WRAPPER}}"
+
+  ux:props-count:
+    desc: "Detect oversized frontend Props contracts and product props re-publication (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_PROPS_COUNT}}"
+
+  ux:button-size-override:
+    desc: "Detect Button className overrides that bypass the size variant (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_BUTTON_SIZE_OVERRIDE}}"
+
+  ux:composer-trigger-size:
+    desc: "Detect chat composer trigger className size overrides and size-prop drift (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_COMPOSER_TRIGGER_SIZE}}"
+
+  ux:focus-visible-ring:
+    desc: "Detect bare focus:ring-* utilities that should be focus-visible:ring-* (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FOCUS_VISIBLE_RING}}"
+
+  ux:destructive-action-variant:
+    desc: "Ensure destructive actions use the shared destructive button variant (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_DESTRUCTIVE_ACTION_VARIANT}}"
+
+  ux:surface-elevation:
+    desc: "Enforce semantic borders and shared surface elevation treatment (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_SURFACE_ELEVATION}}"
+
+  ux:typography-token:
+    desc: "Enforce chat message body text-body token usage and forbid unowned arbitrary font sizes (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_TYPOGRAPHY_TOKEN}}"
+
+  ux:ineffective-dynamic-imports:
+    desc: "Check for dynamic imports that are ineffective due to static imports of the same module (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_INEFFECTIVE_DYNAMIC_IMPORTS}} {{.DIR_FRONTEND}}"
+
+  ux:async-useeffect-cleanup:
+    desc: "Detect useEffect with non-empty deps that starts async work touching setState without a cleanup/cancellation guard (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_ASYNC_USEEFFECT_CLEANUP}}"
+
+  ux:admin-dashboard-link:
+    desc: "Ensure admin pages use the shared dashboard back-link contract"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_ADMIN_DASHBOARD_LINK}}"
+
+  ux:usestate-in-callback-deps:
+    desc: "Detect useState value in useCallback deps when the callback is in a useEffect dep array (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_USESTATE_IN_CALLBACK_DEPS}}"
+
+  ux:navigation-leave-guard:
+    desc: "Require shared leave guard transport for route/browser leave confirmation"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_NAVIGATION_LEAVE_GUARD}}"
+
+  ux:safe-search-params:
+    desc: "Require useSafeSearchParams instead of react-router's useSearchParams to avoid post-navigation URL clobbering"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_SAFE_SEARCH_PARAMS}}"
+
+  ux:mounted-ref-reset:
+    desc: "Require mounted-tracking refs to reset to true on mount, not just false on cleanup"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_MOUNTED_REF_RESET}}"
+
+  ux:navigation-links:
+    desc: "Require real links for user-initiated navigation"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_NAVIGATION_LINKS}}"
+
+  ux:unhandled-clipboard-write:
+    desc: "Detect copyToClipboard() calls without try/catch or .catch() error handling (frontend UX)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_UNHANDLED_CLIPBOARD_WRITE}}"
+
+  ux:ts-custom:
+    desc: "Run custom TypeScript UX lint checks in one bounded process"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_RUN_TS_LINTS}} ux"

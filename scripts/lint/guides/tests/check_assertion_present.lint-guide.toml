@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.assertion-present"
+source = "scripts/lint/py/tests/check_assertion_present.py"
+task = "lint:tests:assertion-present"
+category = "tests"
+priority = "high"
+audiences = ["human"]
+title = "Python assertion-present check"
+summary = "Fails non-fixture, non-skipped test functions without a meaningful assertion or assertion helper."
+docs = ["docs/cross-cutting/lint-strategy/test-quality.md"]
+checks = []
+tags = ["tests", "assertion-quality"]

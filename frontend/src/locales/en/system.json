@@ -1,0 +1,14 @@
+{
+  "status": {
+    "healthy": "Healthy",
+    "unhealthy": "Unhealthy"
+  },
+  "database": {
+    "connected": "Connected",
+    "disconnected": "Disconnected"
+  },
+  "storage": {
+    "reachable": "Reachable",
+    "unreachable": "Unreachable"
+  }
+}

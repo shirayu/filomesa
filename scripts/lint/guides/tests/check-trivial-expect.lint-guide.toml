@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.trivial-expect"
+source = "scripts/lint/ts/tests/check-trivial-expect.ts"
+task = "lint:tests:trivial-assert:ts"
+category = "tests"
+priority = "high"
+audiences = ["human"]
+title = "TypeScript trivial expectation check"
+summary = "Fails non-exempt expect(true) expectations that cannot observe product behavior."
+docs = ["docs/cross-cutting/lint-strategy/test-quality.md"]
+checks = []
+tags = ["tests", "assertion-quality"]

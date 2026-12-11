@@ -1,0 +1,30 @@
+---
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import InputField from "./InputField.astro";
+---
+
+<div class="https-group">
+  <InputField id="target-public-url" label="HTTPS URL" fieldId="target-public-url-field" hidden type="text" inputmode="url" placeholder="https://chat.example.com" autocomplete="url" help="Include a non-default port shown in the URL. Port 443 may be omitted." />
+
+  <label class="flex cursor-pointer flex-col items-start gap-2 text-base font-bold leading-tight text-landing-foreground" id="remote-proxy-field" hidden>
+    <span>Proxy runs on a different host</span>
+    <input class="peer sr-only" id="remote-proxy" type="checkbox" role="switch" />
+    <span class="relative h-6 w-11 shrink-0 rounded-full bg-landing-border transition-colors duration-150 after:absolute after:left-0.5 after:top-0.5 after:size-5 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-150 after:content-[''] peer-checked:bg-landing-accent peer-checked:after:translate-x-5 peer-focus-visible:ring-4 peer-focus-visible:ring-landing-accent/25" aria-hidden="true"></span>
+  </label>
+
+  <InputField id="remote-proxy-address" label="FiloMesa address reachable from the proxy" fieldId="remote-proxy-address-field" hidden disabled inputmode="decimal" placeholder="e.g. 192.168.1.20" autocomplete="off" />
+</div>
+
+<style>
+  .https-group {
+    display: grid;
+    gap: 1.25rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--landing-border);
+  }
+
+  /* Hide the whole group while every field inside it is hidden. */
+  .https-group:not(:has(label:not([hidden]))) {
+    display: none;
+  }
+</style>

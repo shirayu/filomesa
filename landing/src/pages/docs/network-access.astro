@@ -1,0 +1,24 @@
+---
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import AccessMethodSwitcher from "../../components/AccessMethodSwitcher.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import DocsLayout from "../../layouts/DocsLayout.astro";
+---
+
+<DocsLayout pageTitle="Change how you access FiloMesa" description="Change how you access FiloMesa after installation.">
+  <div>
+    <header>
+      <h1 class="text-4xl font-semibold">Change how you access FiloMesa</h1>
+      <p class="mt-4 max-w-3xl text-lg text-landing-muted-foreground">
+        Use HTTP only from the FiloMesa computer at <code>localhost</code>. For access from other devices, choose a private Tailnet HTTPS route or a public HTTPS hostname.
+      </p>
+    </header>
+
+    <AccessMethodSwitcher />
+
+    <p class="mt-10 text-landing-muted-foreground">
+      For requirements and configuration details for each access method, HTTPS, or shared authentication cookies, see the
+      <a class="text-landing-accent underline" href="/docs/network-access-reference/">Network Access Reference</a>.
+    </p>
+  </div>
+</DocsLayout>

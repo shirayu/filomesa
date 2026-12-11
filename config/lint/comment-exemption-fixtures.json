@@ -1,0 +1,43 @@
+{
+  "accepted": [
+    {
+      "language": "python",
+      "source": "value = 1  # lint: allow-sample-rule - stable boundary",
+      "rule": "allow-sample-rule"
+    },
+    {
+      "language": "python",
+      "source": "    assert True  # lint: allow-sample-rule - stable boundary",
+      "rule": "allow-sample-rule"
+    },
+    {
+      "language": "python",
+      "source": "def test_subject():  # lint: allow-sample-rule - stable boundary\n    pass",
+      "rule": "allow-sample-rule"
+    },
+    {
+      "language": "python",
+      "source": "    # lint: allow-sample-rule - stable boundary\n    assert True",
+      "rule": "allow-sample-rule"
+    },
+    {
+      "language": "typescript",
+      "source": "const value = 1; // lint: allow-sample-rule - stable boundary",
+      "rule": "allow-sample-rule"
+    }
+  ],
+  "rejected": [
+    { "language": "python", "source": "value = '# lint: allow-sample-rule - string marker'" },
+    { "language": "python", "source": "url = 'https://example.test// lint: allow-sample-rule - URL marker'" },
+    { "language": "python", "source": "# lint: allow-sample-rule - " },
+    { "language": "typescript", "source": "const value = '// lint: allow-sample-rule - string marker';" },
+    {
+      "language": "typescript",
+      "source": "const url = 'https://example.test// lint: allow-sample-rule - URL marker';"
+    },
+    { "language": "typescript", "source": "/* lint: allow-sample-rule - block marker */" },
+    { "language": "typescript", "source": "const template = `// lint: allow-sample-rule - template marker`;" },
+    { "language": "typescript", "source": "// lint: allow-sample-rule - " },
+    { "language": "typescript", "source": "// lint: @@ - invalid directive" }
+  ]
+}

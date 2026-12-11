@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.chat.usecase-request-contracts"
+source = "scripts/lint/py/architecture/check_chat_usecase_request_contracts.py"
+task = "lint:architecture:chat-usecase-request-contracts"
+category = "architecture"
+priority = "medium"
+audiences = ["agent", "human"]
+title = "Architecture Chat Usecase Request Contracts"
+summary = "Persisted chat stream use cases require caller-provided assistant message IDs and canonical continuation prefix merging."
+docs = ["docs/backend/architecture/usecases.md"]
+checks = []
+tags = ["architecture", "chat", "contracts"]

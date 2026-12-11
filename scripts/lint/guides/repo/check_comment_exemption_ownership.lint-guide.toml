@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.comment-exemption-ownership"
+source = "scripts/lint/py/repo/check_comment_exemption_ownership.py"
+task = "lint:repo:comment-exemption-ownership"
+category = "repo"
+priority = "medium"
+audiences = ["agent", "human"]
+title = "Comment Exemption Ownership"
+summary = "Keep reasoned lint exemption consumers on the shared parser and closed migration inventory."
+docs = ["docs/cross-cutting/lint-strategy/README.md"]
+checks = ["lint:repo:comment-exemption-ownership"]
+tags = ["repo", "lint", "contracts"]

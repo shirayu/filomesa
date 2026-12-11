@@ -1,0 +1,160 @@
+{
+  "brands": [
+    {
+      "type": "SessionId",
+      "fixture_label": "fixture-session",
+      "fixture_value": "f774a092-c487-54e5-b3fb-d198a77a5230"
+    },
+    {
+      "type": "ActionId",
+      "fixture_label": "fixture-action",
+      "fixture_value": "fa86d6ce-345f-586a-969a-c463104f9084"
+    },
+    {
+      "type": "ErrorId",
+      "fixture_label": "fixture-error",
+      "fixture_value": "eb1a1ad9-17b1-5d26-80d8-5471e443f374"
+    },
+    {
+      "type": "ChatNotificationScopeId",
+      "fixture_label": "fixture-chat-notification-scope",
+      "fixture_value": "08ff3d3d-2acf-5e02-ba59-61cc48d4b4ff"
+    },
+    {
+      "type": "RequestCorrelationId",
+      "fixture_label": "fixture-request",
+      "fixture_value": "09fd3444-d8fc-51e9-b776-5e632c8c4c81"
+    },
+    {
+      "type": "MessageId",
+      "fixture_label": "fixture-message",
+      "fixture_value": "7a6489df-cadd-5bdb-88cb-dfe684ed7ddd"
+    },
+    {
+      "type": "UserId",
+      "fixture_label": "fixture-user",
+      "fixture_value": "171f01e7-8c2e-5d84-9b48-1ddc6e2c0c18"
+    },
+    {
+      "type": "ApiKeyId",
+      "fixture_label": "fixture-api-key",
+      "fixture_value": "e897e9a4-5332-5b01-a043-44718c6e59b6"
+    },
+    {
+      "type": "AuthSessionId",
+      "fixture_label": "fixture-auth-session",
+      "fixture_value": "439519f5-dbc5-53c9-9d17-8b5c0eaa02c1"
+    },
+    {
+      "type": "WorkflowId",
+      "fixture_label": "fixture-workflow",
+      "fixture_value": "2650eb90-c29e-51f2-a007-cb100f802400"
+    },
+    { "type": "ProviderId", "fixture_label": "fixture-provider", "fixture_value": "fixture-provider" },
+    { "type": "WireModelId", "fixture_label": "fixture-model", "fixture_value": "fixture-model" },
+    {
+      "type": "PartId",
+      "fixture_label": "fixture-part",
+      "fixture_value": "2235e6c5-5a3d-55f9-a452-8ca36087736c"
+    },
+    { "type": "TextAttachmentFilename", "fixture_label": "fixture.txt", "fixture_value": "fixture.txt" },
+    {
+      "type": "MediaAssetId",
+      "fixture_label": "fixture-media",
+      "fixture_value": "fe303aca-28cb-5f23-9500-a862ce400bae"
+    },
+    {
+      "type": "OperationId",
+      "fixture_label": "fixture-operation",
+      "fixture_value": "f2cfe041-65fc-5207-9360-cfe627d8cb3a"
+    },
+    {
+      "type": "AuditLogId",
+      "fixture_label": "fixture-audit",
+      "fixture_value": "14d99b55-b115-5365-b291-31760dcccf0e"
+    },
+    {
+      "type": "ScanRunId",
+      "fixture_label": "fixture-scan",
+      "fixture_value": "cabeefb4-1958-5241-a0cd-c6a1e6905cac"
+    },
+    {
+      "type": "ExportJobId",
+      "fixture_label": "11111111-1111-4111-8111-111111111111",
+      "fixture_value": "11111111-1111-4111-8111-111111111111"
+    },
+    { "type": "OrphanCandidateId", "fixture_label": "fixture-orphan", "fixture_value": "fixture-orphan" },
+    { "type": "WorkflowRunId", "fixture_label": "fixture-run", "fixture_value": "fixture-run" },
+    { "type": "WorkflowStepId", "fixture_label": "fixture-step", "fixture_value": "fixture-step" },
+    {
+      "type": "WorkflowInteractionId",
+      "fixture_label": "fixture-interaction",
+      "fixture_value": "fixture-interaction"
+    },
+    {
+      "type": "WorkflowPresetId",
+      "fixture_label": "fixture-preset",
+      "fixture_value": "test/fixture-preset"
+    },
+    {
+      "type": "ModelAnnotationKey",
+      "fixture_label": "fixture-annotation",
+      "fixture_value": "fixture-annotation"
+    },
+    { "type": "ModelMatchKey", "fixture_label": "fixture-match", "fixture_value": "fixture-match" },
+    { "type": "ModelLabelId", "fixture_label": "fixture-label", "fixture_value": "fixture-label" },
+    {
+      "type": "ModelLabelGroupId",
+      "fixture_label": "fixture-group",
+      "fixture_value": "fixture-group"
+    },
+    { "type": "ByteSize", "fixture_label": "37", "fixture_value": 37 },
+    { "type": "DurationSeconds", "fixture_label": "37", "fixture_value": 37 },
+    { "type": "TokenCount", "fixture_label": "37", "fixture_value": 37 },
+    { "type": "SessionRevision", "fixture_label": "37", "fixture_value": 37 },
+    { "type": "SettlementGeneration", "fixture_label": "37", "fixture_value": 37 },
+    { "type": "DurationMilliseconds", "fixture_label": "37", "fixture_value": 37 },
+    { "type": "AuthSessionGeneration", "fixture_label": "37", "fixture_value": 37 },
+    { "type": "ReconciliationEpisodeGeneration", "fixture_label": "37", "fixture_value": 37 },
+    { "type": "CrossTabEventId", "fixture_label": "fixture-event", "fixture_value": "fixture-event" },
+    { "type": "CrossTabSourceId", "fixture_label": "fixture-source", "fixture_value": "fixture-source" },
+    {
+      "type": "GenerationEpisodeId",
+      "fixture_label": "fixture-generation-episode",
+      "fixture_value": "fixture-generation-episode"
+    },
+    {
+      "type": "RefreshLeaseHolderId",
+      "fixture_label": "fixture-holder",
+      "fixture_value": "fixture-holder"
+    },
+    { "type": "CookieName", "fixture_label": "fixture-cookie", "fixture_value": "fixture-cookie" },
+    { "type": "CookieValue", "fixture_label": "fixture-value", "fixture_value": "fixture-value" },
+    {
+      "type": "ClientAttachmentId",
+      "fixture_label": "fixture-client",
+      "fixture_value": "fixture-client"
+    },
+    {
+      "type": "TextAttachmentIdentity",
+      "fixture_label": "fixture-text",
+      "fixture_value": "fixture-text"
+    },
+    {
+      "type": "ImagePartIdentity",
+      "fixture_label": "fixture-image",
+      "fixture_value": "fixture-image"
+    },
+    {
+      "type": "AudioPartIdentity",
+      "fixture_label": "fixture-audio",
+      "fixture_value": "fixture-audio"
+    },
+    {
+      "type": "ChatBoundaryKey",
+      "fixture_label": "fixture-boundary",
+      "fixture_value": "chat-boundary:fixture-boundary"
+    },
+    { "type": "SaveSequence", "fixture_label": "37", "fixture_value": 37 }
+  ]
+}

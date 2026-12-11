@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.navigation.leave-guard"
+source = "scripts/lint/ts/ux/check-navigation-leave-guard.ts"
+task = "lint:ux:navigation-leave-guard"
+category = "ux"
+priority = "high"
+audiences = ["human"]
+title = "Navigation Leave Guard"
+summary = "Route-leave and browser-leave confirmation transport must use useNavigationLeaveGuard instead of bespoke listeners or history sentinels."
+docs = ["docs/frontend/architecture/settings.md"]
+checks = ["lint:ux:navigation-leave-guard"]
+tags = ["ux", "navigation", "dirty-state"]

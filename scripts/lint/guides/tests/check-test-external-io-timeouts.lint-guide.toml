@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.test.external.io.timeouts"
+source = "scripts/lint/ts/tests/check-test-external-io-timeouts.ts"
+task = "lint:tests:external-io-timeouts"
+category = "tests"
+priority = "low"
+audiences = ["human"]
+title = "Tests Test External Io Timeouts"
+summary = "Ensure Python tests use timeout guards for external I/O."
+docs = []
+checks = []
+tags = ["tests"]

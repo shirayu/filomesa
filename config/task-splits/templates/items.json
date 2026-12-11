@@ -1,0 +1,30 @@
+{
+  "items": [
+    {
+      "item_id": "contract.required-behavior",
+      "authoritative_contract": "An independently reviewed contract statement",
+      "independent_proof": "A fixture or acceptance proof not derived from the implementation",
+      "implementation_owner": "implementation-task",
+      "criteria": [
+        {
+          "criterion_id": "implementation-task.impl.contract.required-behavior",
+          "kind": "implementation",
+          "owner": "implementation-task",
+          "evidence_requirement": "The owning production path implements the contract"
+        },
+        {
+          "criterion_id": "implementation-task.test.contract.required-behavior",
+          "kind": "test",
+          "owner": "implementation-task",
+          "evidence_requirement": "An independent regression or mutation proves the path"
+        },
+        {
+          "criterion_id": "implementation-task.done.contract.required-behavior",
+          "kind": "completion",
+          "owner": "implementation-task",
+          "evidence_requirement": "The owning targeted gate passes"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.fk.delete.rules"
+source = "scripts/lint/py/architecture/check_fk_delete_rules.py"
+task = "lint:architecture:fk-delete-rules"
+category = "architecture"
+priority = "low"
+audiences = ["human"]
+title = "Architecture Fk Delete Rules"
+summary = "Check all SQLModel ForeignKey fields have an explicit ondelete rule in an allowlist."
+docs = []
+checks = []
+tags = ["architecture"]

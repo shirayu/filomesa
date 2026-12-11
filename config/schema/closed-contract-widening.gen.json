@@ -1,0 +1,43 @@
+{
+  "boundaryMetadataUnavailableReasons": [
+    "not_boundary_context",
+    "ambiguous_overload",
+    "nested_path",
+    "rest_parameter",
+    "unresolved"
+  ],
+  "closedContractBoundaryExemption": "closed-contract-boundary-exempt",
+  "resolverMatrixClassifications": [
+    "supported_positive",
+    "metadata_unavailable",
+    "future_rejection",
+    "unsupported_rejection",
+    "out_of_widening_resolver_scope"
+  ],
+  "schemaVersion": 1,
+  "targetRejectionReasons": [
+    "future_generic_alias_graph",
+    "future_wrapped_generic_alias_graph",
+    "future_conditional_alias_graph",
+    "future_wrapped_conditional_alias_graph",
+    "future_mapped_type_graph",
+    "future_indexed_access_graph",
+    "future_utility_type_graph",
+    "future_component_props_graph",
+    "future_generic_owner_object_graph",
+    "future_conditional_owner_object_graph",
+    "future_inference_derived_callback",
+    "future_direct_concrete_container_target",
+    "generic_type_parameter",
+    "generic_array_target",
+    "generic_readonly_array_target",
+    "generic_object_property",
+    "constraint_derived_target",
+    "generic_callback_return",
+    "dynamic_key",
+    "namespace_or_member_jsx",
+    "interprocedural_flow",
+    "unresolved",
+    "unsupported_context"
+  ]
+}

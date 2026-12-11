@@ -1,0 +1,4 @@
+{
+  "chat_export_format_versions": ["2.0", "3.0", "4.0", "5.0"],
+  "user_settings_export_schema_version": 3
+}

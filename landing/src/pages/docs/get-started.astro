@@ -1,0 +1,1016 @@
+---
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import AccessEndpointFields from "../../components/AccessEndpointFields.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import AccessHttpsFields from "../../components/AccessHttpsFields.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import AccessMethodSelector from "../../components/AccessMethodSelector.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import { CONTAINER_RUNTIME_OPTIONS, HOST_OS_OPTIONS } from "../../components/access-methods";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import ChoiceCardGroup from "../../components/ChoiceCardGroup.astro";
+import { composeCommand, TAILNET_SERVE_HTTPS_PORT } from "../../components/compose";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import HttpsAccessRequirements from "../../components/HttpsAccessRequirements.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import TerminalCommand from "../../components/TerminalCommand.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import DocsLayout from "../../layouts/DocsLayout.astro";
+
+const composePrefixes = { docker: composeCommand("docker"), podman: composeCommand("podman") };
+const upPrefixes = {
+  docker: composeCommand("docker", { plainProgress: true }),
+  podman: composeCommand("podman", { plainProgress: true }),
+};
+const withEndpoint = (...commands: string[]): string =>
+  ['FILOMESA_BIND_ADDRESS="__FILOMESA_BIND_ADDRESS__"', 'FILOMESA_PORT="__FILOMESA_PORT__"', ...commands].join(" \\\n");
+const setupCommands: Record<string, string> = {};
+const setupCommandsWithEndpoint: Record<string, string> = {};
+const claimCommands: Record<string, string> = {};
+const startCommands: Record<string, string> = {};
+const startCommandsWithEndpoint: Record<string, string> = {};
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const endpointExampleCommands = {
+  docker: `FILOMESA_BIND_ADDRESS="127.0.0.1" FILOMESA_PORT="8080" ${upPrefixes.docker} up -d phase-gateway app`,
+  podman: `FILOMESA_BIND_ADDRESS="127.0.0.1" FILOMESA_PORT="8080" ${upPrefixes.podman} up -d phase-gateway app`,
+};
+const stopCommands: Record<string, string> = {};
+const uninstallCommands: Record<string, string> = {};
+const imageRemoveCommands: Record<string, string> = {};
+const updateCommands: Record<string, string> = {};
+const updateCommandsWithEndpoint: Record<string, string> = {};
+const statusCommands: Record<string, string> = {};
+const restartPolicyServices = "db seaweedfs-master seaweedfs-volume seaweedfs-filer seaweedfs-s3 phase-gateway app";
+const restartPolicyCommands: Record<string, { enabled: string; disabled: string }> = {};
+
+for (const [runtime, compose] of Object.entries(composePrefixes)) {
+  const up = upPrefixes[runtime as keyof typeof upPrefixes];
+  const setupCommand = `${up} up -d --build phase-gateway`;
+  const startCommand = `${up} up -d --no-recreate phase-gateway app`;
+  setupCommands[runtime] = `FILOMESA_BUILD_REVISION="$(git rev-parse HEAD)" \\\n  ${setupCommand}`;
+  setupCommandsWithEndpoint[runtime] = withEndpoint('FILOMESA_BUILD_REVISION="$(git rev-parse HEAD)"', setupCommand);
+  claimCommands[runtime] =
+    `${compose} run --rm --no-deps db-bootstrap filomesa setup claim --database-url-file /run/filomesa-provisioning/database/operator/database-url`;
+  startCommands[runtime] = startCommand;
+  startCommandsWithEndpoint[runtime] = withEndpoint(startCommand);
+  stopCommands[runtime] = `${compose} down`;
+  uninstallCommands[runtime] = `${compose} down --volumes --remove-orphans`;
+  imageRemoveCommands[runtime] = `${runtime} image rm localhost/filomesa-prod:latest`;
+  updateCommands[runtime] =
+    `FILOMESA_BUILD_REVISION="$(git rev-parse HEAD)" \\\n  ${up} up -d --build phase-gateway app`;
+  updateCommandsWithEndpoint[runtime] = withEndpoint(
+    'FILOMESA_BUILD_REVISION="$(git rev-parse HEAD)"',
+    `${up} up -d --build phase-gateway app`,
+  );
+  statusCommands[runtime] = `${compose} ps -a`;
+  restartPolicyCommands[runtime] = {
+    enabled: `${runtime} update --restart=unless-stopped $(${compose} ps -q -a ${restartPolicyServices})`,
+    disabled: `${runtime} update --restart=no $(${compose} ps -q -a ${restartPolicyServices})`,
+  };
+}
+
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const podmanVersionCheckCommand = [
+  "podman version",
+  "# Client:       Podman Engine",
+  "# Version:      5.8.11",
+  "# API Version:  5.8.11",
+  "# ...",
+  "# macOS and Windows also print a Server: block; its Version must meet the minimum too",
+].join("\n");
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const podmanRuncWorkaroundCommand = [
+  "d=$(mktemp -d)",
+  'printf \'[engine]\\nruntime = "%s"\\n\' "$(command -v runc)" > "$d/containers.conf"',
+  'CONTAINERS_CONF="$d/containers.conf" podman system service --time=0 "unix://$d/podman.sock" &',
+  'export DOCKER_HOST="unix://$d/podman.sock"',
+].join("\n");
+
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const cloneCommand = "git clone https://github.com/shirayu/filomesa.git filomesa\ncd filomesa";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const pullCommand = "git switch main\ngit pull --ff-only origin main";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const tailnetServeCommandText = `tailscale serve --bg --https=${TAILNET_SERVE_HTTPS_PORT} 26100`;
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const wslConnectionCommand =
+  "podman system connection add --default podman-machine-default-user \\\n  unix:///mnt/wsl/podman-sockets/podman-machine-default/podman-user.sock";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const wslComposeInstallCommand = "sudo apt install docker-compose";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const tailscaleStatusCommand = "tailscale status --peers=false";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const wslVerifyCommand = "podman ps\ndocker-compose version # must report v2.x or later";
+---
+
+<DocsLayout
+  pageTitle="Get started"
+  description="Choose your computer and container runtime, prepare it, and follow the steps to set up FiloMesa."
+>
+  <div>
+      <header>
+        <h1 class="text-4xl font-semibold">Get started with FiloMesa</h1>
+        <p class="mt-3 text-landing-muted-foreground">
+          Setting up a local development environment? See <a class="text-landing-accent underline" href="/docs/development/">Developer setup</a>.
+        </p>
+      </header>
+
+      <section class="mt-8" id="plan" aria-label="Plan your setup">
+        <div id="setup-options" class="space-y-7">
+          <ChoiceCardGroup name="host-os" legend="Computer" options={HOST_OS_OPTIONS} selected="linux" columns={2} />
+          <ChoiceCardGroup name="container-runtime" legend="Container runtime" options={CONTAINER_RUNTIME_OPTIONS} selected="docker" columns={2}>
+          <div class="mt-3 text-sm text-landing-muted-foreground" id="podman-version-requirement" hidden>
+            <p>
+              <strong class="text-landing-foreground">⚠️ Requires Podman 5.8.11 or later (5.8 series), or 6.2.1 or later.</strong> Check with <code>podman version</code> (on macOS and Windows, both <code>Client</code> and <code>Server</code>).
+            </p>
+            <details class="mt-1">
+              <summary class="cursor-pointer">Why this version?</summary>
+              <p class="mt-2">
+                With crun 1.31, rootless Podman can fail healthchecks for containers started through the Compose API, stopping <code>up</code> with "container ... is unhealthy". The fix is in Podman 5.8.11 and 6.2.1; versions 6.0, 6.1, and 6.2.0 do not include it. This minimum follows the upstream fix; the failure has not been observed on macOS or Windows.
+              </p>
+              <p class="mt-2">
+                Sources:
+                <a class="text-landing-accent underline" href="https://github.com/containers/crun/issues/2466" target="_blank" rel="noopener noreferrer">crun#2466</a>,
+                <a class="text-landing-accent underline" href="https://github.com/podman-container-tools/podman/pull/30243" target="_blank" rel="noopener noreferrer">podman#30243</a>,
+                <a class="text-landing-accent underline" href="https://github.com/podman-container-tools/podman/pull/30254" target="_blank" rel="noopener noreferrer">podman#30254 (5.8 backport)</a>,
+                <a class="text-landing-accent underline" href="https://github.com/podman-container-tools/podman/releases" target="_blank" rel="noopener noreferrer">Podman release notes (5.8.11, 6.2.1)</a>.
+              </p>
+            </details>
+          </div>
+          </ChoiceCardGroup>
+          <AccessMethodSelector name="access-mode" legend="How will you access FiloMesa?" selected="local" />
+          <fieldset class="host-settings">
+            <legend class="host-settings-title">FiloMesa host port and HTTPS route</legend>
+            <AccessEndpointFields
+              portId="host-port"
+              portLabel="FiloMesa host port"
+              portOptional
+              portPlaceholder="26100 (default)"
+              class="host-settings-card"
+            >
+              <AccessHttpsFields />
+            </AccessEndpointFields>
+          </fieldset>
+        </div>
+        <p class="mt-5 text-sm text-landing-muted-foreground" id="endpoint-summary" aria-live="polite" hidden></p>
+        <p class="mt-2 text-sm text-red-700" id="endpoint-validation" role="alert" hidden></p>
+
+      </section>
+
+      <nav class="mt-5 flex flex-wrap gap-3" aria-label="Get started sections">
+        <a class="section-jump rounded-landing border border-landing-border bg-white px-4 py-2 font-medium text-landing-foreground hover:bg-landing-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-accent" href="#setup">Setup</a>
+        <a class="section-jump rounded-landing border border-landing-border bg-white px-4 py-2 font-medium text-landing-foreground hover:bg-landing-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-accent" href="#daily-operations">Daily operations</a>
+        <a class="section-jump rounded-landing border border-landing-border bg-white px-4 py-2 font-medium text-landing-foreground hover:bg-landing-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-accent" href="#operation-settings">Settings</a>
+        <a class="section-jump rounded-landing border border-landing-border bg-white px-4 py-2 font-medium text-landing-foreground hover:bg-landing-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-accent" href="#uninstall">Uninstall</a>
+      </nav>
+
+      <section class="mt-8 rounded-landing border border-landing-border bg-white p-6 sm:p-8" id="setup">
+        <h2 class="text-2xl font-semibold">Setup</h2>
+
+        <section class="setup-step mt-8" id="prepare-network-access" hidden>
+          <h3 class="text-xl font-semibold">Prepare network access</h3>
+          <p class="mt-3 text-landing-muted-foreground">
+            Complete these host-side steps first. FiloMesa does not need to be running.
+          </p>
+          <ol class="mt-4 list-decimal space-y-2 pl-6 text-landing-muted-foreground">
+            <li id="tailnet-install-step" hidden>Install <a class="text-landing-accent underline" href="https://tailscale.com/download" target="_blank" rel="noopener noreferrer">Tailscale</a> and sign in to the tailnet on the host operating system.</li>
+            <li id="tailnet-dns-step" hidden>On the <a class="text-landing-accent underline" href="https://console.tailscale.com/admin/dns" target="_blank" rel="noopener noreferrer">DNS page</a> of the admin console
+                <ol>
+                    <li>Enable <strong>MagicDNS</strong></li>
+                    <li>Enable <strong>HTTPS certificates</strong></li>
+                </ol>
+            </li>
+            <li id="tailnet-machines-step" hidden>Run this command on the host to confirm that it is connected to your tailnet. It also appears on the <a class="text-landing-accent underline" href="https://console.tailscale.com/admin/machines" target="_blank" rel="noopener noreferrer">Machines page</a>.
+              <TerminalCommand code={tailscaleStatusCommand} class="mt-3" />
+            </li>
+            <li id="tailnet-existing-routes-step" hidden>Before configuring FiloMesa, run <code>tailscale serve status</code> on the host. Review existing routes. If the dedicated FiloMesa port is already in use, stop and inspect the existing configuration before selecting another port.</li>
+            <li id="public-dns-step" hidden>Point the public hostname's DNS record to the host that runs your HTTPS reverse proxy.</li>
+            <li id="public-proxy-step" hidden>Configure your reverse proxy to terminate HTTPS and forward requests to <code id="public-proxy-target">the selected host port</code>. Keep the bind address at <code>127.0.0.1</code> when the proxy runs on this host. See the proxy references below.</li>
+          </ol>
+          <p class="mt-4 text-sm text-landing-muted-foreground" id="tailnet-references" hidden>
+            For the Tailscale-only HTTPS path, see the official <a class="text-landing-accent underline" href="https://tailscale.com/docs/solutions/host-private-server-docker" target="_blank" rel="noopener noreferrer">Tailscale private server guide</a> and the <a class="text-landing-accent underline" href="https://tailscale.com/docs/reference/tailscale-cli/serve" target="_blank" rel="noopener noreferrer">Tailscale Serve reference</a>. For access method details, see the <a class="text-landing-accent underline" href="/docs/network-access-reference/">Network Access Reference</a>.
+          </p>
+          <p class="mt-4 text-sm text-landing-muted-foreground" id="public-proxy-references" hidden>
+            Reverse proxy references:
+            <a class="text-landing-accent underline" href="https://caddyserver.com/docs/quick-starts/reverse-proxy" target="_blank" rel="noopener noreferrer">Caddy</a>,
+            <a class="text-landing-accent underline" href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html" target="_blank" rel="noopener noreferrer">Nginx proxy module</a> and
+            <a class="text-landing-accent underline" href="https://nginx.org/en/docs/http/configuring_https_servers.html" target="_blank" rel="noopener noreferrer">Nginx HTTPS</a>,
+            <a class="text-landing-accent underline" href="https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/overview/" target="_blank" rel="noopener noreferrer">Traefik TLS</a>.
+          </p>
+          <p class="mt-4 text-sm text-landing-muted-foreground" id="hsts-tailnet-note" hidden>
+            FiloMesa does not send HSTS by default, so the tailnet host name stays usable for other HTTP services. See <a class="text-landing-accent underline" href="/docs/network-access-reference/#hsts">HSTS</a> if your browser still redirects them to HTTPS.
+          </p>
+          <p class="mt-4 text-sm text-landing-muted-foreground" id="hsts-public-note" hidden>
+            For a public HTTPS site, enable HSTS with <code>FILOMESA_SECURITY_HEADERS__HSTS_ENABLED=true</code> when you start the app. Browsers remember it for one year per host name; read <a class="text-landing-accent underline" href="/docs/network-access-reference/#hsts">HSTS</a> first.
+          </p>
+        </section>
+
+        <section class="setup-step mt-8" id="prepare-your-container-runtime">
+          <h3 class="text-xl font-semibold" id="runtime-preparation-title">Prepare Docker</h3>
+          <p class="mt-3 text-landing-muted-foreground">
+            Complete the setup steps below for the selected runtime on your computer.
+          </p>
+          <div class="mt-3 text-landing-muted-foreground" id="podman-version-check" hidden>
+            <p>Check the installed Podman version first. It must be 5.8.11 or later (5.8 series), or 6.2.1 or later. On macOS and Windows, containers run in the Podman machine, so both <code>Client</code> and <code>Server</code> must meet it:</p>
+            <TerminalCommand code={podmanVersionCheckCommand} class="mt-2" title="Host terminal" />
+          </div>
+          <div class="mt-4 space-y-3 text-landing-muted-foreground" id="runtime-preparation"></div>
+          <p class="mt-4 text-landing-muted-foreground" id="runtime-links">
+            <a class="text-landing-accent underline" id="official-runtime-link" href="https://docs.docker.com/engine/install/" target="_blank" rel="noopener noreferrer">Official installation instructions</a>.
+          </p>
+          <section class="mt-5" id="podman-provider-setup" hidden>
+            <h3 class="text-lg font-semibold">Podman Compose provider</h3>
+            <p class="mt-2 text-landing-muted-foreground">
+              <code>podman compose</code> requires an external provider. Install Docker Compose CLI (<code>docker-compose</code>) version 2 or later in the same environment as <code>podman</code>; see the <a class="text-landing-accent underline" href="https://docs.docker.com/compose/install/standalone/" target="_blank" rel="noopener noreferrer">official instructions</a>. Do not use <code>podman-compose</code>; it is unsupported by this guide and fails with its relative <code>-f</code> paths.
+            </p>
+            <details class="mt-5 rounded-landing border border-l-4 border-landing-border border-l-landing-accent bg-landing-background text-landing-muted-foreground" aria-labelledby="docker-hub-rate-limit-tip">
+              <summary class="cursor-pointer p-4 font-semibold text-landing-foreground" id="docker-hub-rate-limit-tip">💡 Tip: the build stalls while pulling a base image</summary>
+              <div class="px-4 pb-4">
+                <p>
+                  <strong class="text-landing-foreground">🔍 Symptom:</strong> the build seems stuck on a <code>FROM</code> line, and the Podman service log reports <code>toomanyrequests</code> (Docker Hub's unauthenticated pull rate limit). <code>podman login</code> alone does not fix it: the Compose build sends the credentials from <code>~/.docker/config.json</code>, while <code>podman login</code> writes to a different file.
+                </p>
+                <p class="mt-3 font-semibold text-landing-foreground">🛠️ Fix</p>
+                <ol class="mt-1 list-decimal space-y-1 pl-6">
+                  <li>Create a Docker Hub personal access token (read-only is enough).</li>
+                  <li>Log in with the token as the password:</li>
+                </ol>
+                <TerminalCommand code="docker login -u <username> docker.io" class="mt-2" title="Host terminal" />
+                <p class="mt-2">Then run the <code>up</code> command again.</p>
+                <p class="mt-3">
+                  <strong class="text-landing-foreground">⚠️ If it fails with</strong> <code>unauthorized: incorrect username or password</code>: a browser-based <code>docker login</code> stores short-lived OAuth tokens that Podman rejects. After logging in with a token, remove the leftover <code>https://index.docker.io/v1/access-token</code> and <code>https://index.docker.io/v1/refresh-token</code> entries from <code>auths</code> in <code>~/.docker/config.json</code>.
+                </p>
+              </div>
+            </details>
+          </section>
+          <ol class="mt-4 list-decimal space-y-6 pl-6 text-landing-muted-foreground" id="podman-windows-steps" hidden>
+            <li>
+              <span class="mr-2 rounded border border-landing-border px-2 py-0.5 text-sm font-medium">Windows</span>
+              Install <a class="text-landing-accent underline" href="https://podman-desktop.io/docs/installation/windows-install" target="_blank" rel="noopener noreferrer">Podman Desktop</a>, then create and start a Podman machine that uses WSL 2.
+            </li>
+            <li>
+              <span class="mr-2 rounded border border-landing-border px-2 py-0.5 text-sm font-medium">WSL 2</span>
+              Open the WSL 2 distribution that will hold the repository. Run every remaining command in this guide there, and install the <a class="text-landing-accent underline" href="https://podman.io/docs/installation" target="_blank" rel="noopener noreferrer">Podman client</a> in it. The client talks to the Podman machine on Windows.
+            </li>
+            <li>
+              <span class="mr-2 rounded border border-landing-border px-2 py-0.5 text-sm font-medium">WSL 2</span>
+              Install the standalone Docker Compose CLI, version 2 or later. <code>podman compose</code> runs inside WSL 2 and looks for <code>docker-compose</code> on the WSL 2 <code>PATH</code>, so installing it on Windows does not help. Do not use the separate <code>podman-compose</code> package; it fails on the relative <code>-f</code> paths used in these commands.
+              <TerminalCommand code={wslComposeInstallCommand} class="mt-3" />
+              <p class="mt-2">If <code>docker-compose version</code> reports version 1, follow the <a class="text-landing-accent underline" href="https://docs.docker.com/compose/install/standalone/" target="_blank" rel="noopener noreferrer">official instructions</a>.</p>
+            </li>
+            <li>
+              <span class="mr-2 rounded border border-landing-border px-2 py-0.5 text-sm font-medium">WSL 2</span>
+              Connect to the rootless Podman machine. Podman Desktop may select a rootful connection by default. If your machine has a different name or socket path, see the <a class="text-landing-accent underline" href="https://podman-desktop.io/docs/podman/accessing-podman-from-another-wsl-instance" target="_blank" rel="noopener noreferrer">Podman Desktop guide</a>.
+              <TerminalCommand code={wslConnectionCommand} class="mt-3" />
+            </li>
+            <li>
+              <span class="mr-2 rounded border border-landing-border px-2 py-0.5 text-sm font-medium">WSL 2</span>
+              Confirm that Podman reaches the machine and that Compose is installed. Both commands must succeed before you continue.
+              <TerminalCommand code={wslVerifyCommand} class="mt-3" />
+            </li>
+          </ol>
+        </section>
+
+        <section class="setup-step mt-10">
+          <h3 class="text-xl font-semibold">Download the deployment files</h3>
+          <p class="mt-3 text-landing-muted-foreground" id="clone-instructions"></p>
+          <TerminalCommand code={cloneCommand} class="mt-4" />
+        </section>
+
+        <section class="setup-step mt-10">
+          <h3 class="text-xl font-semibold">Start the one-time setup</h3>
+          <p class="mt-3 text-landing-muted-foreground">
+            Run this command from the repository directory. It builds the deployment and starts the setup page.
+          </p>
+          <TerminalCommand code={setupCommands.docker} runtime="docker" endpoint="default" class="mt-4" />
+          <TerminalCommand
+            code={setupCommandsWithEndpoint.docker}
+            runtime="docker"
+            endpoint="custom"
+            commandTemplate={setupCommandsWithEndpoint.docker}
+            class="mt-4"
+            hidden
+          />
+          <TerminalCommand code={setupCommands.podman} runtime="podman" endpoint="default" class="mt-4" hidden />
+          <TerminalCommand
+            code={setupCommandsWithEndpoint.podman}
+            runtime="podman"
+            endpoint="custom"
+            commandTemplate={setupCommandsWithEndpoint.podman}
+            class="mt-4"
+            hidden
+          />
+          <details class="mt-5 rounded-landing border border-l-4 border-landing-border border-l-landing-accent bg-landing-background text-landing-muted-foreground" id="podman-linux-known-issue" aria-labelledby="podman-linux-known-issue-title" hidden>
+            <summary class="cursor-pointer p-4 font-semibold text-landing-foreground" id="podman-linux-known-issue-title">💡 Tip: <code>up</code> stops with "container ... is unhealthy" on rootless Podman</summary>
+            <div class="px-4 pb-4">
+              <p>
+                  Use this workaround only if <code>up</code> stops with this error on rootless Podman. It is a known <a class="text-landing-accent underline" href="https://github.com/containers/crun/issues/2466" target="_blank" rel="noopener noreferrer">Podman and crun incompatibility</a>, fixed in <a class="text-landing-accent underline" href="https://github.com/podman-container-tools/podman/releases" target="_blank" rel="noopener noreferrer">Podman 5.8.11 and 6.2.1</a>. Prefer updating Podman when your distribution ships a fixed release. Until then, run these commands in the same terminal, then retry <code>up</code>. If you do not see this error, no workaround is needed.
+              </p>
+              <TerminalCommand code={podmanRuncWorkaroundCommand} class="mt-2" title="Host terminal" />
+            </div>
+          </details>
+        </section>
+
+        <section class="setup-step mt-10">
+          <h3 class="text-xl font-semibold">Claim your setup code</h3>
+          <p class="mt-3 text-landing-muted-foreground">
+            In a second terminal, from the repository directory, run this command. Keep the one-time code private.
+          </p>
+          <TerminalCommand code={claimCommands.docker} runtime="docker" class="mt-4" />
+          <TerminalCommand code={claimCommands.podman} runtime="podman" class="mt-4" hidden />
+        </section>
+
+        <section class="setup-step mt-10">
+          <h3 class="text-xl font-semibold">Create your administrator account</h3>
+          <p class="mt-3 text-landing-muted-foreground">
+            Open <a class="text-landing-accent underline" id="setup-url" href="http://localhost:26100">http://localhost:26100</a>,
+            enter the setup code, and complete the administrator setup in your browser.
+          </p>
+        </section>
+
+        <section class="setup-step mt-10">
+          <h3 class="text-xl font-semibold">Start using FiloMesa</h3>
+          <p class="mt-3 text-landing-muted-foreground">
+            Start the application services, wait for them to become ready, then sign in at{" "}
+            <a class="text-landing-accent underline" id="app-url" href="http://localhost:26100">http://localhost:26100</a>.
+          </p>
+          <TerminalCommand code={startCommands.docker} runtime="docker" endpoint="default" class="mt-4" />
+          <TerminalCommand
+            code={startCommandsWithEndpoint.docker}
+            runtime="docker"
+            endpoint="custom"
+            commandTemplate={startCommandsWithEndpoint.docker}
+            class="mt-4"
+            hidden
+          />
+          <TerminalCommand code={startCommands.podman} runtime="podman" endpoint="default" class="mt-4" hidden />
+          <TerminalCommand
+            code={startCommandsWithEndpoint.podman}
+            runtime="podman"
+            endpoint="custom"
+            commandTemplate={startCommandsWithEndpoint.podman}
+            class="mt-4"
+            hidden
+          />
+        </section>
+
+        <section class="setup-step mt-10" id="publish-with-https" hidden>
+          <h3 class="text-xl font-semibold">Connect from other devices</h3>
+          <p class="mt-3 text-landing-muted-foreground">
+            Follow each numbered step in order. Commands use your selected runtime and host port.
+          </p>
+          <ol class="mt-4 list-decimal space-y-4 pl-6 text-landing-muted-foreground">
+            <li id="tailnet-serve-step" hidden>
+              After the application services are running, start the dedicated Tailscale Serve route on the FiloMesa host.
+              <TerminalCommand id="tailnet-serve-command" code={tailnetServeCommandText} class="mt-2" title="Host terminal" />
+            </li>
+            <li id="tailnet-serve-confirm-step" hidden>
+              Confirm the Tailscale Serve route and its URL on the FiloMesa host. The <code>*.ts.net</code> URL is available only to devices allowed by your tailnet access controls.
+              <TerminalCommand code="tailscale serve status" class="mt-2" title="Host terminal" />
+            </li>
+            <li>Run the first command below from the FiloMesa repository. It prints a one-time URL and waits for its request.
+              <TerminalCommand id="https-settings-command" code="Generated from the selected access settings." class="mt-2" title="Host terminal" hidden />
+            </li>
+            <li>Open the printed one-time URL in a browser through the HTTPS route.</li>
+            <li>When prompted in the terminal, confirm the observed proxy peer with <code>y</code>.</li>
+            <li>Run the Compose command printed by the peer-check tool.</li>
+            <li>After database setup completes, run the command below to add the HTTPS origin to CORS.
+              <TerminalCommand id="https-cors-command" code="Generated from the selected HTTPS URL." class="mt-2" title="Host terminal" hidden />
+            </li>
+            <li>Restart the app so it loads the updated origin.
+              <TerminalCommand id="https-app-restart-command" code="Generated from the selected runtime." class="mt-2" title="Host terminal" hidden />
+            </li>
+            <li>Open the HTTPS URL.</li>
+            <li>Sign in.</li>
+            <li>Confirm you remain signed in after session refresh.</li>
+            <li>Upload a file.</li>
+            <li>Confirm the upload completes.</li>
+          </ol>
+          <p class="mt-4 text-sm text-landing-muted-foreground">Generated Compose commands use <code>containers/prod/compose.yaml</code>. If you rely on <code>compose.local.yaml</code>, add its <code>-f compose.local.yaml</code> argument to each generated Compose command.</p>
+          <HttpsAccessRequirements />
+          <p id="https-plan-validation" class="mt-4 text-sm text-red-700" role="alert" hidden></p>
+        </section>
+
+      </section>
+
+      <section class="mt-8 rounded-landing border border-landing-border bg-landing-background p-6 sm:p-8" id="daily-operations">
+        <h2 class="text-2xl font-semibold">Daily operations</h2>
+        <p class="mt-3 text-landing-muted-foreground operations-instructions">
+          Run these commands from the repository directory in the same terminal environment you selected above. Examples use the bundled storage service. To use external S3 storage instead, see <a class="text-landing-accent underline" href="/docs/storage/">Storage and Cleanup</a>.
+        </p>
+        <p class="mt-2 text-landing-muted-foreground" id="operation-endpoint-instructions" aria-live="polite">
+          These commands use the default host address and port.
+        </p>
+        <section class="operation-step mt-8">
+          <h3 class="text-xl font-semibold">Start</h3>
+          <p class="mt-2 text-landing-muted-foreground">
+            Start with the default host address and port (<code>127.0.0.1:26100</code>):
+          </p>
+          <p class="mt-3 text-landing-muted-foreground">
+            If you selected a different address or port above, run the generated command with those values instead.
+          </p>
+          <TerminalCommand code={startCommands.docker} runtime="docker" endpoint="default" class="mt-3" />
+          <TerminalCommand
+            code={startCommandsWithEndpoint.docker}
+            runtime="docker"
+            endpoint="custom"
+            commandTemplate={startCommandsWithEndpoint.docker}
+            class="mt-3"
+            hidden
+          />
+          <TerminalCommand code={startCommands.podman} runtime="podman" endpoint="default" class="mt-3" hidden />
+          <TerminalCommand
+            code={startCommandsWithEndpoint.podman}
+            runtime="podman"
+            endpoint="custom"
+            commandTemplate={startCommandsWithEndpoint.podman}
+            class="mt-3"
+            hidden
+          />
+        </section>
+        <section class="operation-step mt-8">
+          <h3 class="text-xl font-semibold">Check status</h3>
+          <TerminalCommand code={statusCommands.docker} runtime="docker" class="mt-3" />
+          <TerminalCommand code={statusCommands.podman} runtime="podman" class="mt-3" hidden />
+        </section>
+        <section class="operation-step mt-8">
+          <h3 class="text-xl font-semibold">Stop</h3>
+          <p class="mt-2 text-landing-muted-foreground">
+            Stops containers while preserving deployment data. Do not add <code>--volumes</code> unless you intend to permanently remove the deployment's data.
+          </p>
+          <TerminalCommand code={stopCommands.docker} runtime="docker" class="mt-3" />
+          <TerminalCommand code={stopCommands.podman} runtime="podman" class="mt-3" hidden />
+        </section>
+        <section class="operation-step mt-8">
+          <h3 class="text-xl font-semibold">Update</h3>
+          <p class="mt-2 text-landing-muted-foreground">
+            Review the release notes and backup plan, then update the main branch. If a release requires database or credential maintenance, follow <a class="text-landing-accent underline" href="/docs/maintenance/">Database and Credential Maintenance</a>.
+          </p>
+          <TerminalCommand code={pullCommand} class="mt-3" />
+          <TerminalCommand code={updateCommands.docker} runtime="docker" endpoint="default" class="mt-3" />
+          <TerminalCommand
+            code={updateCommandsWithEndpoint.docker}
+            runtime="docker"
+            endpoint="custom"
+            commandTemplate={updateCommandsWithEndpoint.docker}
+            class="mt-3"
+            hidden
+          />
+          <TerminalCommand code={updateCommands.podman} runtime="podman" endpoint="default" class="mt-3" hidden />
+          <TerminalCommand
+            code={updateCommandsWithEndpoint.podman}
+            runtime="podman"
+            endpoint="custom"
+            commandTemplate={updateCommandsWithEndpoint.podman}
+            class="mt-3"
+            hidden
+          />
+        </section>
+        <p class="mt-6 text-landing-muted-foreground">
+          Docker and Podman use separate image and volume stores. Switching runtimes does not move deployment data. For external storage, use the configuration described in <a class="text-landing-accent underline" href="/docs/storage/">Storage and Cleanup</a>.
+        </p>
+      </section>
+
+      <section class="mt-8 rounded-landing border border-landing-border bg-landing-background p-6 sm:p-8" id="operation-settings">
+        <h2 class="text-2xl font-semibold">Settings</h2>
+        <p class="mt-3 text-landing-muted-foreground operations-instructions">
+          Run these commands from the repository directory in the same terminal environment you selected above. Examples use the bundled storage service.
+        </p>
+        <ol class="mt-3 list-decimal space-y-2 pl-6 text-landing-muted-foreground">
+          <li id="tailnet-uninstall-step" hidden>If this installation used Tailscale Serve, run <code>tailscale serve status</code> before uninstalling. Disable the dedicated port only when the status shows that it forwards solely to this FiloMesa host port and no other route uses it: <code id="tailnet-serve-off-command">tailscale serve --https={TAILNET_SERVE_HTTPS_PORT} off</code>. If the target differs, the port is shared, or ownership is unclear, leave Serve unchanged and inspect it manually. Do not run <code>tailscale serve reset</code>.</li>
+        </ol>
+        <p class="mt-2 text-landing-muted-foreground">
+          To plan an access change, see <a class="text-landing-accent underline" href="/docs/network-access/">Change how you access FiloMesa</a>. For access method details and reverse proxy settings, see the <a class="text-landing-accent underline" href="/docs/network-access-reference/">Network Access Reference</a>.
+        </p>
+        <section class="operation-step mt-8">
+          <h3 class="text-xl font-semibold">Change host address or port</h3>
+          <p class="mt-2 text-landing-muted-foreground">
+            Example: keep the bind address local and change the host port to <code>8080</code>.
+          </p>
+          <TerminalCommand code={endpointExampleCommands.docker} runtime="docker" class="mt-3" />
+          <TerminalCommand code={endpointExampleCommands.podman} runtime="podman" class="mt-3" hidden />
+        </section>
+        <section class="operation-step mt-8">
+          <h3 class="text-xl font-semibold">Enable automatic restart</h3>
+          <p class="mt-2 text-landing-muted-foreground">
+            The Compose file uses the <code>unless-stopped</code> restart policy for long-running services. This command applies that policy to the existing containers without stopping them. The container runtime itself must be running; starting Docker Desktop, a Podman machine, or the runtime at host startup is managed separately. See the official <a class="text-landing-accent underline" href="https://docs.docker.com/engine/containers/start-containers-automatically/" target="_blank" rel="noopener noreferrer">Docker restart policy</a> and <a class="text-landing-accent underline" href="https://docs.podman.io/en/latest/markdown/podman-update.1.html" target="_blank" rel="noopener noreferrer">Podman restart policy</a> documentation for runtime-specific behavior.
+          </p>
+          <p class="mt-2 text-landing-muted-foreground">If you removed the containers with <strong>Stop</strong>, run <strong>Start</strong> first.</p>
+          <TerminalCommand code={restartPolicyCommands.docker.enabled} runtime="docker" class="mt-3" />
+          <TerminalCommand code={restartPolicyCommands.podman.enabled} runtime="podman" class="mt-3" hidden />
+        </section>
+        <section class="operation-step mt-8">
+          <h3 class="text-xl font-semibold">Disable automatic restart</h3>
+          <p class="mt-2 text-landing-muted-foreground">
+            This changes the restart policy without stopping currently running services. They will not restart automatically after they exit or the container runtime restarts. Use <strong>Stop</strong> below if you also want to stop the deployment.
+          </p>
+          <TerminalCommand code={restartPolicyCommands.docker.disabled} runtime="docker" class="mt-3" />
+          <TerminalCommand code={restartPolicyCommands.podman.disabled} runtime="podman" class="mt-3" hidden />
+        </section>
+      </section>
+
+      <section class="mt-8 rounded-landing border border-red-200 bg-red-50 p-6 sm:p-8" id="uninstall">
+        <h2 class="text-2xl font-semibold">Uninstall</h2>
+        <p class="mt-3 text-landing-muted-foreground operations-instructions">
+          Run these commands from the repository directory in the same terminal environment you selected above. Examples use the bundled storage service.
+        </p>
+        <p class="mt-3 text-landing-muted-foreground">
+            Permanently deletes this deployment's containers and volumes, including the database, deployment state, and bundled storage data. Create a restorable backup first, as described in <a class="text-landing-accent underline" href="/docs/storage/#protect-deployment-data">Storage and Cleanup</a>. Run it from the repository root with the same runtime used for setup. Docker and Podman use separate image and volume stores, so use the runtime that created the deployment.
+          </p>
+          <TerminalCommand code={uninstallCommands.docker} runtime="docker" class="mt-3" />
+          <TerminalCommand code={uninstallCommands.podman} runtime="podman" class="mt-3" hidden />
+          <p class="mt-3 text-landing-muted-foreground">
+            Then remove the built application image. Pulled PostgreSQL and SeaweedFS images can be removed separately if nothing else uses them.
+          </p>
+          <TerminalCommand code={imageRemoveCommands.docker} runtime="docker" class="mt-3" />
+          <TerminalCommand code={imageRemoveCommands.podman} runtime="podman" class="mt-3" hidden />
+          <p class="mt-3 text-landing-muted-foreground">
+            Finally, delete the cloned repository directory if you no longer need it. Objects in external S3 storage are not deleted; remove them with your storage provider.
+          </p>
+      </section>
+
+  </div>
+    <script>
+      import { clearAccessFormDetails, markAccessFormIssues, queryAccessFormFields, readAccessFormInput, syncAccessFormFields } from "../../components/access-form";
+      import { buildAccessPlan } from "../../components/access-plan";
+      import { isValidIpv4, isValidPort } from "../../components/access-target-contract";
+      import { TAILNET_SERVE_HTTPS_PORT } from "../../components/compose";
+      import { setInputInvalid } from "../../components/input-validation";
+      import { applyRadioSelection, checkedRadioValue, onRadioChange, replaceUrlSelection } from "../../components/url-state-dom";
+      import { GET_STARTED_URL_KEYS, readUrlState } from "../../components/url-state";
+
+      const runtimePreparation = document.querySelector<HTMLElement>("#runtime-preparation");
+      const runtimePreparationTitle = document.querySelector<HTMLElement>("#runtime-preparation-title");
+      const officialRuntimeLink = document.querySelector<HTMLAnchorElement>("#official-runtime-link");
+      const runtimeLinks = document.querySelector<HTMLElement>("#runtime-links");
+      const podmanWindowsSteps = document.querySelector<HTMLElement>("#podman-windows-steps");
+      const podmanProviderSetup = document.querySelector<HTMLElement>("#podman-provider-setup");
+      const podmanVersionRequirement = document.querySelector<HTMLElement>("#podman-version-requirement");
+      const podmanVersionCheck = document.querySelector<HTMLElement>("#podman-version-check");
+      const podmanLinuxKnownIssue = document.querySelector<HTMLElement>("#podman-linux-known-issue");
+      const operationsInstructions = document.querySelectorAll<HTMLElement>(".operations-instructions");
+      const accessFields = queryAccessFormFields()!;
+      const hostPortInput = document.querySelector<HTMLInputElement>("#host-port")!;
+      const endpointSummary = document.querySelector<HTMLElement>("#endpoint-summary")!;
+      const endpointValidation = document.querySelector<HTMLElement>("#endpoint-validation")!;
+      const httpsPlanValidation = document.querySelector<HTMLElement>("#https-plan-validation")!;
+      const httpsSettingsCommand = document.querySelector<HTMLElement>("#https-settings-command")!;
+      const httpsCorsCommand = document.querySelector<HTMLElement>("#https-cors-command")!;
+      const httpsAppRestartCommand = document.querySelector<HTMLElement>("#https-app-restart-command")!;
+      const publishWithHttps = document.querySelector<HTMLElement>("#publish-with-https")!;
+      const prepareNetworkAccess = document.querySelector<HTMLElement>("#prepare-network-access")!;
+      const tailnetInstallStep = document.querySelector<HTMLElement>("#tailnet-install-step")!;
+      const tailnetDnsStep = document.querySelector<HTMLElement>("#tailnet-dns-step")!;
+      const tailnetMachinesStep = document.querySelector<HTMLElement>("#tailnet-machines-step")!;
+      const tailnetExistingRoutesStep = document.querySelector<HTMLElement>("#tailnet-existing-routes-step")!;
+      const tailnetUninstallStep = document.querySelector<HTMLElement>("#tailnet-uninstall-step")!;
+      const tailnetServeOffCommand = document.querySelector<HTMLElement>("#tailnet-serve-off-command")!;
+      const tailnetServeStep = document.querySelector<HTMLElement>("#tailnet-serve-step")!;
+      const tailnetServeConfirmStep = document.querySelector<HTMLElement>("#tailnet-serve-confirm-step")!;
+      const publicDnsStep = document.querySelector<HTMLElement>("#public-dns-step")!;
+      const publicProxyStep = document.querySelector<HTMLElement>("#public-proxy-step")!;
+      const publicProxyTarget = document.querySelector<HTMLElement>("#public-proxy-target")!;
+      const tailnetServeCommand = document.querySelector<HTMLElement>("#tailnet-serve-command")!;
+      const tailnetReferences = document.querySelector<HTMLElement>("#tailnet-references")!;
+      const publicProxyReferences = document.querySelector<HTMLElement>("#public-proxy-references")!;
+      const hstsTailnetNote = document.querySelector<HTMLElement>("#hsts-tailnet-note")!;
+      const hstsPublicNote = document.querySelector<HTMLElement>("#hsts-public-note")!;
+      const operationEndpointInstructions = document.querySelector<HTMLElement>("#operation-endpoint-instructions")!;
+      const setupUrl = document.querySelector<HTMLAnchorElement>("#setup-url")!;
+      const appUrl = document.querySelector<HTMLAnchorElement>("#app-url")!;
+      const endpointCommandTemplates = new WeakMap<HTMLElement, { html: string; code: string }>();
+      let bashHighlighter: Promise<typeof import("shiki/bundle/web")> | undefined;
+      // Restore before previousAccessMode is read so restoring never clears entered details.
+      const restoredUrlState = readUrlState(new URL(location.href), GET_STARTED_URL_KEYS, {
+        "host-os": checkedRadioValue("host-os") || "linux",
+        "container-runtime": checkedRadioValue("container-runtime") || "docker",
+        "access-mode": checkedRadioValue("access-mode") || "local",
+      });
+      let previousAccessMode = restoredUrlState.selection["access-mode"] || "local";
+      document.querySelectorAll<HTMLElement>('.runtime-command[data-endpoint="custom"]').forEach((command) => {
+        endpointCommandTemplates.set(command, {
+          html: command.innerHTML,
+          code: command.dataset.commandTemplate ?? "",
+        });
+      });
+
+      function escapeHtml(value: string): string {
+        return value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
+      }
+
+      async function updateTerminalCommand(command: HTMLElement, code: string): Promise<void> {
+        const codeElement = command.querySelector<HTMLElement>("pre code");
+        if (!codeElement) return;
+        command.dataset.commandCode = code;
+        const copyButton = command.querySelector<HTMLButtonElement>(".copy button[data-code]");
+        if (copyButton) copyButton.dataset.code = code.replaceAll("\n", "\u007f");
+
+        try {
+          bashHighlighter ??= import("shiki/bundle/web");
+          const { codeToHtml } = await bashHighlighter;
+          const highlighted = document.createElement("template");
+          highlighted.innerHTML = await codeToHtml(code, { lang: "bash", theme: "github-dark" });
+          if (command.dataset.commandCode !== code) return;
+
+          const renderedLines = highlighted.content.querySelectorAll("pre > code > .line");
+          const lines = Array.from(renderedLines, (renderedLine) => {
+            const lineElement = document.createElement("div");
+            lineElement.className = "ec-line";
+            const content = document.createElement("div");
+            content.className = "code";
+            content.append(...Array.from(renderedLine.childNodes));
+            lineElement.append(content);
+            return lineElement;
+          });
+          codeElement.replaceChildren(...lines);
+        } catch {
+          if (command.dataset.commandCode !== code) return;
+          const lines = code.split("\n").map((line) => {
+            const lineElement = document.createElement("div");
+            lineElement.className = "ec-line";
+            const content = document.createElement("div");
+            content.className = "code";
+            content.textContent = line;
+            lineElement.append(content);
+            return lineElement;
+          });
+          codeElement.replaceChildren(...lines);
+        }
+      }
+
+      function updateAccessUrl(link: HTMLAnchorElement, bindAddress: string, port: string): string {
+        const isUnspecified = bindAddress === "0.0.0.0" || bindAddress === "::";
+        if (isUnspecified) {
+          const display = `http://<host-ip-or-name>:${port}`;
+          link.removeAttribute("href");
+          link.textContent = display;
+          link.classList.remove("text-landing-accent", "underline");
+          return display;
+        }
+
+        const isLoopback = bindAddress === "127.0.0.1";
+        const urlHost = isLoopback ? "localhost" : bindAddress;
+        const url = `http://${urlHost}:${port}`;
+        link.href = url;
+        link.textContent = url;
+        link.classList.add("text-landing-accent", "underline");
+        return url;
+      }
+
+      function detectHostOs(): string | undefined {
+        const navigatorWithPlatform = navigator as Navigator & { userAgentData?: { platform?: string } };
+        const platform = `${navigatorWithPlatform.userAgentData?.platform ?? ""} ${navigator.platform} ${navigator.userAgent}`.toLowerCase();
+        if (/android|iphone|ipad|ipod/.test(platform)) return undefined;
+        if (/windows|win32|win64/.test(platform)) return "windows";
+        if (/macintosh|macintel|mac os/.test(platform)) return "macos";
+        if (/linux|x11/.test(platform)) return "linux";
+        return undefined;
+      }
+
+      applyRadioSelection(restoredUrlState.selection);
+      // OS auto-detection only applies when the URL carries no valid setup-os.
+      const hasValidOsQuery = readUrlState(new URL(location.href), GET_STARTED_URL_KEYS.slice(0, 1), { "host-os": "" }).restored;
+      const detectedHostOs = hasValidOsQuery ? undefined : detectHostOs();
+      if (detectedHostOs) {
+        const hostOsInput = document.querySelector<HTMLInputElement>(`input[name="host-os"][value="${detectedHostOs}"]`);
+        if (hostOsInput) hostOsInput.checked = true;
+      }
+
+      function updateGuide() {
+        const os = document.querySelector<HTMLInputElement>('input[name="host-os"]:checked')?.value ?? "linux";
+        const runtime = document.querySelector<HTMLInputElement>('input[name="container-runtime"]:checked')?.value ?? "docker";
+        const accessMode = document.querySelector<HTMLInputElement>('input[name="access-mode"]:checked')?.value ?? "local";
+        if (accessMode !== previousAccessMode) {
+          clearAccessFormDetails(accessFields);
+          previousAccessMode = accessMode;
+        }
+        const fieldState = syncAccessFormFields(accessFields, accessMode);
+        const { usesHttps, usesRemoteProxy } = fieldState;
+        const enteredAddress = usesRemoteProxy ? accessFields.remoteProxyAddress.value.trim() : "";
+        const enteredPort = hostPortInput.value.trim();
+        const addressValid = !usesRemoteProxy || isValidIpv4(enteredAddress);
+        const portValid = isValidPort(enteredPort, true);
+        const endpointValid = addressValid && portValid;
+        const endpointMode = endpointValid && (enteredAddress || enteredPort) ? "custom" : "default";
+        const bindAddress = endpointValid && enteredAddress ? enteredAddress : "127.0.0.1";
+        const port = endpointValid && enteredPort ? enteredPort : "26100";
+
+        endpointValidation.hidden = endpointValid;
+        endpointValidation.textContent =
+          !addressValid
+            ? "Enter the FiloMesa host IPv4 address reachable from the proxy."
+            : "Enter a port number from 1 to 65535.";
+
+        const accessPlan = buildAccessPlan({
+          from: "local",
+          to: accessMode,
+          runtime,
+          port,
+          ...readAccessFormInput(accessFields, accessMode),
+        });
+        const httpsErrors = accessPlan.errors.filter((error) => error.field === "httpsUrl");
+        httpsPlanValidation.textContent = httpsErrors.map((error) => error.message).join(" ");
+        httpsPlanValidation.hidden = !usesHttps || httpsErrors.length === 0;
+        markAccessFormIssues(accessFields, fieldState, accessPlan.errors);
+        const hasHttpsSettings = usesHttps && endpointValid && accessPlan.errors.length === 0;
+        httpsSettingsCommand.hidden = !hasHttpsSettings;
+        httpsCorsCommand.hidden = !hasHttpsSettings;
+        httpsAppRestartCommand.hidden = !hasHttpsSettings;
+        if (hasHttpsSettings) {
+          updateTerminalCommand(httpsSettingsCommand, accessPlan.command);
+          updateTerminalCommand(httpsCorsCommand, accessPlan.corsCommand);
+          updateTerminalCommand(httpsAppRestartCommand, accessPlan.appRestartCommand);
+        }
+
+        setInputInvalid(hostPortInput, !portValid);
+        publishWithHttps.hidden = !usesHttps;
+        prepareNetworkAccess.hidden = !usesHttps;
+        tailnetInstallStep.hidden = accessMode !== "tailnet";
+        tailnetDnsStep.hidden = accessMode !== "tailnet";
+        tailnetMachinesStep.hidden = accessMode !== "tailnet";
+        tailnetExistingRoutesStep.hidden = accessMode !== "tailnet";
+        tailnetUninstallStep.hidden = accessMode !== "tailnet";
+        tailnetServeStep.hidden = accessMode !== "tailnet";
+        tailnetServeConfirmStep.hidden = accessMode !== "tailnet";
+        publicDnsStep.hidden = accessMode !== "public";
+        publicProxyStep.hidden = accessMode !== "public";
+        tailnetReferences.hidden = accessMode !== "tailnet";
+        publicProxyReferences.hidden = accessMode !== "public";
+        hstsTailnetNote.hidden = accessMode !== "tailnet";
+        hstsPublicNote.hidden = accessMode !== "public";
+        updateTerminalCommand(tailnetServeCommand, `tailscale serve --bg --https=${TAILNET_SERVE_HTTPS_PORT} ${port}`);
+        tailnetServeOffCommand.textContent = `tailscale serve --https=${TAILNET_SERVE_HTTPS_PORT} off`;
+        let accessUrl: string;
+        if (accessMode === "public") {
+          accessUrl = "your configured public HTTPS URL";
+          updateAccessUrl(setupUrl, bindAddress, port);
+          appUrl.removeAttribute("href");
+          appUrl.textContent = accessUrl;
+          appUrl.classList.remove("text-landing-accent", "underline");
+        } else if (accessMode === "tailnet") {
+          accessUrl = "the HTTPS URL printed by tailscale serve status";
+          updateAccessUrl(setupUrl, bindAddress, port);
+          appUrl.removeAttribute("href");
+          appUrl.textContent = accessUrl;
+          appUrl.classList.remove("text-landing-accent", "underline");
+        } else {
+          accessUrl = updateAccessUrl(setupUrl, bindAddress, port);
+          updateAccessUrl(appUrl, bindAddress, port);
+        }
+        publicProxyTarget.textContent = "the selected host port";
+        endpointSummary.hidden = endpointValid && endpointMode === "default" && accessMode === "local";
+        if (usesHttps && !endpointValid) {
+          endpointSummary.textContent = "Correct the highlighted host address or port before configuring HTTPS access.";
+          endpointSummary.hidden = false;
+        } else if (accessMode === "tailnet") {
+          endpointSummary.textContent = "";
+          endpointSummary.hidden = true;
+        } else if (accessMode === "public") {
+          const proxyTargetAddress = bindAddress === "0.0.0.0" ? "the FiloMesa host's reachable IP address" : bindAddress;
+          publicProxyTarget.textContent = `${proxyTargetAddress}:${port}`;
+          endpointSummary.textContent = "";
+          endpointSummary.hidden = true;
+        } else if (!endpointValid) {
+          endpointSummary.textContent = "Correct the host address or port; commands currently show the default settings.";
+        } else if (endpointMode === "custom" && (bindAddress === "0.0.0.0" || bindAddress === "::")) {
+          endpointSummary.textContent = `Commands will bind to ${bindAddress}:${port}. Open ${accessUrl} using an address reachable from your device.`;
+        } else if (endpointMode === "custom") {
+          endpointSummary.textContent = `Commands will use ${bindAddress}:${port}. Open FiloMesa at ${accessUrl}.`;
+        } else {
+          endpointSummary.textContent = "";
+        }
+        let endpointInstructions = "These commands use the default host address and port.";
+        if (accessMode === "tailnet") {
+          endpointInstructions = "Tailscale Serve forwards to the selected host port. Keep the bind address at 127.0.0.1 on this host.";
+        } else if (accessMode === "public") {
+          if (!endpointValid) {
+            endpointInstructions = "Correct the highlighted host address or port before configuring the HTTPS proxy.";
+          } else if (bindAddress === "127.0.0.1") {
+            endpointInstructions = "The HTTPS reverse proxy forwards to the selected host port. Keep the bind address at 127.0.0.1 when the proxy runs on this host.";
+          } else {
+            endpointInstructions = "The HTTPS reverse proxy must be able to reach the selected host address and port.";
+          }
+        } else if (endpointMode === "custom" && endpointValid) {
+          endpointInstructions = "Commands keep the bind address at 127.0.0.1 and use the selected host port.";
+        }
+        operationEndpointInstructions.textContent = endpointInstructions;
+
+        document.querySelectorAll<HTMLElement>(".runtime-command").forEach((command) => {
+          const runtimeMatches = command.dataset.runtime === runtime;
+          const endpointMatches = !command.dataset.endpoint || command.dataset.endpoint === endpointMode;
+          command.hidden = !runtimeMatches || !endpointMatches;
+          if (!command.hidden && command.dataset.endpoint === "custom") {
+            const template = endpointCommandTemplates.get(command);
+            if (template) {
+              const endpointCommand = template.code
+                .replaceAll("__FILOMESA_BIND_ADDRESS__", bindAddress)
+                .replaceAll("__FILOMESA_PORT__", port);
+              command.innerHTML = template.html
+                .replaceAll("__FILOMESA_BIND_ADDRESS__", escapeHtml(bindAddress))
+                .replaceAll("__FILOMESA_PORT__", escapeHtml(port));
+              const copyButton = command.querySelector<HTMLButtonElement>(".copy button[data-code]");
+              if (copyButton) copyButton.dataset.code = endpointCommand.replaceAll("\n", "\u007f");
+            }
+          }
+        });
+        document.querySelector("#clone-instructions")!.textContent =
+          os === "windows"
+            ? "Open your WSL 2 distribution and run these commands there. Keep the repository in the WSL filesystem."
+            : "Run these commands in a terminal on the computer that will host FiloMesa.";
+        const operationsInstructionsText =
+          os === "windows"
+            ? "Run these commands from the repository directory in the WSL 2 distribution where you completed setup. Examples use the bundled storage service."
+            : "Run these commands from the repository directory in the terminal where you completed setup. Examples use the bundled storage service.";
+        for (const element of operationsInstructions) element.textContent = operationsInstructionsText;
+
+        const setup = runtimeSetup(os, runtime);
+        runtimePreparationTitle!.textContent = `Prepare ${runtime === "podman" ? "Podman" : "Docker"}`;
+        const isLinuxPodman = runtime === "podman" && os === "linux";
+        if (isLinuxPodman) {
+          const instruction = document.createElement("p");
+          instruction.append("Install Podman for your Linux distribution using ");
+          const link = document.createElement("a");
+          link.className = "text-landing-accent underline";
+          link.href = setup.officialUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "the official installation instructions";
+          instruction.append(link, ".");
+          runtimePreparation!.replaceChildren(instruction);
+        } else if (setup.steps.length === 1) {
+          const step = setup.steps[0]!;
+          const instruction = document.createElement("p");
+          instruction.append(step, " (");
+          const link = document.createElement("a");
+          link.className = "text-landing-accent underline";
+          link.href = setup.officialUrl;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+          link.textContent = "official instructions";
+          instruction.append(link, ").");
+          runtimePreparation!.replaceChildren(instruction);
+        } else {
+          const stepList = document.createElement("ol");
+          stepList.className = "list-decimal space-y-3 pl-6";
+          for (const step of setup.steps) {
+            const item = document.createElement("li");
+            item.textContent = step;
+            stepList.append(item);
+          }
+          runtimePreparation!.replaceChildren(stepList);
+        }
+        officialRuntimeLink!.href = setup.officialUrl;
+        officialRuntimeLink!.textContent = setup.officialLabel;
+
+        const isPodman = runtime === "podman";
+        const isWindowsPodman = isPodman && os === "windows";
+        const requiresPodmanVersionGate = isPodman && os !== "linux";
+        runtimePreparation!.hidden = isWindowsPodman;
+        runtimeLinks!.hidden = isWindowsPodman || setup.steps.length === 1;
+        podmanWindowsSteps!.hidden = !isWindowsPodman;
+        podmanProviderSetup!.hidden = !isPodman || isWindowsPodman;
+        podmanVersionRequirement!.hidden = !requiresPodmanVersionGate;
+        podmanVersionCheck!.hidden = !requiresPodmanVersionGate;
+        podmanLinuxKnownIssue!.hidden = !isPodman || os !== "linux";
+      }
+
+      function runtimeSetup(
+        os: string,
+        runtime: string,
+      ): { steps: string[]; officialUrl: string; officialLabel: string } {
+        if (runtime === "podman" && os === "windows") {
+          // Rendered as static markup (#podman-windows-steps) so each step can carry its own commands.
+          return {
+            steps: [],
+            officialUrl: "https://podman-desktop.io/docs/installation/windows-install",
+            officialLabel: "Install Podman Desktop on Windows",
+          };
+        }
+
+        if (runtime === "podman" && os === "macos") {
+          return {
+            steps: ["Install Podman Desktop and create a Podman machine."],
+            officialUrl: "https://podman-desktop.io/docs/installation/macos-install",
+            officialLabel: "Install Podman Desktop on macOS",
+          };
+        }
+
+        if (runtime === "podman") {
+          return {
+            steps: ["Install Podman for your Linux distribution."],
+            officialUrl: "https://podman.io/docs/installation",
+            officialLabel: "Install Podman on Linux",
+          };
+        }
+
+        if (os === "windows") {
+          return {
+            steps: [
+              "Install Docker Desktop and enable WSL 2 integration for the distribution where you will keep the repository.",
+              "Keep the repository in that distribution's filesystem and run all commands in this guide from there.",
+            ],
+            officialUrl: "https://docs.docker.com/desktop/setup/install/windows-install/",
+            officialLabel: "Install Docker Desktop on Windows",
+          };
+        }
+
+        if (os === "macos") {
+          return {
+            steps: ["Install Docker Desktop, then start it before continuing."],
+            officialUrl: "https://docs.docker.com/desktop/setup/install/mac-install/",
+            officialLabel: "Install Docker Desktop on Mac",
+          };
+        }
+
+        return {
+          steps: ["Install Docker Engine and the Docker Compose plugin for your Linux distribution, then start Docker."],
+          officialUrl: "https://docs.docker.com/engine/install/",
+          officialLabel: "Install Docker Engine on Linux",
+        };
+      }
+
+      const setupOptions = document.querySelector<HTMLElement>("#setup-options")!;
+      setupOptions.addEventListener("input", updateGuide);
+      setupOptions.addEventListener("change", updateGuide);
+      onRadioChange(setupOptions, ["host-os", "container-runtime", "access-mode"], () => {
+        replaceUrlSelection(GET_STARTED_URL_KEYS, {
+          "host-os": checkedRadioValue("host-os"),
+          "container-runtime": checkedRadioValue("container-runtime"),
+          "access-mode": checkedRadioValue("access-mode"),
+        });
+      });
+      updateGuide();
+    </script>
+</DocsLayout>
+
+<style>
+  .setup-question {
+    border: 0;
+    border-bottom: 1px solid var(--landing-border);
+    padding: 0 0 1.5rem;
+  }
+
+  .setup-question-title {
+    padding: 0 0.35rem;
+    color: var(--landing-foreground);
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  @media (min-width: 640px) {
+    .setup-question {
+      padding-bottom: 1.75rem;
+    }
+  }
+  .host-settings {
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+</style>
+
+<style is:global>
+  .host-settings-card {
+    margin-top: 1rem;
+    padding: 1.25rem;
+    border: 1px solid var(--landing-border);
+    border-radius: 0.875rem;
+    background: var(--landing-background);
+  }
+
+  /* Numbered steps: one counter shared by every question title in the setup form. */
+  #setup-options {
+    counter-reset: setup-step;
+  }
+
+  #setup-options .choice-question-title,
+  #setup-options .host-settings-title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0;
+    counter-increment: setup-step;
+    color: var(--landing-foreground);
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+
+  #setup-options .choice-question-title::before,
+  #setup-options .host-settings-title::before {
+    content: counter(setup-step);
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 1.625rem;
+    height: 1.625rem;
+    border-radius: 9999px;
+    background: var(--landing-accent);
+    color: #fff;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+</style>

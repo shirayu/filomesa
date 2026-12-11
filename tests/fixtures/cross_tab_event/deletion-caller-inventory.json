@@ -1,0 +1,182 @@
+{
+  "schema_version": "1",
+  "inventory_id": "multi-tab-trigger-hygiene-deletion-callers",
+  "contract_item_id": "contract.deletion-departure-production-caller",
+  "integration_criterion_id": "acceptance.trigger-hygiene-production-sequences",
+  "closed_reason": "session-gone",
+  "forbidden_ad_hoc_symbols": ["clearDeletedSessionState", "removeDeletedSessionHistory"],
+  "proof_consumption": "Every caller row must be proven through the shared departure command port named in required_command_port; callers pass only the session identity and the closed deletion reason. A row proven by a caller-owned cleanup helper, a UI navigation callback, or a branch-specific cache removal does not consume the row. Duplicate departures for the same session and reason and every effect on other sessions must be asserted as non-effects per row. The failed-deletion row must prove that every owned effect surface remains unchanged after mutation failure.",
+  "rows": [
+    {
+      "row_id": "caller.local-sidebar-delete-active",
+      "caller_kind": "local-sidebar-delete",
+      "caller_files": [
+        "frontend/src/features/chat/sessions/ChatSessionList.tsx",
+        "frontend/src/features/chat/sessions/DeleteSessionDialog.tsx",
+        "frontend/src/features/chat/sessions/useChatSessionQueries.ts"
+      ],
+      "required_command_port": "createSessionDepartureCommand",
+      "side_effect_surfaces": [
+        "chat-history-cache",
+        "workflow-history-cache",
+        "session-meta-cache",
+        "session-revision",
+        "reconciliation-episode",
+        "chat-state",
+        "current-session",
+        "navigation"
+      ],
+      "duplicate_non_effect": true,
+      "other_session_non_effect": true
+    },
+    {
+      "row_id": "caller.local-sidebar-delete-non-active",
+      "caller_kind": "local-sidebar-delete",
+      "caller_files": [
+        "frontend/src/features/chat/sessions/ChatSessionList.tsx",
+        "frontend/src/features/chat/sessions/DeleteSessionDialog.tsx",
+        "frontend/src/features/chat/sessions/useChatSessionQueries.ts"
+      ],
+      "required_command_port": "createSessionDepartureCommand",
+      "side_effect_surfaces": [
+        "chat-history-cache",
+        "workflow-history-cache",
+        "session-meta-cache",
+        "session-revision",
+        "reconciliation-episode"
+      ],
+      "duplicate_non_effect": true,
+      "other_session_non_effect": true
+    },
+    {
+      "row_id": "caller.local-inline-title-delete-active",
+      "caller_kind": "local-inline-title-delete",
+      "caller_files": [
+        "frontend/src/features/chat/sessions/InlineTitleEditor.tsx",
+        "frontend/src/features/chat/sessions/DeleteSessionDialog.tsx"
+      ],
+      "required_command_port": "createSessionDepartureCommand",
+      "side_effect_surfaces": [
+        "chat-history-cache",
+        "workflow-history-cache",
+        "session-meta-cache",
+        "session-revision",
+        "reconciliation-episode",
+        "chat-state",
+        "current-session",
+        "navigation"
+      ],
+      "duplicate_non_effect": true,
+      "other_session_non_effect": true
+    },
+    {
+      "row_id": "caller.local-inline-title-delete-non-active",
+      "caller_kind": "local-inline-title-delete",
+      "caller_files": [
+        "frontend/src/features/chat/sessions/InlineTitleEditor.tsx",
+        "frontend/src/features/chat/sessions/DeleteSessionDialog.tsx"
+      ],
+      "required_command_port": "createSessionDepartureCommand",
+      "side_effect_surfaces": [
+        "chat-history-cache",
+        "workflow-history-cache",
+        "session-meta-cache",
+        "session-revision",
+        "reconciliation-episode"
+      ],
+      "duplicate_non_effect": true,
+      "other_session_non_effect": true
+    },
+    {
+      "row_id": "caller.cross-tab-delete-active-idle",
+      "caller_kind": "cross-tab-delete",
+      "caller_files": ["frontend/src/features/chat/sessions/useChatCrossTabSessionSync.ts"],
+      "required_command_port": "createSessionDepartureCommand",
+      "side_effect_surfaces": [
+        "chat-history-cache",
+        "workflow-history-cache",
+        "session-meta-cache",
+        "session-revision",
+        "reconciliation-episode",
+        "chat-state",
+        "current-session",
+        "navigation"
+      ],
+      "duplicate_non_effect": true,
+      "other_session_non_effect": true
+    },
+    {
+      "row_id": "caller.cross-tab-delete-active-deferred",
+      "caller_kind": "cross-tab-delete",
+      "caller_files": ["frontend/src/features/chat/sessions/useChatCrossTabSessionSync.ts"],
+      "required_command_port": "createSessionDepartureCommand",
+      "side_effect_surfaces": [
+        "chat-history-cache",
+        "workflow-history-cache",
+        "session-meta-cache",
+        "session-revision",
+        "reconciliation-episode",
+        "chat-state",
+        "current-session",
+        "navigation"
+      ],
+      "duplicate_non_effect": true,
+      "other_session_non_effect": true
+    },
+    {
+      "row_id": "caller.cross-tab-delete-non-active",
+      "caller_kind": "cross-tab-delete",
+      "caller_files": ["frontend/src/features/chat/sessions/useChatCrossTabSessionSync.ts"],
+      "required_command_port": "createSessionDepartureCommand",
+      "side_effect_surfaces": [
+        "chat-history-cache",
+        "workflow-history-cache",
+        "session-meta-cache",
+        "session-revision",
+        "reconciliation-episode"
+      ],
+      "duplicate_non_effect": true,
+      "other_session_non_effect": true
+    },
+    {
+      "row_id": "caller.stop-session-gone",
+      "caller_kind": "stop-session-gone",
+      "caller_files": [
+        "frontend/src/features/chat/facade/useChatPageState.ts",
+        "frontend/src/features/chat/sessions/useChatSessionDeparture.ts"
+      ],
+      "required_command_port": "createSessionDepartureCommand",
+      "side_effect_surfaces": [
+        "chat-history-cache",
+        "workflow-history-cache",
+        "session-meta-cache",
+        "session-revision",
+        "reconciliation-episode",
+        "chat-state",
+        "current-session",
+        "navigation"
+      ],
+      "duplicate_non_effect": true,
+      "other_session_non_effect": true
+    }
+  ],
+  "failure_rows": [
+    {
+      "row_id": "failure.local-delete-mutation",
+      "caller_files": [
+        "frontend/src/features/chat/sessions/DeleteSessionDialog.tsx",
+        "frontend/src/features/chat/sessions/useChatSessionQueries.ts"
+      ],
+      "non_effect_surfaces": [
+        "chat-history-cache",
+        "workflow-history-cache",
+        "session-meta-cache",
+        "session-revision",
+        "reconciliation-episode",
+        "chat-state",
+        "current-session",
+        "navigation"
+      ]
+    }
+  ]
+}

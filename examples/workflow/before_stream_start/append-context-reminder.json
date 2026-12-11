@@ -1,0 +1,29 @@
+{
+  "schema_version": 4,
+  "id": "2b7f0e4a-3c6d-4c91-b8a2-0d9e6f4a1b23",
+  "name": "Append Context Reminder",
+  "description": "Adds a lightweight reminder message to each outgoing request without changing the original user message.",
+  "enabled": true,
+  "execution_priority": 95,
+  "on_error": "fail",
+  "events": [
+    {
+      "id": "append-reminder",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": true,
+      "steps": [
+        {
+          "id": "append-concise-reminder",
+          "type": "step.append.request_message",
+          "params": {
+            "role": "user",
+            "content_template": "Reminder: answer concisely, call out assumptions, and include only details that directly help with the request."
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "before_stream_start/append-context-reminder",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

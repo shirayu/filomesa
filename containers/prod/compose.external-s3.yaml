@@ -1,0 +1,35 @@
+services:
+  seaweedfs-master:
+    profiles: [bundled]
+  seaweedfs-volume:
+    profiles: [bundled]
+  seaweedfs-filer:
+    profiles: [bundled]
+  seaweedfs-s3:
+    profiles: [bundled]
+  seaweedfs-s3-init:
+    profiles: [bundled]
+
+  setup-web:
+    depends_on: !override
+      db-bootstrap:
+        condition: service_completed_successfully
+
+  app:
+    depends_on: !override
+      setup-web:
+        condition: service_completed_successfully
+      media-transform:
+        condition: service_healthy
+    environment: !override
+      FILOMESA_MEDIA_TRANSFORM_ENDPOINT: http://media-transform:41001
+      FILOMESA_DATABASE_URL_FILE: /run/filomesa/database/runtime/database-url
+      FILOMESA_AUTH__REFRESH_TOKEN_HASH_PEPPER_FILE: /run/filomesa/secrets/auth-refresh-token-hash-pepper
+      FILOMESA_AUTH__AUTH_SESSION_TOKEN_HASH_PEPPER_FILE: /run/filomesa/secrets/auth-session-token-hash-pepper
+      FILOMESA_RUNTIME_WRITE__EPOCH_TOKEN_FILE: /run/filomesa/secrets/runtime-write-epoch-token
+      FILOMESA_STORAGE_CONFIG_FILE: /run/filomesa-storage/storage.toml
+    volumes:
+      - type: bind
+        source: ${FILOMESA_STORAGE_CONFIG_DIR:?Set FILOMESA_STORAGE_CONFIG_DIR to an operator-owned directory}
+        target: /run/filomesa-storage
+        read_only: true

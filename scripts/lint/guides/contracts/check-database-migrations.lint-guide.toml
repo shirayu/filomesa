@@ -1,0 +1,15 @@
+[[guides]]
+id = "contracts.database-migrations"
+source = "scripts/lint/py/contracts/check-database-migrations.py"
+task = "lint:contracts:database-migrations"
+category = "contracts"
+priority = "low"
+audiences = ["human", "maintainer"]
+title = "Database Migration Contract"
+summary = "Keep the Alembic graph single-headed and historical revisions independent from mutable current provisioning code."
+docs = [
+  "docs/backend/architecture/database_baseline.md",
+  "docs/cross-cutting/database.md",
+]
+checks = ["lint:contracts:database-migrations"]
+tags = ["database", "migration", "alembic"]

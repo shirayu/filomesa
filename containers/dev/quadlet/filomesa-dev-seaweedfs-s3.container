@@ -1,0 +1,27 @@
+[Unit]
+Description=FiloMesa dev SeaweedFS S3 gateway
+PartOf=filomesa-dev.target
+Requires=filomesa-dev-secret-bootstrap.service filomesa-dev-runtime-state-volume.service filomesa-dev-seaweedfs-filer.service filomesa-dev-network-network.service
+After=filomesa-dev-secret-bootstrap.service filomesa-dev-runtime-state-volume.service filomesa-dev-seaweedfs-filer.service filomesa-dev-network-network.service
+
+[Container]
+Image=docker.io/chrislusf/seaweedfs:4.57
+Pull=missing
+Network=filomesa-dev-network.network
+NetworkAlias=seaweedfs-s3
+PublishPort=127.0.0.1:29000:8333
+Volume=filomesa-dev-runtime-state.volume:/run/filomesa:ro
+Volume=filomesa-dev-seaweedfs-s3-scratch.volume:/data
+Volume=%h/.local/share/filomesa-dev/repo/containers/dev/quadlet/start_dev_seaweedfs_s3.sh:/usr/local/bin/start_dev_seaweedfs_s3:ro,z
+Entrypoint=["/bin/sh"]
+Exec=/usr/local/bin/start_dev_seaweedfs_s3
+HealthCmd=nc -z localhost 8333
+HealthInterval=3s
+HealthTimeout=3s
+HealthRetries=10
+Notify=healthy
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300

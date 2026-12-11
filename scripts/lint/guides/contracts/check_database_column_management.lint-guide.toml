@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.database-column-management"
+source = "scripts/lint/py/contracts/check_database_column_management.py"
+task = "lint:contracts:database-column-management"
+category = "contracts"
+priority = "medium"
+audiences = ["agent", "human"]
+title = "Database Column Management Contract"
+summary = "Keep the hand-authored database column ledger closed over SQLModel metadata."
+docs = ["docs/cross-cutting/user-expiration.md"]
+checks = ["lint:contracts:database-column-management"]
+tags = ["contracts", "database", "ownership"]

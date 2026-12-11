@@ -1,0 +1,213 @@
+---
+import "../styles/tokens.css";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import GuideNavigation from "../components/GuideNavigation.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import SiteFavicon from "../components/SiteFavicon.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import SiteHeader from "../components/SiteHeader.astro";
+
+const { frontmatter = {}, pageTitle: pageTitleProp, description: descriptionProp } = Astro.props;
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; Biome does not trace frontmatter usage across the template body
+const pageTitle = frontmatter.pageTitle ?? pageTitleProp;
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; Biome does not trace frontmatter usage across the template body
+const description = frontmatter.description ?? descriptionProp;
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; Biome does not trace frontmatter usage across the template body
+const guideSections = [
+  {
+    title: "Setup and daily use",
+    links: [
+      { label: "All user guides", href: "/docs/" },
+      { label: "Get started", href: "/docs/get-started/" },
+      { label: "Deployment commands", href: "/docs/get-started/#daily-operations" },
+      { label: "Uninstall", href: "/docs/get-started/#uninstall" },
+    ],
+  },
+  {
+    title: "Manage your deployment",
+    links: [
+      { label: "Database and credentials", href: "/docs/maintenance/" },
+      { label: "Storage and cleanup", href: "/docs/storage/" },
+      { label: "llama-swap model metadata", href: "/docs/model-metadata/" },
+    ],
+  },
+  {
+    title: "Network access",
+    links: [
+      { label: "Change how you access FiloMesa", href: "/docs/network-access/" },
+      { label: "Network Access Reference", href: "/docs/network-access-reference/" },
+    ],
+  },
+  {
+    title: "For developers",
+    links: [{ label: "Developer setup", href: "/docs/development/" }],
+  },
+];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SiteFavicon />
+    <title>{pageTitle} - FiloMesa</title>
+    {description && <meta name="description" content={description} />}
+  </head>
+  <body>
+    <SiteHeader />
+    <main class="mx-auto grid max-w-7xl gap-4 px-4 py-5 sm:gap-6 sm:px-6 sm:py-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-12 lg:py-12">
+      <details class="group rounded-landing border border-landing-border bg-white p-4 lg:hidden">
+        <summary class="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-landing font-medium text-landing-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-accent">
+          <span>Browse guide sections</span>
+          <svg
+            aria-hidden="true"
+            class="size-4 shrink-0 transition-transform group-open:rotate-180"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="m6 9 6 6 6-6" />
+          </svg>
+        </summary>
+        <div class="mt-4 border-t border-landing-border pt-4">
+          <GuideNavigation sections={guideSections} />
+        </div>
+      </details>
+      <aside
+        class="hidden rounded-landing border border-landing-border bg-white p-5 lg:sticky lg:top-6 lg:block lg:max-h-[calc(100vh-3rem)] lg:self-start lg:overflow-y-auto"
+        aria-label="Guide contents"
+      >
+        <GuideNavigation sections={guideSections} />
+      </aside>
+      <article class="doc-content min-w-0 rounded-landing border border-landing-border bg-white px-5 py-6 sm:px-10 sm:py-10">
+        <slot />
+      </article>
+    </main>
+  </body>
+</html>
+
+<style is:global>
+  .doc-content h1 {
+    margin-bottom: 1.5rem;
+    font-size: 2.25rem;
+    font-weight: 600;
+  }
+
+  .doc-content h2 {
+    margin-top: 2.5rem;
+    margin-bottom: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+  }
+
+  .doc-content .setup-panel h2 {
+    margin-top: 0;
+  }
+
+  .doc-content #setup > h2,
+  .doc-content #daily-operations > h2,
+  .doc-content #operation-settings > h2,
+  .doc-content #uninstall > h2 {
+    margin-top: 0;
+  }
+
+  .doc-content .setup-step > :not(h3),
+  .doc-content .operation-step > :not(h3) {
+    margin-left: 1.5rem;
+  }
+
+  .doc-content #setup {
+    counter-reset: setup-step;
+  }
+
+  .doc-content #setup > .setup-step:not([hidden]) > h3::before {
+    counter-increment: setup-step;
+    content: counter(setup-step) ". ";
+  }
+
+  .doc-content #setup,
+  .doc-content #daily-operations,
+  .doc-content #operation-settings,
+  .doc-content #uninstall {
+    scroll-margin-top: 1.5rem;
+  }
+
+  .doc-content h3 {
+    margin-top: 2rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.2rem;
+    font-weight: 600;
+  }
+
+  .doc-content p,
+  .doc-content ul,
+  .doc-content ol,
+  .doc-content table,
+  .doc-content pre:not(.expressive-code pre),
+  .doc-content blockquote {
+    margin-top: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .doc-content ul,
+  .doc-content ol {
+    padding-left: 1.5rem;
+  }
+
+  .doc-content ul {
+    list-style: disc;
+  }
+
+  .doc-content ol {
+    list-style: decimal;
+  }
+
+  .doc-content a {
+    color: var(--landing-accent);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .doc-content a.section-jump {
+    color: var(--landing-foreground);
+    text-decoration: none;
+  }
+
+  .doc-content pre:not(.expressive-code pre) {
+    overflow-x: auto;
+    border-radius: var(--landing-radius);
+    background: hsl(222 47% 11%);
+    padding: 1rem;
+    color: white;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .doc-content :not(pre) > code {
+    border-radius: 0.25rem;
+    background: hsl(0 0% 93%);
+    padding: 0.1rem 0.3rem;
+  }
+
+  .doc-content table {
+    display: block;
+    overflow-x: auto;
+    border-collapse: collapse;
+  }
+
+  .doc-content th,
+  .doc-content td {
+    border: 1px solid var(--landing-border);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+  }
+
+  .doc-content blockquote {
+    border-left: 3px solid var(--landing-border);
+    padding-left: 1rem;
+    color: var(--landing-muted-foreground);
+  }
+</style>

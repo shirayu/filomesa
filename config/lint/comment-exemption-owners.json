@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "consumers": [
+    {
+      "source": "scripts/lint/py/providers/check_raw_provider_async_for.py",
+      "language": "python",
+      "adapter": "scripts.packages.test_quality.exemption",
+      "directives": ["allow-raw-async-for"]
+    },
+    {
+      "source": "scripts/lint/py/tests/check_e2e_sse_abort.py",
+      "language": "python",
+      "adapter": "scripts.packages.test_quality.exemption",
+      "directives": ["allow-e2e-sse-no-abort"]
+    },
+    {
+      "source": "scripts/packages/test_quality/assertion_present.py",
+      "language": "python",
+      "adapter": "scripts.packages.test_quality.exemption",
+      "directives": ["allow-no-assert"]
+    },
+    {
+      "source": "scripts/packages/test_quality/e2e_soft_locator.py",
+      "language": "python",
+      "adapter": "scripts.packages.test_quality.exemption",
+      "directives": ["allow-soft-locator"]
+    },
+    {
+      "source": "scripts/packages/test_quality/e2e_existence_scenarios.py",
+      "language": "python",
+      "adapter": "scripts.packages.test_quality.exemption",
+      "directives": ["allow-soft-locator"]
+    },
+    {
+      "source": "scripts/packages/test_quality/time_dependence.py",
+      "language": "python",
+      "adapter": "scripts.packages.test_quality.exemption",
+      "directives": ["allow-real-sleep", "allow-unseeded-random", "allow-wall-clock"]
+    },
+    {
+      "source": "scripts/packages/test_quality/trivial_assert.py",
+      "language": "python",
+      "adapter": "scripts.packages.test_quality.exemption",
+      "directives": ["allow-trivial-assert"]
+    },
+    {
+      "source": "scripts/packages/test_quality/trivial_expect.ts",
+      "language": "typescript",
+      "adapter": "scripts/packages/test_quality/exemption",
+      "directives": ["allow-trivial-assert"]
+    },
+    {
+      "source": "scripts/lint/ts/architecture/check-frontend-hidden-query.ts",
+      "language": "typescript",
+      "adapter": "scripts/packages/test_quality/exemption",
+      "directives": ["hidden-query-exempt"]
+    },
+    {
+      "source": "scripts/lint/ts/tests/check-test-stable-time-fixtures.ts",
+      "language": "typescript",
+      "adapter": "scripts/packages/test_quality/exemption",
+      "directives": ["stable-time-exempt"]
+    },
+    {
+      "source": "scripts/lint/ts/ux/check-intent-alert-dialog.ts",
+      "language": "typescript",
+      "adapter": "scripts/packages/test_quality/exemption",
+      "directives": ["dialog-purpose", "intent-alert-dialog-exempt", "modal-template-exempt"]
+    },
+    {
+      "source": "scripts/lint/ts/ux/check-navigation-leave-guard.ts",
+      "language": "typescript",
+      "adapter": "scripts/packages/test_quality/exemption",
+      "directives": ["navigation-leave-guard-exempt"]
+    }
+  ]
+}

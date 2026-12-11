@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.frontend.cross-tab-provider-composition"
+source = "scripts/lint/ts/architecture/check-cross-tab-event-provider-composition.ts"
+task = "lint:architecture:frontend:cross-tab-provider-composition"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Cross-tab Provider composition"
+summary = "App.tsx owns exactly one CrossTabEventProvider composition; production subtrees cannot import, re-export, or dynamically import the Provider."
+docs = ["docs/cross-cutting/multi-tab/events.md"]
+checks = ["lint:architecture:frontend:cross-tab-provider-composition"]
+tags = ["frontend", "architecture", "cross-tab"]

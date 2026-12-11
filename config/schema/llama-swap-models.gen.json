@@ -1,0 +1,169 @@
+{
+  "_meta": {
+    "description": "JSON Schema snapshot of llama-swap's /v1/models contract, generated from the Go source via scripts/generate/schemas/generate_llama_swap_models_schema.py. Manually maintained: re-run after upgrading the reference llama-swap checkout and diff against list_models.py / model_metadata.py.",
+    "source_repo_commit": "8c8589e415363db3d203a85fba43710e1cd78658",
+    "source_files": {
+      "response": "internal/server/api.go",
+      "config_input": "internal/config/model_config.go",
+      "renderer": "internal/server/api.go"
+    }
+  },
+  "$defs": {
+    "modelRecord": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "object": {
+          "type": "string"
+        },
+        "created": {
+          "type": "integer"
+        },
+        "owned_by": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "architecture": {
+          "type": "object"
+        },
+        "capabilities": {
+          "type": "object"
+        },
+        "supported_parameters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "context_length": {
+          "type": "integer"
+        },
+        "context_window": {
+          "type": "integer"
+        },
+        "meta": {
+          "type": "object"
+        },
+        "status": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "object",
+        "created",
+        "owned_by",
+        "name",
+        "description",
+        "architecture",
+        "capabilities",
+        "supported_parameters",
+        "context_length",
+        "context_window",
+        "meta",
+        "status"
+      ]
+    },
+    "ModelCapConfig": {
+      "type": "object",
+      "properties": {
+        "in": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "out": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tools": {
+          "type": "boolean"
+        },
+        "reranker": {
+          "type": "boolean"
+        },
+        "embeddings": {
+          "type": "boolean"
+        },
+        "context": {
+          "type": "integer"
+        },
+        "voices": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "disableAuto": {
+          "type": "boolean"
+        }
+      },
+      "required": ["in", "out", "tools", "reranker", "embeddings", "context", "voices", "disableAuto"]
+    }
+  },
+  "rendererOutput": {
+    "function": "renderCapabilities",
+    "architecture": [
+      {
+        "key": "input_modalities",
+        "condition": "hasIn"
+      },
+      {
+        "key": "output_modalities",
+        "condition": "hasOut"
+      },
+      {
+        "key": "modality",
+        "condition": "hasIn && hasOut"
+      }
+    ],
+    "capabilities": [
+      {
+        "key": "vision",
+        "condition": "hasIn && contains(caps.In, \"image\")"
+      },
+      {
+        "key": "decisions",
+        "condition": "hasOut && contains(caps.Out, \"decisions\")"
+      },
+      {
+        "key": "audio_transcriptions",
+        "condition": "hasIn && hasOut && contains(caps.In, \"audio\") && contains(caps.Out, \"text\")"
+      },
+      {
+        "key": "audio_speech",
+        "condition": "hasIn && hasOut && contains(caps.In, \"text\") && contains(caps.Out, \"audio\")"
+      },
+      {
+        "key": "image_generation",
+        "condition": "hasIn && hasOut && contains(caps.In, \"text\") && contains(caps.Out, \"image\")"
+      },
+      {
+        "key": "image_to_image",
+        "condition": "hasIn && hasOut && contains(caps.In, \"image\") && contains(caps.Out, \"image\")"
+      },
+      {
+        "key": "function_calling",
+        "condition": "caps.Tools"
+      },
+      {
+        "key": "reranker",
+        "condition": "caps.Reranker"
+      },
+      {
+        "key": "embeddings",
+        "condition": "caps.Embeddings"
+      }
+    ]
+  }
+}

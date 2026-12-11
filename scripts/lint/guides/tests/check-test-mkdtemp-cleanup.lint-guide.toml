@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.test.mkdtemp.cleanup"
+source = "scripts/lint/ts/tests/check-test-mkdtemp-cleanup.ts"
+task = "lint:tests:mkdtemp-cleanup"
+category = "tests"
+priority = "low"
+audiences = ["human"]
+title = "Tests Test Mkdtemp Cleanup"
+summary = "Ensure script tests recursively remove directories created with fs.mkdtemp."
+docs = []
+checks = []
+tags = ["tests"]

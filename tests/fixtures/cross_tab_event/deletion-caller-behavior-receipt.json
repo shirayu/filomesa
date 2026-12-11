@@ -1,0 +1,172 @@
+{
+  "schema_version": "1",
+  "receipt_id": "multi-tab-trigger-hygiene-deletion-caller-behavior",
+  "inventory_id": "multi-tab-trigger-hygiene-deletion-callers",
+  "closed_reason": "session-gone",
+  "command_port": "createSessionDepartureCommand",
+  "rows": [
+    {
+      "row_id": "caller.local-sidebar-delete-active",
+      "caller_sequence_id": "production.local-sidebar.delete.active",
+      "required_command_port": "createSessionDepartureCommand",
+      "session_identity_provenance": "ChatSessionList session.id -> DeleteSessionDialog sessionId",
+      "reason_provenance": "DeleteSessionDialog successful delete mutation -> session-gone",
+      "surface_results": {
+        "chat-history-cache": "effect",
+        "workflow-history-cache": "effect",
+        "session-meta-cache": "effect",
+        "session-revision": "effect",
+        "reconciliation-episode": "effect",
+        "chat-state": "effect",
+        "current-session": "effect",
+        "navigation": "effect"
+      },
+      "duplicate_result": "non-effect",
+      "other_session_result": "non-effect"
+    },
+    {
+      "row_id": "caller.local-sidebar-delete-non-active",
+      "caller_sequence_id": "production.local-sidebar.delete.non-active",
+      "required_command_port": "createSessionDepartureCommand",
+      "session_identity_provenance": "ChatSessionList session.id -> DeleteSessionDialog sessionId",
+      "reason_provenance": "DeleteSessionDialog successful delete mutation -> session-gone",
+      "surface_results": {
+        "chat-history-cache": "effect",
+        "workflow-history-cache": "effect",
+        "session-meta-cache": "effect",
+        "session-revision": "effect",
+        "reconciliation-episode": "effect"
+      },
+      "duplicate_result": "non-effect",
+      "other_session_result": "non-effect"
+    },
+    {
+      "row_id": "caller.local-inline-title-delete-active",
+      "caller_sequence_id": "production.local-inline-title.delete.active",
+      "required_command_port": "createSessionDepartureCommand",
+      "session_identity_provenance": "InlineTitleEditor context.sessionId -> DeleteSessionDialog sessionId",
+      "reason_provenance": "DeleteSessionDialog successful delete mutation -> session-gone",
+      "surface_results": {
+        "chat-history-cache": "effect",
+        "workflow-history-cache": "effect",
+        "session-meta-cache": "effect",
+        "session-revision": "effect",
+        "reconciliation-episode": "effect",
+        "chat-state": "effect",
+        "current-session": "effect",
+        "navigation": "effect"
+      },
+      "duplicate_result": "non-effect",
+      "other_session_result": "non-effect"
+    },
+    {
+      "row_id": "caller.local-inline-title-delete-non-active",
+      "caller_sequence_id": "production.local-inline-title.delete.non-active",
+      "required_command_port": "createSessionDepartureCommand",
+      "session_identity_provenance": "InlineTitleEditor context.sessionId -> DeleteSessionDialog sessionId",
+      "reason_provenance": "DeleteSessionDialog successful delete mutation -> session-gone",
+      "surface_results": {
+        "chat-history-cache": "effect",
+        "workflow-history-cache": "effect",
+        "session-meta-cache": "effect",
+        "session-revision": "effect",
+        "reconciliation-episode": "effect"
+      },
+      "duplicate_result": "non-effect",
+      "other_session_result": "non-effect"
+    },
+    {
+      "row_id": "caller.cross-tab-delete-active-idle",
+      "caller_sequence_id": "production.cross-tab.delete.active.idle",
+      "required_command_port": "createSessionDepartureCommand",
+      "session_identity_provenance": "chat.session.deleted payload.sessionId -> shared departure command",
+      "reason_provenance": "cross-tab deletion subscriber -> session-gone",
+      "surface_results": {
+        "chat-history-cache": "effect",
+        "workflow-history-cache": "effect",
+        "session-meta-cache": "effect",
+        "session-revision": "effect",
+        "reconciliation-episode": "effect",
+        "chat-state": "effect",
+        "current-session": "effect",
+        "navigation": "effect"
+      },
+      "duplicate_result": "non-effect",
+      "other_session_result": "non-effect"
+    },
+    {
+      "row_id": "caller.cross-tab-delete-active-deferred",
+      "caller_sequence_id": "production.cross-tab.delete.active.deferred",
+      "required_command_port": "createSessionDepartureCommand",
+      "session_identity_provenance": "chat.session.deleted payload.sessionId -> deferred departure command",
+      "reason_provenance": "cross-tab deletion subscriber after stream terminal -> session-gone",
+      "surface_results": {
+        "chat-history-cache": "effect",
+        "workflow-history-cache": "effect",
+        "session-meta-cache": "effect",
+        "session-revision": "effect",
+        "reconciliation-episode": "effect",
+        "chat-state": "effect",
+        "current-session": "effect",
+        "navigation": "effect"
+      },
+      "duplicate_result": "non-effect",
+      "other_session_result": "non-effect"
+    },
+    {
+      "row_id": "caller.cross-tab-delete-non-active",
+      "caller_sequence_id": "production.cross-tab.delete.non-active",
+      "required_command_port": "createSessionDepartureCommand",
+      "session_identity_provenance": "chat.session.deleted payload.sessionId -> shared departure command",
+      "reason_provenance": "cross-tab deletion subscriber -> session-gone",
+      "surface_results": {
+        "chat-history-cache": "effect",
+        "workflow-history-cache": "effect",
+        "session-meta-cache": "effect",
+        "session-revision": "effect",
+        "reconciliation-episode": "effect"
+      },
+      "duplicate_result": "non-effect",
+      "other_session_result": "non-effect"
+    },
+    {
+      "row_id": "caller.stop-session-gone",
+      "caller_sequence_id": "production.stop.session-gone",
+      "required_command_port": "createSessionDepartureCommand",
+      "session_identity_provenance": "Stop terminal session_id -> useChatSessionDeparture onSessionGone",
+      "reason_provenance": "Stop terminal session deletion -> session-gone",
+      "surface_results": {
+        "chat-history-cache": "effect",
+        "workflow-history-cache": "effect",
+        "session-meta-cache": "effect",
+        "session-revision": "effect",
+        "reconciliation-episode": "effect",
+        "chat-state": "effect",
+        "current-session": "effect",
+        "navigation": "effect"
+      },
+      "duplicate_result": "non-effect",
+      "other_session_result": "non-effect"
+    }
+  ],
+  "failure_rows": [
+    {
+      "row_id": "failure.local-delete-mutation",
+      "caller_sequence_id": "production.local-delete.failed",
+      "required_command_port": "createSessionDepartureCommand",
+      "session_identity_provenance": "DeleteSessionDialog sessionId remains local to failed mutation",
+      "reason_provenance": "failed delete mutation has no successful departure reason",
+      "command_result": "not-invoked",
+      "non_effect_surfaces": {
+        "chat-history-cache": "non-effect",
+        "workflow-history-cache": "non-effect",
+        "session-meta-cache": "non-effect",
+        "session-revision": "non-effect",
+        "reconciliation-episode": "non-effect",
+        "chat-state": "non-effect",
+        "current-session": "non-effect",
+        "navigation": "non-effect"
+      }
+    }
+  ]
+}

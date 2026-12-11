@@ -1,0 +1,28 @@
+{
+  "schema_version": "1",
+  "note": "Pre-migration wire vocabulary for cross-tab BroadcastChannel/storage events, frozen before the value sets moved to Python StrEnum SoT. Values here are hand-copied, not derived from the post-migration enum, generated contract, or any shared mapper, so this file stays an independent oracle for the migration's exact-match regression tests.",
+  "cross_tab_event_type": {
+    "AUTH_LOGIN": "auth.login",
+    "AUTH_LOGOUT": "auth.logout",
+    "AUTH_REFRESHED": "auth.refreshed",
+    "CHAT_SESSION_CHANGED": "chat.session.changed",
+    "CHAT_SESSION_DELETED": "chat.session.deleted",
+    "SETTINGS_CHANGED": "settings.changed"
+  },
+  "chat_session_changed_mutation": {
+    "IMPORTED": "imported",
+    "MESSAGE_DELETED": "message-deleted",
+    "SAVED": "saved",
+    "TITLE_UPDATED": "title-updated"
+  },
+  "producers": [
+    "frontend/src/hooks/auth/useAuth.tsx",
+    "frontend/src/features/settings/user/hooks/useSettingMutations.ts",
+    "frontend/src/features/chat/sessions/chatSessionEvents.ts"
+  ],
+  "subscribers": [
+    "frontend/src/hooks/auth/useAuth.tsx",
+    "frontend/src/hooks/useUserSetting.tsx",
+    "frontend/src/features/chat/sessions/useChatCrossTabSessionSync.ts"
+  ]
+}

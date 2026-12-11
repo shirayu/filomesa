@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.semantic.type.policy"
+source = "scripts/lint/py/contracts/check_semantic_type_policy.py"
+task = "lint:contracts:semantic-type-policy"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts Semantic Type Policy"
+summary = "Validate the semantic type policy and generated artifact."
+docs = []
+checks = []
+tags = ["contracts"]

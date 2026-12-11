@@ -1,0 +1,9 @@
+---
+version: "3"
+
+tasks:
+  write-health:
+    desc: "Check object storage write and delete permissions"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - "{{.PYTHON}} -m {{.PACKAGE_NAME}} storage write-health {{.CLI_ARGS}}"

@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.async.shield.timeout"
+source = "scripts/lint/py/architecture/check_async_shield_timeout.py"
+task = "lint:architecture:async-shield-timeout"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Async Shield Timeout"
+summary = "Guard asyncio.shield with asyncio.wait_for or document a reasoned exemption."
+docs = ["docs/cross-cutting/tasks.md"]
+checks = ["lint:architecture:async-shield-timeout"]
+tags = ["architecture", "asyncio", "timeout"]

@@ -1,0 +1,319 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  _check_no_repo_env:
+    # lint:exempt - internal guard, not part of default pipeline
+    internal: true
+    desc: "Fail if an obsolete .env file exists inside the repository"
+    cmds:
+      - |
+        found=$(find {{.ROOT_DIR}}/containers -name ".env" 2>/dev/null)
+        if [ -n "$found" ]; then
+          echo "ERROR: .env file(s) found inside the repository:"
+          echo "$found"
+          echo ""
+          echo "The dev Compose workflow does not read repository .env files."
+          echo "Provisioning credentials and runtime secrets use separate deployment volumes."
+          echo "Remove the file and export optional overrides in the dev shell instead."
+          exit 1
+        fi
+
+  backend:
+    desc: "Start FastAPI development server with auto-reload and CORS for frontend"
+    deps: [_check_no_repo_env]
+    cmds:
+      - "{{.PYTHON}} -m {{.PACKAGE_NAME}} server start --reload --dev-frontend-ports {{.FILOMESA_DEV_FRONTEND_PORT}} --dev-hosts localhost,127.0.0.1{{if .FILOMESA_DEV_FRONTEND_ADDITIONAL_ALLOWED_HOSTS}},{{.FILOMESA_DEV_FRONTEND_ADDITIONAL_ALLOWED_HOSTS}}{{end}} --allow-insecure-cookies {{.CLI_ARGS}}"
+
+  frontend:
+    desc: "Start frontend development server"
+    deps: [_check_no_repo_env]
+    vars:
+      _API_HOST: '{{if .FILOMESA_DEV_FRONTEND_ADDITIONAL_ALLOWED_HOSTS}}{{index (splitList "," .FILOMESA_DEV_FRONTEND_ADDITIONAL_ALLOWED_HOSTS) 0}}{{else}}localhost{{end}}'
+    env:
+      VITE_FILOMESA_API_URL: "http://{{._API_HOST}}:{{.FILOMESA_API__PORT}}"
+    cmds:
+      - task: :build:licenses
+      - "{{.PNPM}} exec vite --host {{.FILOMESA_DEV_FRONTEND_HOST}} --port {{.FILOMESA_DEV_FRONTEND_PORT}} {{.CLI_ARGS}}"
+
+  frontend:preview:
+    desc: "Preview the frontend production build"
+    deps: [":build:frontend"]
+    env:
+      __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS: "{{.FILOMESA_DEV_FRONTEND_ADDITIONAL_ALLOWED_HOSTS}}"
+    cmds:
+      - "{{.PNPM}} exec vite preview --host {{.FILOMESA_DEV_FRONTEND_HOST}} --port {{.FILOMESA_DEV_FRONTEND_PREVIEW_PORT}}"
+
+  _require_quadlet_stopped:
+    internal: true
+    desc: "Prevent Compose and Quadlet development stacks from running together"
+    cmds:
+      - |
+        if command -v systemctl >/dev/null 2>&1 && systemctl --user is-active --quiet filomesa-dev.target; then
+          echo "ERROR: the Quadlet dev stack is active; stop it with 'task dev:quadlet:down' before starting Compose." >&2
+          exit 1
+        fi
+
+  _require_compose_stopped:
+    internal: true
+    desc: "Prevent Compose and Quadlet development stacks from running together"
+    cmds:
+      - |
+        for engine in podman docker; do
+          if ! command -v "$engine" >/dev/null 2>&1; then
+            continue
+          fi
+          if containers="$("$engine" ps -q --filter name=dev-filomesa 2>/dev/null)" && [ -n "$containers" ]; then
+            echo "ERROR: the Compose dev stack is active; stop it with 'task dev:compose:down' before starting Quadlet." >&2
+            exit 1
+          fi
+        done
+
+  _compose:
+    # lint:exempt - internal helper shared by the compose:* host tasks
+    internal: true
+    desc: "Run Compose for the dev stack with the engine-specific files"
+    cmds:
+      - |
+        engine="${FILOMESA_DEV_ENGINE:-}"
+        if [ -z "$engine" ]; then
+          if command -v podman >/dev/null 2>&1; then engine=podman; else engine=docker; fi
+        fi
+        set -- -f "{{.DIR_CONTAINER_DEV}}/compose.yaml"
+        case "$engine" in
+          podman) set -- "$@" -f "{{.DIR_CONTAINER_DEV}}/compose.podman.yaml" ;;
+          docker) ;;
+          *) echo "ERROR: FILOMESA_DEV_ENGINE must be docker or podman (got: $engine)" >&2; exit 1 ;;
+        esac
+        if [ -n "{{.ACCESS_MODE}}" ]; then
+          if ! FILOMESA_DEV_BIND_ADDRESS="$("{{.DIR_SCRIPTS}}/tools/dev_access.sh" "{{.ACCESS_MODE}}")"; then
+            exit 1
+          fi
+          export FILOMESA_DEV_BIND_ADDRESS
+        fi
+        desktop_integration="${FILOMESA_DEV_DESKTOP_INTEGRATION:-auto}"
+        case "$desktop_integration" in
+          auto)
+            if [ "$(uname -s)" = Linux ]; then
+              if command -v {{.HOST_PYTHON}} >/dev/null 2>&1; then
+                if {{.HOST_PYTHON}} "{{.DIR_CONTAINER_DEV}}/check_linux_desktop_integration.py" --host >/dev/null 2>&1; then
+                  set -- "$@" -f "{{.DIR_CONTAINER_DEV}}/compose.linux-desktop.yaml"
+                fi
+              else
+                echo "WARNING: {{.HOST_PYTHON}} is not installed; skipping Linux desktop integration detection" >&2
+              fi
+            fi
+            ;;
+          disabled) ;;
+          enabled)
+            if [ "$(uname -s)" != Linux ]; then
+              echo "ERROR: Linux desktop integration is available only on Linux hosts" >&2
+              exit 1
+            fi
+            if ! command -v {{.HOST_PYTHON}} >/dev/null 2>&1; then
+              echo "ERROR: {{.HOST_PYTHON}} is required for enabled Linux desktop integration" >&2
+              exit 1
+            fi
+            {{.HOST_PYTHON}} "{{.DIR_CONTAINER_DEV}}/check_linux_desktop_integration.py" --host
+            set -- "$@" -f "{{.DIR_CONTAINER_DEV}}/compose.linux-desktop.yaml"
+            ;;
+          *) echo "ERROR: FILOMESA_DEV_DESKTOP_INTEGRATION must be auto, enabled, or disabled (got: $desktop_integration)" >&2; exit 1 ;;
+        esac
+        # shellcheck disable=SC2086
+        "$engine" compose "$@" -p dev-filomesa {{.COMPOSE_ARGS}}
+
+  compose:build:
+    desc: "Host: build the dev stack images (FILOMESA_DEV_ENGINE=docker|podman, default podman if installed)"
+    cmds:
+      - task: _compose
+        vars: { COMPOSE_ARGS: "build {{.CLI_ARGS}}" }
+
+  compose:up:localhost:
+    desc: "Host: start the dev stack in the background with web ports bound to localhost"
+    cmds:
+      - task: _require_quadlet_stopped
+      - task: _compose
+        vars: { COMPOSE_ARGS: "up -d {{.CLI_ARGS}}", ACCESS_MODE: local }
+
+  compose:up:tailnet:
+    desc: "Host: start the dev stack in the background with web ports bound to the Tailscale IPv4 address"
+    cmds:
+      - task: _require_quadlet_stopped
+      - task: _compose
+        vars: { COMPOSE_ARGS: "up -d {{.CLI_ARGS}}", ACCESS_MODE: tailnet }
+
+  compose:down:
+    desc: "Host: stop the dev stack and keep its named volumes"
+    cmds:
+      - task: _compose
+        vars: { COMPOSE_ARGS: "down {{.CLI_ARGS}}" }
+
+  compose:logs:
+    desc: "Host: follow dev stack logs"
+    cmds:
+      - task: _compose
+        vars: { COMPOSE_ARGS: "logs -f {{.CLI_ARGS}}" }
+
+  compose:exec:
+    desc: "Host: run a command in a dev service"
+    cmds:
+      - task: _compose
+        vars: { COMPOSE_ARGS: "exec {{.CLI_ARGS}}" }
+
+  quadlet:build:
+    desc: "Host: build and pin local images, then pull external images for the Podman Quadlet stack"
+    env:
+      FILOMESA_DEV_ENGINE: podman
+    cmds:
+      - task: compose:build
+      - |
+        for image in localhost/filomesa-dev-runtime:latest localhost/filomesa-dev:latest; do
+          case "$image" in
+            localhost/filomesa-dev-runtime:latest) pin=filomesa-dev-image-pin-runtime ;;
+            localhost/filomesa-dev:latest) pin=filomesa-dev-image-pin-dev ;;
+          esac
+          podman rm --force --ignore "$pin"
+          podman create --name "$pin" --label io.filomesa.dev.image-pin=true "$image"
+        done
+      - task: _compose
+        vars: { COMPOSE_ARGS: "pull db seaweedfs-master" }
+
+  _quadlet:install:
+    # lint:exempt - internal helper shared by the quadlet:install:* host tasks
+    internal: true
+    desc: "Install the rootless Podman Quadlet stack for one access mode"
+    cmds:
+      - |
+        if ! bind_address="$("{{.DIR_SCRIPTS}}/tools/dev_access.sh" {{.ACCESS_MODE}})"; then
+          exit 1
+        fi
+        {{.HOST_PYTHON}} "{{.DIR_SCRIPTS}}/tools/install_dev_quadlet.py" --bind-address "$bind_address"
+      - systemctl --user daemon-reload
+
+  quadlet:install:localhost:
+    desc: "Host: install the rootless Podman Quadlet stack with web ports bound to localhost"
+    cmds:
+      - task: _quadlet:install
+        vars: { ACCESS_MODE: local }
+
+  quadlet:install:tailnet:
+    desc: "Host: install the rootless Podman Quadlet stack with web ports bound to the Tailscale IPv4 address"
+    cmds:
+      - task: _quadlet:install
+        vars: { ACCESS_MODE: tailnet }
+
+  quadlet:enable:
+    desc: "Host: opt in to starting the Podman Quadlet dev stack at user login"
+    preconditions:
+      - sh: test -e "$HOME/.config/systemd/user/filomesa-dev.target"
+        msg: "filomesa-dev.target is not installed; run 'task dev:quadlet:install:localhost' or 'task dev:quadlet:install:tailnet' first."
+    cmds:
+      - task: quadlet:build
+      - systemctl --user enable filomesa-dev.target
+
+  quadlet:disable:
+    desc: "Host: opt out of starting the Podman Quadlet dev stack at user login"
+    cmds:
+      - systemctl --user disable filomesa-dev.target
+      - systemctl --user daemon-reload
+
+  quadlet:up:
+    desc: "Host: start the Podman Quadlet dev stack"
+    preconditions:
+      - sh: test -e "$HOME/.config/systemd/user/filomesa-dev.target"
+        msg: "filomesa-dev.target is not installed; run 'task dev:quadlet:install:localhost' or 'task dev:quadlet:install:tailnet' first."
+    cmds:
+      - task: _require_compose_stopped
+      - systemctl --user start filomesa-dev.target
+      - task: quadlet:verify-images
+
+  quadlet:verify-images:
+    desc: "Host: fail when a running Quadlet dev container uses an image other than its pinned one"
+    cmds:
+      - "{{.HOST_PYTHON}} {{.DIR_SCRIPTS}}/tools/verify_dev_quadlet_images.py"
+
+  quadlet:down:
+    desc: "Host: stop the Podman Quadlet dev stack and keep its named volumes"
+    cmds:
+      - systemctl --user stop filomesa-dev.target
+
+  quadlet:status:
+    desc: "Host: show the Podman Quadlet dev stack and its units"
+    cmds:
+      - systemctl --user list-units --all --no-pager 'filomesa-dev*'
+      - task: quadlet:verify-images
+
+  quadlet:logs:
+    desc: "Host: follow Podman Quadlet dev stack logs in the user journal"
+    cmds:
+      - journalctl --user --follow --unit 'filomesa-dev-*' {{.CLI_ARGS}}
+
+  desktop:check:
+    desc: "Check Linux desktop before Compose startup on the host (sockets only) or after startup in the container (notification and test sound)"
+    cmds:
+      - "{{.HOST_PYTHON}} {{.DIR_CONTAINER_DEV}}/check_linux_desktop_integration.py {{.CLI_ARGS}}"
+
+  fake-setup-screen:
+    desc: "Serve the setup screen with Vite and a non-persistent fake API"
+    env:
+      VITE_FAKE_SETUP_SCREEN: "true"
+      VITE_FAKE_SETUP_SCREEN_MODE: '{{.FAKE_SETUP_SCREEN_MODE | default "pending"}}'
+      VITE_FILOMESA_API_URL: "http://127.0.0.1:{{.FILOMESA_API__PORT}}"
+    cmds:
+      - '{{.PNPM}} exec vite --host {{.FILOMESA_DEV_FRONTEND_HOST}} --port {{.FAKE_SETUP_SCREEN_PORT | default "25072"}} {{.CLI_ARGS}}'
+
+  dependencies:update:
+    desc: "Update toolchain and project dependencies"
+    cmds:
+      - task: :build:setup:toolchain
+      - mise upgrade --local
+      - mise lock
+      - task: actions:pin:update
+      - task: container-images:update
+      - "{{.PNPM}} up --latest '!@hey-api/openapi-ts'"
+      - "{{.PNPM}} up @hey-api/openapi-ts@next"
+      - "{{.UV}} sync --upgrade --all-extras"
+      - task: toolchain:sync-references
+      - task: :format:toml
+      - task: :format:biome
+
+  actions:pin:update:
+    desc: "Update pinned GitHub Actions references to the latest commit SHAs"
+    cmds:
+      - "{{.PINACT}} run -u"
+
+  toolchain:sync-references:
+    desc: "Align package manager and production container references with mise.lock"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_SYNC_TOOLCHAIN_REFERENCES}}"
+
+  container-images:update:
+    desc: "Update shared Postgres and SeaweedFS image tags from Docker Hub"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_UPDATE_CONTAINER_IMAGES}}"
+
+  i18n:prune-unused:
+    desc: "Remove unused translation keys from the English locale"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_I18N_KEYS}} --remove-unused"
+
+  db:revision:
+    desc: "Create a review-required Alembic revision candidate from current metadata"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - ': "${FILOMESA_DATABASE_PROVISIONING_URL:?Set FILOMESA_DATABASE_PROVISIONING_URL for revision generation}"'
+      - "{{.PYTHON}} -m alembic -c alembic.ini revision --autogenerate {{.CLI_ARGS}}"
+
+  backend:manual-ui-check-user-create:
+    desc: "Create or reuse the fixed manual UI check user and write its login credentials to persistent state"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_MANUAL_UI_CHECK_USER}} create"
+
+  backend:manual-ui-check-user-delete:
+    desc: "Delete the fixed manual UI check user and its stored credentials"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_MANUAL_UI_CHECK_USER}} delete"

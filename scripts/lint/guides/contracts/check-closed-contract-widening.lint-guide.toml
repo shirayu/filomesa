@@ -1,0 +1,66 @@
+[[guides]]
+id = "contracts.closed-contract-widening.artifacts"
+source = "scripts/lint/py/contracts/check_closed_contract_widening_contracts.py"
+task = "lint:contracts:closed-contract-widening:artifacts"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Closed Contract Widening Generated Artifacts"
+summary = "Check generated closed contract widening vocabulary and required-scenario artifacts are fresh."
+docs = []
+checks = ["lint:contracts:closed-contract-widening:artifacts"]
+tags = ["contracts", "generated"]
+
+[[guides]]
+id = "contracts.closed-contract-widening.config"
+source = "scripts/lint/ts/contracts/closed-contract-widening/check-closed-contract-widening-config.ts"
+task = "lint:contracts:closed-contract-widening:config"
+category = "contracts"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Closed Contract Widening Policy"
+summary = "Check the CCW runtime policy shape, semantic-types policy separation, and stale boundary selectors."
+docs = ["docs/cross-cutting/repository-tools.md"]
+checks = ["lint:contracts:closed-contract-widening:config"]
+tags = ["contracts", "policy", "typescript"]
+
+[[guides]]
+id = "contracts.closed-contract-widening.inventory"
+source = "scripts/lint/ts/contracts/closed-contract-widening/check-closed-contract-widening-inventory.ts"
+task = "lint:contracts:closed-contract-widening:inventory"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Closed Contract Widening Inventory"
+summary = "Check the resolver inventory scenario/expectation/stage-expectation contract stays internally consistent and covers the required audit scenario oracle."
+docs = []
+checks = ["lint:contracts:closed-contract-widening:inventory"]
+tags = ["contracts", "resolver-inventory"]
+
+[[guides]]
+id = "contracts.closed-contract-widening.scope-reference"
+source = "scripts/lint/ts/contracts/closed-contract-widening/check-closed-contract-widening-scope-reference.ts"
+task = "lint:contracts:closed-contract-widening:scope-reference"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Closed Contract Widening Scope Reference"
+summary = "Check the generated scope reference doc stays in sync with the resolver acceptance inventory."
+docs = ["docs/cross-cutting/closed-contract-widening/scope-reference.md"]
+checks = ["lint:contracts:closed-contract-widening:scope-reference"]
+tags = ["contracts", "generated", "docs"]
+
+[[guides]]
+id = "contracts.closed-contract-widening.required-scenario-public-shape"
+source = "scripts/lint/ts/contracts/closed-contract-widening/check-closed-contract-widening-required-scenario-public-shape.ts"
+task = "lint:contracts:closed-contract-widening:required-scenario-public-shape"
+category = "contracts"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Closed Contract Widening Required Scenario Public Shape"
+summary = "Check the generated required scenario TypeScript artifact keeps its public contract fields on branded and closed vocabulary types."
+docs = ["docs/cross-cutting/repository-tools.md"]
+checks = [
+  "lint:contracts:closed-contract-widening:required-scenario-public-shape",
+]
+tags = ["contracts", "generated", "typescript"]

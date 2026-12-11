@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.shortcuts.coverage"
+source = "scripts/lint/ts/repo/check-shortcuts-coverage.ts"
+task = "lint:repo:doc:shortcuts"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Doc Shortcuts"
+summary = "Check keyboard shortcuts documentation coverage."
+docs = []
+checks = []
+tags = ["repo"]

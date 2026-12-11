@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.e2e-existence-scenarios"
+source = "scripts/lint/py/tests/check_e2e_existence_scenarios.py"
+task = "lint:tests:e2e-existence-scenarios"
+category = "tests"
+priority = "high"
+audiences = ["human", "agent"]
+title = "Closed E2E existence scenario inventory"
+summary = "The reviewed soft-locator scenario inventory must stay closed: manifest rows must match their disposition evidence and the live soft-locator fall-through inventory must report nothing outside the manifest."
+docs = ["docs/cross-cutting/test.e2e.md"]
+checks = []
+tags = ["tests", "e2e", "locator", "inventory"]

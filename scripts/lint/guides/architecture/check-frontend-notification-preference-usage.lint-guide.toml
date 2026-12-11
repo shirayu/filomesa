@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.frontend.notification-preference-usage"
+source = "scripts/lint/ts/architecture/check-frontend-notification-preference-usage.ts"
+task = "lint:architecture:frontend:notification-preference-usage"
+category = "architecture"
+priority = "low"
+audiences = ["agent", "human"]
+title = "Notification tree UserSettingProvider isolation"
+summary = "The app-global notification tree (frontend/src/features/notifications) is mounted outside UserSettingProvider and must not depend on it, directly or transitively."
+docs = ["docs/frontend/architecture/notifications.md"]
+checks = ["lint:architecture:frontend:notification-preference-usage"]
+tags = ["frontend", "notifications", "architecture", "providers"]

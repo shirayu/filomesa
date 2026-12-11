@@ -1,0 +1,177 @@
+{
+  "network_name": "filomesa-dev-quadlet",
+  "volumes": {
+    "filomesa-home": {
+      "unit": "filomesa-dev-home.volume",
+      "name": "dev-filomesa_filomesa-home"
+    },
+    "filomesa-postgres-19-data": {
+      "unit": "filomesa-dev-postgres.volume",
+      "name": "dev-filomesa_filomesa-postgres-19-data"
+    },
+    "filomesa-seaweedfs-master": {
+      "unit": "filomesa-dev-seaweedfs-master.volume",
+      "name": "dev-filomesa_filomesa-seaweedfs-master"
+    },
+    "filomesa-seaweedfs-volume": {
+      "unit": "filomesa-dev-seaweedfs-volume.volume",
+      "name": "dev-filomesa_filomesa-seaweedfs-volume"
+    },
+    "filomesa-seaweedfs-filer": {
+      "unit": "filomesa-dev-seaweedfs-filer.volume",
+      "name": "dev-filomesa_filomesa-seaweedfs-filer"
+    },
+    "filomesa-seaweedfs-s3-scratch": {
+      "unit": "filomesa-dev-seaweedfs-s3-scratch.volume",
+      "name": "dev-filomesa_filomesa-seaweedfs-s3-scratch"
+    },
+    "filomesa-provisioning-state": {
+      "unit": "filomesa-dev-provisioning-state.volume",
+      "name": "dev-filomesa_filomesa-provisioning-state"
+    },
+    "filomesa-runtime-state": {
+      "unit": "filomesa-dev-runtime-state.volume",
+      "name": "dev-filomesa_filomesa-runtime-state"
+    },
+    "filomesa-legacy-deployment-state": {
+      "unit": "filomesa-dev-legacy-deployment-state.volume",
+      "name": "dev-filomesa_filomesa-deployment-state"
+    }
+  },
+  "services": {
+    "secret-bootstrap": {
+      "unit": "filomesa-dev-secret-bootstrap.container",
+      "ports": [],
+      "environment": [],
+      "volumes": [
+        ["filomesa-provisioning-state", "/run/filomesa-provisioning", "rw"],
+        ["filomesa-runtime-state", "/run/filomesa", "rw"]
+      ]
+    },
+    "dev": {
+      "unit": "filomesa-dev-dev.container",
+      "ports": [
+        "${FILOMESA_DEV_BIND_ADDRESS:-127.0.0.1}:25070:25070",
+        "${FILOMESA_DEV_BIND_ADDRESS:-127.0.0.1}:25071:25071",
+        "${FILOMESA_DEV_BIND_ADDRESS:-127.0.0.1}:25072:25072",
+        "${FILOMESA_DEV_BIND_ADDRESS:-127.0.0.1}:25073:25073"
+      ],
+      "quadlet_ports": [
+        "@DEV_BIND_ADDRESS@:25070:25070",
+        "@DEV_BIND_ADDRESS@:25071:25071",
+        "@DEV_BIND_ADDRESS@:25072:25072",
+        "@DEV_BIND_ADDRESS@:25073:25073"
+      ],
+      "environment": [
+        "NODE_ENV",
+        "MISE_ENV",
+        "UV_PROJECT_ENVIRONMENT",
+        "TERM",
+        "LESSCHARSET",
+        "FILOMESA_DEV_COMPOSE_DB_HOST",
+        "FILOMESA_DEV_FRONTEND_HOST",
+        "FILOMESA_DEV_FRONTEND_PORT",
+        "FILOMESA_DEV_FRONTEND_ADDITIONAL_ALLOWED_HOSTS",
+        "FILOMESA_API__HOST",
+        "FILOMESA_API__PORT",
+        "FILOMESA_DEV_FRONTEND_PREVIEW_PORT",
+        "FILOMESA_DEV_LANDING_PORT",
+        "FILOMESA_AUTH__COOKIE_SECURE",
+        "FILOMESA_AUTH__COOKIE_SAME_SITE",
+        "FILOMESA_AUTH__REFRESH_TOKEN_EXPIRE_SECONDS",
+        "FILOMESA_SECURITY_HEADERS__ALLOW_INSECURE_MEDIA_HTTP",
+        "FILOMESA_WORKFLOW_PRESETS_DIR",
+        "FILOMESA_STORAGE__BUCKET",
+        "FILOMESA_STORAGE__ENDPOINT_URL",
+        "FILOMESA_STORAGE__REGION",
+        "FILOMESA_STORAGE_TEST_ENDPOINT_URL"
+      ],
+      "volumes": [
+        ["filomesa-home", "/home/appuser", "rw"],
+        ["filomesa-provisioning-state", "/run/filomesa-provisioning", "ro"],
+        ["filomesa-runtime-state", "/run/filomesa", "ro"]
+      ]
+    },
+    "db": {
+      "unit": "filomesa-dev-db.container",
+      "ports": ["127.0.0.1:${FILOMESA_POSTGRES_PORT:-25432}:5432"],
+      "quadlet_ports": ["127.0.0.1:25432:5432"],
+      "environment": ["POSTGRES_USER", "POSTGRES_PASSWORD_FILE", "POSTGRES_DB"],
+      "volumes": [
+        ["filomesa-postgres-19-data", "/var/lib/postgresql", "rw"],
+        ["filomesa-provisioning-state", "/run/filomesa-provisioning", "ro"]
+      ]
+    },
+    "seaweedfs-master": {
+      "unit": "filomesa-dev-seaweedfs-master.container",
+      "ports": [],
+      "environment": [],
+      "volumes": [["filomesa-seaweedfs-master", "/data", "rw"]]
+    },
+    "seaweedfs-volume": {
+      "unit": "filomesa-dev-seaweedfs-volume.container",
+      "ports": [],
+      "environment": [],
+      "volumes": [["filomesa-seaweedfs-volume", "/data", "rw"]]
+    },
+    "seaweedfs-filer": {
+      "unit": "filomesa-dev-seaweedfs-filer.container",
+      "ports": [],
+      "environment": [],
+      "volumes": [["filomesa-seaweedfs-filer", "/data", "rw"]]
+    },
+    "seaweedfs-s3": {
+      "unit": "filomesa-dev-seaweedfs-s3.container",
+      "ports": ["127.0.0.1:${FILOMESA_SEAWEEDFS_S3_PORT:-29000}:8333"],
+      "quadlet_ports": ["127.0.0.1:29000:8333"],
+      "environment": [],
+      "volumes": [["filomesa-runtime-state", "/run/filomesa", "ro"], ["filomesa-seaweedfs-s3-scratch", "/data", "rw"]]
+    },
+    "seaweedfs-s3-init": {
+      "unit": "filomesa-dev-seaweedfs-s3-init.container",
+      "ports": [],
+      "environment": [
+        "FILOMESA_STORAGE__BUCKET",
+        "FILOMESA_STORAGE__ENDPOINT_URL",
+        "FILOMESA_STORAGE__ACCESS_KEY_ID_FILE",
+        "FILOMESA_STORAGE__SECRET_ACCESS_KEY_FILE",
+        "FILOMESA_STORAGE__REGION"
+      ],
+      "volumes": [["filomesa-runtime-state", "/run/filomesa", "ro"]]
+    },
+    "runtime-epoch-recovery": {
+      "unit": "filomesa-dev-runtime-epoch-recovery.container",
+      "ports": [],
+      "environment": [],
+      "volumes": [
+        ["filomesa-provisioning-state", "/run/filomesa-provisioning", "ro"],
+        ["filomesa-runtime-state", "/run/filomesa", "rw"],
+        ["filomesa-legacy-deployment-state", "/run/filomesa-legacy", "ro"]
+      ]
+    },
+    "db-bootstrap": {
+      "unit": "filomesa-dev-db-bootstrap.container",
+      "ports": [],
+      "environment": [],
+      "volumes": [
+        ["filomesa-provisioning-state", "/run/filomesa-provisioning", "ro"],
+        ["filomesa-runtime-state", "/run/filomesa", "rw"]
+      ]
+    }
+  },
+  "dependencies": [
+    ["db", "secret-bootstrap", "service_completed_successfully"],
+    ["runtime-epoch-recovery", "db", "service_healthy"],
+    ["db-bootstrap", "runtime-epoch-recovery", "service_completed_successfully"],
+    ["seaweedfs-volume", "seaweedfs-master", "service_started"],
+    ["seaweedfs-filer", "seaweedfs-master", "service_started"],
+    ["seaweedfs-s3", "secret-bootstrap", "service_completed_successfully"],
+    ["seaweedfs-s3", "seaweedfs-filer", "service_started"],
+    ["seaweedfs-s3-init", "seaweedfs-s3", "service_healthy"],
+    ["dev", "db", "service_healthy"],
+    ["dev", "db-bootstrap", "service_completed_successfully"],
+    ["dev", "seaweedfs-s3-init", "service_completed_successfully"]
+  ],
+  "oneshot_services": ["secret-bootstrap", "runtime-epoch-recovery", "db-bootstrap", "seaweedfs-s3-init"],
+  "healthy_services": ["db", "seaweedfs-s3"]
+}

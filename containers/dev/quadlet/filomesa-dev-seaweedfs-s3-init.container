@@ -1,0 +1,24 @@
+[Unit]
+Description=FiloMesa dev SeaweedFS bucket provisioning
+PartOf=filomesa-dev.target
+Requires=filomesa-dev-seaweedfs-s3.service filomesa-dev-runtime-state-volume.service filomesa-dev-network-network.service
+After=filomesa-dev-seaweedfs-s3.service filomesa-dev-runtime-state-volume.service filomesa-dev-network-network.service
+
+[Container]
+Image=localhost/filomesa-dev-runtime:latest
+Pull=never
+UserNS=keep-id
+Network=filomesa-dev-network.network
+NetworkAlias=seaweedfs-s3-init
+Environment=FILOMESA_STORAGE__BUCKET=filomesa-media
+Environment=FILOMESA_STORAGE__ENDPOINT_URL=http://seaweedfs-s3:8333
+Environment=FILOMESA_STORAGE__ACCESS_KEY_ID_FILE=/run/filomesa/secrets/storage-access-key-id
+Environment=FILOMESA_STORAGE__SECRET_ACCESS_KEY_FILE=/run/filomesa/secrets/storage-secret-access-key
+Environment=FILOMESA_STORAGE__REGION=us-east-1
+Volume=filomesa-dev-runtime-state.volume:/run/filomesa:ro
+Exec=filomesa storage provision
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=900

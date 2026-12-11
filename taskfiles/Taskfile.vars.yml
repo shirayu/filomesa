@@ -1,0 +1,334 @@
+---
+version: "3"
+
+# Shared variables for all Taskfile modules
+# This file centralizes variable definitions to avoid duplication
+
+vars:
+  # E2E normal-phase worker cap owner for the local `e2e` entrypoint. CI
+  # `e2e:ci` owns its own normal-phase cap independently (see Taskfile.test.yml);
+  # the two are not the same value because local and CI resource envelopes
+  # differ. See docs/cross-cutting/test.e2e.md "Operations".
+  E2E_NORMAL_CAP_LOCAL: "4"
+
+  # Tool executables
+  UV: uv
+  RUFF: uv run ruff
+  PYTEST: uv run pytest
+  PNPM: uv run pnpm
+  TAPLO: taplo
+  PINACT: pinact
+  UVICORN: uv run uvicorn
+  PYTHON: uv run python
+  HOST_PYTHON: python3
+  COMPLEXIPY: uv run complexipy
+  # Python test entrypoints select FILOMESA_ app config sources explicitly (via
+  # fixtures/monkeypatch); this strips host-inherited FILOMESA_ app config before
+  # the wrapped process starts, so even module-level imports never observe it.
+  # See tests/env_isolation.py for the allow/deny policy this prefix enforces.
+  PYTEST_ENV_PREFIX: "uv run python -m tests.env_isolation_exec --"
+  # tests/subprocess_e2e/server_process.py intentionally snapshots the real host
+  # FILOMESA_STORAGE__* environment (see its _PRISTINE_ENVIRON docstring) so the
+  # real `server start` subprocess it launches can reach this sandbox's actual
+  # object storage; only the runtime-write epoch token conflict is scrubbed here.
+  PYTEST_SUBPROCESS_ENV_PREFIX: "env -u FILOMESA_RUNTIME_WRITE__EPOCH_TOKEN -u FILOMESA_RUNTIME_WRITE__EPOCH_TOKEN_FILE"
+
+  # Directory paths - Frontend
+  DIR_FRONTEND: "{{.ROOT_DIR}}/frontend"
+  DIR_FRONTEND_SRC: "{{.DIR_FRONTEND}}/src"
+  DIR_FRONTEND_PAGES: "{{.DIR_FRONTEND_SRC}}/pages"
+  FILE_FRONTEND_INDEX: "{{.DIR_FRONTEND}}/index.html"
+  DIR_FRONTEND_DIST: "{{.DIR_FRONTEND}}/dist"
+
+  # Directory paths - Landing
+  DIR_LANDING: "{{.ROOT_DIR}}/landing"
+  DIR_LANDING_SRC: "{{.DIR_LANDING}}/src"
+  DIR_LANDING_DIST: "{{.DIR_LANDING}}/dist"
+  FILE_LANDING_ASTRO_CONFIG: "{{.DIR_LANDING}}/astro.config.mjs"
+  FILE_LANDING_TSCONFIG: "{{.DIR_LANDING}}/tsconfig.json"
+
+  # Directory paths - Backend
+  DIR_BACKEND: "{{.ROOT_DIR}}/filomesa"
+  PACKAGE_NAME: "filomesa"
+
+  # Directory paths - Tests
+  DIR_TESTS: "{{.ROOT_DIR}}/tests"
+  DIR_TESTS_E2E: "{{.DIR_TESTS}}/e2e"
+  DIR_TESTS_SUBPROCESS_E2E: "{{.DIR_TESTS}}/subprocess_e2e"
+  DIR_TESTS_UNIT: "{{.DIR_TESTS}}/unit"
+  DIR_TESTS_UNIT_SCRIPTS: "{{.DIR_TESTS_UNIT}}/scripts"
+
+  # Directory paths - Scripts
+  DIR_SCRIPTS: "{{.ROOT_DIR}}/scripts"
+
+  # Directory paths - Documentation
+  DIR_DOCS: "{{.ROOT_DIR}}/docs"
+
+  # Directory paths - Container
+  DIR_CONTAINER: "{{.ROOT_DIR}}/containers"
+  DIR_CONTAINER_DEV: "{{.DIR_CONTAINER}}/dev"
+  DIR_CONTAINER_PROD: "{{.DIR_CONTAINER}}/prod"
+
+  # Directory paths - Build artifacts
+  DIR_NODE_MODULES: "{{.ROOT_DIR}}/node_modules"
+  DIR_NODE_MODULES_CACHE: "{{.DIR_NODE_MODULES}}/.cache"
+  DIR_DIST: "{{.ROOT_DIR}}/dist"
+  DIR_PYTEST_CACHE: "{{.ROOT_DIR}}/.pytest_cache"
+  DIR_PYTEST_CACHE_E2E: "{{.DIR_PYTEST_CACHE}}/e2e"
+  DIR_PY_CACHE: __pycache__
+
+  # Directory paths - Coverage
+  DIR_COVERAGE: "{{.ROOT_DIR}}/coverage"
+  DIR_COVERAGE_SCRIPTS_PYTHON: "{{.DIR_COVERAGE}}/scripts_python"
+  DIR_COVERAGE_SCRIPTS_TS: "{{.DIR_COVERAGE}}/scripts_ts"
+  DIR_COVERAGE_BACKEND: "{{.DIR_COVERAGE}}/backend"
+  DIR_COVERAGE_FRONTEND: "{{.DIR_COVERAGE}}/frontend"
+  DIR_COVERAGE_WORKFLOW: "{{.DIR_COVERAGE}}/workflow"
+  DIR_COVERAGE_E2E: "{{.DIR_COVERAGE}}/e2e"
+
+  # Directory paths - Other
+  DIR_LOCALES: "{{.DIR_FRONTEND_SRC}}/locales"
+  DIR_OPENAPI_TS: "{{.DIR_FRONTEND_SRC}}/types/api"
+  DIR_SETUP_OPENAPI_TS: "{{.DIR_FRONTEND_SRC}}/types/setup-api"
+  DIR_WORKFLOW_TS: "{{.DIR_FRONTEND_SRC}}/types/workflow"
+  DIR_CONFIG: "{{.ROOT_DIR}}/config"
+  DIR_SCHEMA: "{{.DIR_CONFIG}}/schema"
+  DIR_DOC: "{{.ROOT_DIR}}/docs"
+  DIR_CONTAINERS_DEV: "{{.ROOT_DIR}}/containers/dev"
+  DIR_EXAMPLE: "{{.ROOT_DIR}}/examples"
+  DIR_WORKFLOW_SAMPLE: "{{.DIR_EXAMPLE}}/workflow"
+
+  # File paths - Configuration
+  FILE_PACKAGE_JSON: "{{.ROOT_DIR}}/package.json"
+  FILE_PNPM_LOCK: "{{.ROOT_DIR}}/pnpm-lock.yaml"
+  FILE_PYPROJECT: "{{.ROOT_DIR}}/pyproject.toml"
+  FILE_UV_LOCK: "{{.ROOT_DIR}}/uv.lock"
+  FILE_MISE_TOML: "{{.ROOT_DIR}}/mise.toml"
+  FILE_MISE_LOCK: "{{.ROOT_DIR}}/mise.lock"
+  FILE_VITE_CONFIG: "{{.ROOT_DIR}}/vite.config.ts"
+  FILE_BIOME_CONFIG: "{{.ROOT_DIR}}/biome.json"
+  FILE_VITEST_CONFIG: "{{.ROOT_DIR}}/vitest.config.ts"
+  FILE_VITEST_SCRIPTS_CONFIG: "{{.ROOT_DIR}}/vitest.scripts.config.ts"
+  FILE_TSCONFIG: "{{.ROOT_DIR}}/tsconfig.json"
+  FILE_BACKEND_AGGREGATES: "{{.DIR_CONFIG}}/backend/aggregates.json"
+  FILE_BACKEND_RAISE: "{{.DIR_CONFIG}}/backend/raise.json"
+
+  # File paths - Coverage
+  FILE_COVERAGE_XML: coverage.xml
+  FILE_JUNIT_XML: junit.xml
+  FILE_E2E_OPERATIONS_JSON: operations.json
+  FILE_WORKFLOW_COVERAGE_JSON: coverage.json
+
+  # File paths - Build
+  FILE_ROUTE_MANIFEST: "{{.DIR_FRONTEND_SRC}}/constants/route-manifest.json"
+  FILE_CONST_ROUTES: "{{.DIR_FRONTEND_SRC}}/constants/routes.gen.ts"
+  FILE_WORKFLOW_TYPES_GEN: "{{.DIR_WORKFLOW_TS}}/types.gen.ts"
+  FILE_WORKFLOW_CONTRACTS_GEN: "{{.DIR_WORKFLOW_TS}}/contracts.gen.ts"
+  FILE_API_CONTRACTS_GEN: "{{.DIR_OPENAPI_TS}}/contracts.gen.ts"
+  FILE_SETUP_FRONTEND_INDEX: "{{.DIR_FRONTEND}}/setup.html"
+  FILE_SEMANTIC_TYPES_FRONTEND_BRANDS: "{{.DIR_FRONTEND_SRC}}/types/semantic-types.gen.ts"
+  FILE_CLOSED_CONTRACT_WIDENING_TS_CONTRACTS: "{{.DIR_SCRIPTS}}/lint/ts/contracts/closed-contract-widening/contracts.gen.ts"
+  FILE_CLOSED_CONTRACT_WIDENING_REQUIRED_SCENARIOS_TS: "{{.DIR_SCRIPTS}}/lint/ts/contracts/closed-contract-widening/required-scenarios.gen.ts"
+  FILE_CLOSED_CONTRACT_WIDENING_SCOPE_REFERENCE_DOC: "{{.DIR_DOCS}}/cross-cutting/closed-contract-widening/scope-reference.md"
+
+  # File paths - Schema
+  FILE_SCHEMA_EXPORT: "{{.DIR_SCHEMA}}/session.schema.gen.json"
+  FILE_SNAPSHOT_LLAMA_SWAP_PERFORMANCE: "{{.DIR_SCHEMA}}/llama-swap-performance.gen.json"
+  FILE_SNAPSHOT_LLAMA_SWAP_MODELS: "{{.DIR_SCHEMA}}/llama-swap-models.gen.json"
+  FILE_SNAPSHOT_LITELLM_MODEL_PRICES: "{{.DIR_SCHEMA}}/litellm-model-prices.gen.json"
+  FILE_SEMANTIC_TYPES_ARTIFACT: "{{.DIR_SCHEMA}}/semantic-types.gen.json"
+  FILE_SEMANTIC_TYPES_POLICY_CONTRACT: "{{.DIR_SCHEMA}}/semantic-types-policy.gen.json"
+  FILE_SEMANTIC_TYPES_POLICY_CONTRACT_DIGEST: "{{.DIR_SCHEMA}}/semantic-types-policy.gen.sha256"
+  FILE_CLOSED_CONTRACT_WIDENING_SCHEMA: "{{.DIR_SCHEMA}}/closed-contract-widening.gen.json"
+  FILE_CLOSED_CONTRACT_WIDENING_REQUIRED_SCENARIOS_SCHEMA: "{{.DIR_SCHEMA}}/closed-contract-widening-required-scenarios.gen.json"
+  FILE_LINT_GUIDE_SCHEMA: "{{.DIR_SCHEMA}}/lint-guide.schema.gen.json"
+
+  # File paths - Config
+  FILE_SEMANTIC_TYPES_POLICY: "{{.DIR_CONFIG}}/policy/semantic-types.json"
+  FILE_POLICY_DEFAULTS: "{{.DIR_CONFIG}}/policy/policy-defaults.json"
+  FILE_LINT_GUIDES_ARTIFACT: "{{.DIR_CONFIG}}/lint/guides.gen.json"
+  FILE_URL_DOMAINS: "{{.DIR_CONFIG}}/policy/url-domains.json"
+  FILE_DOC_FORBIDDEN_TERMS: "{{.DIR_CONFIG}}/policy/doc-forbidden-terms.json"
+  FILE_REGEX_USAGE_POLICY: "{{.DIR_CONFIG}}/policy/regex-usage.json"
+
+  # File paths - Domain
+  FILE_DOMAIN_IDENTIFIERS: "{{.DIR_BACKEND}}/domain/value_objects/identifiers.py"
+
+  # File paths - Error handling
+  FILE_ERROR_CODES: "{{.DIR_BACKEND}}/domain/errors/codes.py"
+  FILE_HTTP_CODES: "{{.DIR_BACKEND}}/infrastructure/error_handlers.py"
+
+  # File paths - Container
+  FILE_DOCKER_DEV: "{{.DIR_CONTAINER_DEV}}/Dockerfile"
+  FILE_DOCKER_PROD: "{{.DIR_CONTAINER_PROD}}/Dockerfile"
+
+  # File paths - Test fixtures
+  FILE_TESTS_E2E_FIXTURES: "{{.DIR_TESTS_E2E}}/fixtures.json"
+  FILE_TESTS_E2E_INIT_DB: "{{.DIR_TESTS_E2E}}/init_test_db.py"
+  FILE_TESTS_E2E_SERVER_LAUNCHER: "{{.DIR_TESTS_E2E}}/server_launcher.py"
+  FILE_TESTS_E2E_CLEANUP: "{{.DIR_TESTS_E2E}}/e2e_cleanup.sh"
+  FILE_TESTS_E2E_RUNNER: "{{.DIR_TESTS_E2E}}/run_e2e.sh"
+
+  # File paths - Scripts (checker scripts)
+  FILE_SCRIPT_CHECK_I18N_KEYS: "{{.DIR_SCRIPTS}}/lint/ts/contracts/check-i18n-keys.ts"
+  FILE_SCRIPT_CHECK_SHORTCUTS_COVERAGE: "{{.DIR_SCRIPTS}}/lint/ts/repo/check-shortcuts-coverage.ts"
+  FILE_SCRIPT_CHECK_CHARACTER: "{{.DIR_SCRIPTS}}/lint/py/style/check_character_in_codes.py"
+  FILE_SCRIPT_CHECK_LINE_COUNTS: "{{.DIR_SCRIPTS}}/lint/py/style/check_line_counts.py"
+  FILE_SCRIPT_CHECK_ERROR_CODES: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_error_codes.py"
+  FILE_SCRIPT_CHECK_DATABASE_MIGRATIONS: "{{.DIR_SCRIPTS}}/lint/py/contracts/check-database-migrations.py"
+  FILE_SCRIPT_CHECK_STRUCTURED_STREAMING_ERRORS: "{{.DIR_SCRIPTS}}/lint/py/providers/check_structured_streaming_errors.py"
+  FILE_SCRIPT_CHECK_RAW_PROVIDER_ASYNC_FOR: "{{.DIR_SCRIPTS}}/lint/py/providers/check_raw_provider_async_for.py"
+  FILE_SCRIPT_CHECK_PROVIDER_CONTRACT_TESTS: "{{.DIR_SCRIPTS}}/lint/py/providers/check_provider_contract_tests.py"
+  FILE_SCRIPT_CHECK_TESTS_TRIVIAL_ASSERT: "{{.DIR_SCRIPTS}}/lint/py/tests/check_trivial_assert.py"
+  FILE_SCRIPT_CHECK_TESTS_TRIVIAL_EXPECT: "{{.DIR_SCRIPTS}}/lint/ts/tests/check-trivial-expect.ts"
+  FILE_SCRIPT_CHECK_TESTS_ASSERTION_PRESENT: "{{.DIR_SCRIPTS}}/lint/py/tests/check_assertion_present.py"
+  FILE_SCRIPT_CHECK_TESTS_ASSERTION_INVENTORY: "{{.DIR_SCRIPTS}}/lint/py/tests/check_assertion_inventory.py"
+  FILE_SCRIPT_CHECK_TESTS_ASSERTION_INVENTORY_TS: "{{.DIR_SCRIPTS}}/lint/ts/tests/check-assertion-inventory.ts"
+  FILE_SCRIPT_CHECK_TESTS_CALL_INDEX_COUPLING: "{{.DIR_SCRIPTS}}/lint/ts/tests/check-call-index-coupling.ts"
+  FILE_SCRIPT_CHECK_TESTS_E2E_SOFT_LOCATOR: "{{.DIR_SCRIPTS}}/lint/py/tests/check_e2e_soft_locator.py"
+  FILE_SCRIPT_CHECK_TESTS_E2E_EXISTENCE_SCENARIOS: "{{.DIR_SCRIPTS}}/lint/py/tests/check_e2e_existence_scenarios.py"
+  FILE_SCRIPT_CHECK_TESTS_E2E_SELECTOR_CONTRACT_SCENARIOS: "{{.DIR_SCRIPTS}}/lint/py/tests/check_e2e_selector_contract_scenarios.py"
+  FILE_SCRIPT_CHECK_TESTS_E2E_REVISION_CONVERGENCE_SCENARIOS: "{{.DIR_SCRIPTS}}/lint/py/tests/check_e2e_revision_convergence_scenarios.py"
+  FILE_SCRIPT_CHECK_TESTS_TIME_DEPENDENCE: "{{.DIR_SCRIPTS}}/lint/py/tests/check_time_dependence.py"
+  FILE_SCRIPT_CHECK_TESTS_TIME_INVENTORY: "{{.DIR_SCRIPTS}}/lint/py/tests/check_time_inventory.py"
+  FILE_SCRIPT_CHECK_TESTS_BACKEND_PERSISTENCE_SCENARIOS: "{{.DIR_SCRIPTS}}/lint/py/tests/check_backend_persistence_scenarios.py"
+  FILE_SCRIPT_CHECK_TESTS_CHAT_SCENARIO_COVERAGE: "{{.DIR_SCRIPTS}}/lint/py/tests/check_chat_scenario_coverage.py"
+  FILE_SCRIPT_CHECK_CONTRACT_DISCRIMINATORS: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_contract_discriminators.py"
+  FILE_SCRIPT_CHECK_CONFIGURATION_MANAGEMENT: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_configuration_management_contract.py"
+  FILE_SCRIPT_CHECK_CONFIGURATION_SOURCE_INVENTORY: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_configuration_source_inventory.py"
+  FILE_SCRIPT_CHECK_DATABASE_COLUMN_MANAGEMENT: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_database_column_management.py"
+  FILE_SCRIPT_CHECK_FK_DELETE_RULES: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_fk_delete_rules.py"
+  FILE_SCRIPT_ARCHITECTURE_CHECKER: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_architecture.py"
+  FILE_SCRIPT_CHECK_FRONTEND_ARCH: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-frontend-architecture.ts"
+  FILE_SCRIPT_CHECK_FRONTEND_SINGLETON_EFFECTS: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-frontend-singleton-effects.ts"
+  FILE_SCRIPT_CHECK_FRONTEND_STATIC_CONTRACT_TESTS: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-frontend-static-contract-tests.ts"
+  FILE_SCRIPT_CHECK_FRONTEND_PRODUCTION_TEST_IMPORTS: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-frontend-production-test-imports.ts"
+  FILE_SCRIPT_CHECK_CROSS_TAB_EVENT_PROVIDER_COMPOSITION: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-cross-tab-event-provider-composition.ts"
+  FILE_SCRIPT_CHECK_CROSS_TAB_SINGLETON_EXPORT: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-cross-tab-singleton-export.ts"
+  FILE_SCRIPT_CHECK_FRONTEND_HIDDEN_QUERY: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-frontend-hidden-query.ts"
+  FILE_SCRIPT_CHECK_FRONTEND_NOTIFICATION_PREFERENCE_USAGE: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-frontend-notification-preference-usage.ts"
+  FILE_SCRIPT_CHECK_CHAT_SAVE_BOUNDARY: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-chat-save-boundary.ts"
+  FILE_SCRIPT_CHECK_CHAT_SAVE_BOUNDARY_EXTENSIONS: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-chat-save-boundary-extensions.ts"
+  FILE_SCRIPT_CHECK_RAW_API_CALLS: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-raw-api-calls.ts"
+  FILE_SCRIPT_CHECK_CHAT_BOUNDARY_LITERALS: "{{.DIR_SCRIPTS}}/lint/ts/contracts/check-chat-boundary-literals.ts"
+  FILE_SCRIPT_CHECK_HARDCODE_AUDIT: "{{.DIR_SCRIPTS}}/lint/ts/hardcode/check-hardcode-audit.ts"
+  FILE_SCRIPT_CHECK_DOMAIN_MODEL_SPREAD: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-domain-model-spread.ts"
+  FILE_SCRIPT_CHECK_CHAT_HISTORY_RECONCILIATION_BOUNDARY: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-chat-history-reconciliation-boundary.ts"
+  FILE_SCRIPT_CHECK_CHAT_HISTORY_RECONCILIATION_CALLER_CLOSURE: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-chat-history-reconciliation-caller-closure.ts"
+  FILE_SCRIPT_CHECK_PERSISTED_ACTION_SAVE_PROOF: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-persisted-action-save-proof.ts"
+  FILE_SCRIPT_CHECK_FORBIDDEN_USAGE: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_forbidden_usage.py"
+  FILE_SCRIPT_CHECK_FORBIDDEN_DELETE_FALSE_TEMPFILE: "{{.DIR_SCRIPTS}}/lint/py/repo/check_forbidden_delete_false_tempfile.py"
+  FILE_SCRIPT_CHECK_TESTS_HARDCODED_TMP_PATH: "{{.DIR_SCRIPTS}}/lint/py/tests/check_hardcoded_tmp_path.py"
+  FILE_SCRIPT_CHECK_FORBIDDEN_USAGE_FRONTEND: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-forbidden-usage-frontend.ts"
+  FILE_SCRIPT_CHECK_CONTRACT_LITERALS: "{{.DIR_SCRIPTS}}/lint/ts/contracts/check-contract-literals.ts"
+  FILE_SCRIPT_CHECK_FRONTEND_CONTRACT_DUPLICATES: "{{.DIR_SCRIPTS}}/lint/ts/contracts/check-frontend-contract-duplicates.ts"
+  FILE_SCRIPT_CHECK_OUTPUT_VERSION_LITERALS: "{{.DIR_SCRIPTS}}/lint/ts/contracts/check-output-version-literals.ts"
+  FILE_SCRIPT_CHECK_SDK_CLIENT: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-sdk-client.ts"
+  FILE_SCRIPT_CHECK_TEMPORARY_CHAT_EXPORT_DEADLINE: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-temporary-chat-export-deadline.ts"
+  FILE_SCRIPT_CHECK_USE_PAGE_TITLE: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-use-page-title.ts"
+  FILE_SCRIPT_CHECK_PAGE_TEMPLATE: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-page-template.ts"
+  FILE_SCRIPT_CHECK_PAGE_LAYOUT_CONTRACT: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-page-layout-contract.ts"
+  FILE_SCRIPT_CHECK_LAYOUT_CONTRACT: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-layout-contract.ts"
+  FILE_SCRIPT_CHECK_MODAL_FORM_SECTIONS: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-modal-form-sections.ts"
+  FILE_SCRIPT_CHECK_PERSISTENT_POSITIONING: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-persistent-positioning.ts"
+  FILE_SCRIPT_CHECK_SETTINGS_UI_TEMPLATE: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-settings-ui-template.ts"
+  FILE_SCRIPT_CHECK_DASHBOARD_CARD_TEMPLATE: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-dashboard-card-template.ts"
+  FILE_SCRIPT_CHECK_PAGE_STATE_TEMPLATE: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-page-state-template.ts"
+  FILE_SCRIPT_CHECK_EMPTY_DIRS: "{{.DIR_SCRIPTS}}/lint/py/repo/check_empty_directories.py"
+  FILE_SCRIPT_CHECK_TASK_DEPS: "{{.DIR_SCRIPTS}}/lint/py/repo/check_task_dependencies.py"
+  FILE_SCRIPT_CHECK_TASK_DOCS: "{{.DIR_SCRIPTS}}/lint/py/repo/check_task_docs.py"
+  FILE_SCRIPT_CHECK_TASK_SPLIT_CONTRACTS: "{{.DIR_SCRIPTS}}/lint/py/repo/check_task_split_contracts.py"
+  FILE_SCRIPT_CHECK_COMMENT_EXEMPTION_OWNERSHIP: "{{.DIR_SCRIPTS}}/lint/py/repo/check_comment_exemption_ownership.py"
+  FILE_SCRIPT_CHECK_EXPORT_SCHEMA: "{{.DIR_SCRIPTS}}/lint/py/repo/check_export_schema.py"
+  FILE_SCRIPT_CHECK_URL_DOMAINS: "{{.DIR_SCRIPTS}}/lint/py/repo/check_url_domains.py"
+  FILE_SCRIPT_CHECK_DOC_LINKS: "{{.DIR_SCRIPTS}}/lint/py/repo/check_doc_links.py"
+  FILE_SCRIPT_CHECK_DOC_FORBIDDEN_TERMS: "{{.DIR_SCRIPTS}}/lint/py/repo/check_doc_forbidden_terms.py"
+  FILE_SCRIPT_CHECK_DOC_IMPLEMENTATION_SYMBOLS: "{{.DIR_SCRIPTS}}/lint/ts/repo/check-doc-implementation-symbols.ts"
+  FILE_SCRIPT_CHECK_BUNDLE_SIZE: "{{.DIR_SCRIPTS}}/lint/py/repo/check_bundle_size.py"
+  FILE_SCRIPT_CHECK_PACKAGE_MANAGER: "{{.DIR_SCRIPTS}}/lint/py/repo/check_package_manager_version.py"
+  FILE_SCRIPT_CHECK_CONTAINER_TOOLCHAIN: "{{.DIR_SCRIPTS}}/lint/py/repo/check_container_toolchain.py"
+  FILE_SCRIPT_CHECK_CONTAINER_IMAGE_REFERENCES: "{{.DIR_SCRIPTS}}/lint/py/repo/check_container_image_references.py"
+  FILE_SCRIPT_SYNC_TOOLCHAIN_REFERENCES: "{{.DIR_SCRIPTS}}/tools/sync_toolchain_references.py"
+  FILE_SCRIPT_UPDATE_CONTAINER_IMAGES: "{{.DIR_SCRIPTS}}/tools/update_container_images.py"
+  FILE_SCRIPT_CHECK_CONTAINER_INVENTORY: "{{.DIR_SCRIPTS}}/lint/py/repo/check_container_inventory.py"
+  FILE_SCRIPT_COUNT_CODEBASE: "{{.DIR_SCRIPTS}}/audit/codebase/count_codebase.py"
+  FILE_SCRIPT_FIX_OPENAPI: "{{.DIR_SCRIPTS}}/generate/openapi/fix_openapi_schema.py"
+  FILE_SCRIPT_INJECT_BRAND_TAGS: "{{.DIR_SCRIPTS}}/generate/openapi/inject_brand_tags.py"
+  FILE_SCRIPT_BRAND_OPENAPI_TYPES: "{{.DIR_SCRIPTS}}/generate/openapi/brand-openapi-types.ts"
+  FILE_SCRIPT_BRAND_OPENAPI_ZOD: "{{.DIR_SCRIPTS}}/generate/openapi/brand-openapi-zod.ts"
+  FILE_SCRIPT_CHECK_OPENAPI_DUPLICATES: "{{.DIR_SCRIPTS}}/lint/py/repo/check-openapi-duplicates.py"
+  FILE_SCRIPT_CHECK_INEFFECTIVE_DYNAMIC_IMPORTS: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-ineffective-dynamic-imports.ts"
+  FILE_SCRIPT_GENERATE_ROUTES: "{{.DIR_SCRIPTS}}/generate/routes/generate-routes.js"
+  FILE_SCRIPT_GENERATE_WORKFLOW_TYPES: "{{.DIR_SCRIPTS}}/generate/workflow_types/generate_workflow_types.py"
+  FILE_SCRIPT_GENERATE_API_CONTRACTS: "{{.DIR_SCRIPTS}}/generate/api_contracts/generate_api_contracts.py"
+  FILE_SCRIPT_GENERATE_LLAMA_SWAP_PERFORMANCE_SCHEMA: "{{.DIR_SCRIPTS}}/generate/schemas/generate_llama_swap_performance_schema.py"
+  FILE_SCRIPT_GENERATE_LLAMA_SWAP_MODELS_SCHEMA: "{{.DIR_SCRIPTS}}/generate/schemas/generate_llama_swap_models_schema.py"
+  FILE_SCRIPT_GENERATE_LITELLM_CATALOG_SCHEMA: "{{.DIR_SCRIPTS}}/generate/schemas/generate_litellm_catalog_schema.py"
+  FILE_SCRIPT_CHECK_WORKFLOW_DEFINITIONS: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_workflow_definitions.py"
+  FILE_SCRIPT_CHECK_WORKFLOW_SAMPLE_COVERAGE: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_workflow_sample_coverage.py"
+  FILE_SCRIPT_CHECK_TESTS_TOPLEVEL_SPYON: "{{.DIR_SCRIPTS}}/lint/ts/tests/check-toplevel-spyon.ts"
+  FILE_SCRIPT_CHECK_TESTS_EXTERNAL_IO_TIMEOUTS: "{{.DIR_SCRIPTS}}/lint/ts/tests/check-test-external-io-timeouts.ts"
+  FILE_SCRIPT_CHECK_TESTS_MKDTEMP_CLEANUP: "{{.DIR_SCRIPTS}}/lint/ts/tests/check-test-mkdtemp-cleanup.ts"
+  FILE_SCRIPT_CHECK_TESTS_STABLE_TIME_FIXTURES: "{{.DIR_SCRIPTS}}/lint/ts/tests/check-test-stable-time-fixtures.ts"
+  FILE_SCRIPT_CHECK_TYPESCRIPT_NEVER_CASTS: "{{.DIR_SCRIPTS}}/lint/ts/repo/check-typescript-never-casts.ts"
+  FILE_SCRIPT_CHECK_TESTS_DATABASE_ISOLATION: "{{.DIR_SCRIPTS}}/lint/ts/tests/check-test-database-isolation.ts"
+  FILE_SCRIPT_CHECK_LINT_RUNNER_USAGE: "{{.DIR_SCRIPTS}}/lint/ts/repo/check-lint-runner-usage.ts"
+  FILE_SCRIPT_CHECK_FORBIDDEN_PROCESS_EXECUTION: "{{.DIR_SCRIPTS}}/lint/ts/repo/check-forbidden-process-execution.ts"
+  FILE_SCRIPT_CHECK_TESTS_TMPDIR_USAGE: "{{.DIR_SCRIPTS}}/lint/ts/tests/check-test-tmpdir-usage.ts"
+  FILE_SCRIPT_CHECK_TESTS_INTEGRATION_ASYNC_BOUNDARIES: "{{.DIR_SCRIPTS}}/lint/ts/tests/check-integration-test-async-boundaries.ts"
+  FILE_SCRIPT_CHECK_AUTOCOMPLETE_INPUT: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-autocomplete-input.ts"
+  FILE_SCRIPT_CHECK_DRAGGABLE_MEDIA_IMG: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-draggable-media-img.ts"
+  FILE_SCRIPT_CHECK_FORM_FIELD_TYPE_ESCAPE_HATCHES: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-form-field-type-escape-hatches.ts"
+  FILE_SCRIPT_CHECK_FRONTEND_BUTTON_SIZE_OVERRIDE: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-frontend-button-size-override.ts"
+  FILE_SCRIPT_CHECK_FRONTEND_COMPOSER_TRIGGER_SIZE: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-frontend-composer-trigger-size.ts"
+  FILE_SCRIPT_CHECK_DESTRUCTIVE_ACTION_VARIANT: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-destructive-action-variant.ts"
+  FILE_SCRIPT_CHECK_FOCUS_VISIBLE_RING: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-focus-visible-ring.ts"
+  FILE_SCRIPT_CHECK_SURFACE_ELEVATION: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-surface-elevation.ts"
+  FILE_SCRIPT_CHECK_FRONTEND_TYPOGRAPHY_TOKEN: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-frontend-typography-token.ts"
+  FILE_SCRIPT_CHECK_INTENT_ALERT_DIALOG: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-intent-alert-dialog.ts"
+  FILE_SCRIPT_CHECK_REACTNODE_INLINE_WRAPPER: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-reactnode-inline-wrapper.ts"
+  FILE_SCRIPT_CHECK_FRONTEND_PROPS_COUNT: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-frontend-props-count.ts"
+  FILE_SCRIPT_CHECK_VITE_PROXY: "{{.DIR_SCRIPTS}}/lint/py/repo/check_vite_proxy.py"
+  FILE_SCRIPT_CHECK_ASYNC_USEEFFECT_CLEANUP: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-async-useeffect-cleanup.ts"
+  FILE_SCRIPT_CHECK_USESTATE_IN_CALLBACK_DEPS: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-usestate-in-callback-deps.ts"
+  FILE_SCRIPT_CHECK_WORKFLOW_DOCS: "{{.DIR_SCRIPTS}}/lint/ts/repo/check-workflow-docs.ts"
+  FILE_SCRIPT_CHECK_WHEN_FIELD_SPECS: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_when_field_specs.py"
+  FILE_SCRIPT_CHECK_MEDIA_KEYS: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_media_keys.py"
+  FILE_SCRIPT_CHECK_TESTS_E2E_SSE_ABORT: "{{.DIR_SCRIPTS}}/lint/py/tests/check_e2e_sse_abort.py"
+  FILE_SCRIPT_CHECK_TESTS_E2E_STREAM_RESPONSE_READS: "{{.DIR_SCRIPTS}}/lint/py/tests/check_e2e_stream_response_reads.py"
+  FILE_SCRIPT_CHECK_SEMANTIC_TYPE_POLICY: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_semantic_type_policy.py"
+  FILE_SCRIPT_CHECK_SEMANTIC_TYPES_BACKEND: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_semantic_types_backend.py"
+  FILE_SCRIPT_CHECK_SCRIPTS_SEMANTIC_CONTRACT_TYPES: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_scripts_semantic_contract_types.py"
+  FILE_SCRIPT_CHECK_SEMANTIC_TYPES_FRONTEND: "{{.DIR_SCRIPTS}}/lint/ts/contracts/semantic-types-frontend/check-semantic-types-frontend.ts"
+  FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING: "{{.DIR_SCRIPTS}}/lint/py/contracts/check_closed_contract_widening_contracts.py"
+  FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING_CONFIG: "{{.DIR_SCRIPTS}}/lint/ts/contracts/closed-contract-widening/check-closed-contract-widening-config.ts"
+  FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING_REQUIRED_SCENARIO_PUBLIC_SHAPE: "{{.DIR_SCRIPTS}}/lint/ts/contracts/closed-contract-widening/check-closed-contract-widening-required-scenario-public-shape.ts"
+  FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING_SCOPE_REFERENCE: "{{.DIR_SCRIPTS}}/lint/ts/contracts/closed-contract-widening/check-closed-contract-widening-scope-reference.ts"
+  FILE_SCRIPT_CHECK_MOUNTED_REF_RESET: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-mounted-ref-reset.ts"
+  FILE_SCRIPT_CHECK_NAVIGATION_LEAVE_GUARD: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-navigation-leave-guard.ts"
+  FILE_SCRIPT_CHECK_NAVIGATION_LINKS: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-navigation-links.ts"
+  FILE_SCRIPT_CHECK_SAFE_SEARCH_PARAMS: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-safe-search-params.ts"
+  FILE_SCRIPT_CHECK_UNHANDLED_CLIPBOARD_WRITE: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-unhandled-clipboard-write.ts"
+  FILE_SCRIPT_CHECK_ADMIN_DASHBOARD_LINK: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-admin-dashboard-link.ts"
+  FILE_SCRIPT_CHECK_CHAT_SESSION_OWNERSHIP_FILTER: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_chat_session_ownership_filter.py"
+  FILE_SCRIPT_CHECK_CHAT_USECASE_OWNER_SCOPE: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_chat_usecase_owner_scope.py"
+  FILE_SCRIPT_CHECK_API_KEY_OWNER_SCOPE: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_api_key_owner_scope.py"
+  FILE_SCRIPT_CHECK_CHAT_USECASE_REQUEST_CONTRACTS: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_chat_usecase_request_contracts.py"
+  FILE_SCRIPT_CHECK_ASYNC_SHIELD_TIMEOUT: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_async_shield_timeout.py"
+  FILE_SCRIPT_CHECK_RAW_SQL: "{{.DIR_SCRIPTS}}/lint/py/architecture/check-raw-sql.py"
+  FILE_SCRIPT_CHECK_ASYNC_TASK_OWNERSHIP: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_async_task_ownership.py"
+  FILE_SCRIPT_CHECK_POLICY_DEFAULTS: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_policy_defaults.py"
+  FILE_SCRIPT_CHECK_ROUTE_COMPOSITION: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_route_composition.py"
+  FILE_SCRIPT_CHECK_REGEX_USAGE_PY: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_regex_usage.py"
+  FILE_SCRIPT_CHECK_REGEX_USAGE_TS: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-regex-usage.ts"
+  FILE_SCRIPT_CHECK_LINT_ENTRYPOINT_STRUCTURE: "{{.DIR_SCRIPTS}}/lint/py/repo/check_lint_entrypoint_structure.py"
+  FILE_SCRIPT_CHECK_LINT_NAMING: "{{.DIR_SCRIPTS}}/lint/py/repo/check_lint_naming.py"
+  FILE_SCRIPT_CHECK_LINT_GUIDES: "{{.DIR_SCRIPTS}}/lint/py/repo/check_lint_guides.py"
+  FILE_SCRIPT_GENERATE_LINT_GUIDES: "{{.DIR_SCRIPTS}}/generate/lint_guides/generate_lint_guides.py"
+  FILE_SCRIPT_RENDER_LINT_GUIDES: "{{.DIR_SCRIPTS}}/tools/lint_guides/render.py"
+  FILE_SCRIPT_MANUAL_UI_CHECK_USER: "{{.DIR_SCRIPTS}}/tools/manual_ui_check_user.py"
+  FILE_SCRIPT_DEV_SETUP_BOOTSTRAP: "{{.DIR_SCRIPTS}}/tools/dev_setup_bootstrap.py"
+  FILE_SCRIPT_CHECK_COMPAT_EXPORTS_PYTHON: "{{.DIR_SCRIPTS}}/lint/py/compat-exports/check_compat_exports_python.py"
+  FILE_SCRIPT_CHECK_COMPAT_EXPORTS_TS: "{{.DIR_SCRIPTS}}/lint/ts/compat-exports/check-compat-exports-ts.ts"
+  FILE_SCRIPT_RUN_TS_LINTS: "{{.DIR_SCRIPTS}}/lint/ts/repo/run-ts-lints.ts"
+  FILE_SCRIPT_CHECK_TYPESCRIPT_CAST_POLICY: "{{.DIR_SCRIPTS}}/lint/ts/repo/check-typescript-cast-policy.ts"

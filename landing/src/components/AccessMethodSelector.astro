@@ -1,0 +1,19 @@
+---
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import { ACCESS_METHODS } from "./access-methods";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import ChoiceCardGroup from "./ChoiceCardGroup.astro";
+
+// biome-ignore lint/correctness/noUnusedVariables: Props is consumed implicitly by Astro
+interface Props {
+  name: string;
+  legend: string;
+  columns?: 1 | 2 | 3;
+  selected?: string;
+}
+
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template; Biome does not trace props in templates
+const { name, legend, columns = 1, selected } = Astro.props;
+---
+
+<ChoiceCardGroup name={name} legend={legend} options={ACCESS_METHODS} columns={columns} selected={selected} />

@@ -1,0 +1,191 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  # ---------------------------------------------------------------------------
+  # providers:*
+  # ---------------------------------------------------------------------------
+
+  providers:structured-streaming-errors:
+    desc: "Check streaming error emitters preserve structured exception fields"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_STRUCTURED_STREAMING_ERRORS}}"
+
+  providers:raw-provider-async-for:
+    desc: "Check provider streaming code does not use raw async for without a timeout guard"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_RAW_PROVIDER_ASYNC_FOR}}"
+
+  providers:provider-contract-tests:
+    desc: "Check every LLM provider has a stalled-stream contract test class"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_PROVIDER_CONTRACT_TESTS}}"
+
+  # ---------------------------------------------------------------------------
+  # tests:*
+  # ---------------------------------------------------------------------------
+  # Test-quality rules begin in warn mode with `ignore_error: true` so
+  # `lint:all` observes and reports failures without blocking the build (see
+  # docs/cross-cutting/lint-strategy/README.md#lint-tests).
+  # Production test-quality rules own independent fixtures and a per-rule
+  # warn/error policy; each `*-error-promotion` task removes `ignore_error: true`
+  # from its rule task once the underlying meaningless-test instances are
+  # resolved. Each production rule adds its own tests:<rule> task below this
+  # group and adds it to the `tests` aggregate's deps.
+  # The assertion and time-dependence inventory closure tasks run in error
+  # mode: they fail any bidirectional drift between rule findings and the
+  # closed inventory. The three assertion-quality, call-index, and time-dependence
+  # rules below are already promoted to error mode; other rules remain warn
+  # until their own promotion.
+
+  tests:
+    desc: "Check test-quality rules (per-rule warning or error mode; see docs/cross-cutting/lint-strategy/test-quality.md)"
+    deps:
+      - tests:ts-custom
+      - tests:e2e-sse-abort
+      - tests:e2e-stream-response-reads
+      - tests:hardcoded-tmp-path
+      - tests:backend-persistence-scenarios
+      - tests:chat-scenario-coverage
+      - tests:trivial-assert
+      - tests:trivial-assert:ts
+      - tests:assertion-present
+      - tests:assertion-inventory
+      - tests:assertion-inventory:ts
+      - tests:call-index-coupling
+      - tests:e2e-soft-locator
+      - tests:e2e-existence-scenarios
+      - tests:e2e-selector-contract-scenarios
+      - tests:e2e-revision-convergence-scenarios
+      - tests:time-dependence
+      - tests:time-inventory
+
+  tests:ts-custom:
+    internal: true
+    desc: "Run custom TypeScript test-safety checks in one bounded process"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_RUN_TS_LINTS}} tests"
+
+  tests:toplevel-spyon:
+    desc: "Detect top-level vi.spyOn() calls in test files that break with restoreMocks:true"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TESTS_TOPLEVEL_SPYON}}"
+
+  tests:tmpdir-usage:
+    desc: "Ensure test files use os.tmpdir() instead of process.cwd() for temporary directories"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TESTS_TMPDIR_USAGE}}"
+
+  tests:mkdtemp-cleanup:
+    desc: "Ensure script test temp directories created with fs.mkdtemp are cleaned up"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TESTS_MKDTEMP_CLEANUP}}"
+
+  tests:stable-time-fixtures:
+    desc: "Ensure time-sensitive test fixtures avoid fixed date literals"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TESTS_STABLE_TIME_FIXTURES}}"
+
+  tests:external-io-timeouts:
+    desc: "Ensure Python tests use timeout guards for external I/O"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TESTS_EXTERNAL_IO_TIMEOUTS}}"
+
+  tests:database-isolation:
+    desc: "Ensure app lifespan tests do not write to the shared integration database"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TESTS_DATABASE_ISOLATION}}"
+
+  tests:integration-async-boundaries:
+    desc: "Check integration tests await asynchronous interaction boundaries"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TESTS_INTEGRATION_ASYNC_BOUNDARIES}}"
+
+  tests:e2e-sse-abort:
+    desc: "Check that every SSE endpoint is aborted in the e2e page fixture"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_E2E_SSE_ABORT}}"
+
+  tests:e2e-stream-response-reads:
+    desc: "Reject unbounded reads on active Playwright stream responses"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_E2E_STREAM_RESPONSE_READS}}"
+
+  tests:hardcoded-tmp-path:
+    desc: "Check Python tests do not hardcode /tmp path literals"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_HARDCODED_TMP_PATH}} {{.DIR_TESTS}}"
+
+  tests:backend-persistence-scenarios:
+    desc: "Fail missing backend DB persistence scenario evidence listed in the manifest"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_BACKEND_PERSISTENCE_SCENARIOS}}"
+
+  tests:chat-scenario-coverage:
+    desc: "Fail missing chat scenario coverage evidence listed in the manifest"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_CHAT_SCENARIO_COVERAGE}}"
+
+  tests:trivial-assert:
+    desc: "Fail Python test assertions that are always true"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_TRIVIAL_ASSERT}}"
+
+  tests:trivial-assert:ts:
+    desc: "Fail TypeScript expectations that are always true"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TESTS_TRIVIAL_EXPECT}}"
+
+  tests:assertion-present:
+    desc: "Fail Python tests without a meaningful assertion"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_ASSERTION_PRESENT}}"
+
+  tests:assertion-inventory:
+    desc: "Fail drift between Python assertion-quality findings and the closed inventory"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_ASSERTION_INVENTORY}}"
+
+  tests:assertion-inventory:ts:
+    desc: "Fail drift between TypeScript trivial expectation findings and the closed inventory"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TESTS_ASSERTION_INVENTORY_TS}}"
+
+  tests:call-index-coupling:
+    desc: "Fail when a reviewed setting-payload test couples to mock call indexes"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TESTS_CALL_INDEX_COUPLING}}"
+
+  tests:e2e-soft-locator:
+    desc: "Fail when an E2E locator search can silently pass after no candidate matches"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_E2E_SOFT_LOCATOR}}"
+
+  tests:e2e-existence-scenarios:
+    desc: "Fail when the closed E2E existence scenario inventory and the live soft-locator inventory disagree"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_E2E_EXISTENCE_SCENARIOS}}"
+
+  tests:e2e-selector-contract-scenarios:
+    desc: "Fail when a reviewed E2E selector is missing from its consumer or production source"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_E2E_SELECTOR_CONTRACT_SCENARIOS}}"
+
+  tests:e2e-revision-convergence-scenarios:
+    desc: "Fail when a revision convergence scenario field, selector, or production source is unconsumed"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_E2E_REVISION_CONVERGENCE_SCENARIOS}}"
+
+  tests:time-dependence:
+    desc: "Fail positive literal sleeps, wall-clock assertions, and unseeded random calls in Python tests"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_TIME_DEPENDENCE}}"
+
+  tests:time-inventory:
+    desc: "Fail drift between time-dependence findings and the closed inventory"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TESTS_TIME_INVENTORY}}"

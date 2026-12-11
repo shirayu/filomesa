@@ -1,0 +1,35 @@
+{
+  "schema_version": 1,
+  "allowed_tlds": ["test", "invalid", "localhost", "example"],
+  "allowed_domains": [
+    "example.com",
+    "example.net",
+    "example.org",
+    "amazonaws.com",
+    "localhost",
+    "127.0.0.1",
+    "::1",
+    "169.254.169.254"
+  ],
+  "allowed_external_domains": [
+    "github.com",
+    "api.openai.com",
+    "platform.openai.com",
+    "api.anthropic.com",
+    "generativelanguage.googleapis.com",
+    "api.mistral.ai",
+    "openrouter.ai",
+    "docs.vllm.ai",
+    "docs.ollama.com",
+    "console.groq.com",
+    "docs.mistral.ai",
+    "api-docs.deepseek.com",
+    "claude.ai",
+    "hayashibe.jp",
+    "www.gnu.org",
+    "spdx.org",
+    "packages.debian.org"
+  ],
+  "blocked_tlds": ["local", "lan"],
+  "blocked_domains": ["test.com", "foo.com", "bar.com", "baz.com", "temp.com", "example.test.com"]
+}

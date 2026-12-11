@@ -1,0 +1,516 @@
+{
+  "artifact_version": 1,
+  "invariants": [
+    {
+      "kind": "unique_values",
+      "path": "identifiers",
+      "property": "category"
+    },
+    {
+      "kind": "unique_nested_values",
+      "path": "identifiers",
+      "property": "names"
+    },
+    {
+      "kind": "exact_keys",
+      "path": "diagnostic_codes",
+      "values": [
+        "SEMTYP001",
+        "SEMTYP002",
+        "SEMTYP003",
+        "SEMTYP004",
+        "SEMTYP005",
+        "SEMTYP006",
+        "SEMTYP007",
+        "SEMTYP011",
+        "SEMTYP012"
+      ]
+    },
+    {
+      "kind": "unique_composite_values",
+      "path": "backend_structured_contexts",
+      "properties": [
+        "kind",
+        "names"
+      ]
+    },
+    {
+      "kind": "unique_nested_values",
+      "path": "backend_structured_contexts",
+      "property": "names"
+    },
+    {
+      "kind": "unique_normalized_values",
+      "normalization": "trim_lower",
+      "path": "exemption_reasons.forbidden_terms"
+    },
+    {
+      "kind": "unique_values_per_item",
+      "path": "identifiers",
+      "property": "enforcement_scope"
+    },
+    {
+      "kind": "forbid_uppercase_nested_values",
+      "path": "identifiers",
+      "property": "names"
+    },
+    {
+      "kind": "non_blank_nested_values",
+      "path": "identifiers",
+      "property": "decision_notes"
+    },
+    {
+      "kind": "minimum_mapping_values",
+      "minimum": 0,
+      "path": "frontend_exemption_budget.by_reason"
+    },
+    {
+      "kind": "requires_contains",
+      "path": "identifiers",
+      "property": "enforcement_scope",
+      "value": "frontend",
+      "when": {
+        "equals": true,
+        "property": "generate_frontend_brand"
+      }
+    },
+    {
+      "kind": "requires_contains",
+      "path": "identifiers",
+      "property": "enforcement_scope",
+      "value": "frontend",
+      "when": {
+        "equals": "always",
+        "property": "frontend_enforcement"
+      }
+    },
+    {
+      "kind": "relation_references",
+      "paths": [
+        "forbidden_frontend_casts",
+        "forbidden_frontend_comparisons"
+      ],
+      "properties": [
+        "from_type",
+        "to_type"
+      ],
+      "values_contains": {
+        "property": "enforcement_scope",
+        "value": "frontend"
+      },
+      "values_path": "identifiers",
+      "values_property": "typescript_type",
+      "values_when": {
+        "equals": true,
+        "property": "generate_frontend_brand"
+      }
+    }
+  ],
+  "schema": {
+    "$defs": {
+      "BackendAllowedContext": {
+        "additionalProperties": false,
+        "properties": {
+          "exact": {
+            "minLength": 1,
+            "title": "Exact",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/$defs/BackendAllowedContextKind"
+          }
+        },
+        "required": [
+          "kind",
+          "exact"
+        ],
+        "title": "BackendAllowedContext",
+        "type": "object"
+      },
+      "BackendAllowedContextKind": {
+        "enum": [
+          "class",
+          "function"
+        ],
+        "title": "BackendAllowedContextKind",
+        "type": "string"
+      },
+      "BackendStructuredContext": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/BackendStructuredContextKind"
+          },
+          "names": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Names",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "names"
+        ],
+        "title": "BackendStructuredContext",
+        "type": "object"
+      },
+      "BackendStructuredContextKind": {
+        "enum": [
+          "fastapi_route_parameter"
+        ],
+        "title": "BackendStructuredContextKind",
+        "type": "string"
+      },
+      "EnforcementTarget": {
+        "enum": [
+          "backend",
+          "frontend"
+        ],
+        "title": "EnforcementTarget",
+        "type": "string"
+      },
+      "ExemptionReasonPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "forbidden_terms": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "title": "Forbidden Terms",
+            "type": "array"
+          },
+          "minimum_length": {
+            "minimum": 1,
+            "title": "Minimum Length",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minimum_length",
+          "forbidden_terms"
+        ],
+        "title": "ExemptionReasonPolicy",
+        "type": "object"
+      },
+      "ForbiddenFrontendTypeRelation": {
+        "additionalProperties": false,
+        "properties": {
+          "diagnostic_code": {
+            "pattern": "^SEMTYP\\d{3}$",
+            "title": "Diagnostic Code",
+            "type": "string"
+          },
+          "from_type": {
+            "minLength": 1,
+            "pattern": "^[A-Z][A-Za-z0-9]*$",
+            "title": "From Type",
+            "type": "string"
+          },
+          "message": {
+            "minLength": 1,
+            "title": "Message",
+            "type": "string"
+          },
+          "to_type": {
+            "minLength": 1,
+            "pattern": "^[A-Z][A-Za-z0-9]*$",
+            "title": "To Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from_type",
+          "to_type",
+          "diagnostic_code",
+          "message"
+        ],
+        "title": "ForbiddenFrontendTypeRelation",
+        "type": "object"
+      },
+      "FrontendEnforcementMode": {
+        "enum": [
+          "migrated_only",
+          "always"
+        ],
+        "title": "FrontendEnforcementMode",
+        "type": "string"
+      },
+      "FrontendExemptionBudget": {
+        "additionalProperties": false,
+        "properties": {
+          "by_reason": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "propertyNames": {
+              "minLength": 1
+            },
+            "title": "By Reason",
+            "type": "object"
+          },
+          "max_total": {
+            "minimum": 0,
+            "title": "Max Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "max_total",
+          "by_reason"
+        ],
+        "title": "FrontendExemptionBudget",
+        "type": "object"
+      },
+      "IdentifierPolicy": {
+        "additionalProperties": false,
+        "properties": {
+          "boundaries": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Boundaries",
+            "type": "array"
+          },
+          "category": {
+            "minLength": 1,
+            "pattern": "^[a-z][a-z0-9_]*$",
+            "title": "Category",
+            "type": "string"
+          },
+          "decision_notes": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Decision Notes",
+            "type": "array"
+          },
+          "enforcement_scope": {
+            "items": {
+              "$ref": "#/$defs/EnforcementTarget"
+            },
+            "minItems": 1,
+            "title": "Enforcement Scope",
+            "type": "array"
+          },
+          "frontend_enforcement": {
+            "$ref": "#/$defs/FrontendEnforcementMode",
+            "default": "migrated_only"
+          },
+          "generate_frontend_brand": {
+            "title": "Generate Frontend Brand",
+            "type": "boolean"
+          },
+          "matchers": {
+            "items": {
+              "$ref": "#/$defs/NameMatcher"
+            },
+            "title": "Matchers",
+            "type": "array"
+          },
+          "names": {
+            "items": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "minItems": 1,
+            "title": "Names",
+            "type": "array"
+          },
+          "owner": {
+            "minLength": 1,
+            "title": "Owner",
+            "type": "string"
+          },
+          "parser": {
+            "minLength": 1,
+            "title": "Parser",
+            "type": "string"
+          },
+          "python_type": {
+            "minLength": 1,
+            "pattern": "^[A-Z][A-Za-z0-9]*$",
+            "title": "Python Type",
+            "type": "string"
+          },
+          "runtime": {
+            "$ref": "#/$defs/RuntimeRepresentation"
+          },
+          "typescript_type": {
+            "minLength": 1,
+            "pattern": "^[A-Z][A-Za-z0-9]*$",
+            "title": "Typescript Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "names",
+          "python_type",
+          "typescript_type",
+          "runtime",
+          "owner",
+          "parser",
+          "boundaries",
+          "generate_frontend_brand"
+        ],
+        "title": "IdentifierPolicy",
+        "type": "object"
+      },
+      "NameMatcher": {
+        "additionalProperties": false,
+        "description": "A single name-matching rule driving candidate detection (no Python-side hardcoding).",
+        "properties": {
+          "kind": {
+            "$ref": "#/$defs/NameMatcherKind"
+          },
+          "require_longer_than": {
+            "default": 0,
+            "description": "For suffix/prefix: name must be strictly longer than this to match (excludes the bare pattern itself, e.g. a variable literally named 'Id').",
+            "minimum": 0,
+            "title": "Require Longer Than",
+            "type": "integer"
+          },
+          "value": {
+            "minLength": 1,
+            "title": "Value",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "value"
+        ],
+        "title": "NameMatcher",
+        "type": "object"
+      },
+      "NameMatcherKind": {
+        "enum": [
+          "exact_match",
+          "partial_match",
+          "suffix",
+          "prefix"
+        ],
+        "title": "NameMatcherKind",
+        "type": "string"
+      },
+      "RuntimeRepresentation": {
+        "enum": [
+          "uuid",
+          "string",
+          "integer"
+        ],
+        "title": "RuntimeRepresentation",
+        "type": "string"
+      },
+      "SemanticExemptionCategory": {
+        "enum": [
+          "transport",
+          "local",
+          "external",
+          "false_positive"
+        ],
+        "title": "SemanticExemptionCategory",
+        "type": "string"
+      }
+    },
+    "additionalProperties": false,
+    "properties": {
+      "allowed_categories": {
+        "items": {
+          "$ref": "#/$defs/SemanticExemptionCategory"
+        },
+        "title": "Allowed Categories",
+        "type": "array"
+      },
+      "backend_allowed_contexts": {
+        "items": {
+          "$ref": "#/$defs/BackendAllowedContext"
+        },
+        "title": "Backend Allowed Contexts",
+        "type": "array"
+      },
+      "backend_structured_contexts": {
+        "items": {
+          "$ref": "#/$defs/BackendStructuredContext"
+        },
+        "title": "Backend Structured Contexts",
+        "type": "array"
+      },
+      "diagnostic_codes": {
+        "patternProperties": {
+          "^SEMTYP\\d{3}$": {
+            "type": "string"
+          }
+        },
+        "title": "Diagnostic Codes",
+        "type": "object"
+      },
+      "excluded_name_matchers": {
+        "items": {
+          "$ref": "#/$defs/NameMatcher"
+        },
+        "title": "Excluded Name Matchers",
+        "type": "array"
+      },
+      "exemption_reasons": {
+        "$ref": "#/$defs/ExemptionReasonPolicy"
+      },
+      "forbidden_frontend_casts": {
+        "items": {
+          "$ref": "#/$defs/ForbiddenFrontendTypeRelation"
+        },
+        "title": "Forbidden Frontend Casts",
+        "type": "array"
+      },
+      "forbidden_frontend_comparisons": {
+        "items": {
+          "$ref": "#/$defs/ForbiddenFrontendTypeRelation"
+        },
+        "title": "Forbidden Frontend Comparisons",
+        "type": "array"
+      },
+      "frontend_exemption_budget": {
+        "$ref": "#/$defs/FrontendExemptionBudget"
+      },
+      "identifiers": {
+        "items": {
+          "$ref": "#/$defs/IdentifierPolicy"
+        },
+        "title": "Identifiers",
+        "type": "array"
+      },
+      "schema_version": {
+        "minimum": 1,
+        "title": "Schema Version",
+        "type": "integer"
+      },
+      "unregistered_id_matchers": {
+        "items": {
+          "$ref": "#/$defs/NameMatcher"
+        },
+        "title": "Unregistered Id Matchers",
+        "type": "array"
+      }
+    },
+    "required": [
+      "schema_version",
+      "diagnostic_codes",
+      "identifiers",
+      "allowed_categories",
+      "backend_allowed_contexts",
+      "backend_structured_contexts",
+      "exemption_reasons",
+      "frontend_exemption_budget"
+    ],
+    "title": "SemanticTypesPolicy",
+    "type": "object"
+  },
+  "source_model": "scripts.packages.semantic_types.models.SemanticTypesPolicy"
+}

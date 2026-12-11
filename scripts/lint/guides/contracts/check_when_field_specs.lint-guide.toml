@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.when.field.specs"
+source = "scripts/lint/py/contracts/check_when_field_specs.py"
+task = "lint:contracts:workflow:when-field-specs"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts Workflow When Field Specs"
+summary = "Ensure *_VALUES constants in workflow_when_fields.py are derived from StrEnum."
+docs = []
+checks = []
+tags = ["contracts"]

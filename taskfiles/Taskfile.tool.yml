@@ -1,0 +1,151 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  count:
+    desc: "Count lines of code across the repository"
+    silent: true
+    cmds:
+      - task: count:backend
+      - task: count:scripts-python
+      - task: count:scripts-ts
+      - task: count:scripts-shell
+      - task: count:frontend
+
+  count:_run:
+    internal: true
+    silent: true
+    vars:
+      SECTION: "{{.SECTION}}"
+    cmds:
+      - >-
+        {{.UV}} run {{.FILE_SCRIPT_COUNT_CODEBASE}}
+        --section {{.SECTION}}
+        --backend-dir {{.DIR_BACKEND}}
+        --tests-dir {{.DIR_TESTS}}
+        --scripts-dir {{.DIR_SCRIPTS}}
+        --frontend-dir {{.DIR_FRONTEND}}
+        --backend-coverage {{.DIR_COVERAGE_BACKEND}}/{{.FILE_COVERAGE_XML}}
+        --scripts-python-coverage {{.DIR_COVERAGE_SCRIPTS_PYTHON}}/{{.FILE_COVERAGE_XML}}
+        --scripts-ts-coverage {{.DIR_COVERAGE_SCRIPTS_TS}}/{{.FILE_COVERAGE_XML}}
+        --frontend-coverage {{.DIR_COVERAGE_FRONTEND}}/{{.FILE_COVERAGE_XML}}
+        --backend-junit {{.DIR_COVERAGE_BACKEND}}/{{.FILE_JUNIT_XML}}
+        --scripts-python-junit {{.DIR_COVERAGE_SCRIPTS_PYTHON}}/{{.FILE_JUNIT_XML}}
+        --scripts-ts-junit {{.DIR_COVERAGE_SCRIPTS_TS}}/{{.FILE_JUNIT_XML}}
+        --frontend-junit {{.DIR_COVERAGE_FRONTEND}}/{{.FILE_JUNIT_XML}}
+
+  count:_ensure-coverage:
+    internal: true
+    silent: true
+    vars:
+      COVERAGE_TASK: "{{.COVERAGE_TASK}}"
+      COVERAGE_XML: "{{.COVERAGE_XML}}"
+      JUNIT_XML: "{{.JUNIT_XML}}"
+      INPUT_DIRS: "{{.INPUT_DIRS}}"
+    cmds:
+      - |
+        case " {{.CLI_ARGS}} " in
+          *" --cached "*)
+            if [ ! -f "{{.COVERAGE_XML}}" ] ||
+              [ ! -f "{{.JUNIT_XML}}" ] ||
+              find {{.INPUT_DIRS}} -type f \
+                \( -name '*.py' -o -name '*.js' -o -name '*.ts' -o -name '*.tsx' \) \
+                -newer "{{.COVERAGE_XML}}" -print -quit | grep -q .; then
+              task "{{.COVERAGE_TASK}}"
+            fi
+            ;;
+          *) task "{{.COVERAGE_TASK}}" ;;
+        esac
+
+  count:backend:
+    desc: "Count backend lines with coverage metrics"
+    silent: true
+    cmds:
+      - task: count:_ensure-coverage
+        vars:
+          COVERAGE_TASK: test:backend:coverage
+          COVERAGE_XML: "{{.DIR_COVERAGE_BACKEND}}/{{.FILE_COVERAGE_XML}}"
+          JUNIT_XML: "{{.DIR_COVERAGE_BACKEND}}/{{.FILE_JUNIT_XML}}"
+          INPUT_DIRS: "{{.DIR_BACKEND}} {{.DIR_TESTS}}"
+      - task: count:_run
+        vars:
+          SECTION: backend
+
+  count:scripts-python:
+    desc: "Count Python script lines with coverage metrics"
+    silent: true
+    cmds:
+      - task: count:_ensure-coverage
+        vars:
+          COVERAGE_TASK: test:scripts-python:coverage
+          COVERAGE_XML: "{{.DIR_COVERAGE_SCRIPTS_PYTHON}}/{{.FILE_COVERAGE_XML}}"
+          JUNIT_XML: "{{.DIR_COVERAGE_SCRIPTS_PYTHON}}/{{.FILE_JUNIT_XML}}"
+          INPUT_DIRS: "{{.DIR_SCRIPTS}} {{.DIR_TESTS_UNIT_SCRIPTS}}"
+      - task: count:_run
+        vars:
+          SECTION: scripts-python
+
+  count:scripts-ts:
+    desc: "Count TypeScript and JavaScript script lines with coverage metrics"
+    silent: true
+    cmds:
+      - task: count:_ensure-coverage
+        vars:
+          COVERAGE_TASK: test:scripts-ts:coverage
+          COVERAGE_XML: "{{.DIR_COVERAGE_SCRIPTS_TS}}/{{.FILE_COVERAGE_XML}}"
+          JUNIT_XML: "{{.DIR_COVERAGE_SCRIPTS_TS}}/{{.FILE_JUNIT_XML}}"
+          INPUT_DIRS: "{{.DIR_SCRIPTS}}"
+      - task: count:_run
+        vars:
+          SECTION: scripts-ts
+
+  count:scripts-shell:
+    desc: "Count shell script lines"
+    silent: true
+    cmds:
+      - task: count:_run
+        vars:
+          SECTION: scripts-shell
+
+  count:frontend:
+    desc: "Count frontend lines with coverage metrics"
+    silent: true
+    cmds:
+      - task: count:_ensure-coverage
+        vars:
+          COVERAGE_TASK: test:frontend:coverage
+          COVERAGE_XML: "{{.DIR_COVERAGE_FRONTEND}}/{{.FILE_COVERAGE_XML}}"
+          JUNIT_XML: "{{.DIR_COVERAGE_FRONTEND}}/{{.FILE_JUNIT_XML}}"
+          INPUT_DIRS: "{{.DIR_FRONTEND}}"
+      - task: count:_run
+        vars:
+          SECTION: frontend
+
+  guide:lint:agent:
+    desc: "Show implementation guidance for high-impact lint rules"
+    silent: true
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_RENDER_LINT_GUIDES}} --variant agent {{.CLI_ARGS}}"
+
+  guide:lint:full:
+    desc: "Show the full lint guide metadata"
+    silent: true
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_RENDER_LINT_GUIDES}} --variant full {{.CLI_ARGS}}"
+
+  report:performance:
+    # lint:exempt - serial duration report is report-only.
+    desc: "Run performance measurements and report results without gating correctness"
+    cmds:
+      - |
+        set +e
+        {{.PYTEST_ENV_PREFIX}} {{.PYTEST}} {{.DIR_TESTS_UNIT}}/presentation/test_di_invariants.py -p no:playwright -n 0 --durations=10 {{.CLI_ARGS}}
+        pytest_status=$?
+        if [ "$pytest_status" -ne 0 ]; then
+          echo "Performance measurements reported a failure; this report-only task does not gate correctness."
+        fi
+        exit 0

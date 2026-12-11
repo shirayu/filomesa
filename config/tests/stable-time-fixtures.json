@@ -1,0 +1,23 @@
+{
+  "fieldNamePatternGroups": {
+    "expiration": [".*expires.*", ".*Expires.*", ".*expiration.*", ".*Expiration.*"],
+    "validityWindows": [".*_from$", ".*From$", ".*_until$", ".*Until$", ".*not_before$", ".*NotBefore$"],
+    "scheduling": [
+      ".*available_at$",
+      ".*AvailableAt$",
+      ".*scheduled_at$",
+      ".*ScheduledAt$",
+      ".*deadline.*",
+      ".*Deadline.*"
+    ],
+    "retention": [".*retention_until$", ".*RetentionUntil$"]
+  },
+  "allowedFieldNames": ["created_at", "createdAt", "updated_at", "updatedAt", "deleted_at", "deletedAt"],
+  "literalPatternGroups": {
+    "isoDateTime": [
+      "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?Z",
+      "\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?[+-]\\d{2}:\\d{2}"
+    ],
+    "isoDate": ["\\d{4}-\\d{2}-\\d{2}"]
+  }
+}

@@ -1,0 +1,11 @@
+[[guides]]
+id = "ux.lifecycle.mounted-ref-reset"
+source = "scripts/lint/ts/ux/check-mounted-ref-reset.ts"
+task = "lint:ux:mounted-ref-reset"
+category = "ux"
+priority = "high"
+audiences = ["human"]
+title = "Mounted Ref Reset"
+summary = "A ref used to track mount state must reset to true on mount (in the same effect or synchronously during render), not only reset to false in the cleanup, or React StrictMode's mount/unmount/remount probe leaves it stuck at false for the component's entire real lifetime."
+checks = ["lint:ux:mounted-ref-reset"]
+tags = ["ux", "lifecycle", "strictmode"]

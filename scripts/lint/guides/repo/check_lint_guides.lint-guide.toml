@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.lint.guides"
+source = "scripts/lint/py/repo/check_lint_guides.py"
+task = "lint:repo:lint-guides"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Lint Guides"
+summary = "Check lint guide metadata and generated artifacts."
+docs = []
+checks = []
+tags = ["repo"]

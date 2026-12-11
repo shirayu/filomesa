@@ -1,0 +1,49 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  dev:
+    desc: "Start the landing site development server"
+    deps: [":build:setup:deps:node"]
+    vars:
+      _HOST: '{{.FILOMESA_DEV_FRONTEND_HOST | default "127.0.0.1"}}'
+      _PORT: '{{.FILOMESA_DEV_LANDING_PORT | default "25073"}}'
+    cmds:
+      - "{{.PNPM}} exec astro dev --root {{.DIR_LANDING}} --host {{._HOST}} --port {{._PORT}} {{.CLI_ARGS}}"
+
+  build:
+    desc: "Build the landing site for production"
+    deps: [":build:setup:deps:node"]
+    sources:
+      - "{{.DIR_LANDING_SRC}}/**/*"
+      - "{{.DIR_LANDING}}/public/favicon.png"
+      - "{{.FILE_LANDING_ASTRO_CONFIG}}"
+      - "{{.FILE_LANDING_TSCONFIG}}"
+      - "{{.FILE_PACKAGE_JSON}}"
+      - "{{.FILE_PNPM_LOCK}}"
+    generates:
+      - "{{.DIR_LANDING_DIST}}/**"
+    cmds:
+      - "{{.PNPM}} exec astro build --root {{.DIR_LANDING}}"
+
+  lint:
+    desc: "Type-check the landing site with astro check"
+    # `astro check` refuses TypeScript 7, so sync types and call @astrojs/check
+    # directly; .pnpmfile.cjs gives it the TypeScript 6 compiler API.
+    cmds:
+      - "{{.PNPM}} exec astro sync --root {{.DIR_LANDING}}"
+      - "{{.PNPM}} exec astro-check --root {{.DIR_LANDING}} --tsconfig {{.FILE_LANDING_TSCONFIG}}"
+
+  format:
+    desc: "Format landing site code with biome"
+    cmds:
+      - "{{.PNPM}} exec biome check --write {{.DIR_LANDING}}"
+
+  test:
+    desc: "Run landing site logic tests"
+    cmds:
+      - "{{.PNPM}} exec vitest run --config {{.DIR_LANDING}}/vitest.config.ts"

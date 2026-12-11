@@ -1,0 +1,14 @@
+{
+  "application": "FiloMesa",
+  "admin": "$t(common.roles.admin)",
+  "apiKeys": "API Keys",
+  "settings": "Settings",
+  "models": "Models",
+  "myMedia": "My Media",
+  "exports": "Exports",
+  "chatImport": "Import chat",
+  "pinSidebar": "Pin sidebar",
+  "unpinSidebar": "Unpin sidebar",
+  "collapseSidebar": "Collapse sidebar",
+  "peekSidebar": "Preview sidebar"
+}

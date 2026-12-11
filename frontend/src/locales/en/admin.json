@@ -1,0 +1,201 @@
+{
+  "dashboard": {
+    "title": "Admin Dashboard",
+    "lastUpdated": "Last updated: {{timestamp}}",
+    "labels": {
+      "systemStatus": "System Status",
+      "databaseConnection": "Database Connection",
+      "storageBucketReachability": "Storage Bucket Reachability"
+    },
+    "shortcuts": {
+      "access": {
+        "title": "Access"
+      },
+      "models": {
+        "title": "Models"
+      },
+      "media": {
+        "title": "Media"
+      },
+      "adminSettings": {
+        "title": "Settings"
+      },
+      "adminInformation": {
+        "title": "Information"
+      },
+      "items": {
+        "users": "Users",
+        "apiKeys": "API Keys",
+        "providers": "Providers",
+        "mediaOrphans": "Media Orphans",
+        "mediaScanRuns": "Media Scan Runs",
+        "mediaActive": "Active Media",
+        "mediaSettings": "Media Settings",
+        "exportSettings": "Export Limits",
+        "llmCatalog": "Model Catalog",
+        "info": "Server Configuration",
+        "maintenanceSettings": "Maintenance Settings",
+        "chatStreamingSettings": "Chat Streaming Settings",
+        "systemInfo": "System Information"
+      }
+    },
+    "back": "Admin Dashboard",
+    "messages": {
+      "failedToFetchStatus": "Failed to fetch system status"
+    },
+    "systemInfo": {
+      "title": "System Information",
+      "operationalTitle": "Operational status",
+      "operationalDescription": "Database connection and storage bucket reachability",
+      "versionTitle": "Versions and compatibility",
+      "releaseTitle": "Release updates",
+      "releaseDescription": "Whether a newer stable release is available"
+    },
+    "versionInfo": {
+      "description": "Running build, compatibility versions, and database schema state",
+      "databaseTitle": "Database",
+      "databaseEngineVersion": "Database engine version",
+      "databaseAppliedRevisions": "Applied schema revisions",
+      "databaseExpectedHead": "Expected schema head",
+      "databaseMigrationStatus": "Schema status",
+      "databaseUnavailable": "Database version information could not be read.",
+      "migrationStatus": {
+        "current": "Current",
+        "unversioned": "Unversioned",
+        "known_older": "Older than expected",
+        "unknown": "Unknown revision",
+        "multiple": "Multiple revisions"
+      },
+      "applicationVersion": "Application version",
+      "sourceRevision": "Source commit",
+      "runtimeContract": "Runtime contract",
+      "workflowSchema": "Workflow schema",
+      "chatExportFormats": "Chat export formats",
+      "userSettingsExportSchema": "User settings export schema",
+      "llamaSwapMinimumSupportedVersion": "llama-swap minimum supported version",
+      "updateAvailable": "Stable release {{version}} is available.",
+      "viewRelease": "View release",
+      "upToDate": "This installation is using the latest stable release.",
+      "releaseCheckUnavailable": "The latest stable release could not be checked.",
+      "notAvailable": "Not available",
+      "unavailable": "Version information is unavailable",
+      "loadError": "Failed to fetch version information"
+    }
+  },
+  "media": {
+    "title": "Media Maintenance",
+    "loadMore": "Load more",
+    "tabs": {
+      "label": "Media maintenance sections",
+      "active": "Active",
+      "orphans": "Orphans",
+      "scan": "Scan Runs",
+      "settings": "Settings"
+    },
+    "links": {
+      "maintenance": "Media Maintenance",
+      "settings": "Media Settings",
+      "exportSettings": "Export Limits"
+    },
+    "assets": {
+      "selectAll": "Select all assets",
+      "selectRow": "Select asset",
+      "columns": {
+        "owner": "Owner",
+        "state": "State",
+        "referenceStatus": "Reference",
+        "filename": "Filename",
+        "size": "Size",
+        "createdAt": "Created",
+        "cleanupStatus": "Cleanup status",
+        "unreferencedSince": "Unreferenced since",
+        "cleanupEligibleAt": "Cleanup eligible at",
+        "cleanupRetryAt": "Cleanup retry at"
+      },
+      "cleanupStatusOptions": {
+        "all": "All statuses",
+        "not_scheduled": "Not scheduled",
+        "waiting": "Waiting",
+        "blocked": "Blocked",
+        "eligible": "Eligible",
+        "deleting": "Deleting"
+      },
+      "cleanupStatusFilterLabel": "Cleanup status",
+      "loadError": "Failed to load media assets",
+      "empty": "No media assets found",
+      "actions": {
+        "delete": "Delete selected",
+        "retryDeleting": "Retry deleting"
+      }
+    },
+    "orphans": {
+      "selectAll": "Select all orphans",
+      "selectRow": "Select orphan",
+      "columns": {
+        "owner": "Owner",
+        "storageKey": "Storage key",
+        "size": "Size",
+        "lastModified": "Last modified"
+      },
+      "loadError": "Failed to load storage orphans",
+      "empty": "No orphaned storage objects found",
+      "actions": {
+        "delete": "Delete selected"
+      }
+    },
+    "scan": {
+      "columns": {
+        "status": "Status",
+        "summary": "Summary",
+        "createdAt": "Created",
+        "completedAt": "Completed"
+      },
+      "loadError": "Failed to load scan runs",
+      "empty": "No scan runs found",
+      "summaryLine": "scanned {{scanned, number}}, orphaned {{orphaned, number}}, missing {{missing, number}}",
+      "actions": {
+        "run": "Run scan"
+      }
+    },
+    "operationResult": {
+      "dryRunTitle": "Dry run result",
+      "executedTitle": "Operation result",
+      "matched": "Matched: {{count, number}}",
+      "deleted": "Deleted: {{count, number}}",
+      "skipped": "Skipped: {{count, number}}",
+      "failed": "Failed: {{count, number}}",
+      "totalSize": "Total size: {{size}}"
+    },
+    "operationErrors": {
+      "deleteAssets": "Failed to delete media assets",
+      "retryDeleting": "Failed to retry media deletion",
+      "deleteOrphans": "Failed to delete storage orphans",
+      "runScan": "Failed to start the storage integrity scan"
+    },
+    "dialogs": {
+      "dryRun": "Dry run",
+      "reasonLabel": "Reason",
+      "reasonPlaceholder": "Explain why this operation is being performed",
+      "deleteAssets": {
+        "title": "Delete selected media assets?",
+        "description": "This will permanently delete {{count, number}} media asset(s) and their storage objects. This cannot be undone.",
+        "confirm": "Delete assets"
+      },
+      "retryDeleting": {
+        "title": "Retry deleting selected assets?",
+        "description": "This will retry storage deletion and finalize the database record for {{count, number}} asset(s).",
+        "confirm": "Retry deleting"
+      },
+      "deleteOrphans": {
+        "title": "Delete selected storage orphans?",
+        "description": "This will permanently delete {{count, number}} orphaned storage object(s). This cannot be undone.",
+        "confirm": "Delete orphans"
+      },
+      "runScan": {
+        "title": "Run a storage integrity scan?",
+        "description": "This scans storage and database consistency and records an aggregate-only summary.",
+        "confirm": "Run scan"
+      }
+    }
+  }
+}

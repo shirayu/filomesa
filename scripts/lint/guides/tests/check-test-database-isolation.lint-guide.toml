@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.test.database.isolation"
+source = "scripts/lint/ts/tests/check-test-database-isolation.ts"
+task = "lint:tests:database-isolation"
+category = "tests"
+priority = "low"
+audiences = ["human"]
+title = "Tests Test Database Isolation"
+summary = "Ensure app lifespan tests do not write to the shared integration database."
+docs = []
+checks = []
+tags = ["tests"]

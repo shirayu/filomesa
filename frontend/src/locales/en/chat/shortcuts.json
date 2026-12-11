@@ -1,0 +1,24 @@
+{
+  "title": "Keyboard shortcuts",
+  "columnAction": "Action",
+  "columnKeys": "Keys",
+  "category": {
+    "composing": "Composing messages",
+    "navigation": "Navigation & search",
+    "general": "General"
+  },
+  "focusInput": "Focus chat input",
+  "stopStreaming": "Stop streaming message",
+  "toggleSendRole": "Toggle sender role",
+  "scrollToLatest": "Scroll to latest message",
+  "jumpToPreviousMessage": "Jump to previous message",
+  "jumpToNextMessage": "Jump to next message",
+  "toggleModelSelect": "Toggle model dropdown",
+  "openMessageNavigation": "Open message navigation",
+  "openMessageSearch": "Search messages in this session",
+  "searchMessages": "Search messages",
+  "sendMessage": "Send message",
+  "saveEditedMessage": "Save edited message",
+  "newLine": "New line in input",
+  "openShortcuts": "Show keyboard shortcuts"
+}

@@ -1,0 +1,239 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  # ---------------------------------------------------------------------------
+  # repo:*
+  # ---------------------------------------------------------------------------
+
+  # lint:exempt - convenience aggregate for manual runs; lint:all uses repo:doc:static plus repo:ts-custom
+  repo:doc:
+    desc: "Run documentation lint checks"
+    deps:
+      - repo:doc:markdown
+      - repo:doc:index
+      - repo:doc:paths
+      - repo:doc:containers-dev
+      - repo:doc:forbidden-terms
+      - repo:doc:implementation-symbols
+      - repo:doc:shortcuts
+      - repo:doc:workflow-contracts
+
+  repo:doc:static:
+    desc: "Run documentation lint checks that do not require custom TypeScript runners"
+    deps:
+      - repo:doc:markdown
+      - repo:doc:index
+      - repo:doc:paths
+      - repo:doc:containers-dev
+      - repo:doc:forbidden-terms
+
+  repo:doc:markdown:
+    desc: "Lint markdown files"
+    cmds:
+      - "{{.PNPM}} exec markdownlint-cli2"
+
+  repo:doc:index:
+    desc: "Ensure docs/README.md covers every markdown file, docs links resolve, code references avoid line numbers, and docs markdown files are referenced by link, not inline code"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_DOC_LINKS}}
+        --doc-root {{.DIR_DOC}}
+        --readme {{.DIR_DOC}}/README.md
+
+  repo:doc:paths:
+    desc: "Ensure repository-relative paths in docs inline code spans exist"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_DOC_LINKS}}
+        --doc-root {{.DIR_DOC}}
+        --readme {{.DIR_DOC}}/README.md
+        --check paths
+
+  repo:doc:containers-dev:
+    desc: "Ensure containers/dev documentation links and repo-relative paths resolve"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_DOC_LINKS}}
+        --doc-root {{.DIR_CONTAINERS_DEV}}
+        --readme {{.DIR_CONTAINERS_DEV}}/README.md
+        --repo-root {{.ROOT_DIR}}
+        --check links
+        --check paths
+
+  repo:doc:forbidden-terms:
+    desc: "Reject renamed legacy identifiers in documentation"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_DOC_FORBIDDEN_TERMS}}
+        --doc-root {{.DIR_DOC}}
+        --config {{.FILE_DOC_FORBIDDEN_TERMS}}
+
+  repo:doc:implementation-symbols:
+    desc: "Check implementation symbols referenced by documentation"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_DOC_IMPLEMENTATION_SYMBOLS}}"
+
+  repo:doc:shortcuts:
+    desc: "Check keyboard shortcuts documentation coverage"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_SHORTCUTS_COVERAGE}}"
+
+  repo:doc:workflow-contracts:
+    desc: "Check workflow doc template namespaces and step/trigger vocabulary against generated contracts"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_WORKFLOW_DOCS}} --workflow-doc-root {{.DIR_DOCS}}/workflow"
+
+  repo:runner-usage:
+    desc: "Ensure lint scripts use runCli/isCli from lib/lint-runner.ts"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_LINT_RUNNER_USAGE}}"
+
+  repo:forbidden-process-execution:
+    desc: "Reject TypeScript external process execution APIs"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FORBIDDEN_PROCESS_EXECUTION}}"
+
+  repo:ts-custom:
+    internal: true
+    desc: "Run custom TypeScript repo lint checks in one bounded process"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_RUN_TS_LINTS}} repo"
+
+  repo:regex-usage:non-production:
+    ignore_error: true
+    desc: "Report regex candidates in scripts and tests without blocking the build"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_REGEX_USAGE_PY}} --root {{.ROOT_DIR}} --scope non-production --policy-path {{.FILE_REGEX_USAGE_POLICY}}"
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_REGEX_USAGE_TS}} non-production"
+
+  repo:cast-policy:typescript:
+    desc: "Validate the count-free TypeScript cast policy"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TYPESCRIPT_CAST_POLICY}}"
+
+  repo:typescript-never-casts:
+    desc: "Reject TypeScript as-never assertions"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TYPESCRIPT_NEVER_CASTS}}"
+
+  repo:cast-policy:python:
+    desc: "Enforce the count-free Python cast policy against live AST source"
+    cmds:
+      - "{{.PYTHON}} scripts/lint/py/repo/check_python_cast_policy.py"
+
+  repo:empty-dirs:
+    desc: "Check for empty or nearly-empty directories"
+    cmds:
+      - "git ls-files --cached --others --exclude-standard {{.DIR_BACKEND}}/ {{.DIR_TESTS}}/ | {{.PYTHON}} {{.FILE_SCRIPT_CHECK_EMPTY_DIRS}}"
+
+  repo:task-dependencies:
+    desc: "Audit Taskfile and CI cache dependencies for correctness"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TASK_DEPS}}"
+
+  repo:task-docs:
+    desc: "Check Taskfile self-consistency and docs task references"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_TASK_DOCS}}
+        --root {{.ROOT_DIR}}
+        --tasks-doc {{.DIR_DOCS}}/cross-cutting/tasks.md
+        --tasks-doc {{.DIR_DOCS}}/cross-cutting/lint-strategy/README.md
+        --tasks-doc {{.DIR_DOCS}}/cross-cutting/lint-custom-scripts.md
+        --doc-root {{.DIR_DOCS}}
+
+  repo:task-split-contracts:
+    desc: "Validate registered active task split manifests"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_TASK_SPLIT_CONTRACTS}} --root {{.ROOT_DIR}}"
+
+  repo:comment-exemption-ownership:
+    desc: "Validate closed ownership of reasoned comment exemptions"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_COMMENT_EXEMPTION_OWNERSHIP}}"
+
+  repo:lint-entrypoint-structure:
+    desc: "Check Python lint entrypoints expose run_check() separately from CLI I/O"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_LINT_ENTRYPOINT_STRUCTURE}}"
+
+  repo:lint-naming:
+    desc: "Check custom lint scripts follow the check-/checker/lint naming split"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_LINT_NAMING}}"
+
+  repo:lint-guides:
+    desc: "Check lint guide metadata and generated artifacts"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_LINT_GUIDES}} --artifact-path {{.FILE_LINT_GUIDES_ARTIFACT}} --schema-path {{.FILE_LINT_GUIDE_SCHEMA}}"
+
+  repo:package-manager:
+    desc: "Ensure packageManager matches mise.toml pnpm version"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_PACKAGE_MANAGER}}"
+
+  repo:container-toolchain:
+    desc: "Ensure production image tool versions match the resolved mise toolchain"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_CONTAINER_TOOLCHAIN}}"
+
+  repo:container-image-references:
+    desc: "Ensure shared dependency image tags match and local application image tags stay deployment-specific"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_CONTAINER_IMAGE_REFERENCES}}"
+
+  repo:container-inventory:
+    desc: "Ensure container design docs list the same services/volumes as Compose files"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_CONTAINER_INVENTORY}}"
+
+  repo:export-schema:
+    desc: "Check that export schema file matches generated output"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_EXPORT_SCHEMA}} --schema-file {{.FILE_SCHEMA_EXPORT}}"
+
+  repo:openapi-duplicates:
+    desc: "Check for duplicate schema names in OpenAPI spec"
+    cmds:
+      - |
+        TMP_OPENAPI_JSON=$(mktemp --suffix=.openapi.json)
+        trap "rm -f $TMP_OPENAPI_JSON" EXIT
+        {{.PYTHON}} -m {{.PACKAGE_NAME}} server schema --output "$TMP_OPENAPI_JSON"
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_OPENAPI_DUPLICATES}} "$TMP_OPENAPI_JSON"
+
+  repo:vite-proxy:
+    desc: "Ensure vite.config.ts proxy covers all backend API prefixes"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_VITE_PROXY}}"
+
+  repo:url-domains:
+    desc: "Check URL and email domains against allowed configuration"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_URL_DOMAINS}} --config {{.FILE_URL_DOMAINS}} --root {{.ROOT_DIR}} --documentation-root {{.DIR_DOCS}}"
+
+  repo:forbidden-delete-false-tempfile:
+    desc: "Check backend code does not create tempfiles with delete=False without cleanup"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_FORBIDDEN_DELETE_FALSE_TEMPFILE}} {{.DIR_BACKEND}}"
+
+  hardcode:summary:
+    desc: "Print a compact hardcode candidate summary without failing on findings"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_HARDCODE_AUDIT}} --summary"
+
+  hardcode:audit:
+    # lint:exempt - detailed audit-only report, not part of default pipeline
+    desc: "Print sampled hardcode candidates as JSON without failing on findings"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_HARDCODE_AUDIT}}"
+
+  repo:bundle-size:
+    # lint:exempt - invoked by build:frontend, not part of lint:all pipeline
+    desc: "Check bundle size"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_BUNDLE_SIZE}} --dir {{.DIR_DIST}}/assets --max-size 500"

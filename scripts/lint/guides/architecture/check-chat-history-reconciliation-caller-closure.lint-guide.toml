@@ -1,0 +1,14 @@
+[[guides]]
+id = "architecture.chat-history-reconciliation-caller-closure"
+source = "scripts/lint/ts/architecture/check-chat-history-reconciliation-caller-closure.ts"
+task = "lint:architecture:chat-history-reconciliation-caller-closure"
+category = "architecture"
+priority = "low"
+audiences = ["human"]
+title = "Chat History Reconciliation Accepted-Apply Caller Closure"
+summary = "Keep the closed accepted-apply caller inventory in sync with production callers of the shared exact-acceptance port."
+docs = [
+  "docs/cross-cutting/durable-settlement-runtime/frontend-reconciliation.md",
+]
+checks = []
+tags = ["architecture", "chat"]

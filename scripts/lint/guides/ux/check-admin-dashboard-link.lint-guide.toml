@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.admin-dashboard-link"
+source = "scripts/lint/ts/ux/check-admin-dashboard-link.ts"
+task = "lint:ux:admin-dashboard-link"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Admin Dashboard Link"
+summary = "Keep admin page back links on the shared dashboard link contract."
+docs = ["docs/frontend/architecture/layout.md"]
+checks = []
+tags = ["ux", "admin"]

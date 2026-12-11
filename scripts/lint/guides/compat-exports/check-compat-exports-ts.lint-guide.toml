@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.compat.exports.ts"
+source = "scripts/lint/ts/compat-exports/check-compat-exports-ts.ts"
+task = "lint:compat-exports:ts"
+category = "compat-exports"
+priority = "low"
+audiences = ["human"]
+title = "Repo Compat Exports TypeScript"
+summary = "Check TypeScript files have their own implementation or a reasoned exemption instead of only re-exporting."
+docs = []
+checks = []
+tags = ["compat-exports"]

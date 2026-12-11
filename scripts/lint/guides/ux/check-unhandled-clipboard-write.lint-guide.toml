@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.unhandled.clipboard.write"
+source = "scripts/lint/ts/ux/check-unhandled-clipboard-write.ts"
+task = "lint:ux:unhandled-clipboard-write"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Ux Unhandled Clipboard Write"
+summary = "Detect copyToClipboard() calls without try/catch or .catch() error handling (frontend UX)."
+docs = []
+checks = []
+tags = ["ux"]

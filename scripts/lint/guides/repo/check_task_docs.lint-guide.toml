@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.task.docs"
+source = "scripts/lint/py/repo/check_task_docs.py"
+task = "lint:repo:task-docs"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Task Docs"
+summary = "Check Taskfile self-consistency, tasks.md group coverage, and docs task references."
+docs = []
+checks = []
+tags = ["repo"]

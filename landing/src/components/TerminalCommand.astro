@@ -1,0 +1,30 @@
+---
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import { Code } from "astro-expressive-code/components";
+
+// biome-ignore lint/correctness/noUnusedVariables: Props is consumed implicitly by Astro
+interface Props {
+  code: string;
+  id?: string;
+  runtime?: "docker" | "podman";
+  endpoint?: "default" | "custom";
+  commandTemplate?: string;
+  hidden?: boolean;
+  class?: string;
+  title?: string;
+}
+
+// biome-ignore lint/correctness/noUnusedVariables: consumed in this Astro component template
+const props = Astro.props;
+---
+
+<div
+  id={props.id}
+  class:list={["terminal-command", props.runtime && "runtime-command", props.class]}
+  data-runtime={props.runtime}
+  data-endpoint={props.endpoint}
+  data-command-template={props.commandTemplate}
+  hidden={props.hidden ?? false}
+>
+  <Code code={props.code} lang="bash" frame="terminal" title={props.title ?? "Terminal"} />
+</div>

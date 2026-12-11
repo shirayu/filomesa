@@ -1,0 +1,17 @@
+[[guides]]
+id = "repo.ts.lint.runner"
+source = "scripts/lint/ts/repo/run-ts-lints.ts"
+task = "lint:repo:ts-custom"
+category = "repo"
+priority = "low"
+audiences = ["human", "maintainer"]
+title = "TypeScript Custom Lint Runner"
+summary = "Run internal custom TypeScript lint checks through a bounded aggregate runner; standalone check tasks are the public interface."
+docs = ["docs/cross-cutting/tasks.md", "docs/cross-cutting/development.md"]
+checks = [
+  "lint:architecture:ts-custom",
+  "lint:contracts:ts-custom",
+  "lint:tests:ts-custom",
+  "lint:ux:ts-custom",
+]
+tags = ["repo", "lint-runner"]

@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.cast.policy.typescript"
+source = "scripts/lint/ts/repo/check-typescript-cast-policy.ts"
+task = "lint:repo:cast-policy:typescript"
+category = "repo"
+priority = "high"
+audiences = ["human", "maintainer"]
+title = "TypeScript Cast Policy"
+summary = "Validate the live TypeScript cast policy and reject forbidden rows and unregistered double assertions."
+docs = ["docs/cross-cutting/lint-strategy/README.md"]
+checks = ["lint:repo:cast-policy:typescript"]
+tags = ["repo", "contracts", "type-safety"]

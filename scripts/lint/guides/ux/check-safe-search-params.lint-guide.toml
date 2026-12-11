@@ -1,0 +1,11 @@
+[[guides]]
+id = "ux.navigation.safe-search-params"
+source = "scripts/lint/ts/ux/check-safe-search-params.ts"
+task = "lint:ux:safe-search-params"
+category = "ux"
+priority = "high"
+audiences = ["human"]
+title = "Safe Search Params"
+summary = "Route-scoped URL query state must go through useSafeSearchParams instead of react-router's useSearchParams directly, so a stale async resolution cannot fire setSearchParams after the owning component has navigated away."
+checks = ["lint:ux:safe-search-params"]
+tags = ["ux", "navigation", "routing"]

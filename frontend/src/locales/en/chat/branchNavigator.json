@@ -1,0 +1,9 @@
+{
+  "emptyContent": "(empty message)",
+  "show": "Show branch explorer",
+  "hide": "Hide branch explorer",
+  "copyBranch": "Copy branch content",
+  "copySuccess": "Branch content copied to clipboard",
+  "levelLabel": "{{count, number}} siblings at branch point {{level}}",
+  "currentSelection": "current selection"
+}

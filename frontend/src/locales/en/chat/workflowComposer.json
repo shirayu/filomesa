@@ -1,0 +1,11 @@
+{
+  "title": "Workflow inputs",
+  "toggle": "Toggle {{name}} for this chat",
+  "changed": "Changed for this chat",
+  "reset": "Reset to defaults",
+  "emptyRows": "No rows yet. Add a row to get started.",
+  "addRow": "Add row",
+  "removeRow": "Remove row",
+  "confirmRows": "Confirm rows",
+  "required": "This cell is required when the row has values."
+}

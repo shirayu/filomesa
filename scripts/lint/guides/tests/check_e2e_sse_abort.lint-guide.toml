@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.e2e.sse.abort"
+source = "scripts/lint/py/tests/check_e2e_sse_abort.py"
+task = "lint:tests:e2e-sse-abort"
+category = "tests"
+priority = "low"
+audiences = ["human"]
+title = "Tests E2E Sse Abort"
+summary = "Check that every SSE endpoint is aborted in the e2e page fixture."
+docs = []
+checks = []
+tags = ["tests"]

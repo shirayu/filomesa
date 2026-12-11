@@ -1,0 +1,195 @@
+---
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import AccessEndpointFields from "./AccessEndpointFields.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import AccessHttpsFields from "./AccessHttpsFields.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import AccessMethodSelector from "./AccessMethodSelector.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in the bundled script and template
+import { ACCESS_METHODS, CONTAINER_RUNTIME_OPTIONS } from "./access-methods";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import ChoiceCardGroup from "./ChoiceCardGroup.astro";
+---
+
+<section class="access-switcher mt-8" aria-labelledby="access-switcher-title">
+  <h2 id="access-switcher-title">Plan an access change</h2>
+  <p class="max-w-3xl text-landing-muted-foreground">
+    Choose how FiloMesa works now and how you want it to work. Enter the details for the new method to get an ordered change plan.
+  </p>
+
+  <div class="mt-5 grid gap-8 lg:grid-cols-2">
+    <ChoiceCardGroup name="current-access" legend="1. Current access method" options={ACCESS_METHODS} columns={1} />
+    <AccessMethodSelector name="target-access" legend="2. New access method" />
+  </div>
+
+  <div class="mt-6">
+    <ChoiceCardGroup name="container-runtime" legend="3. Container runtime" options={CONTAINER_RUNTIME_OPTIONS} columns={2} />
+    <p class="mt-1 text-sm text-landing-muted-foreground">Choose the runtime used by your existing FiloMesa installation.</p>
+  </div>
+
+  <AccessEndpointFields id="target-inputs" hidden portId="target-port" portLabel="Port FiloMesa will use after the change" portHelp="The default is 26100. If your installation uses another port, enter that port here." portValue="26100" class="mt-6">
+    <AccessHttpsFields />
+  </AccessEndpointFields>
+
+  <p id="migration-prompt" class="mt-4 text-sm text-landing-muted-foreground" aria-live="polite">
+    Choose the current method, a different new method, and your container runtime to build the change plan.
+  </p>
+  <p id="migration-validation" class="mt-4 text-sm text-red-700" role="alert" hidden></p>
+
+  <section id="migration-plan" class="mt-8 border-t border-landing-border pt-6" aria-live="polite" hidden>
+    <h2 class="mt-0">Your change plan</h2>
+    <ol id="migration-steps" class="space-y-5"></ol>
+    <div id="migration-command-panel" class="mt-5" hidden>
+      <h3 class="mt-5 text-base font-semibold">Command</h3>
+      <pre class="mt-2 overflow-x-auto rounded-landing bg-slate-900 p-4 text-sm text-white"><code id="migration-command"></code></pre>
+      <p class="mt-2 text-sm text-landing-muted-foreground">Run this from the FiloMesa repository, using the same installation and Compose project.</p>
+      <section id="migration-cors-command-panel" class="mt-5" hidden>
+        <h3 class="mt-5 text-base font-semibold">Add the HTTPS URL to CORS</h3>
+        <pre class="mt-2 overflow-x-auto rounded-landing bg-slate-900 p-4 text-sm text-white"><code id="migration-cors-command"></code></pre>
+        <p class="mt-2 text-sm text-landing-muted-foreground">Run this after database setup has completed.</p>
+      </section>
+      <section id="migration-app-restart-command-panel" class="mt-5" hidden>
+        <h3 class="mt-5 text-base font-semibold">Restart the app</h3>
+        <pre class="mt-2 overflow-x-auto rounded-landing bg-slate-900 p-4 text-sm text-white"><code id="migration-app-restart-command"></code></pre>
+        <p class="mt-2 text-sm text-landing-muted-foreground">Run this after adding the HTTPS URL to CORS.</p>
+      </section>
+    </div>
+  </section>
+</section>
+
+<script>
+  import { clearAccessFormDetails, markAccessFormIssues, queryAccessFormFields, readAccessFormInput, syncAccessFormFields } from "./access-form";
+  import { buildAccessPlan, hasIssue } from "./access-plan";
+  import { setInputInvalid } from "./input-validation";
+  import { NETWORK_ACCESS_URL_KEYS, normalizeNetworkAccessSelection, readUrlState } from "./url-state";
+  import { applyRadioSelection, checkedRadioValue, onRadioChange, replaceUrlSelection } from "./url-state-dom";
+
+  const currentAccess = document.querySelector<HTMLElement>("#current-access");
+  const targetAccess = document.querySelector<HTMLElement>("#target-access");
+  const runtimeOptions = document.querySelector<HTMLElement>("#container-runtime");
+  const targetInputs = document.querySelector<HTMLElement>("#target-inputs");
+  const accessFields = queryAccessFormFields();
+  const portInput = document.querySelector<HTMLInputElement>("#target-port");
+  const plan = document.querySelector<HTMLElement>("#migration-plan");
+  const steps = document.querySelector<HTMLOListElement>("#migration-steps");
+  const commandPanel = document.querySelector<HTMLElement>("#migration-command-panel");
+  const command = document.querySelector<HTMLElement>("#migration-command");
+  const corsCommandPanel = document.querySelector<HTMLElement>("#migration-cors-command-panel");
+  const corsCommand = document.querySelector<HTMLElement>("#migration-cors-command");
+  const appRestartCommandPanel = document.querySelector<HTMLElement>("#migration-app-restart-command-panel");
+  const appRestartCommand = document.querySelector<HTMLElement>("#migration-app-restart-command");
+  const validation = document.querySelector<HTMLElement>("#migration-validation");
+  const prompt = document.querySelector<HTMLElement>("#migration-prompt");
+
+  function selectedValue(group: HTMLElement | null, name: string): string {
+    return group?.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`)?.value ?? "";
+  }
+
+  function addStep(title: string, description: string) {
+    const item = document.createElement("li");
+    const heading = document.createElement("h3");
+    heading.className = "mt-0 text-base font-semibold";
+    heading.textContent = title;
+    const paragraph = document.createElement("p");
+    paragraph.className = "mt-1 text-landing-muted-foreground";
+    paragraph.textContent = description;
+    item.append(heading, paragraph);
+    steps?.append(item);
+  }
+
+  function clearTargetDetails() {
+    if (accessFields) clearAccessFormDetails(accessFields);
+  }
+
+  // Restore before previousTarget is read so restoring never clears entered details.
+  const restoredUrlState = readUrlState(new URL(location.href), NETWORK_ACCESS_URL_KEYS, {
+    "current-access": "",
+    "target-access": "",
+    "container-runtime": "",
+  });
+  applyRadioSelection(normalizeNetworkAccessSelection(restoredUrlState.selection));
+
+  let previousTarget = selectedValue(targetAccess, "target-access");
+
+  function updateGuidance() {
+    const from = selectedValue(currentAccess, "current-access");
+    for (const option of targetAccess?.querySelectorAll<HTMLInputElement>('input[name="target-access"]') ?? []) {
+      option.disabled = Boolean(from) && option.value === from;
+      if (option.disabled && option.checked) {
+        option.checked = false;
+        clearTargetDetails();
+      }
+    }
+    const to = selectedValue(targetAccess, "target-access");
+    const runtime = selectedValue(runtimeOptions, "container-runtime");
+    const hasTarget = Boolean(to && from !== to);
+    if (prompt) {
+      prompt.hidden = Boolean(from && to && runtime && from !== to);
+      prompt.textContent = !from
+        ? "Choose the current access method."
+        : !to
+          ? "Choose a different method under New access method."
+          : !runtime
+            ? "Choose the container runtime used by this installation."
+            : "";
+    }
+
+    if (targetInputs) targetInputs.hidden = !hasTarget;
+    if (portInput) portInput.required = hasTarget;
+    const fieldState = accessFields ? syncAccessFormFields(accessFields, to) : { usesHttps: false, usesRemoteProxy: false };
+
+    const accessPlan = buildAccessPlan({
+      from,
+      to,
+      runtime,
+      port: portInput?.value.trim() ?? "",
+      ...(accessFields ? readAccessFormInput(accessFields, to) : {}),
+    });
+
+    if (portInput) setInputInvalid(portInput, hasTarget && hasIssue(accessPlan.errors, "port"));
+    if (accessFields) markAccessFormIssues(accessFields, fieldState, accessPlan.errors);
+
+    if (validation) {
+      validation.textContent = accessPlan.errors.map((error) => error.message).join(" ");
+      validation.hidden = !accessPlan.errors.length || !hasTarget;
+    }
+    if (!from || !to || from === to || !runtime || !plan || !steps || !commandPanel || !command || !corsCommandPanel || !corsCommand || !appRestartCommandPanel || !appRestartCommand || !validation) {
+      if (plan) plan.hidden = true;
+      return;
+    }
+
+    plan.hidden = false;
+    steps.replaceChildren();
+    commandPanel.hidden = Boolean(accessPlan.errors.length);
+    corsCommandPanel.hidden = Boolean(accessPlan.errors.length) || !accessPlan.corsCommand;
+    appRestartCommandPanel.hidden = Boolean(accessPlan.errors.length) || !accessPlan.appRestartCommand;
+    if (accessPlan.errors.length) return;
+
+    command.textContent = accessPlan.command;
+    corsCommand.textContent = accessPlan.corsCommand;
+    appRestartCommand.textContent = accessPlan.appRestartCommand;
+    for (const step of accessPlan.steps) addStep(step.title, step.description);
+  }
+
+  targetAccess?.addEventListener("change", () => {
+    const nextTarget = selectedValue(targetAccess, "target-access");
+    if (nextTarget !== previousTarget) clearTargetDetails();
+    previousTarget = nextTarget;
+    updateGuidance();
+  });
+  for (const group of [currentAccess, runtimeOptions]) group?.addEventListener("change", updateGuidance);
+  for (const input of [portInput, accessFields?.publicUrlInput, accessFields?.remoteProxyAddress]) input?.addEventListener("input", updateGuidance);
+  accessFields?.remoteProxy.addEventListener("change", updateGuidance);
+
+  const switcher = document.querySelector<HTMLElement>(".access-switcher");
+  if (switcher) {
+    onRadioChange(switcher, ["current-access", "target-access", "container-runtime"], () => {
+      replaceUrlSelection(NETWORK_ACCESS_URL_KEYS, {
+        "current-access": checkedRadioValue("current-access"),
+        "target-access": checkedRadioValue("target-access"),
+        "container-runtime": checkedRadioValue("container-runtime"),
+      });
+    });
+  }
+  if (restoredUrlState.restored) updateGuidance();
+</script>

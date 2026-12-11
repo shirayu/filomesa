@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.e2e-soft-locator"
+source = "scripts/lint/py/tests/check_e2e_soft_locator.py"
+task = "lint:tests:e2e-soft-locator"
+category = "tests"
+priority = "low"
+audiences = ["human", "agent"]
+title = "E2E soft locator fall-through"
+summary = "E2E locator searches must explicitly fail when no candidate is attached; use the owned safe helper or a reasoned exemption for intentional optional searches."
+docs = ["docs/cross-cutting/test.e2e.md"]
+checks = []
+tags = ["tests", "e2e", "locator"]

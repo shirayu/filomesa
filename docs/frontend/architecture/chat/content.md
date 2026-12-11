@@ -1,0 +1,120 @@
+# Content
+
+This document owns chat message content shape, visible text derivation,
+generation metadata, and model/provider display boundaries.
+
+## Search Text Vs Display Text
+
+Message `text_content` is search-index text derived by the backend and may
+include text-attachment content. Message body rendering, copy actions, and
+workflow/request payload construction that needs visible text should derive
+display text from `parts` instead of treating `text_content` as user-visible
+body text.
+
+## Generation Metadata
+
+Generation metadata belongs to the exact content parts it describes. Editing,
+resending, or continuing a message should build a new message shape through the
+chat builders and avoid copying stale `generation_request`,
+`generation_result`, or `generation_telemetry` from a different content shape.
+Backend validation should keep rejecting telemetry references to unknown part
+IDs; frontend save boundaries should normalize or drop invalid telemetry rather
+than weakening the domain invariant.
+
+## Finish Notices
+
+A finished assistant message that did not complete normally shows a subdued
+notice row under its body: a `length` cut-off, a `content_filter` stop, or an
+empty response (no visible text or reasoning, and not `aborted`). The notice is
+derived only from the message's persisted data by one pure function, so a
+message that just finished streaming and the same message reloaded from storage
+resolve identically; it adds no state. The function compares finish reasons
+through the generated `FINISH_REASON` constants only. The `length` notice
+offers the existing continue command and is disabled whenever generation starters
+are; no new action exists. The metadata details table stays the full record.
+
+## Message Identity Across Boundaries
+
+The canonical response and streaming persisted-message payloads require a
+non-null `MessageId`; ChatTree `Message` nodes also require a non-null, unique
+ID. Save requests, domain messages before persistence, and portable import
+documents may carry a nullable ID because they represent pre-save data. The
+temporary import adapter materializes missing IDs before loading ChatTree, while
+the save adapter preserves nullable IDs for backend allocation.
+
+Portable import documents also tolerate missing `session.created_at`,
+`session.last_activity`, `messages[].created_at`, and
+`workflow_execution_history`. Exported documents require these fields, while
+imports supply neutral values for missing timestamps and history instead of
+rejecting the file. These defaults belong to the import boundary and do not
+change the saved-message contract.
+
+An absent `parent_chat_message_id` in an import means no parent was recorded;
+the import uses the previous message in file order as a best-effort parent.
+Explicit `null` remains a root. This fallback does not reconstruct branch
+structure, and dangling parent references are rejected by the backend before
+the import is saved.
+
+## Model Info
+
+Model detail popovers always render the model and provider fact rows. Unknown
+values are represented by `?`; a field that is not separately provided or is
+not applicable is represented by `—`. When the model response carries a generated
+`provider_id` contract, the provider resource row renders runtime status,
+including unsupported, loading, and unavailable states. Provider info may show
+a compact resource summary with an explicit link to `/providers/{provider_id}`
+for the richer runtime resource snapshot. Model select rows do not poll
+provider status. Unknown family and size values for a `llama_swap` provider are
+actionable: their `?` value opens a setup popover containing the provider type,
+the expected `metadata` keys, and the llama-swap configuration documentation.
+
+## Active Branch Context Usage
+
+The composer's context-usage indicator is a snapshot, not a live estimate: it
+reflects the provider-reported `token_usage` of the last completed assistant
+generation on the active branch, evaluated only when that generation's
+`generation_request.model` matches the currently selected model. A streaming,
+aborted, or model-mismatched last assistant message never falls back to an
+earlier generation; the indicator surfaces an explicit unavailable state
+instead of resurrecting a stale snapshot. This selector reads
+`chat.data.messages` (the active branch), never `chat.data.allMessages` (the
+export-scoped conversation dataset used by history export and sibling/branch
+tooling), since the two datasets answer different questions and mixing them
+would blend sibling-branch or session-wide usage into a per-branch snapshot.
+
+The assistant message `generation_request` snapshot also retains the typed
+`provider_request_options` used by that generation. Session readback and
+portable export/import preserve the full value, including arbitrary declared
+keys and list contents; it is separate from workflow execution history.
+
+The same snapshot may carry `context_selection`, ordered saved session message
+IDs, and an optional `selected_message_count`. The effective
+`chat_prompt_config.history_message_count` is the source of truth for the
+history setting; the selection block records the result only.
+The count records selected active-branch history messages that remain in the
+effective provider request, including temporary history, while excluding the
+current input and synthetic workflow messages. Saved IDs describe only saved
+history and do not preserve message bodies or promise reconstruction after
+deletion. A zero setting requires zero selected history and no saved IDs. A
+positive setting bounds the selected count and saved IDs; an omitted or null
+setting means all history and has no upper bound. Older snapshots may omit the
+selection block or count. Assistant message bodies show a subdued context badge
+only when a bounded setting selected history, or when the setting was current
+message only. Message Details presents the configured setting and selected
+count on separate rows, so an upper bound is not mistaken for the number
+actually used. The count describes the app-selected message range and does not
+claim provider token-level retention.
+
+Context-window and input-limit metadata come from the generated model-list and
+catalog contracts (`filomesa/presentation/schemas/responses/model_catalog.py` and
+`filomesa/domain/value_objects/model_catalog.py`): a known context window
+renders a window-relative percentage of `total_tokens`; a window that is
+unknown but has a LiteLLM-catalog input limit renders a separate
+input-limit-relative percentage of `prompt_tokens` instead, never conflating
+the two. Model detail popovers display both values and their source when
+available. `useChatComposerProps` owns deriving this presentation state and
+recomputes it on branch switch, model switch, and stream finalization (using
+`generationFinalizedVersion` as an explicit trigger, since the active-branch
+message array can mutate in place during streaming). `ContextUsageIndicator`
+owns only rendering the already-derived state and does not re-resolve model
+or generation identity.

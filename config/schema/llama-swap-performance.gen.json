@@ -1,0 +1,118 @@
+{
+  "_meta": {
+    "description": "Snapshot of llama-swap's /api/performance response structs (JSON Schema) and the metric and unit names it can carry, generated from the Go source via scripts/generate/schemas/generate_llama_swap_performance_schema.py. Manually maintained: re-run after upgrading the reference llama-swap checkout and diff against performance_stats.py's parser models.",
+    "source_repo_commit": "8c8589e415363db3d203a85fba43710e1cd78658",
+    "source_files": {
+      "response": "internal/server/perf.go",
+      "metrics": "internal/perf/perf.go"
+    }
+  },
+  "metric_names": [
+    "cpu.util",
+    "gpu.fan",
+    "gpu.mem.temp",
+    "gpu.mem.total",
+    "gpu.mem.used",
+    "gpu.power",
+    "gpu.power.limit",
+    "gpu.temp",
+    "gpu.util",
+    "load.15m",
+    "load.1m",
+    "load.5m",
+    "mem.available",
+    "mem.free",
+    "mem.total",
+    "mem.used",
+    "net.recv",
+    "net.sent",
+    "swap.total",
+    "swap.used"
+  ],
+  "unit_names": ["bytes", "celsius", "percent", "watts"],
+  "$defs": {
+    "apiPerformance": {
+      "type": "object",
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "now": {
+          "type": "integer"
+        },
+        "devices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/apiPerfDev"
+          }
+        },
+        "series": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/apiPerfLine"
+          }
+        },
+        "waitingForModel": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["enabled", "now", "devices", "series", "waitingForModel"]
+    },
+    "apiPerfDev": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "index": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "kind", "index", "name"]
+    },
+    "apiPerfLine": {
+      "type": "object",
+      "properties": {
+        "device": {
+          "type": "string"
+        },
+        "metric": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "t": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          }
+        },
+        "v": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        }
+      },
+      "required": ["device", "metric", "unit", "source", "t", "v"]
+    },
+    "promFamily": {
+      "type": "object",
+      "properties": {},
+      "required": []
+    }
+  }
+}

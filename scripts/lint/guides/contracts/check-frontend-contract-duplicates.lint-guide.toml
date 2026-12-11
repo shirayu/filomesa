@@ -1,0 +1,16 @@
+[[guides]]
+id = "contracts.frontend.generated-contracts"
+source = "scripts/lint/ts/contracts/check-frontend-contract-duplicates.ts"
+task = "lint:contracts:frontend-duplicates"
+category = "contracts"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Generated frontend contracts"
+summary = "Import generated contract types and runtime values instead of duplicating backend value sets in frontend code."
+docs = ["docs/frontend/architecture/contract-literals.md"]
+checks = [
+  "lint:contracts:contract-literals",
+  "lint:contracts:frontend-duplicates",
+  "lint:contracts:output-version-literals",
+]
+tags = ["contract", "frontend", "generated"]

@@ -1,0 +1,229 @@
+{
+  "enabled": true,
+  "now": 1796377699095,
+  "devices": [
+    {
+      "id": "system",
+      "kind": "system",
+      "index": 0,
+      "name": "system"
+    },
+    {
+      "id": "cpu:0",
+      "kind": "cpu",
+      "index": 0,
+      "name": "core 0"
+    },
+    {
+      "id": "cpu:1",
+      "kind": "cpu",
+      "index": 1,
+      "name": "core 1"
+    },
+    {
+      "id": "net:eth0",
+      "kind": "net",
+      "index": 1,
+      "name": "eth0"
+    },
+    {
+      "id": "pci:0000:01:00.0",
+      "kind": "gpu",
+      "index": 0,
+      "name": "NVIDIA GeForce RTX 4090"
+    },
+    {
+      "id": "pci:0000:11:00.0",
+      "kind": "gpu",
+      "index": 0,
+      "name": "AMD amdgpu 0x164e"
+    }
+  ],
+  "series": [
+    {
+      "device": "system",
+      "metric": "load.15m",
+      "unit": "",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [4.99, 4.97, 4.95]
+    },
+    {
+      "device": "system",
+      "metric": "load.1m",
+      "unit": "",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [2.64, 2.59, 2.46]
+    },
+    {
+      "device": "system",
+      "metric": "load.5m",
+      "unit": "",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [3.36, 3.34, 3.3]
+    },
+    {
+      "device": "system",
+      "metric": "mem.available",
+      "unit": "bytes",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [111129726976, 111228760064, 111216955392]
+    },
+    {
+      "device": "system",
+      "metric": "mem.free",
+      "unit": "bytes",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [41638617088, 41737154560, 41725259776]
+    },
+    {
+      "device": "system",
+      "metric": "mem.total",
+      "unit": "bytes",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [130177888256, 130177888256, 130177888256]
+    },
+    {
+      "device": "system",
+      "metric": "mem.used",
+      "unit": "bytes",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [19048161280, 18949128192, 18960932864]
+    },
+    {
+      "device": "system",
+      "metric": "swap.total",
+      "unit": "bytes",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [20939010048, 20939010048, 20939010048]
+    },
+    {
+      "device": "system",
+      "metric": "swap.used",
+      "unit": "bytes",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [4233027584, 4233027584, 4233027584]
+    },
+    {
+      "device": "cpu:0",
+      "metric": "cpu.util",
+      "unit": "percent",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [8.906882590062708, 3.4482758628832295, 3.4623217930912618]
+    },
+    {
+      "device": "cpu:1",
+      "metric": "cpu.util",
+      "unit": "percent",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [17.113402061073714, 5.5670103090890475, 5.165289256772334]
+    },
+    {
+      "device": "net:eth0",
+      "metric": "net.recv",
+      "unit": "bytes",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [154219, 154219, 155463]
+    },
+    {
+      "device": "net:eth0",
+      "metric": "net.sent",
+      "unit": "bytes",
+      "source": "sysmon",
+      "t": [1796377680745, 1796377685744, 1796377690744],
+      "v": [12438671, 12438671, 13362678]
+    },
+    {
+      "device": "pci:0000:01:00.0",
+      "metric": "gpu.fan",
+      "unit": "percent",
+      "source": "nvidia-smi",
+      "t": [1796377585151, 1796377590152, 1796377595154],
+      "v": [0, 0, 0]
+    },
+    {
+      "device": "pci:0000:01:00.0",
+      "metric": "gpu.mem.total",
+      "unit": "bytes",
+      "source": "nvidia-smi",
+      "t": [1796377585151, 1796377590152, 1796377595154],
+      "v": [25757220864, 25757220864, 25757220864]
+    },
+    {
+      "device": "pci:0000:01:00.0",
+      "metric": "gpu.mem.used",
+      "unit": "bytes",
+      "source": "nvidia-smi",
+      "t": [1796377585151, 1796377590152, 1796377595154],
+      "v": [24979177472, 24979177472, 24979177472]
+    },
+    {
+      "device": "pci:0000:01:00.0",
+      "metric": "gpu.power",
+      "unit": "watts",
+      "source": "nvidia-smi",
+      "t": [1796377585151, 1796377590152, 1796377595154],
+      "v": [28.3, 28.24, 28.24]
+    },
+    {
+      "device": "pci:0000:01:00.0",
+      "metric": "gpu.temp",
+      "unit": "celsius",
+      "source": "nvidia-smi",
+      "t": [1796377585151, 1796377590152, 1796377595154],
+      "v": [39.39, 39.42, 39.42]
+    },
+    {
+      "device": "pci:0000:01:00.0",
+      "metric": "gpu.util",
+      "unit": "percent",
+      "source": "nvidia-smi",
+      "t": [1796377585151, 1796377590152, 1796377595154],
+      "v": [0, 0, 0]
+    },
+    {
+      "device": "pci:0000:11:00.0",
+      "metric": "gpu.mem.total",
+      "unit": "bytes",
+      "source": "sysfs",
+      "t": [1796377584966, 1796377589966, 1796377594966],
+      "v": [69383909376, 69383909376, 69383909376]
+    },
+    {
+      "device": "pci:0000:11:00.0",
+      "metric": "gpu.mem.used",
+      "unit": "bytes",
+      "source": "sysfs",
+      "t": [1796377584966, 1796377589966, 1796377594966],
+      "v": [1655848960, 1653719040, 1622319104]
+    },
+    {
+      "device": "pci:0000:11:00.0",
+      "metric": "gpu.temp",
+      "unit": "celsius",
+      "source": "sysfs",
+      "t": [1796377584966, 1796377589966, 1796377594966],
+      "v": [41, 41, 41]
+    },
+    {
+      "device": "pci:0000:11:00.0",
+      "metric": "gpu.util",
+      "unit": "percent",
+      "source": "sysfs",
+      "t": [1796377584966, 1796377589966, 1796377594966],
+      "v": [96, 0, 0]
+    }
+  ],
+  "waitingForModel": ["sysfs", "nvidia-smi"]
+}

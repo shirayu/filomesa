@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.page.state.template"
+source = "scripts/lint/ts/ux/check-page-state-template.ts"
+task = "lint:ux:page-state-template"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Page states must use approved body components"
+summary = "Use PageState or tokenized destructive styling for page-level loading, error, and empty states."
+docs = ["docs/frontend/architecture/layout.md"]
+checks = ["lint:ux:page-state-template"]
+tags = ["ux", "state"]

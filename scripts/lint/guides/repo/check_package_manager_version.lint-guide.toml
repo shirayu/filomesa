@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.package.manager.version"
+source = "scripts/lint/py/repo/check_package_manager_version.py"
+task = "lint:repo:package-manager"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Package Manager"
+summary = "Ensure packageManager matches mise.toml pnpm version."
+docs = []
+checks = []
+tags = ["repo"]

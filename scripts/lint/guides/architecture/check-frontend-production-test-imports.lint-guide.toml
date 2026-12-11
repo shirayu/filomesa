@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.frontend.production-test-imports"
+source = "scripts/lint/ts/architecture/check-frontend-production-test-imports.ts"
+task = "lint:architecture:frontend:production-test-imports"
+category = "architecture"
+priority = "medium"
+audiences = ["human", "maintainer"]
+title = "Production Frontend Test Imports"
+summary = "Reject production and generated frontend modules that depend on test-only modules."
+docs = ["docs/cross-cutting/development.md"]
+checks = ["lint:architecture:frontend:production-test-imports"]
+tags = ["architecture", "frontend", "test-boundary", "imports"]

@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.configuration-management"
+source = "scripts/lint/py/contracts/check_configuration_management_contract.py"
+task = "lint:contracts:configuration-management"
+category = "contracts"
+priority = "medium"
+audiences = ["agent", "human"]
+title = "Configuration Management Contract"
+summary = "Keep the hand-authored configuration access inventory closed over setting and Provider CRUD contracts."
+docs = ["docs/backend/architecture/configuration.md"]
+checks = ["lint:contracts:configuration-management"]
+tags = ["contracts", "configuration", "ownership"]

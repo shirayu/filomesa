@@ -1,0 +1,26 @@
+{
+  "description": "Independent inventory of valid DurableActionKind x terminal path combinations for durable settlement cause binding. Every row must have exactly one real-DB readback proof case, and every proof case must appear here exactly once.",
+  "terminal_paths": ["success", "partial-stop", "fallback", "expiry"],
+  "rows": [
+    { "action_kind": "send", "terminal_path": "success" },
+    { "action_kind": "send", "terminal_path": "partial-stop" },
+    { "action_kind": "send", "terminal_path": "fallback" },
+    { "action_kind": "send", "terminal_path": "expiry" },
+    { "action_kind": "edit-submit", "terminal_path": "success" },
+    { "action_kind": "edit-submit", "terminal_path": "partial-stop" },
+    { "action_kind": "edit-submit", "terminal_path": "fallback" },
+    { "action_kind": "edit-submit", "terminal_path": "expiry" },
+    { "action_kind": "resend", "terminal_path": "success" },
+    { "action_kind": "resend", "terminal_path": "partial-stop" },
+    { "action_kind": "resend", "terminal_path": "fallback" },
+    { "action_kind": "resend", "terminal_path": "expiry" },
+    { "action_kind": "regenerate", "terminal_path": "success" },
+    { "action_kind": "regenerate", "terminal_path": "partial-stop" },
+    { "action_kind": "regenerate", "terminal_path": "fallback" },
+    { "action_kind": "regenerate", "terminal_path": "expiry" },
+    { "action_kind": "continue", "terminal_path": "success" },
+    { "action_kind": "continue", "terminal_path": "partial-stop" },
+    { "action_kind": "continue", "terminal_path": "fallback" },
+    { "action_kind": "continue", "terminal_path": "expiry" }
+  ]
+}

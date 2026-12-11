@@ -1,0 +1,120 @@
+import { StreamingError } from "@/features/chat/streaming/chatStream.errors";
+import {
+  CHAT_ERROR_CODE,
+  EXTERNAL_API_ERROR_CODE,
+  STREAMING_ERROR_DETAIL_MAX_LENGTH,
+  VALIDATION_ERROR_CODE,
+} from "@/types/api/contracts.gen";
+import type { OperationError } from "@/types/errors";
+
+export type OperationErrorNormalizer = (
+  error: unknown,
+  defaultMessage: string,
+  t: (key: string) => string,
+) => OperationError;
+
+const getErrorName = (error: unknown): string | null => {
+  if (error instanceof Error) {
+    return error.name;
+  }
+  if (typeof error === "object" && error !== null && "name" in error) {
+    return typeof error.name === "string" ? error.name : null;
+  }
+  return null;
+};
+
+const isTransportError = (error: unknown, normalized: OperationError): boolean => {
+  if (normalized.source !== "client") {
+    return false;
+  }
+
+  const errorName = getErrorName(error);
+  if (errorName === "NetworkError" || errorName === "TimeoutError") {
+    return true;
+  }
+
+  return (
+    error instanceof TypeError && (error.message.toLowerCase().includes("fetch") || error.message === "Load failed")
+  );
+};
+
+const PROVIDER_DIAGNOSTIC_CODES = new Set<string>([
+  CHAT_ERROR_CODE.CONTEXT_SIZE_EXCEEDED,
+  CHAT_ERROR_CODE.INFERENCE_PAUSED,
+  CHAT_ERROR_CODE.MODEL_UNAVAILABLE,
+  EXTERNAL_API_ERROR_CODE.OPENAI_ERROR,
+  EXTERNAL_API_ERROR_CODE.OPENAI_RATE_LIMIT,
+  EXTERNAL_API_ERROR_CODE.OPENAI_STREAM_INTERRUPTED,
+  EXTERNAL_API_ERROR_CODE.OPENAI_TIMEOUT,
+  VALIDATION_ERROR_CODE.FIELD_INVALID,
+]);
+
+const SAFE_STREAM_CONTEXT_KEYS = new Set([
+  "status_code",
+  "error_type",
+  "provider_code",
+  "phase",
+  "timeout_kind",
+  "timeout_seconds",
+  "chunk_count",
+]);
+
+const projectStreamDetail = (detail: string | null | undefined): string | undefined => {
+  if (detail == null) return undefined;
+  let normalized = "";
+  let pendingSpace = false;
+  for (const character of detail) {
+    const codePoint = character.codePointAt(0) ?? 0;
+    const isControl = codePoint <= 0x1f || (codePoint >= 0x7f && codePoint <= 0x9f);
+    if (character.trim() === "" || isControl) {
+      pendingSpace = normalized.length > 0;
+      continue;
+    }
+    if (pendingSpace) normalized += " ";
+    normalized += character;
+    pendingSpace = false;
+  }
+  if (!normalized) return undefined;
+  const characters = Array.from(normalized);
+  return characters.length > STREAMING_ERROR_DETAIL_MAX_LENGTH
+    ? `${characters.slice(0, STREAMING_ERROR_DETAIL_MAX_LENGTH - 1).join("")}…`
+    : normalized;
+};
+
+const projectStreamContext = (
+  context: Record<string, unknown> | null | undefined,
+): Record<string, unknown> | undefined => {
+  if (!context) return undefined;
+  const projected = Object.fromEntries(
+    Object.entries(context).filter(([key, value]) => {
+      if (!SAFE_STREAM_CONTEXT_KEYS.has(key)) return false;
+      if (key === "status_code" || key === "chunk_count") return typeof value === "number" && Number.isInteger(value);
+      if (key === "timeout_seconds") return typeof value === "number" && Number.isFinite(value);
+      if (key === "provider_code")
+        return typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
+      return typeof value === "string";
+    }),
+  );
+  return Object.keys(projected).length > 0 ? projected : undefined;
+};
+
+export const toStreamOperationError = (
+  error: unknown,
+  t: (key: string) => string,
+  normalizeError: OperationErrorNormalizer,
+): OperationError => {
+  const normalized = normalizeError(error, "Chat request failed", t);
+  if (isTransportError(error, normalized)) {
+    return { ...normalized, source: "stream" as const };
+  }
+  if (error instanceof StreamingError) {
+    const providerDiagnostic = PROVIDER_DIAGNOSTIC_CODES.has(error.response.error_code);
+    return {
+      ...normalized,
+      detail: providerDiagnostic ? projectStreamDetail(error.response.detail) : undefined,
+      context: providerDiagnostic ? projectStreamContext(error.response.context) : undefined,
+      debug: undefined,
+    };
+  }
+  return normalized;
+};

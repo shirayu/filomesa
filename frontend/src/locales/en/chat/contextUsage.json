@@ -1,0 +1,22 @@
+{
+  "knownSeparator": "/",
+  "knownPercentagePrefix": "(",
+  "knownPercentageSuffix": "%)",
+  "knownStreamingPercentageSuffix": "%+)",
+  "inputLimitSeparator": "/",
+  "inputLimitSuffix": "input limit",
+  "inputLimitPercentagePrefix": "(",
+  "inputLimitPercentageSuffix": "%)",
+  "windowOnlySeparator": "/",
+  "unknown": "? tokens",
+  "sourceConfigured": "admin-configured context window",
+  "sourceProviderReported": "provider-reported context window",
+  "sourceLitellmCatalog": "LiteLLM catalog input limit",
+  "ariaLabel": "Context window usage: {{used, number}} of {{window, number}} tokens used ({{percentage}}%), {{source}}",
+  "ariaLabelKnownStreaming": "Context window usage: at least {{used, number}} of {{window, number}} tokens used so far ({{percentage}}% or more), still measuring, {{source}}",
+  "ariaLabelInputLimit": "Input limit usage: {{used, number}} of {{limit, number}} tokens used ({{percentage}}%), {{source}}",
+  "ariaLabelWindowOnly": "Context window usage: unavailable, {{window, number}} tokens {{source}}",
+  "ariaLabelUnknown": "Context window usage: unavailable",
+  "unknownExplanation": "Context window usage: unavailable. This provider hasn't reported a context length. An admin can set an override in Settings > Model Selector, or for llama-swap, add a <code>capabilities.context</code> value to the model's config.yaml entry (<link>see config.example.yaml</link>).",
+  "unknownExplanationLinkLabel": "llama-swap config.example.yaml capabilities reference (opens in new tab)"
+}

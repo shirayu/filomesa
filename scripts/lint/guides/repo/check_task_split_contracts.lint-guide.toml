@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.task-split-contracts"
+source = "scripts/lint/py/repo/check_task_split_contracts.py"
+task = "lint:repo:task-split-contracts"
+category = "repo"
+priority = "medium"
+audiences = ["agent", "human"]
+title = "Task Split Contracts"
+summary = "Keep registered active split ownership and independent expectations in sync."
+docs = ["docs/cross-cutting/task-split-contracts.md"]
+checks = ["lint:repo:task-split-contracts"]
+tags = ["repo", "tasks", "contracts"]

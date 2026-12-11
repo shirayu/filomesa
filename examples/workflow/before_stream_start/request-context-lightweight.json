@@ -1,0 +1,33 @@
+{
+  "schema_version": 4,
+  "id": "8f2c1a3d-7492-4dd7-bd71-b0c280b4b417",
+  "name": "Request Context Lightweight",
+  "description": "Applies a small request-context patch before streaming without replacing the message list.",
+  "enabled": true,
+  "events": [
+    {
+      "id": "patch-request-context",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "==": [{ "var": "event.request.source.kind" }, "chat_input"]
+      },
+      "steps": [
+        {
+          "id": "lower-temperature",
+          "type": "step.set.request_context",
+          "params": {
+            "chat_params": {
+              "temperature": 0.2
+            },
+            "chat_prompt_config": {
+              "manual_prompt_template": "{{event.chat.chat_prompt_config.manual_prompt_template}}"
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "before_stream_start/request-context-lightweight",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

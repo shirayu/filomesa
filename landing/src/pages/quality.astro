@@ -1,0 +1,104 @@
+---
+import "../styles/tokens.css";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import SiteFavicon from "../components/SiteFavicon.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import SiteHeader from "../components/SiteHeader.astro";
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SiteFavicon />
+    <title>How FiloMesa is built - FiloMesa</title>
+    <meta
+      name="description"
+      content="Trust in FiloMesa comes from the way it is built: clear rules, deliberate changes, and behavior you can understand."
+    />
+  </head>
+  <body>
+    <SiteHeader />
+    <main class="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-20">
+      <section>
+        <h1 class="text-4xl font-semibold text-landing-foreground sm:text-5xl">
+          Trust is built into how FiloMesa is made
+        </h1>
+        <p class="mt-6 text-lg text-landing-muted-foreground">
+          We build trust through clear rules and deliberate choices, so the way FiloMesa behaves
+          is something you can understand and rely on.
+        </p>
+      </section>
+
+      <section class="mt-12 sm:mt-16">
+        <h2 class="text-2xl font-semibold text-landing-foreground">How we build it</h2>
+        <div class="mt-4 space-y-4 text-landing-muted-foreground">
+          <p>
+            Rules should not depend on someone remembering them. Changes are checked automatically
+            in CI, so the code must follow the project's standards as it evolves.
+          </p>
+          <p>
+            We fix causes by changing the structure that allowed a problem, rather than layering
+            on a workaround that leaves the same weakness behind.
+          </p>
+          <p>
+            When a contract changes, we update the callers with it instead of keeping compatibility
+            aliases around. The change stays visible and consistent across the project.
+          </p>
+        </div>
+      </section>
+
+      <section class="mt-12 sm:mt-16">
+        <h2 class="text-2xl font-semibold text-landing-foreground">What you can expect</h2>
+        <dl class="mt-8 space-y-6">
+          <div class="rounded-landing border border-landing-border bg-white p-6 shadow-[var(--landing-shadow)]">
+            <dt class="font-medium text-landing-foreground">Your resources stay yours</dt>
+            <dd class="mt-2 text-landing-muted-foreground">
+              Other users cannot access your resources; an attempt to do so receives the same
+              response as a resource that does not exist.
+            </dd>
+          </div>
+          <div class="rounded-landing border border-landing-border bg-white p-6 shadow-[var(--landing-shadow)]">
+            <dt class="font-medium text-landing-foreground">Secrets stay out of sight</dt>
+            <dd class="mt-2 text-landing-muted-foreground">
+              Credentials are kept out of logs and error responses. When a secret is masked in
+              settings, that placeholder is not treated as the real value during an update.
+            </dd>
+          </div>
+          <div class="rounded-landing border border-landing-border bg-white p-6 shadow-[var(--landing-shadow)]">
+            <dt class="font-medium text-landing-foreground">Your selection is respected</dt>
+            <dd class="mt-2 text-landing-muted-foreground">
+              If the selected model or provider cannot be resolved, FiloMesa reports the problem
+              instead of silently substituting another one.
+            </dd>
+          </div>
+          <div class="rounded-landing border border-landing-border bg-white p-6 shadow-[var(--landing-shadow)]">
+            <dt class="font-medium text-landing-foreground">You decide when to try again</dt>
+            <dd class="mt-2 text-landing-muted-foreground">
+              For example, if a data export is interrupted by a restart, FiloMesa records it as
+              failed instead of silently running it again, so you can choose when to retry.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="mt-12 sm:mt-16">
+        <h2 class="text-2xl font-semibold text-landing-foreground">A project you can continue</h2>
+        <p class="mt-4 text-landing-muted-foreground">
+          FiloMesa has one maintainer, which keeps design decisions consistent and also limits how
+          much the project can take on at once. FiloMesa is open source under
+          <a class="font-medium text-landing-accent underline" href="/license">AGPL-3.0</a>.
+        </p>
+      </section>
+
+      <section class="mt-12 border-t border-landing-border pt-10 sm:mt-16">
+        <a
+          href="/"
+          class="font-medium text-landing-accent transition-colors hover:underline focus:outline-2 focus:outline-offset-2 focus:outline-landing-accent"
+        >
+          &larr; Back to the FiloMesa overview
+        </a>
+      </section>
+    </main>
+  </body>
+</html>

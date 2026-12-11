@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.lint.runner.usage"
+source = "scripts/lint/ts/repo/check-lint-runner-usage.ts"
+task = "lint:repo:runner-usage"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Runner Usage"
+summary = "Ensure lint scripts use runCli/isCli from lib/lint-runner.ts."
+docs = []
+checks = []
+tags = ["repo"]

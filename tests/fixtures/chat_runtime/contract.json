@@ -1,0 +1,55 @@
+{
+  "contract_version": 1,
+  "runtime_header": "X-Runtime-Contract-Version",
+  "vocabulary": {
+    "action_kinds": ["send", "edit-submit", "resend", "regenerate", "continue"],
+    "handoff_reasons": ["auth-required", "session-gone", "upgrade-required", "contract-failure", "transient-exhausted"],
+    "process_ready_priority": [
+      "commit-proof",
+      "lease-loss",
+      "terminal-db-failure",
+      "durable-stop",
+      "client-departure",
+      "provider-terminal",
+      "provider-chunk"
+    ],
+    "cutover_states": [
+      "planned",
+      "quiesced",
+      "drained",
+      "writers-stopped",
+      "backed-up",
+      "preflight-sealed",
+      "migrated",
+      "recovery-ready",
+      "consumers-published",
+      "runtime-ready",
+      "traffic-opening",
+      "traffic-open",
+      "traffic-closing",
+      "traffic-close-failed",
+      "forward-fix-required",
+      "superseded",
+      "completed"
+    ]
+  },
+  "public_models": {
+    "DurableControlFrame": ["action_id", "request_correlation_id", "assistant_message_id", "action_kind"],
+    "RuntimeHistoryUnsettled": ["status", "session_id", "retry_deadline_utc", "minimum_retry_after_ms"],
+    "RuntimeHistorySettled": [
+      "status",
+      "session_id",
+      "revision",
+      "settlement_generation",
+      "selection",
+      "messages",
+      "workflow_history",
+      "action_settlement"
+    ],
+    "StopActionRequest": ["action_id"],
+    "StopPending": ["status", "action_id", "retry_deadline_utc", "minimum_retry_after_ms"],
+    "UpgradeRequiredHandoff": ["kind", "expected_version"],
+    "TransientExhaustedHandoff": ["kind", "attempts"]
+  },
+  "transition_parts": ["transitions/part-01.json", "transitions/part-02.json", "transitions/part-03.json"]
+}

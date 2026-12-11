@@ -1,0 +1,373 @@
+---
+import "../styles/tokens.css";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import SiteFavicon from "../components/SiteFavicon.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in the Astro template below; Biome does not trace component usage across the template body
+import SiteHeader from "../components/SiteHeader.astro";
+
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; biome does not trace frontmatter usage across the template body
+const githubUrl = "https://github.com/shirayu/filomesa";
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; biome does not trace frontmatter usage across the template body
+const docsUrl = "/docs/get-started/";
+
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; biome does not trace frontmatter usage across the template body
+const workExamples = [
+  {
+    src: "/images/workflow-translation.avif",
+    width: 640,
+    height: 827,
+    alt: "Hy-MT3 Translator workflow settings for target language and translation task.",
+    title: "Configure a translation workflow",
+    caption: "Set the language and task for a specific kind of work.",
+  },
+  {
+    src: "/images/conversation-branches.avif",
+    width: 994,
+    height: 279,
+    alt: "Two AI answers with a branch menu for switching between conversation paths.",
+    title: "Explore another answer",
+    caption: "Switch branches while keeping the conversation intact.",
+  },
+  {
+    src: "/images/quick-reply-draft.avif",
+    width: 725,
+    height: 418,
+    alt: "An editable message draft between two messages in a conversation.",
+    title: "Edit a draft in context",
+    caption: "Shape the next message before continuing.",
+  },
+  {
+    src: "/images/decision-model.avif",
+    width: 950,
+    height: 1054,
+    alt: "A decision result with a selected option, model scores, and its question form.",
+    title: "Use structured decisions",
+    caption: "See the selected option and its model score.",
+  },
+];
+
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; biome does not trace frontmatter usage across the template body
+const conversationExamples = [
+  {
+    src: "/images/saved-chat-search.avif",
+    width: 794,
+    height: 309,
+    alt: "Saved chat search showing a matching message for the query AI.",
+    title: "Find a past conversation",
+    caption: "Search saved chats for a detail you remember.",
+  },
+  {
+    src: "/images/chat-media.avif",
+    width: 796,
+    height: 823,
+    alt: "A conversation containing an audio clip and an image attachment.",
+    title: "Work with audio and images",
+    caption: "Bring different kinds of media into a conversation.",
+  },
+  {
+    src: "/images/chat-export.avif",
+    width: 282,
+    height: 245,
+    alt: "Chat export menu with JSON, TOML, full tree, and include media options.",
+    title: "Take your chats with you",
+    caption: "Choose an export format and whether to include media.",
+  },
+];
+
+// biome-ignore lint/correctness/noUnusedVariables: used in the Astro template below; biome does not trace frontmatter usage across the template body
+const workspaceExamples = [
+  {
+    src: "/images/screen-admin.avif",
+    width: 1300,
+    height: 919,
+    alt: "FiloMesa admin dashboard with user, provider, model, and media sections.",
+    title: "Administer your instance",
+    caption: "Manage users, providers, models, and media.",
+  },
+  {
+    src: "/images/screen-settings.avif",
+    width: 1289,
+    height: 840,
+    alt: "FiloMesa settings page with chat, account, notification, and data options.",
+    title: "Set up your workspace",
+    caption: "Adjust chat, account, import, and export settings.",
+  },
+];
+---
+
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <SiteFavicon />
+    <title>FiloMesa - A steadier way to work with AI</title>
+    <meta
+      name="description"
+      content="Open-source, self-hosted AI chat with task-specific workflows, branchable conversations, and clear generation details."
+    />
+  </head>
+  <body>
+    <SiteHeader />
+    <main>
+      <!-- Hero -->
+      <section class="mx-auto max-w-5xl px-4 pt-14 pb-12 text-center sm:px-6 sm:pt-20 sm:pb-16">
+        <h1 class="text-4xl font-semibold text-landing-foreground sm:text-5xl">
+          A steadier way to work with AI.
+        </h1>
+        <p class="mx-auto mt-6 max-w-2xl text-lg text-landing-muted-foreground">
+          Open-source and self-hosted under <a class="font-medium text-landing-accent hover:underline" href="/license">AGPL-3.0</a>.
+          Tailor chats with task-specific workflows, explore alternatives without losing the original,
+          and inspect the context behind each answer.
+        </p>
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+          <a
+            href={docsUrl}
+            class="rounded-landing bg-landing-accent px-6 py-3 font-medium text-landing-accent-foreground shadow-[var(--landing-shadow)] transition-colors hover:opacity-90 focus:outline-2 focus:outline-offset-2 focus:outline-landing-accent"
+          >
+            Get started
+          </a>
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-landing border border-landing-border px-6 py-3 font-medium text-landing-foreground transition-colors hover:bg-landing-border/20 focus:outline-2 focus:outline-offset-2 focus:outline-landing-accent"
+          >
+            View on GitHub
+          </a>
+        </div>
+      </section>
+
+      <figure class="mx-auto max-w-5xl overflow-hidden rounded-landing border border-landing-border bg-white shadow-[var(--landing-shadow)] px-4 pt-4 pb-0 sm:px-6 sm:pt-6 sm:pb-0">
+        <div class="rounded-landing bg-slate-100 p-2 sm:p-3">
+          <img
+            src="/images/chat-workspace-full.avif"
+            alt="FiloMesa chat workspace showing a conversation, model selection, and workflow controls."
+            width="1377"
+            height="745"
+            fetchpriority="high"
+            decoding="async"
+            class="block h-auto w-full rounded border border-landing-border bg-white shadow-sm"
+          />
+        </div>
+        <figcaption class="-mx-4 mt-4 border-t-2 border-landing-border bg-landing-background px-5 py-4 text-center text-sm text-landing-foreground sm:-mx-6 sm:mt-6 sm:px-6">
+          <span class="font-semibold">The full workspace</span>
+          <span class="mt-1 block text-landing-muted-foreground">Models, workflows, and conversations in one self-hosted space.</span>
+        </figcaption>
+      </figure>
+
+      <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+        <header class="mx-auto max-w-2xl text-center">
+          <h2 class="text-3xl font-semibold text-landing-foreground">Make each conversation fit the task</h2>
+        </header>
+        <figure class="mt-10 overflow-hidden rounded-landing border border-landing-border bg-white shadow-[var(--landing-shadow)]">
+          <div class="bg-slate-100 p-3 sm:p-4">
+            <button
+              type="button"
+              data-lightbox-trigger
+              data-image-src="/images/model-selection.avif"
+              data-image-alt="Model selector showing the selected model and other models in the catalog."
+              data-image-title="Choose from your model catalog"
+              aria-label="View larger: Choose from your model catalog"
+              class="group relative block w-full cursor-zoom-in rounded border border-landing-border bg-white focus:outline-2 focus:outline-offset-2 focus:outline-landing-accent"
+            >
+              <img
+                src="/images/model-selection.avif"
+                alt="Model selector showing the selected model and other models in the catalog."
+                width="1998"
+                height="426"
+                loading="lazy"
+                decoding="async"
+                class="block h-auto w-full rounded shadow-sm"
+              />
+            </button>
+          </div>
+          <figcaption class="border-t-2 border-landing-border bg-landing-background px-5 py-4 text-center">
+            <h3 class="font-semibold text-landing-foreground">Choose from your model catalog</h3>
+            <p class="mt-1 text-sm text-landing-muted-foreground">
+              With <a
+                class="font-medium text-landing-accent hover:underline"
+                href="https://github.com/mostlygeek/llama-swap"
+                target="_blank"
+                rel="noopener noreferrer">llama-swap</a
+              >, size, context length, and capabilities appear automatically.
+            </p>
+          </figcaption>
+        </figure>
+        <div class="mt-6 grid gap-6 sm:grid-cols-2">
+          {
+            workExamples.map((example) => (
+              <figure class="overflow-hidden rounded-landing border border-landing-border bg-white shadow-[var(--landing-shadow)]">
+                <div class="bg-slate-100 p-3">
+                  <button
+                    type="button"
+                    data-lightbox-trigger
+                    data-image-src={example.src}
+                    data-image-alt={example.alt}
+                    data-image-title={example.title}
+                    aria-label={`View larger: ${example.title}`}
+                    class="group relative flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center rounded border border-landing-border bg-slate-100 p-3 focus:outline-2 focus:outline-offset-2 focus:outline-landing-accent"
+                  >
+                    <img
+                      src={example.src}
+                      alt=""
+                      width={example.width}
+                      height={example.height}
+                      loading="lazy"
+                      decoding="async"
+                      class="block h-full w-full rounded border border-landing-border bg-slate-100 object-contain shadow-sm"
+                    />
+                  </button>
+                </div>
+                <figcaption class="border-t-2 border-landing-border bg-landing-background p-5">
+                  <h3 class="font-semibold text-landing-foreground">{example.title}</h3>
+                  <p class="mt-1 text-sm text-landing-muted-foreground">{example.caption}</p>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+      </section>
+
+      <section class="border-y border-landing-border bg-landing-border/10">
+        <div class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+          <header class="mx-auto max-w-2xl text-center">
+            <h2 class="text-3xl font-semibold text-landing-foreground">Keep your conversations useful</h2>
+          </header>
+          <div class="mt-10 grid gap-6 sm:grid-cols-2">
+            {
+              conversationExamples.map((example) => (
+                <figure class="overflow-hidden rounded-landing border border-landing-border bg-white shadow-[var(--landing-shadow)]">
+                  <div class="bg-slate-100 p-3">
+                    <button
+                      type="button"
+                      data-lightbox-trigger
+                      data-image-src={example.src}
+                      data-image-alt={example.alt}
+                      data-image-title={example.title}
+                      aria-label={`View larger: ${example.title}`}
+                      class="group relative flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center rounded border border-landing-border bg-slate-100 p-3 focus:outline-2 focus:outline-offset-2 focus:outline-landing-accent"
+                    >
+                      <img
+                        src={example.src}
+                        alt=""
+                        width={example.width}
+                        height={example.height}
+                        loading="lazy"
+                        decoding="async"
+                        class="block h-full w-full rounded border border-landing-border bg-slate-100 object-contain shadow-sm"
+                      />
+                    </button>
+                  </div>
+                  <figcaption class="border-t-2 border-landing-border bg-landing-background p-5">
+                    <h3 class="font-semibold text-landing-foreground">{example.title}</h3>
+                    <p class="mt-1 text-sm text-landing-muted-foreground">{example.caption}</p>
+                  </figcaption>
+                </figure>
+              ))
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
+        <header class="mx-auto max-w-2xl text-center">
+          <h2 class="text-3xl font-semibold text-landing-foreground">Manage your workspace</h2>
+        </header>
+        <div class="mt-10 grid gap-6 md:grid-cols-2">
+          {
+            workspaceExamples.map((example) => (
+              <figure class="overflow-hidden rounded-landing border border-landing-border bg-white shadow-[var(--landing-shadow)]">
+                <div class="bg-slate-100 p-3">
+                  <button
+                    type="button"
+                    data-lightbox-trigger
+                    data-image-src={example.src}
+                    data-image-alt={example.alt}
+                    data-image-title={example.title}
+                    aria-label={`View larger: ${example.title}`}
+                    class="group relative flex aspect-[4/3] w-full cursor-zoom-in items-center justify-center rounded border border-landing-border bg-slate-100 p-3 focus:outline-2 focus:outline-offset-2 focus:outline-landing-accent"
+                  >
+                    <img
+                      src={example.src}
+                      alt=""
+                      width={example.width}
+                      height={example.height}
+                      loading="lazy"
+                      decoding="async"
+                      class="block h-full w-full rounded border border-landing-border bg-slate-100 object-contain shadow-sm"
+                    />
+                  </button>
+                </div>
+                <figcaption class="border-t-2 border-landing-border bg-landing-background p-5">
+                  <h3 class="font-semibold text-landing-foreground">{example.title}</h3>
+                  <p class="mt-1 text-sm text-landing-muted-foreground">{example.caption}</p>
+                </figcaption>
+              </figure>
+            ))
+          }
+        </div>
+        <p class="mt-8 text-center text-sm text-landing-muted-foreground">
+          See <a class="font-medium text-landing-accent hover:underline" href="/quality">how FiloMesa is built</a>.
+        </p>
+      </section>
+
+      <section class="mx-auto max-w-3xl px-4 py-14 text-center sm:px-6 sm:py-20">
+        <h2 class="text-3xl font-semibold text-landing-foreground">Start with the models you already use</h2>
+        <p class="mt-4 text-landing-muted-foreground">
+          Set up FiloMesa on your own infrastructure and build a chat workflow that fits your work.
+        </p>
+        <a
+          href={docsUrl}
+          class="mt-7 inline-block rounded-landing bg-landing-accent px-6 py-3 font-medium text-landing-accent-foreground shadow-[var(--landing-shadow)] transition-colors hover:opacity-90 focus:outline-2 focus:outline-offset-2 focus:outline-landing-accent"
+        >
+          Get started
+        </a>
+      </section>
+    </main>
+    <dialog
+      id="image-lightbox"
+      aria-labelledby="image-lightbox-heading"
+      class="fixed inset-0 m-auto max-h-[92vh] max-w-[min(96vw,90rem)] overflow-visible bg-transparent p-0 text-landing-foreground backdrop:bg-black/75"
+    >
+      <div class="relative rounded-landing bg-white p-3 pt-12 shadow-2xl sm:p-4 sm:pt-14">
+        <h2 id="image-lightbox-heading" class="sr-only">Enlarged screenshot</h2>
+        <button
+          type="button"
+          data-lightbox-close
+          class="absolute right-3 top-2 rounded-landing border border-landing-border bg-white px-3 py-1.5 text-sm font-medium hover:bg-landing-background focus:outline-2 focus:outline-offset-2 focus:outline-landing-accent"
+        >
+          Close
+        </button>
+        <img
+          id="image-lightbox-image"
+          src=""
+          alt=""
+          class="mx-auto block h-auto w-auto max-h-[78vh] max-w-[92vw] rounded border border-landing-border object-contain"
+        />
+        <p id="image-lightbox-caption" class="mt-3 text-center text-sm font-medium"></p>
+      </div>
+    </dialog>
+    <script>
+      const lightbox = document.querySelector<HTMLDialogElement>("#image-lightbox");
+      const lightboxImage = document.querySelector<HTMLImageElement>("#image-lightbox-image");
+      const lightboxCaption = document.querySelector<HTMLParagraphElement>("#image-lightbox-caption");
+      const closeButton = document.querySelector<HTMLButtonElement>("[data-lightbox-close]");
+
+      if (lightbox && lightboxImage && lightboxCaption && closeButton) {
+        document.querySelectorAll<HTMLButtonElement>("[data-lightbox-trigger]").forEach((trigger) => {
+          trigger.addEventListener("click", () => {
+            lightboxImage.src = trigger.dataset.imageSrc ?? "";
+            lightboxImage.alt = trigger.dataset.imageAlt ?? "";
+            lightboxCaption.textContent = trigger.dataset.imageTitle ?? "";
+            lightbox.showModal();
+          });
+        });
+
+        closeButton.addEventListener("click", () => lightbox.close());
+        lightbox.addEventListener("click", (event) => {
+          if (event.target === lightbox) lightbox.close();
+        });
+      }
+    </script>
+  </body>
+</html>

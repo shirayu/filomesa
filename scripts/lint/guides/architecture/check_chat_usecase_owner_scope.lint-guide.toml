@@ -1,0 +1,15 @@
+[[guides]]
+id = "architecture.chat.usecase.owner-scope"
+source = "scripts/lint/py/architecture/check_chat_usecase_owner_scope.py"
+task = "lint:architecture:chat-usecase-owner-scope"
+category = "architecture"
+priority = "low"
+audiences = ["human"]
+title = "Architecture Chat Usecase Owner Scope"
+summary = "Check chat use cases use owner-scoped session and message lookup helpers."
+docs = [
+  "docs/cross-cutting/auth.md",
+  "docs/backend/architecture/repository_persistence.md",
+]
+checks = ["lint:architecture:chat-usecase-owner-scope"]
+tags = ["architecture", "auth", "chat"]

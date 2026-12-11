@@ -1,0 +1,156 @@
+{
+  "schema_version": "1",
+  "route_count": 120,
+  "ordered_manifest_digest": "f80da77b9707814c27834a251cababa3a0790c0ba706a7187f76f1e50beee4aa",
+  "registration_route_counts": {
+    "admin-api-key": 1,
+    "admin-media": 8,
+    "admin-settings": 12,
+    "admin-users": 6,
+    "api-key": 4,
+    "chat-completions": 1,
+    "chat-message-delete": 2,
+    "chat-message-stop": 1,
+    "chat-messages": 2,
+    "chat-models": 7,
+    "chat-session-export-temp": 1,
+    "chat-session-export-zip": 2,
+    "chat-session-import-zip": 1,
+    "chat-session-mutations": 3,
+    "chat-sessions-detail": 5,
+    "chat-sessions-list": 2,
+    "export-jobs": 6,
+    "framework": 1,
+    "health": 2,
+    "media": 4,
+    "media-management": 3,
+    "model-lease": 6,
+    "provider-status": 1,
+    "providers": 6,
+    "runtime-history": 2,
+    "session-auth": 4,
+    "session-auth-sessions": 3,
+    "status": 1,
+    "system-one": 1,
+    "user-self-service": 3,
+    "user-setting": 8,
+    "user-workflow": 5,
+    "workflow-execution": 2,
+    "workflow-preset": 3,
+    "admin-version-info": 1
+  },
+  "runtime_write_dependency_contracts": {
+    "export-job-create": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.export_dependencies",
+      "consumer_name": "get_export_job_create_usecase",
+      "consumer_parameter": "uow"
+    },
+    "export-job-status": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.export_dependencies",
+      "consumer_name": "get_export_job_status_usecase",
+      "consumer_parameter": "unit_of_work"
+    },
+    "export-job-cancel": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.export_dependencies",
+      "consumer_name": "get_export_job_cancel_usecase",
+      "consumer_parameter": "unit_of_work"
+    },
+    "export-job-delete": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.export_dependencies",
+      "consumer_name": "get_export_job_delete_usecase",
+      "consumer_parameter": "unit_of_work"
+    },
+    "admin-user-delete": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.user_usecase_dependencies",
+      "consumer_name": "get_delete_user_usecase",
+      "consumer_parameter": "unit_of_work"
+    },
+    "session-create": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.chat_usecase_dependencies",
+      "consumer_name": "get_save_chat_messages_usecase",
+      "consumer_parameter": "uow"
+    },
+    "session-import": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.chat_usecase_dependencies",
+      "consumer_name": "get_save_chat_messages_usecase",
+      "consumer_parameter": "uow"
+    },
+    "session-import-zip": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.export_dependencies",
+      "consumer_name": "get_import_chat_with_media_usecase",
+      "consumer_parameter": "uow"
+    },
+    "session-replace": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.chat_usecase_dependencies",
+      "consumer_name": "get_save_chat_messages_usecase",
+      "consumer_parameter": "uow"
+    },
+    "session-title": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.chat_usecase_dependencies",
+      "consumer_name": "get_update_chat_session_title_usecase",
+      "consumer_parameter": "uow"
+    },
+    "session-delete": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.chat_usecase_dependencies",
+      "consumer_name": "get_delete_chat_session_usecase",
+      "consumer_parameter": "uow"
+    },
+    "message-delete": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.chat_usecase_dependencies",
+      "consumer_name": "get_delete_chat_message_usecase",
+      "consumer_parameter": "uow"
+    },
+    "branch-delete": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.chat_usecase_dependencies",
+      "consumer_name": "get_delete_chat_messages_usecase",
+      "consumer_parameter": "uow"
+    },
+    "stream-open": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.chat_usecase_dependencies",
+      "consumer_name": "get_send_chat_message_usecase",
+      "consumer_parameter": "uow"
+    },
+    "stream-continue": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.chat_usecase_dependencies",
+      "consumer_name": "get_continue_assistant_message_usecase",
+      "consumer_parameter": "uow"
+    },
+    "stream-stop": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.chat_usecase_dependencies",
+      "consumer_name": "get_stop_persisted_stream_usecase",
+      "consumer_parameter": "uow"
+    },
+    "workflow-execution-append": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.workflow_execution_usecase_dependencies",
+      "consumer_name": "get_append_workflow_execution_usecase",
+      "consumer_parameter": "uow"
+    }
+  },
+  "version_info_route": {
+    "registration_id": "admin-version-info",
+    "path": "/api/admin/version-info",
+    "methods": ["GET"]
+  },
+  "workflow_preset_update_route": {
+    "registration_id": "workflow-preset",
+    "path": "/api/workflows/presets/update",
+    "methods": ["POST"]
+  }
+}

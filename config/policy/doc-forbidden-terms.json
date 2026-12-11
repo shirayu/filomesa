@@ -1,0 +1,10 @@
+{
+  "terms": [
+    {
+      "term": "chat_id",
+      "replacement": "session_id for persisted workflow history; chatScopeId for frontend stream single-flight scope",
+      "paths": ["docs/workflow/", "docs/cross-cutting/database.md"],
+      "reason": "The persisted workflow execution identifier was renamed from chat_id to session_id."
+    }
+  ]
+}

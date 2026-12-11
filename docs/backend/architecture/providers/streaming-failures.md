@@ -1,0 +1,40 @@
+# Backend / Architecture / Providers / Streaming Failure and Cleanup
+
+The OpenAI-compatible adapter keeps upstream SDK failures at the provider
+boundary and exposes only provider-neutral application errors to the rest of
+the system.
+
+An `APIConnectionError` raised before the stream response is opened maps to the
+existing `ChatErrorCode.MODEL_UNAVAILABLE` contract and serializes as
+`model_error`. Once a response stream is open, an `APIConnectionError` while
+reading it maps to `ExternalApiErrorCode.OPENAI_STREAM_INTERRUPTED` with the
+read phase and received chunk count. `APITimeoutError` is evaluated first
+because it is a connection-error subtype; it remains the existing timeout
+contract. Other `APIError` values remain API errors. Raw transport errors and
+unknown exceptions outside the SDK boundary remain internal errors rather than
+being inferred from exception text.
+
+A 503 is attributed to an upstream pause (`ChatErrorCode.INFERENCE_PAUSED`,
+serialized as `model_error`) only when all of these hold: the provider has
+confirmed the pause for the requested provider-local model through its event
+stream, and the response is the OpenAI-compatible JSON envelope whose message is
+the upstream pause message. Any other 503, the `text/plain` and HTML bodies
+(selected by the client's `Accept`, which the adapter does not send), and peer
+models keep the generic API error classification; the message text alone never
+decides. A structured OpenAI SDK `NotFoundError` with status 404 maps to
+`ChatErrorCode.MODEL_UNAVAILABLE`, which covers llama-swap's model-not-found
+response. A 400 remains a generic API error unless an existing payload and
+request-shape classifier recognizes a narrower contract; text containing
+"model" does not change its classification.
+
+The classification applies before the upstream stream starts and while chunks
+are being read. Once an SSE response has started, an application error frame is
+followed by `[DONE]`; the HTTP status is not changed. Normal stream completion
+requires a non-null `finish_reason` chunk before provider EOF. EOF before that
+marker uses the same `OPENAI_STREAM_INTERRUPTED` error code as a stream-time
+connection failure.
+
+Provider stream cleanup is bounded and best-effort. Synchronous and awaited
+cleanup failures are logged without replacing the primary provider failure.
+`asyncio.CancelledError` continues to propagate, so client cancellation is not
+converted into a model failure or an artificial terminal frame.

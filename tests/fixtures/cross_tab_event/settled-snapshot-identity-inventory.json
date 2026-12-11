@@ -1,0 +1,83 @@
+{
+  "schema_version": "2",
+  "inventory_id": "multi-tab-settled-snapshot-identities",
+  "contract_item_id": "contract.settled-snapshot-identity",
+  "integration_criterion_id": "acceptance.trigger-hygiene-production-sequences",
+  "identity_fields": ["session", "revision", "settlement-generation", "selection"],
+  "forbidden_key_inputs": ["message-fingerprint", "message-json-hash", "full-message-json", "latest-leaf"],
+  "proof_consumption": "Literal identity rows pin independently written session, revision, settlement generation, and selection values. They must never be recomputed from the production identity builder inside the proof. Contrast rows independently state the required apply, non-effect, or contract-failure outcome for each identity mutation.",
+  "literal_identity_rows": [
+    {
+      "row_id": "literal.revision-1-generation-1-empty",
+      "session_literal": "f8ee3de2-c08c-5af7-bf7f-0b6f2da6762f",
+      "revision": 1,
+      "settlement_generation": 1,
+      "selection_kind": "empty",
+      "selected_message_literal": null
+    },
+    {
+      "row_id": "literal.revision-2-generation-3-selected",
+      "session_literal": "f8ee3de2-c08c-5af7-bf7f-0b6f2da6762f",
+      "revision": 2,
+      "settlement_generation": 3,
+      "selection_kind": "selected-leaf",
+      "selected_message_literal": "f8ee3de2-c08c-5af7-bf7f-0b6f2da67701"
+    }
+  ],
+  "identity_contrast_rows": [
+    {
+      "row_id": "contrast.same-revision-new-generation",
+      "session_changes": false,
+      "revision_changes": false,
+      "settlement_generation_changes": true,
+      "settlement_generation_direction": "newer",
+      "selection_changes": false,
+      "expected_outcome": "apply-required"
+    },
+    {
+      "row_id": "contrast.newer-revision-same-generation",
+      "session_changes": false,
+      "revision_changes": true,
+      "settlement_generation_changes": false,
+      "settlement_generation_direction": "same",
+      "selection_changes": false,
+      "expected_outcome": "apply-required"
+    },
+    {
+      "row_id": "contrast.same-clock-different-selection",
+      "session_changes": false,
+      "revision_changes": false,
+      "settlement_generation_changes": false,
+      "settlement_generation_direction": "same",
+      "selection_changes": true,
+      "expected_outcome": "contract-failure"
+    },
+    {
+      "row_id": "contrast.exact-duplicate",
+      "session_changes": false,
+      "revision_changes": false,
+      "settlement_generation_changes": false,
+      "settlement_generation_direction": "same",
+      "selection_changes": false,
+      "expected_outcome": "non-effect"
+    },
+    {
+      "row_id": "contrast.older-generation",
+      "session_changes": false,
+      "revision_changes": false,
+      "settlement_generation_changes": true,
+      "settlement_generation_direction": "older",
+      "selection_changes": false,
+      "expected_outcome": "non-effect"
+    },
+    {
+      "row_id": "contrast.wrong-session",
+      "session_changes": true,
+      "revision_changes": true,
+      "settlement_generation_changes": true,
+      "settlement_generation_direction": "newer",
+      "selection_changes": false,
+      "expected_outcome": "non-effect"
+    }
+  ]
+}

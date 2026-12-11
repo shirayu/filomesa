@@ -1,0 +1,104 @@
+---
+interface ChoiceOption {
+  value: string;
+  label: string;
+  description?: string;
+  icon?: "linux" | "windows" | "apple" | "docker" | "podman" | "local" | "tailnet" | "public";
+}
+
+// biome-ignore lint/correctness/noUnusedVariables: Props is consumed implicitly by Astro
+interface Props {
+  name: string;
+  legend: string;
+  options: readonly ChoiceOption[];
+  selected?: string;
+  columns?: 1 | 2 | 3;
+}
+
+// biome-ignore lint/correctness/noUnusedVariables: rendered by the ChoiceCardGroup template; Biome does not trace Astro component props
+const { name, legend, options, selected, columns = 2 } = Astro.props;
+---
+
+<fieldset class="choice-question" id={name}>
+  <legend class="choice-question-title">{legend}</legend>
+  <div class:list={["mt-3 grid gap-3", columns === 2 && "sm:grid-cols-2", columns === 3 && "sm:grid-cols-3"]}>
+    {options.map((option) => (
+      <label class="cursor-pointer">
+        <input class="peer sr-only" type="radio" name={name} value={option.value} checked={option.value === selected} />
+        <span class:list={[
+          "choice-card flex items-center gap-3 rounded-landing border bg-white p-4 peer-checked:border-landing-accent peer-checked:ring-2 peer-checked:ring-landing-accent peer-disabled:cursor-not-allowed peer-disabled:opacity-40 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-landing-accent",
+          option.description && "min-h-24 gap-4",
+        ]}>
+          {option.icon && (
+            <span aria-hidden="true" class="flex size-8 shrink-0 items-center justify-center text-landing-accent">
+              {option.icon === "linux" && <img src="/icons/linux.svg" alt="" class="size-7" />}
+              {option.icon === "apple" && <img src="/icons/apple.svg" alt="" class="size-7" />}
+              {option.icon === "docker" && <img src="/icons/docker.svg" alt="" class="size-7" />}
+              {option.icon === "podman" && <img src="/icons/podman.svg" alt="" class="size-7" />}
+              {option.icon === "windows" && (
+                <svg class="size-7" viewBox="0 0 24 24" fill="#0078D4">
+                  <path d="M3 5.2 10.3 4v7H3V5.2Zm8.2-1.4L21 2v9h-9.8V3.8ZM3 12.4h7.3v7L3 18.2v-5.8Zm8.2 0H21v9l-9.8-1.8v-7.2Z" />
+                </svg>
+              )}
+              {option.icon === "local" && (
+                <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1V10Z" />
+                </svg>
+              )}
+              {option.icon === "tailnet" && (
+                <svg class="size-7" viewBox="0 0 24 24" fill="#141414">
+                  <circle cx="4" cy="4" r="2.6" opacity="0.35" /><circle cx="12" cy="4" r="2.6" opacity="0.35" /><circle cx="20" cy="4" r="2.6" opacity="0.35" /><circle cx="4" cy="12" r="2.6" opacity="1" /><circle cx="12" cy="12" r="2.6" opacity="1" /><circle cx="20" cy="12" r="2.6" opacity="1" /><circle cx="4" cy="20" r="2.6" opacity="0.35" /><circle cx="12" cy="20" r="2.6" opacity="1" /><circle cx="20" cy="20" r="2.6" opacity="0.35" />
+                </svg>
+              )}
+              {option.icon === "public" && (
+                <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="#141414" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9.5" /><path d="M2.8 12h18.4M12 2.5a15 15 0 0 1 0 19M12 2.5a15 15 0 0 0 0 19" />
+                </svg>
+              )}
+            </span>
+          )}
+          <span>
+            <span class="block font-medium">{option.label}</span>
+            {option.description && <span class="mt-1 block text-sm text-landing-muted-foreground">{option.description}</span>}
+          </span>
+        </span>
+      </label>
+    ))}
+  </div>
+  <slot />
+</fieldset>
+
+<style>
+  .choice-question {
+    border: 0;
+    border-bottom: 1px solid var(--landing-border);
+    padding: 0 0 1.5rem;
+  }
+
+  .choice-question-title {
+    padding: 0 0.35rem;
+    color: var(--landing-foreground);
+    font-size: 1.125rem;
+    font-weight: 650;
+    line-height: 1.4;
+  }
+
+  .choice-card {
+    border-color: hsl(0 0% 82%);
+    transition: background-color 150ms ease, border-color 150ms ease;
+  }
+
+  label:hover .choice-card {
+    border-color: var(--landing-accent);
+    background-color: hsl(221 70% 45% / 0.04);
+  }
+
+  label:has(input:disabled) {
+    cursor: not-allowed;
+  }
+
+  label:has(input:disabled):hover .choice-card {
+    border-color: hsl(0 0% 82%);
+    background-color: white;
+  }
+</style>

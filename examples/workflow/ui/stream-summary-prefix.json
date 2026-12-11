@@ -1,0 +1,52 @@
+{
+  "schema_version": 4,
+  "id": "6f2e2198-6b3f-46fc-91a2-a4e7e26a02a9",
+  "name": "Stream Summary Prefix",
+  "description": "Captures a short prefix of the completed assistant reply and prepares a follow-up prompt.",
+  "enabled": true,
+  "events": [
+    {
+      "id": "prepare-summary-followup",
+      "trigger": "trigger.chat.stream_finished",
+      "when": {
+        "==": [{ "var": "event.stream.status" }, "finished"]
+      },
+      "steps": [
+        {
+          "id": "take-reply-prefix",
+          "type": "step.transform.text",
+          "params": {
+            "input": "{{event.stream.content}}",
+            "operations": [{ "type": "take_prefix", "max_chars": 240 }]
+          }
+        },
+        {
+          "id": "save-reply-prefix",
+          "type": "step.set.var",
+          "params": {
+            "name": "reply_prefix",
+            "from": { "var": "step_result.text" }
+          }
+        },
+        {
+          "id": "extract-selected-model",
+          "type": "step.extract.json_path",
+          "params": {
+            "input": "{{event.chat}}",
+            "path": "selected_model"
+          }
+        },
+        {
+          "id": "fill-summary-followup",
+          "type": "step.ui.set_compose_input",
+          "params": {
+            "text_template": "Using {{step_result.value}}, turn this reply prefix into three concise follow-up questions:\n\n{{vars.reply_prefix}}"
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "ui/stream-summary-prefix",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

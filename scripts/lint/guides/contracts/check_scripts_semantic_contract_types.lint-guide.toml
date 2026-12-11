@@ -1,0 +1,15 @@
+[[guides]]
+id = "contracts.semantic-types.scripts"
+source = "scripts/lint/py/contracts/check_scripts_semantic_contract_types.py"
+task = "lint:contracts:semantic-types:scripts"
+category = "contracts"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Scripts Semantic Contract Types"
+summary = "Keep scripts contract-critical fields on semantic field aliases or closed enums, not plain primitives."
+docs = [
+  "docs/cross-cutting/repository-tools.md",
+  "docs/cross-cutting/lint-strategy/README.md",
+]
+checks = ["lint:contracts:semantic-types:scripts"]
+tags = ["semantic-types", "contracts", "scripts"]

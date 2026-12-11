@@ -1,0 +1,155 @@
+{
+  "auth": {
+    "invalidCredentials": "Invalid username or password",
+    "userInactive": "User account is inactive",
+    "tokenInvalid": "Your session is invalid. Please login again.",
+    "tokenExpired": "Your session has expired. Please login again.",
+    "tokenMissing": "Authentication token is missing. Please login again.",
+    "csrfTokenMissing": "Security token is missing. Please refresh the page and try again.",
+    "csrfTokenInvalid": "Security token is invalid. Please refresh the page and try again.",
+    "userNotFound": "User not found",
+    "userIdMissing": "User ID is missing",
+    "loginResponseInvalid": "Login failed. Please check your credentials and try again.",
+    "loginSessionMissing": "$t(error.auth.loginResponseInvalid)",
+    "sessionNotFound": "Authentication session not found",
+    "passwordServiceBusy": "Password service is busy. Please try again later.",
+    "loginThrottled": "Too many login attempts for this username. Please wait before trying again.",
+    "adminSelfOperationForbidden": "Administrators cannot demote, deactivate, or delete their own account.",
+    "apiKeyInvalid": "API key is invalid",
+    "apiKeyExpired": "API key has expired",
+    "apiKeyInactive": "API key is inactive",
+    "apiKeyNotFound": "API key not found",
+    "apiKeyNameRequired": "API key name is required",
+    "apiKeyScopeInvalid": "API key scope is invalid",
+    "apiKeyLimitExceeded": "API key limit exceeded"
+  },
+  "chat": {
+    "general": "Chat service error. Please try again later.",
+    "contextSizeExceeded": "The request exceeds the model's context window. Shorten the conversation or reduce the requested output length.",
+    "modelUnavailable": "The selected model is currently unavailable. Please try another model.",
+    "inferencePaused": "Inference on this provider is paused. Try again after it is resumed.",
+    "sessionNotFound": "Chat session not found",
+    "sessionRevisionConflict": "This chat session changed elsewhere. Reload it before applying this change.",
+    "messageNotFound": "Chat message not found",
+    "messageDeleteFailed": "Failed to delete message",
+    "invalidParentRelationship": "Invalid parent message specified.",
+    "circularReferenceDetected": "Circular reference detected in chat history.",
+    "searchQueryEmpty": "Search query cannot be empty",
+    "searchFailed": "Failed to search messages. Please try again later.",
+    "importInvalidFormat": "Invalid file format",
+    "importUnsupportedVersion": "Unsupported format version",
+    "importFileTooLarge": "File size exceeds limit",
+    "importParseError": "Failed to parse file",
+    "importDuplicateArchive": "This chat has already been imported",
+    "canonicalHistoryRequired": "Chat history is still settling. Try exporting again shortly.",
+    "streamNotFound": "This response has already finished or was never started",
+    "streamStopFailed": "Failed to stop the response. Please try again.",
+    "exportJobActiveConflict": "An export is already in progress.",
+    "exportJobStateConflict": "This export cannot be changed in its current state."
+  },
+  "database": {
+    "connectionError": "Database connection error. Please try again later.",
+    "queryError": "Database query error. Please try again later.",
+    "constraintViolation": "Data constraint violation. Please check your input.",
+    "uniqueConstraintViolation": "This record already exists.",
+    "migrationPreconditionFailed": "Database migration preconditions were not met.",
+    "migrationConfirmationRequired": "Database migration requires explicit operator confirmation.",
+    "migrationLockUnavailable": "Another database migration operation is already running.",
+    "migrationAuthorityRequired": "Database migration requires provisioning owner authority.",
+    "installationIncomplete": "Database setup is not complete. Finish installation before using the application."
+  },
+  "externalApi": {
+    "openaiError": "External API error. Please try again later.",
+    "openaiTimeout": "External API timeout. Please try again later.",
+    "openaiStreamInterrupted": "The provider stream ended before the response was complete.",
+    "openaiRateLimit": "Rate limit exceeded. Please wait and try again.",
+    "modelLoadError": "Failed to load model. Please try again later.",
+    "modelUnloadError": "Failed to unload model. Please try again later."
+  },
+  "provider": {
+    "notFound": "Provider not found",
+    "noActiveProvider": "No active provider configured",
+    "ambiguousModelReference": "The model reference matches multiple active providers",
+    "modelNotFound": "Model not found",
+    "modelSelectionRequired": "Select a provider-qualified model",
+    "inactive": "Provider is inactive",
+    "alreadyExists": "Provider already exists",
+    "reservedId": "Provider ID is reserved",
+    "managementNotSupported": "This provider does not support model management",
+    "draftTestTimeout": "Provider draft model test timed out",
+    "draftTestUnsupported": "Provider draft model test is unsupported",
+    "draftTestUpstreamUnavailable": "Provider draft model upstream is unavailable",
+    "draftTestMalformedResponse": "Provider draft model response was malformed",
+    "upstreamResponseInvalid": "The provider returned a response that does not match the request",
+    "requestOptionsInvalid": "The provider request options are invalid"
+  },
+  "validation": {
+    "fieldRequired": "This field is required",
+    "fieldInvalid": "This field is invalid",
+    "requestValidation": "Request validation failed",
+    "userAlreadyExists": "Username already exists",
+    "emailAlreadyExists": "Email address already exists",
+    "passwordWeak": "Password is too weak. Please choose a stronger password.",
+    "lastActiveAdminProtected": "At least one active administrator must remain.",
+    "textContentTooLarge": "Message content is too large.",
+    "modelAnnotationSourceNotFound": "Source model settings were not found.",
+    "modelAnnotationDestinationNotFound": "Destination model settings were not found.",
+    "modelAnnotationConflict": "Model settings could not be copied because of a conflict."
+  },
+  "server": {
+    "internalError": "Internal server error. Please try again later.",
+    "configurationError": "Server configuration error. Please contact the administrator.",
+    "notFound": "Resource not found",
+    "methodNotAllowed": "Method not allowed",
+    "modelLeaseControlRevisionConflict": "The model reservation changed elsewhere. Refresh and try again.",
+    "workflowRevisionConflict": "This workflow changed elsewhere. Refresh it before trying again.",
+    "workflowPresetUpdateConflict": "This workflow has local changes or changed after confirmation. Review it before updating.",
+    "runtimeContractVersionMismatch": "This client must be upgraded before it can use the runtime API."
+  },
+  "media": {
+    "unsupportedMimeType": "Unsupported file type",
+    "fileTooLarge": "File size exceeds the limit",
+    "tooManyFiles": "Too many files attached",
+    "uploadNotFound": "Upload not found",
+    "storageError": "Storage error. Please try again later.",
+    "invalidPurpose": "Invalid upload purpose",
+    "payloadTooLarge": "Total base64 image payload size exceeds limit",
+    "mediaInUse": "This file is used by a chat message and cannot be deleted.",
+    "transformBusy": "Image transformation queue is full. Please try again later.",
+    "integrityError": "The media file is unavailable because its stored data is inconsistent."
+  },
+  "setup": {
+    "claimRejected": "The setup claim is invalid, expired, or already used.",
+    "installationAlreadyComplete": "Setup is already complete.",
+    "requestOriginRejected": "Setup completion requires a same-origin request."
+  },
+  "client": {
+    "auth": {
+      "loginTimeout": "Login timed out. Please try again.",
+      "loginNetwork": "Unable to connect. Check your connection and try again.",
+      "loginUnknown": "Login failed unexpectedly. Please try again."
+    },
+    "titleGeneration": {
+      "messagesRequired": "Add a message before generating a title.",
+      "emptyResult": "The title generator did not return a title. Please try again.",
+      "invalidResponse": "The title generator returned an unexpected response. Please try again.",
+      "noValidCandidates": "None of the generated titles were usable. Please try again."
+    },
+    "media": {
+      "deleteEmptyResponse": "Media deletion returned an empty response. Please try again.",
+      "cleanupEmptyResponse": "Media cleanup returned an empty response. Please try again."
+    },
+    "chatSessions": {
+      "listEmptyResponse": "The session list response was empty. Please try again."
+    },
+    "settings": {
+      "updateResponseMissing": "The server accepted the settings update but did not return the updated settings. Please try again.",
+      "catalogRefreshResponseMissing": "The server accepted the catalog refresh but did not return a result. Please try again."
+    },
+    "workflow": {
+      "conditionInvalid": "This event's condition is invalid. Fix the condition fields/operators and try again.",
+      "executionSaveUnsupported": "This execution log entry uses a trigger or step type that cannot be saved yet. Please try again after the app is updated."
+    },
+    "chatRequestValidation": "The chat request has invalid settings. Review the field details and try again."
+  }
+}

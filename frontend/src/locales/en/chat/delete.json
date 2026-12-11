@@ -1,0 +1,10 @@
+{
+  "confirmTitleBranch": "Delete branch",
+  "confirmTitleAllBranches": "Delete all branches",
+  "confirmMessageBranch": "This message and all its replies will be permanently deleted.",
+  "confirmMessageAllBranches": "This branch and all sibling branches will be permanently deleted.",
+  "cancel": "$t(common.actions.cancel)",
+  "confirm": "Delete",
+  "failed": "Failed to delete message",
+  "success": "Message deleted successfully"
+}

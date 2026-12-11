@@ -1,0 +1,17 @@
+[[guides]]
+id = "architecture.chat.save-boundary-extensions"
+source = "scripts/lint/ts/architecture/check-chat-save-boundary-extensions.ts"
+task = "lint:architecture:chat-save-boundary-extensions"
+category = "architecture"
+priority = "medium"
+audiences = ["agent", "human"]
+title = "Architecture Chat Save Boundary Extensions"
+summary = "Keep canonical stream metadata, stream-buffer saveable snapshots, and assistant edit continuation behind their canonical chat boundaries."
+docs = [
+  "docs/frontend/architecture/chat/persistence.md",
+  "docs/frontend/architecture/chat/streaming.md",
+  "docs/frontend/architecture/chat/content.md",
+  "docs/frontend/architecture/chat/media.md",
+]
+checks = ["lint:architecture:chat-save-boundary"]
+tags = ["architecture", "chat", "contracts"]

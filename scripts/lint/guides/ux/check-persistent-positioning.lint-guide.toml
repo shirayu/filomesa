@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.persistent.positioning"
+source = "scripts/lint/ts/ux/check-persistent-positioning.ts"
+task = "lint:ux:persistent-positioning"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Persistent positioning must be owned by layout surfaces"
+summary = "Keep sticky and fixed positioning behind layout tokens, surface primitives, workspace primitives, or reviewed overlay owners."
+docs = ["docs/frontend/architecture/layout.md"]
+checks = ["lint:ux:persistent-positioning"]
+tags = ["ux", "layout"]

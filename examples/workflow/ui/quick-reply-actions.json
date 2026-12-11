@@ -1,0 +1,84 @@
+{
+  "schema_version": 4,
+  "id": "6a5f1e8c-0c47-4d6e-a935-9b8d2e1f4a70",
+  "name": "Quick Reply Actions",
+  "description": "Shows practical quick-action buttons when a saved session opens and inserts the selected prompt into the composer.",
+  "enabled": true,
+  "execution_priority": 200,
+  "events": [
+    {
+      "id": "show-quick-actions",
+      "trigger": "trigger.chat.session_opened",
+      "when": {
+        "==": [
+          {
+            "var": "event.chat.is_temp_session"
+          },
+          false
+        ]
+      },
+      "steps": [
+        {
+          "id": "show-summarize-action",
+          "type": "step.ui.show_interaction",
+          "params": {
+            "interaction_id": "quick-summarize-action",
+            "interaction_kind": "action",
+            "component": "button",
+            "label": "Summarize",
+            "clear_on_action": false,
+            "payload": { "action": "summarize_thread" }
+          }
+        },
+        {
+          "id": "show-next-actions-action",
+          "type": "step.ui.show_interaction",
+          "params": {
+            "interaction_id": "quick-next-actions-action",
+            "interaction_kind": "action",
+            "component": "button",
+            "variant": "secondary",
+            "label": "Next actions",
+            "clear_on_action": false,
+            "payload": { "action": "suggest_next_actions" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "handle-summarize",
+      "trigger": "trigger.chat.workflow_ui_action",
+      "when": {
+        "==": [{ "var": "event.interaction.payload.action" }, "summarize_thread"]
+      },
+      "steps": [
+        {
+          "id": "fill-summarize-prompt",
+          "type": "step.ui.set_compose_input",
+          "params": {
+            "text_template": "Summarize the current conversation in concise bullets. Include decisions, open questions, and any concrete next steps."
+          }
+        }
+      ]
+    },
+    {
+      "id": "handle-next-actions",
+      "trigger": "trigger.chat.workflow_ui_action",
+      "when": {
+        "==": [{ "var": "event.interaction.payload.action" }, "suggest_next_actions"]
+      },
+      "steps": [
+        {
+          "id": "fill-next-actions-prompt",
+          "type": "step.ui.set_compose_input",
+          "params": {
+            "text_template": "Based on the current conversation, suggest the next actions I should take. Group them by priority."
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "ui/quick-reply-actions",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

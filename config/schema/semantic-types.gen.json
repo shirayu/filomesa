@@ -1,0 +1,294 @@
+{
+  "frontend_brands": [
+    {
+      "category": "session",
+      "python_type": "SessionId",
+      "runtime": "uuid",
+      "typescript_type": "SessionId"
+    },
+    {
+      "category": "durable_action",
+      "python_type": "ActionId",
+      "runtime": "uuid",
+      "typescript_type": "ActionId"
+    },
+    {
+      "category": "request_correlation",
+      "python_type": "RequestCorrelationId",
+      "runtime": "uuid",
+      "typescript_type": "RequestCorrelationId"
+    },
+    {
+      "category": "error_occurrence",
+      "python_type": "ErrorId",
+      "runtime": "uuid",
+      "typescript_type": "ErrorId"
+    },
+    {
+      "category": "chat_notification_scope",
+      "python_type": "ChatNotificationScopeId",
+      "runtime": "uuid",
+      "typescript_type": "ChatNotificationScopeId"
+    },
+    {
+      "category": "message",
+      "python_type": "MessageId",
+      "runtime": "uuid",
+      "typescript_type": "MessageId"
+    },
+    {
+      "category": "user",
+      "python_type": "UserId",
+      "runtime": "uuid",
+      "typescript_type": "UserId"
+    },
+    {
+      "category": "api_key",
+      "python_type": "ApiKeyId",
+      "runtime": "uuid",
+      "typescript_type": "ApiKeyId"
+    },
+    {
+      "category": "workflow",
+      "python_type": "WorkflowId",
+      "runtime": "uuid",
+      "typescript_type": "WorkflowId"
+    },
+    {
+      "category": "provider",
+      "python_type": "ProviderId",
+      "runtime": "string",
+      "typescript_type": "ProviderId"
+    },
+    {
+      "category": "wire_model",
+      "python_type": "WireModelId",
+      "runtime": "string",
+      "typescript_type": "WireModelId"
+    },
+    {
+      "category": "content_part",
+      "python_type": "PartId",
+      "runtime": "uuid",
+      "typescript_type": "PartId"
+    },
+    {
+      "category": "text_attachment_filename",
+      "python_type": "TextAttachmentFilename",
+      "runtime": "string",
+      "typescript_type": "TextAttachmentFilename"
+    },
+    {
+      "category": "media_asset",
+      "python_type": "MediaAssetId",
+      "runtime": "uuid",
+      "typescript_type": "MediaAssetId"
+    },
+    {
+      "category": "admin_operation",
+      "python_type": "OperationId",
+      "runtime": "uuid",
+      "typescript_type": "OperationId"
+    },
+    {
+      "category": "audit_log",
+      "python_type": "AuditLogId",
+      "runtime": "uuid",
+      "typescript_type": "AuditLogId"
+    },
+    {
+      "category": "scan_run",
+      "python_type": "ScanRunId",
+      "runtime": "uuid",
+      "typescript_type": "ScanRunId"
+    },
+    {
+      "category": "export_job",
+      "python_type": "ExportJobId",
+      "runtime": "uuid",
+      "typescript_type": "ExportJobId"
+    },
+    {
+      "category": "orphan_candidate",
+      "python_type": "OrphanCandidateId",
+      "runtime": "string",
+      "typescript_type": "OrphanCandidateId"
+    },
+    {
+      "category": "workflow_run",
+      "python_type": "WorkflowRunId",
+      "runtime": "string",
+      "typescript_type": "WorkflowRunId"
+    },
+    {
+      "category": "workflow_step",
+      "python_type": "WorkflowStepId",
+      "runtime": "string",
+      "typescript_type": "WorkflowStepId"
+    },
+    {
+      "category": "workflow_interaction",
+      "python_type": "WorkflowInteractionId",
+      "runtime": "string",
+      "typescript_type": "WorkflowInteractionId"
+    },
+    {
+      "category": "workflow_preset",
+      "python_type": "WorkflowPresetId",
+      "runtime": "string",
+      "typescript_type": "WorkflowPresetId"
+    },
+    {
+      "category": "model_annotation",
+      "python_type": "ModelAnnotationKey",
+      "runtime": "string",
+      "typescript_type": "ModelAnnotationKey"
+    },
+    {
+      "category": "model_match",
+      "python_type": "ModelMatchKey",
+      "runtime": "string",
+      "typescript_type": "ModelMatchKey"
+    },
+    {
+      "category": "model_label",
+      "python_type": "ModelLabelId",
+      "runtime": "string",
+      "typescript_type": "ModelLabelId"
+    },
+    {
+      "category": "model_label_group",
+      "python_type": "ModelLabelGroupId",
+      "runtime": "string",
+      "typescript_type": "ModelLabelGroupId"
+    },
+    {
+      "category": "auth_session",
+      "python_type": "AuthSessionId",
+      "runtime": "uuid",
+      "typescript_type": "AuthSessionId"
+    },
+    {
+      "category": "byte_size",
+      "python_type": "ByteSize",
+      "runtime": "integer",
+      "typescript_type": "ByteSize"
+    },
+    {
+      "category": "duration_seconds",
+      "python_type": "DurationSeconds",
+      "runtime": "integer",
+      "typescript_type": "DurationSeconds"
+    },
+    {
+      "category": "token_count",
+      "python_type": "TokenCount",
+      "runtime": "integer",
+      "typescript_type": "TokenCount"
+    },
+    {
+      "category": "session_revision",
+      "python_type": "SessionRevision",
+      "runtime": "integer",
+      "typescript_type": "SessionRevision"
+    },
+    {
+      "category": "settlement_generation",
+      "python_type": "SettlementGeneration",
+      "runtime": "integer",
+      "typescript_type": "SettlementGeneration"
+    },
+    {
+      "category": "duration_milliseconds",
+      "python_type": "DurationMilliseconds",
+      "runtime": "integer",
+      "typescript_type": "DurationMilliseconds"
+    },
+    {
+      "category": "auth_session_generation",
+      "python_type": "AuthSessionGeneration",
+      "runtime": "integer",
+      "typescript_type": "AuthSessionGeneration"
+    },
+    {
+      "category": "reconciliation_episode_generation",
+      "python_type": "ReconciliationEpisodeGeneration",
+      "runtime": "integer",
+      "typescript_type": "ReconciliationEpisodeGeneration"
+    },
+    {
+      "category": "cross_tab_event",
+      "python_type": "CrossTabEventId",
+      "runtime": "string",
+      "typescript_type": "CrossTabEventId"
+    },
+    {
+      "category": "cross_tab_source",
+      "python_type": "CrossTabSourceId",
+      "runtime": "string",
+      "typescript_type": "CrossTabSourceId"
+    },
+    {
+      "category": "generation_episode",
+      "python_type": "GenerationEpisodeId",
+      "runtime": "string",
+      "typescript_type": "GenerationEpisodeId"
+    },
+    {
+      "category": "refresh_lease_holder",
+      "python_type": "RefreshLeaseHolderId",
+      "runtime": "string",
+      "typescript_type": "RefreshLeaseHolderId"
+    },
+    {
+      "category": "cookie_name",
+      "python_type": "CookieName",
+      "runtime": "string",
+      "typescript_type": "CookieName"
+    },
+    {
+      "category": "cookie_value",
+      "python_type": "CookieValue",
+      "runtime": "string",
+      "typescript_type": "CookieValue"
+    },
+    {
+      "category": "client_attachment",
+      "python_type": "ClientAttachmentId",
+      "runtime": "string",
+      "typescript_type": "ClientAttachmentId"
+    },
+    {
+      "category": "text_attachment_identity",
+      "python_type": "TextAttachmentIdentity",
+      "runtime": "string",
+      "typescript_type": "TextAttachmentIdentity"
+    },
+    {
+      "category": "image_part_identity",
+      "python_type": "ImagePartIdentity",
+      "runtime": "string",
+      "typescript_type": "ImagePartIdentity"
+    },
+    {
+      "category": "audio_part_identity",
+      "python_type": "AudioPartIdentity",
+      "runtime": "string",
+      "typescript_type": "AudioPartIdentity"
+    },
+    {
+      "category": "chat_boundary_key",
+      "python_type": "ChatBoundaryKey",
+      "runtime": "string",
+      "typescript_type": "ChatBoundaryKey"
+    },
+    {
+      "category": "save_sequence",
+      "python_type": "SaveSequence",
+      "runtime": "integer",
+      "typescript_type": "SaveSequence"
+    }
+  ],
+  "policy_sha256": "5c674d2db9f2e22eab823c0fc55ac6d0d3cdc926ee27641dd5da90358b915962",
+  "schema_version": 1
+}

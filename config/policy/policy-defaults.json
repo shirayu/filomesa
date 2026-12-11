@@ -1,0 +1,26 @@
+{
+  "blocking_scopes": ["filomesa/usecase/", "filomesa/presentation/", "filomesa/infrastructure/"],
+  "source_of_truth_scopes": [
+    "filomesa/domain/constants.py",
+    "filomesa/domain/value_objects/",
+    "filomesa/infrastructure/config/"
+  ],
+  "policy_name_matchers": [
+    "timeout",
+    "limit",
+    "retention",
+    "threshold",
+    "seconds",
+    "batch",
+    "grace",
+    "quality",
+    "interval",
+    "delay",
+    "ttl",
+    "expires",
+    "workers",
+    "size"
+  ],
+  "allowed_literals": [0, 1],
+  "exemption": "lint: policy-default-exempt -"
+}

@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.layout.contract"
+source = "scripts/lint/ts/ux/check-layout-contract.ts"
+task = "lint:ux:layout-contract"
+category = "ux"
+priority = "low"
+audiences = ["human", "maintainer"]
+title = "Frontend layout consumers must use named contracts"
+summary = "Keep table responsive behavior explicit and prevent modal consumers from overriding template-owned structure without a complete exemption."
+docs = ["docs/frontend/architecture/layout.md"]
+checks = ["lint:ux:layout-contract"]
+tags = ["ux", "layout", "responsive"]

@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.frontend.architecture"
+source = "scripts/lint/ts/architecture/check-frontend-architecture.ts"
+task = "lint:architecture:frontend"
+category = "architecture"
+priority = "low"
+audiences = ["human"]
+title = "Architecture Frontend"
+summary = "Check architecture dependency rules for frontend code."
+docs = []
+checks = []
+tags = ["architecture"]

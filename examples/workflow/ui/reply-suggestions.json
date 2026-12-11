@@ -1,0 +1,175 @@
+{
+  "schema_version": 4,
+  "id": "53001682-fc1d-436a-89b1-62c9d1217a27",
+  "name": "Reply Suggestions",
+  "description": "Generates 3 reply suggestions after each AI response (auto) or on demand via a button (manual). Each mode can be toggled independently with the per-event enabled flag.",
+  "enabled": true,
+  "events": [
+    {
+      "id": "auto-generate",
+      "trigger": "trigger.chat.stream_finished",
+      "enabled": true,
+      "when": {
+        "==": [{ "var": "event.stream.status" }, "finished"]
+      },
+      "steps": [
+        {
+          "id": "auto-set-suggestion-count",
+          "type": "step.set.var",
+          "params": {
+            "name": "suggestion_count",
+            "value": 3
+          }
+        },
+        {
+          "id": "auto-max-runs",
+          "type": "step.guard.max_runs",
+          "params": {
+            "max_runs": 1
+          }
+        },
+        {
+          "id": "run-suggestion-llm",
+          "type": "step.run.llm_task",
+          "params": {
+            "model": "{{event.chat.selected_model}}",
+            "prompt_template": "You are generating short reply suggestions for a chat user.\n\nUser's last message:\n{{event.request.messages[-1].text_content}}\n\nAssistant's reply:\n{{event.stream.content}}\n\nGenerate {{vars.suggestion_count}} short reply candidates the user might send next. Output them in the same language as the conversation, one per line, with no extra text or numbering.",
+            "fallback": "stop_workflow"
+          }
+        },
+        {
+          "id": "parse-suggestions",
+          "type": "step.transform.text_list",
+          "params": {
+            "input": "{{step_result.result_text}}",
+            "split": "lines",
+            "trim": true,
+            "drop_empty": true,
+            "max_items": "{{vars.suggestion_count}}"
+          }
+        },
+        {
+          "id": "save-suggestions",
+          "type": "step.set.var",
+          "params": {
+            "name": "suggestions",
+            "from": { "var": "step_result.items" }
+          }
+        },
+        {
+          "id": "show-suggestions",
+          "type": "step.ui.show_interaction",
+          "params": {
+            "interaction_id": "reply-suggestions",
+            "interaction_kind": "selection",
+            "component": "button_group",
+            "label": "Reply suggestions",
+            "clear_on_action": false,
+            "options_from": { "var": "vars.suggestions" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "manual-trigger",
+      "trigger": "trigger.chat.session_opened",
+      "enabled": true,
+      "steps": [
+        {
+          "id": "show-generate-button",
+          "type": "step.ui.show_interaction",
+          "params": {
+            "interaction_id": "manual-generate-action",
+            "interaction_kind": "action",
+            "component": "button",
+            "label": "Suggest replies",
+            "payload": { "action": "generate" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "manual-generate",
+      "trigger": "trigger.chat.workflow_ui_action",
+      "when": {
+        "==": [{ "var": "event.interaction.payload.action" }, "generate"]
+      },
+      "steps": [
+        {
+          "id": "manual-set-suggestion-count",
+          "type": "step.set.var",
+          "params": {
+            "name": "suggestion_count",
+            "value": 3
+          }
+        },
+        {
+          "id": "manual-max-runs",
+          "type": "step.guard.max_runs",
+          "params": {
+            "max_runs": 1
+          }
+        },
+        {
+          "id": "manual-run-suggestion-llm",
+          "type": "step.run.llm_task",
+          "params": {
+            "model": "{{event.chat.selected_model}}",
+            "prompt_template": "You are generating short reply suggestions for a chat user.\n\nUser's last message:\n{{event.request.messages[-2].text_content}}\n\nAssistant's reply:\n{{event.request.messages[-1].text_content}}\n\nGenerate {{vars.suggestion_count}} short reply candidates the user might send next. Output them in the same language as the conversation, one per line, with no extra text or numbering.",
+            "fallback": "stop_workflow"
+          }
+        },
+        {
+          "id": "manual-parse-suggestions",
+          "type": "step.transform.text_list",
+          "params": {
+            "input": "{{step_result.result_text}}",
+            "split": "lines",
+            "trim": true,
+            "drop_empty": true,
+            "max_items": "{{vars.suggestion_count}}"
+          }
+        },
+        {
+          "id": "manual-save-suggestions",
+          "type": "step.set.var",
+          "params": {
+            "name": "suggestions",
+            "from": { "var": "step_result.items" }
+          }
+        },
+        {
+          "id": "manual-show-suggestions",
+          "type": "step.ui.show_interaction",
+          "params": {
+            "interaction_id": "reply-suggestions",
+            "interaction_kind": "selection",
+            "component": "button_group",
+            "label": "Reply suggestions",
+            "clear_on_action": false,
+            "options_from": { "var": "vars.suggestions" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "handle-suggestion-click",
+      "trigger": "trigger.chat.workflow_ui_action",
+      "when": {
+        "==": [{ "var": "event.interaction.interaction_kind" }, "selection"]
+      },
+      "steps": [
+        {
+          "id": "fill-compose",
+          "type": "step.ui.set_compose_input",
+          "params": {
+            "text_template": "{{event.interaction.value}}"
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "ui/reply-suggestions",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

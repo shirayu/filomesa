@@ -1,0 +1,41 @@
+{
+  "schema_version": 4,
+  "id": "7f3d2c90-8b1e-4a2d-9e8c-1b6f3a4d5e70",
+  "name": "Language Auto Translate",
+  "description": "Wraps user messages with a language-neutral prompt template and instructs the assistant to answer in Japanese.",
+  "enabled": true,
+  "execution_priority": 90,
+  "on_error": "fail",
+  "events": [
+    {
+      "id": "set-japanese-translation-template",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": true,
+      "steps": [
+        {
+          "id": "set-japanese-response-system",
+          "type": "step.set.system",
+          "params": {
+            "content_template": "Understand the user's request in whatever language it is written, then answer naturally in Japanese. Preserve technical terms, code, file paths, and quoted text when translation would make them ambiguous."
+          }
+        },
+        {
+          "id": "set-manual-prompt-template",
+          "type": "step.set.chat_prompt_config",
+          "params": {
+            "patch": {
+              "manual_prompt_template": {
+                "before_user": "User request. Interpret the language automatically and answer in Japanese:\n",
+                "after_user": "\n\nResponse language: Japanese."
+              },
+              "history_message_count": 8
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "before_stream_start/language-auto-translate",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

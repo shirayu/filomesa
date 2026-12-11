@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "consumers": [
+    "scripts/lint/py/providers/check_raw_provider_async_for.py",
+    "scripts/lint/py/tests/check_e2e_sse_abort.py",
+    "scripts/lint/ts/architecture/check-frontend-hidden-query.ts",
+    "scripts/lint/ts/tests/check-test-stable-time-fixtures.ts",
+    "scripts/lint/ts/ux/check-intent-alert-dialog.ts",
+    "scripts/lint/ts/ux/check-navigation-leave-guard.ts",
+    "scripts/packages/test_quality/assertion_present.py",
+    "scripts/packages/test_quality/e2e_existence_scenarios.py",
+    "scripts/packages/test_quality/e2e_soft_locator.py",
+    "scripts/packages/test_quality/time_dependence.py",
+    "scripts/packages/test_quality/trivial_assert.py",
+    "scripts/packages/test_quality/trivial_expect.ts"
+  ]
+}

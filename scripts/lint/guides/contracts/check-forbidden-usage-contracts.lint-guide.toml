@@ -1,0 +1,16 @@
+[[guides]]
+id = "architecture.python.closed-string-contracts"
+source = "scripts/lint/py/architecture/check_forbidden_usage.py"
+task = "lint:architecture:forbidden-usage"
+category = "contracts"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Closed string contracts"
+summary = "Define closed string contracts as Python StrEnum and consume generated frontend types or constants."
+docs = ["docs/frontend/architecture/contract-literals.md"]
+checks = [
+  "lint:architecture:forbidden-usage:backend",
+  "lint:contracts:contract-literals",
+  "lint:contracts:frontend-duplicates",
+]
+tags = ["contract", "strenum", "generated"]

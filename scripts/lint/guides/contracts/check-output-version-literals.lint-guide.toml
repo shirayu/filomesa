@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.output.version.literals"
+source = "scripts/lint/ts/contracts/check-output-version-literals.ts"
+task = "lint:contracts:output-version-literals"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts Output Version Literals"
+summary = "Check output format/schema version literals are sourced from generated types."
+docs = []
+checks = []
+tags = ["contracts"]

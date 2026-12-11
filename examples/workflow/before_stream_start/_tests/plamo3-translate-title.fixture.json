@@ -1,0 +1,10 @@
+{
+  "default_strategy": "fixed",
+  "default_format": "Translation {date}",
+  "utc_boundary_time": "2026-11-12T23:30:00-02:00",
+  "utc_boundary_title": "Translation 2026-11-13",
+  "custom_strategy": "fixed",
+  "custom_format": "字幕 {date} / JP",
+  "custom_title": "字幕 2026-11-13 / JP",
+  "model_generated_strategy": "model_generated"
+}

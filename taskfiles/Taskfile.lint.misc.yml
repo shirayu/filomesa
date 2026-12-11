@@ -1,0 +1,102 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  licenses:
+    desc: "Check third-party licenses against the FiloMesa license"
+    deps: [":build:licenses"]
+
+  # ---------------------------------------------------------------------------
+  # deadcode:*
+  # ---------------------------------------------------------------------------
+
+  deadcode:
+    # lint:exempt - convenience aggregate for manual runs; lint:all depends on language-specific checks directly
+    desc: "Check for unused Python and TypeScript code"
+    deps:
+      - deadcode:python
+      - deadcode:ts
+
+  deadcode:python:
+    desc: "Check for unused Python code with vulture"
+    deps:
+      - deadcode:python:production
+    cmds:
+      - >-
+        {{.UV}} run vulture {{.DIR_BACKEND}} {{.DIR_TESTS}} {{.DIR_SCRIPTS}} {{.DIR_TESTS}}/vulture_whitelist.py
+        --min-confidence 80
+        --sort-by-size
+        --ignore-names source_type,handler,exc_val,exc_tb
+
+  deadcode:python:production:
+    ignore_error: true
+    desc: "Report unused Python production code without test references"
+    cmds:
+      - >-
+        {{.UV}} run vulture {{.DIR_BACKEND}} {{.DIR_SCRIPTS}} {{.DIR_TESTS}}/vulture_whitelist.py
+        --min-confidence 60
+        --sort-by-size
+        --ignore-names source_type,handler,exc_val,exc_tb
+
+  deadcode:ts:
+    desc: "Check unused TypeScript files and exports with knip"
+    cmds:
+      - >-
+        {{.PNPM}} exec knip
+        --include files,exports
+        --reporter compact
+
+  # ---------------------------------------------------------------------------
+  # dependencies:*
+  # ---------------------------------------------------------------------------
+
+  dependencies:
+    # lint:exempt - convenience aggregate for manual runs; lint:all depends on language-specific checks directly
+    desc: "Check declared dependencies against Python and TypeScript usage"
+    deps:
+      - dependencies:python
+      - dependencies:ts
+
+  dependencies:python:
+    desc: "Check production Python imports against declared dependencies with deptry"
+    cmds:
+      - "{{.UV}} run deptry {{.DIR_BACKEND}}"
+
+  dependencies:ts:
+    desc: "Check TypeScript dependencies with knip"
+    cmds:
+      - "{{.PNPM}} exec knip --dependencies --production --reporter compact"
+
+  # ---------------------------------------------------------------------------
+  # compat-exports:*
+  # ---------------------------------------------------------------------------
+
+  compat-exports:
+    # lint:exempt - convenience aggregate for manual runs; lint:all depends on compat-exports:python/compat-exports:ts directly
+    desc: "Check for compat-only export facades across Python and TypeScript"
+    deps:
+      - compat-exports:python
+      - compat-exports:ts
+
+  compat-exports:python:
+    desc: "Check for Python package __init__.py facades with no implementation of their own"
+    cmds:
+      - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_COMPAT_EXPORTS_PYTHON}} {{.DIR_BACKEND}} {{.DIR_SCRIPTS}}"
+
+  compat-exports:ts:
+    desc: "Check for TypeScript files with no implementation of their own (only re-exports)"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_COMPAT_EXPORTS_TS}}"
+
+  # ---------------------------------------------------------------------------
+  # landing:*
+  # ---------------------------------------------------------------------------
+
+  landing:
+    desc: "Type-check the landing site"
+    cmds:
+      - task: :landing:lint

@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.container.image.references"
+source = "scripts/lint/py/repo/check_container_image_references.py"
+task = "lint:repo:container-image-references"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Container Image References"
+summary = "Keep shared dependency image tags aligned and local application image tags separated by deployment."
+docs = []
+checks = []
+tags = ["repo", "containers"]

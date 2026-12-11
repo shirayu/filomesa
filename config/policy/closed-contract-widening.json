@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "diagnostic_codes": {
+    "CCW000": "closed contract widened to a raw primitive target"
+  },
+  "boundaries": [
+    {
+      "kind": "function_parameter",
+      "source_file": "frontend/src/features/chat/automation/usecases.validation.ts",
+      "declaration_name": "assertUserId",
+      "parameter_name": "userId",
+      "reason": "defense-in-depth runtime re-validation of an already-branded UserId at a workflow use case boundary"
+    }
+  ],
+  "exemption_reasons": {
+    "minimum_length": 12,
+    "forbidden_terms": ["todo", "temporary", "fix later", "because needed"]
+  }
+}

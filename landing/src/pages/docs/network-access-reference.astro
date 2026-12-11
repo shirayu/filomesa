@@ -1,0 +1,139 @@
+---
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace template usage
+import { composeCommand, TAILNET_SERVE_HTTPS_PORT } from "../../components/compose";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import HttpsAccessRequirements from "../../components/HttpsAccessRequirements.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage in templates
+import DocsLayout from "../../layouts/DocsLayout.astro";
+---
+
+<DocsLayout pageTitle="Network Access Reference" description="Requirements and configuration details for FiloMesa network access.">
+  <div>
+    <header>
+      <h1 class="text-4xl font-semibold">Network Access Reference</h1>
+      <p class="mt-4 max-w-3xl text-lg text-landing-muted-foreground">
+        Use this page for access method details and advanced HTTPS configuration. To plan a change between access methods, see
+        <a class="text-landing-accent underline" href="/docs/network-access/">Change how you access FiloMesa</a>.
+      </p>
+    </header>
+
+    <section class="mt-10" id="access-methods">
+      <h2>Access methods</h2>
+      <p class="text-landing-muted-foreground">
+        FiloMesa serves web traffic through <code>phase-gateway</code>. Commands below use Docker Compose from the repository root and the project name <code>filomesa</code>. With Podman, replace <code>docker compose</code> with <code>podman compose</code>; for <code>up</code> commands use <code>podman compose --progress plain</code>.
+      </p>
+
+      <section class="mt-8" id="local-access">
+        <h3>1. This computer only</h3>
+        <p class="text-landing-muted-foreground">
+          This is the default. Open <code>http://localhost:26100</code> on the FiloMesa computer. The gateway listens on <code>127.0.0.1:26100</code>; direct HTTP access from another device is not supported. No proxy or HTTPS configuration is needed for local use.
+        </p>
+        <p class="text-landing-muted-foreground">
+          To change the port, set <code>FILOMESA_PORT</code> when recreating the gateway and app:
+        </p>
+        <pre><code>FILOMESA_PORT=42000 \
+  {composeCommand("docker")} \
+  up -d phase-gateway app</code></pre>
+        <p class="text-landing-muted-foreground">Repeat the selected address and port variables whenever a Compose command creates or recreates <code>phase-gateway</code>; omitting them can restore the defaults.</p>
+      </section>
+
+      <section class="mt-8" id="tailnet-access">
+        <h3>2. Private Tailnet with HTTPS</h3>
+        <p class="text-landing-muted-foreground">
+          Use Tailscale Serve for HTTPS access from devices allowed by your tailnet policy, including devices on the same local network. Direct HTTP access from another device is not supported. Keep the FiloMesa gateway bound to <code>127.0.0.1</code> on the host.
+        </p>
+        <ol>
+          <li>Install Tailscale on the FiloMesa host and sign in to your tailnet.</li>
+          <li>Enable MagicDNS and HTTPS certificates in Tailscale.</li>
+          <li>Before starting FiloMesa's route, run <code>tailscale serve status</code> and check existing routes.</li>
+          <li>Start FiloMesa, then run <code>tailscale serve --bg --https={TAILNET_SERVE_HTTPS_PORT} 26100</code> on the host. Replace <code>26100</code> with the selected host port.</li>
+          <li>Run <code>tailscale serve status</code> and open the HTTPS URL it reports. Enter the full URL, including its port when shown (443 may be omitted).</li>
+          <li>Use the HTTPS access planner to generate the host peer-check command and the CORS origin command. Follow the prompts in order and apply the Compose command printed by the peer-check tool.</li>
+        </ol>
+        <p class="text-landing-muted-foreground">
+          Follow the official <a href="https://tailscale.com/docs/reference/tailscale-cli/serve" target="_blank" rel="noopener noreferrer">Tailscale Serve guide</a>. The selected HTTPS port is dedicated to FiloMesa. Check the current status before turning it off; only disable it when the target is the FiloMesa host port and no other route uses that port. Keep shared or uncertain settings unchanged. Do not use <code>tailscale serve reset</code>.
+        </p>
+      </section>
+
+      <section class="mt-8" id="public-access">
+        <h3>3. Public hostname with HTTPS</h3>
+        <p class="text-landing-muted-foreground">
+          Put an HTTPS reverse proxy in front of FiloMesa. The standard deployment does not terminate HTTPS. For a proxy on the same host, keep the gateway bound to <code>127.0.0.1</code>; for a proxy on another host, bind the gateway to an address that proxy can reach and restrict it with the host firewall.
+        </p>
+        <ol>
+          <li>Point the hostname's DNS record to the host running your reverse proxy.</li>
+          <li>Configure the proxy to terminate HTTPS and forward requests to the gateway's host address and port.</li>
+          <li>Complete the HTTPS settings below and test the public URL before disabling the old access route.</li>
+        </ol>
+        <p class="text-landing-muted-foreground">
+          Reverse proxy references: <a href="https://caddyserver.com/docs/quick-starts/reverse-proxy" target="_blank" rel="noopener noreferrer">Caddy</a>,
+          <a href="https://nginx.org/en/docs/http/ngx_http_proxy_module.html" target="_blank" rel="noopener noreferrer">Nginx proxying</a>,
+          <a href="https://nginx.org/en/docs/http/configuring_https_servers.html" target="_blank" rel="noopener noreferrer">Nginx HTTPS</a>, and
+          <a href="https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/overview/" target="_blank" rel="noopener noreferrer">Traefik TLS</a>.
+        </p>
+      </section>
+    </section>
+
+    <section class="mt-10" id="https-settings">
+      <h2>HTTPS reverse proxy settings</h2>
+      <p class="text-landing-muted-foreground">
+        Use this reference for requirements that are not part of the generated commands.
+      </p>
+      <HttpsAccessRequirements />
+      <p class="text-landing-muted-foreground">
+        Set the proxy upload body limit to at least the largest supported import, image, or audio request plus 1 MiB for multipart overhead.
+      </p>
+
+      <h3>1. Identify and apply the proxy peer</h3>
+      <p class="text-landing-muted-foreground">
+        Run the generated host command from the FiloMesa repository. It prints a unique one-time URL; open it once through the intended HTTPS route. The tool matches that request in the <code>phase-gateway</code> logs, asks you to confirm the observed peer, then prints the Compose command that passes the peer as <code>FILOMESA_PROXY_PEER</code>. It does not write the peer to <code>.env</code> or a Compose file. Keep and reuse the printed command whenever you recreate the gateway and app. If the request is missing or ambiguous, the tool prints no peer or apply command.
+      </p>
+      <p class="text-landing-muted-foreground">
+        The observed address depends on runtime and network mode. Docker Engine bridge networking, Docker Desktop, rootless Podman <code>pasta</code>, rootful Podman, and Podman machine networking can produce different source addresses. Do not copy a value from another host.
+      </p>
+
+      <h3>2. Add the HTTPS origin to CORS</h3>
+      <p class="text-landing-muted-foreground">
+        Run the generated <code>add-origin</code> command after setup creates the database. It uses the exact origin from the URL field, including a non-default port, preserves existing CORS origins, then restarts the app so it loads the updated origin.
+      </p>
+      <p class="text-landing-muted-foreground">
+        Recheck the peer address if you change the container runtime or network mode. For forwarded-header behavior, see the <a href="https://uvicorn.dev/settings/#http" target="_blank" rel="noopener noreferrer">Uvicorn proxy settings</a>.
+      </p>
+      <p class="text-landing-muted-foreground">
+        Add the new HTTPS URL to <code>system_config.cors.origins</code> without removing existing origins; remove old origins only after the old route is retired.
+      </p>
+
+      <h3>3. Retire the old route</h3>
+      <p class="text-landing-muted-foreground">
+        Keep the previous route until the new route passes the checks above. Before disabling Tailscale Serve, inspect <code>tailscale serve status</code> and only disable the dedicated port when it contains only the FiloMesa route to the selected host port. Leave shared, mismatched, or uncertain routes unchanged. Never use <code>tailscale serve reset</code>. Remove the old CORS origin only when it is no longer used.
+      </p>
+    </section>
+
+    <section class="mt-10" id="hsts">
+      <h2>HSTS (Strict-Transport-Security)</h2>
+      <p class="text-landing-muted-foreground">
+        FiloMesa sends <code>Strict-Transport-Security: max-age=31536000</code> only when <code>FILOMESA_SECURITY_HEADERS__HSTS_ENABLED=true</code>. It is off by default and does not depend on the cookie settings. Set the variable in the shell or <code>.env</code> used for Compose before starting the app. The value is fixed and omits <code>includeSubDomains</code> and <code>preload</code>.
+      </p>
+      <p class="text-landing-muted-foreground">
+        Enable it for a public HTTPS site. Leave it off for tailnet-only access: browsers remember HSTS per host name and ignore the port, so one HTTPS visit makes every other HTTP service on the same host name (for example a development server on another port) redirect to HTTPS for one year.
+      </p>
+      <p class="text-landing-muted-foreground">
+        Turning the setting off does not clear what a browser already remembers. Delete the host name's HSTS entry in the browser (for Chrome and Edge, <code>chrome://net-internals/#hsts</code> and "Delete domain security policies"), or reach HTTP services by IP address instead of the host name.
+      </p>
+    </section>
+
+    <section class="mt-10" id="share-auth-cookies">
+      <h2>Share authentication cookies across subdomains</h2>
+      <p class="text-landing-muted-foreground">
+        A single hostname needs no additional cookie configuration. If the frontend and API use different subdomains, set <code>FILOMESA_AUTH__COOKIE_DOMAIN</code> to their shared parent domain in a local Compose override:
+      </p>
+      <pre><code>services:
+  app:
+    environment:
+      FILOMESA_AUTH__COOKIE_DOMAIN: &#36;&#123;FILOMESA_AUTH__COOKIE_DOMAIN:?Set the shared cookie domain&#125;</code></pre>
+      <p class="text-landing-muted-foreground">
+        Use a valid parent domain shared by both hosts, not a public suffix. Configure the frontend origin in <code>system_config.cors.origins</code> with the authenticated server configuration CLI and confirm it exactly matches the frontend URL. The server does not verify cookie domain coverage or check the Public Suffix List.
+      </p>
+    </section>
+  </div>
+</DocsLayout>

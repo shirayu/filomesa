@@ -1,0 +1,159 @@
+{
+  "protected_operations": [
+    { "table": "chat_sessions", "operation": "INSERT" },
+    { "table": "chat_sessions", "operation": "UPDATE" },
+    { "table": "chat_sessions", "operation": "DELETE" },
+    { "table": "chat_messages", "operation": "INSERT" },
+    { "table": "chat_messages", "operation": "UPDATE" },
+    { "table": "chat_messages", "operation": "DELETE" },
+    { "table": "workflow_executions", "operation": "INSERT" },
+    { "table": "workflow_executions", "operation": "UPDATE" },
+    { "table": "workflow_executions", "operation": "DELETE" },
+    { "table": "workflow_execution_steps", "operation": "INSERT" },
+    { "table": "workflow_execution_steps", "operation": "UPDATE" },
+    { "table": "workflow_execution_steps", "operation": "DELETE" },
+    { "table": "chat_session_settlements", "operation": "INSERT" },
+    { "table": "chat_session_settlements", "operation": "UPDATE" },
+    { "table": "chat_session_settlements", "operation": "DELETE" },
+    { "table": "durable_chat_actions", "operation": "INSERT" },
+    { "table": "durable_chat_actions", "operation": "UPDATE" },
+    { "table": "durable_chat_actions", "operation": "DELETE" }
+  ],
+  "control_tables": [
+    "installation_state",
+    "runtime_write_epochs",
+    "runtime_cutovers",
+    "runtime_preflight_artifacts",
+    "setup_claims"
+  ],
+  "runtime_commands": [
+    {
+      "command_id": "public-protected-mutation",
+      "issuer_id": "public",
+      "database_role": "runtime"
+    },
+    {
+      "command_id": "stream-background-write",
+      "issuer_id": "background",
+      "database_role": "runtime"
+    },
+    {
+      "command_id": "mandatory-recovery-write",
+      "issuer_id": "recovery",
+      "database_role": "runtime"
+    },
+    {
+      "command_id": "maintenance-cleanup-old-sessions",
+      "issuer_id": "maintenance",
+      "database_role": "runtime"
+    },
+    {
+      "command_id": "manual-ui-check-user-delete",
+      "issuer_id": "manual-ui-check-cli",
+      "database_role": "runtime"
+    },
+    {
+      "command_id": "browser-check-user-cleanup",
+      "issuer_id": "browser-check-cleanup",
+      "database_role": "runtime"
+    }
+  ],
+  "operator_commands": [
+    {
+      "command_id": "migrate-durable-runtime-state",
+      "database_role": "operator"
+    },
+    {
+      "command_id": "reset-user-password",
+      "database_role": "operator"
+    }
+  ],
+  "database_identities": [
+    {
+      "database_role": "runtime",
+      "role_name": "filomesa_runtime",
+      "forbidden_role": "operator",
+      "login": false
+    },
+    {
+      "database_role": "operator",
+      "role_name": "filomesa_operator",
+      "forbidden_role": "runtime",
+      "login": false
+    }
+  ],
+  "role_matrix": [
+    {
+      "database_role": "runtime",
+      "protected_dml": "epoch-only",
+      "control_table_read": false,
+      "control_table_write": false,
+      "trigger_disable": false,
+      "replication": false,
+      "operator_bypass": false,
+      "positive_acceptance_owner": "protected-db-epoch-runtime-write-ownership"
+    },
+    {
+      "database_role": "operator",
+      "protected_dml": "none",
+      "control_table_read": true,
+      "control_table_write": false,
+      "trigger_disable": false,
+      "replication": false,
+      "operator_bypass": false,
+      "positive_acceptance_owner": "operator-migration-entrypoint-security"
+    }
+  ],
+  "epoch_token": {
+    "entropy_bytes": 32,
+    "persisted_fields": ["epoch_id", "token_digest"],
+    "forbidden_surfaces": ["artifact", "log", "api", "frontend", "runtime-cli"],
+    "cli_migration_entrypoint_exemption": ["filomesa/presentation/cli/db/cutover.py"]
+  },
+  "migration_scenarios": [
+    {
+      "scenario_id": "empty-graph",
+      "valid": true,
+      "expected_selection": "empty",
+      "expected_revision_delta": 0,
+      "expected_settlement_generation": 1
+    },
+    {
+      "scenario_id": "branched-timestamp-tie",
+      "valid": true,
+      "expected_selection": "max-created-at-then-message-id",
+      "expected_revision_delta": 0,
+      "expected_settlement_generation": 1
+    },
+    {
+      "scenario_id": "cycle",
+      "valid": false,
+      "expected_effect": "full-rollback"
+    },
+    {
+      "scenario_id": "missing-parent",
+      "valid": false,
+      "expected_effect": "full-rollback"
+    },
+    {
+      "scenario_id": "cross-session-parent",
+      "valid": false,
+      "expected_effect": "full-rollback"
+    },
+    {
+      "scenario_id": "duplicate-identity",
+      "valid": false,
+      "expected_effect": "full-rollback"
+    },
+    {
+      "scenario_id": "invalid-utc",
+      "valid": false,
+      "expected_effect": "full-rollback"
+    },
+    {
+      "scenario_id": "leafless",
+      "valid": false,
+      "expected_effect": "full-rollback"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+[[guides]]
+id = "contracts.semantic-types.boundary-values"
+source = "scripts/lint/py/contracts/check_semantic_types_backend.py"
+task = "lint:contracts:semantic-types:backend"
+category = "contracts"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Semantic boundary values"
+summary = "Do not pass policy-covered IDs or byte sizes across boundaries as plain primitives."
+docs = ["docs/cross-cutting/development.md"]
+checks = [
+  "lint:contracts:semantic-type-policy",
+  "lint:contracts:semantic-types:backend",
+]
+tags = ["semantic-types", "boundary"]

@@ -1,0 +1,191 @@
+---
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage
+import TerminalCommand from "../../components/TerminalCommand.astro";
+// biome-ignore lint/correctness/noUnusedImports: used in this Astro template; Biome does not trace component usage
+import DocsLayout from "../../layouts/DocsLayout.astro";
+
+const repositoryUrl = "https://github.com/shirayu/filomesa";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by Astro template; Biome does not trace Astro component props
+const developmentGuideUrl = `${repositoryUrl}/blob/main/containers/dev/README.md`;
+// biome-ignore lint/correctness/noUnusedVariables: rendered by Astro template; Biome does not trace Astro component props
+const developmentEntryUrl = `${repositoryUrl}/blob/main/docs/development.md`;
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const cloneCommand = "git clone https://github.com/shirayu/filomesa.git\ncd filomesa";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const composeStartupCommands = "task dev:compose:build\ntask dev:compose:up:localhost";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const composeTailnetCommand = "task dev:compose:up:tailnet";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const enterDevelopmentContainerCommand = "task dev:compose:exec -- dev zsh";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const initializeDevelopmentEnvironmentCommand = "/config/setup_dev.sh\ncd /repo\ntask db:setup:dev";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const composeStartCommand = "task dev:compose:up:localhost";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const composeStopCommand = "task dev:compose:down";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const composeLogsCommand = "task dev:compose:logs";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const composeEnterCommand = "task dev:compose:exec -- dev zsh";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const composeStartWithDockerCommand = "FILOMESA_DEV_ENGINE=docker task dev:compose:up:localhost";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const composeStartWithPodmanCommand = "FILOMESA_DEV_ENGINE=podman task dev:compose:up:localhost";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const quadletStartupCommands = "task dev:quadlet:build\ntask dev:quadlet:install:localhost\ntask dev:quadlet:up";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const quadletTailnetCommand = "task dev:quadlet:install:tailnet\ntask dev:quadlet:up";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const quadletStopCommand = "task dev:quadlet:down";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const quadletStatusCommand = "task dev:quadlet:status";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const quadletLogsCommand = "task dev:quadlet:logs";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const quadletEnableCommand = "task dev:quadlet:enable";
+// biome-ignore lint/correctness/noUnusedVariables: rendered by TerminalCommand; Biome does not trace Astro component props
+const quadletDisableCommand = "task dev:quadlet:disable";
+---
+
+<DocsLayout
+  pageTitle="Developer setup"
+  description="Get a local FiloMesa development environment running and find the detailed contributor guides."
+>
+  <div>
+    <header>
+      <h1>Developer setup</h1>
+      <p class="max-w-2xl text-lg text-landing-muted-foreground">
+        Run FiloMesa from a source checkout, then use the development container to work on the application.
+        These steps get the environment started; the linked repository guides cover the full workflow.
+      </p>
+    </header>
+
+    <nav class="mt-5 flex flex-wrap gap-3" aria-label="Developer setup sections">
+      <a class="rounded-landing border border-landing-border bg-white px-4 py-2 font-medium text-landing-foreground hover:bg-landing-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-accent" href="#setup">Setup</a>
+      <a class="rounded-landing border border-landing-border bg-white px-4 py-2 font-medium text-landing-foreground hover:bg-landing-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-landing-accent" href="#deployment-operations">Deployment Operations</a>
+    </nav>
+
+    <section id="setup" class="mt-8 rounded-landing border border-landing-border bg-white p-6 sm:p-8" aria-labelledby="requirements-heading">
+      <h2 class="mt-0">Setup</h2>
+      <h3 id="requirements-heading">Before you start</h3>
+      <p class="text-landing-muted-foreground">
+        Install Git, Task, and Docker or Podman on your computer. The development container provides the project toolchain.
+        On Windows, use a WSL 2 distribution and keep the checkout in its Linux filesystem.
+      </p>
+      <p class="text-landing-muted-foreground">
+        For host and runtime details, see the <a class="text-landing-accent underline" href={developmentGuideUrl}>development container guide</a>.
+      </p>
+    </section>
+
+    <section class="mt-8 rounded-landing border border-landing-border bg-white p-6 sm:p-8" aria-labelledby="start-heading">
+      <h2 id="start-heading" class="mt-0">Start the development environment</h2>
+
+      <section class="mt-6">
+        <h3>1. Clone the repository</h3>
+        <TerminalCommand code={cloneCommand} class="mt-3" title="Host terminal" />
+      </section>
+
+      <section class="mt-6">
+        <h3>2. Build and start the development stack</h3>
+        <p class="text-landing-muted-foreground">
+          Run these commands from the repository root. Task selects Podman when available, otherwise Docker.
+        </p>
+        <TerminalCommand code={composeStartupCommands} class="mt-3" title="Host terminal" />
+        <h4 class="mt-4 font-semibold">Access from another tailnet device</h4>
+        <p class="text-landing-muted-foreground">
+          Local access is the default. To publish only the development web ports on this host's Tailscale IPv4 address, select Private Tailnet mode:
+        </p>
+        <TerminalCommand code={composeTailnetCommand} class="mt-2" title="Host terminal" />
+        <p class="text-landing-muted-foreground">
+          The setup screen, database, and object storage remain localhost-only. Quadlet has a matching tailnet install task below.
+        </p>
+      </section>
+
+      <section class="mt-6">
+        <h3>3. Enter the development container</h3>
+        <TerminalCommand code={enterDevelopmentContainerCommand} class="mt-3" title="Host terminal" />
+        <p class="text-landing-muted-foreground">
+          Inside the container, install the toolchain and initialize the development database:
+        </p>
+        <TerminalCommand
+          code={initializeDevelopmentEnvironmentCommand}
+          class="mt-3 development-container-command"
+          title="Development container"
+        />
+      </section>
+    </section>
+
+    <section id="deployment-operations" class="mt-8" aria-labelledby="operations-heading">
+      <h2 id="operations-heading" class="mt-0">Deployment Operations</h2>
+      <p class="text-landing-muted-foreground">
+        Run host-side lifecycle commands from the repository root. Choose Compose or Quadlet for the development stack; they share database and object-storage volumes, so stop one before starting the other.
+      </p>
+
+      <section class="operation-card mt-6 rounded-landing border border-landing-border bg-white p-6 sm:p-8" aria-labelledby="compose-operations-heading">
+        <h3 id="compose-operations-heading" class="mt-0">Compose</h3>
+        <p class="text-landing-muted-foreground">Use Compose on macOS and Windows, or when you want to manage the development stack directly with Docker or Podman Compose.</p>
+        <h4 class="mt-4 font-semibold">Start</h4>
+        <TerminalCommand code={composeStartCommand} class="mt-2" title="Host terminal" />
+        <h4 class="mt-4 font-semibold">Stop</h4>
+        <TerminalCommand code={composeStopCommand} class="mt-2" title="Host terminal" />
+        <h4 class="mt-4 font-semibold">View logs</h4>
+        <TerminalCommand code={composeLogsCommand} class="mt-2" title="Host terminal" />
+        <p class="text-landing-muted-foreground">
+          Task selects Podman when available, otherwise Docker. These examples select an engine explicitly:
+        </p>
+        <h4 class="mt-4 font-semibold">Start with Docker</h4>
+        <TerminalCommand code={composeStartWithDockerCommand} class="mt-2" title="Host terminal" />
+        <h4 class="mt-4 font-semibold">Start with Podman</h4>
+        <TerminalCommand code={composeStartWithPodmanCommand} class="mt-2" title="Host terminal" />
+        <h4 class="mt-4 font-semibold">Enter the application container</h4>
+        <TerminalCommand code={composeEnterCommand} class="mt-2" title="Host terminal" />
+      </section>
+
+      <section class="operation-card mt-6 rounded-landing border border-landing-border bg-white p-6 sm:p-8" aria-labelledby="quadlet-operations-heading">
+        <h3 id="quadlet-operations-heading" class="mt-0">Rootless Podman Quadlet on Linux</h3>
+        <p class="text-landing-muted-foreground">
+          Quadlet is for Linux hosts with rootless Podman and a user systemd session. Build the images, install the units once, then start the stack:
+        </p>
+        <TerminalCommand code={quadletStartupCommands} class="mt-3" title="Host terminal" />
+        <p class="text-landing-muted-foreground">
+          To use the development web ports from the tailnet, install with the tailnet task instead of the localhost one:
+        </p>
+        <TerminalCommand code={quadletTailnetCommand} class="mt-2" title="Host terminal" />
+        <h4 class="mt-4 font-semibold">Stop</h4>
+        <TerminalCommand code={quadletStopCommand} class="mt-2" title="Host terminal" />
+        <h4 class="mt-4 font-semibold">Check status</h4>
+        <TerminalCommand code={quadletStatusCommand} class="mt-2" title="Host terminal" />
+        <h4 class="mt-4 font-semibold">View logs</h4>
+        <TerminalCommand code={quadletLogsCommand} class="mt-2" title="Host terminal" />
+        <h4 class="mt-4 font-semibold">Enable startup at user login</h4>
+        <p class="text-landing-muted-foreground">This is optional. The command builds and pulls required images before enabling the user service.</p>
+        <TerminalCommand code={quadletEnableCommand} class="mt-2" title="Host terminal" />
+        <h4 class="mt-4 font-semibold">Disable startup at user login</h4>
+        <TerminalCommand code={quadletDisableCommand} class="mt-2" title="Host terminal" />
+        <p class="text-landing-muted-foreground">
+          See the <a class="text-landing-accent underline" href={developmentGuideUrl}>development container guide</a> for Quadlet requirements, ports, desktop integration, and recovery details.
+        </p>
+      </section>
+    </section>
+
+    <section class="mt-8 rounded-landing border border-landing-border bg-landing-background p-6 sm:p-8" aria-labelledby="continue-heading">
+      <h2 id="continue-heading" class="mt-0">Continue with the developer guides</h2>
+      <ul class="space-y-2 text-landing-muted-foreground">
+        <li><a class="text-landing-accent underline" href={developmentGuideUrl}>Development container guide</a> for Compose, Quadlet, database setup, and environment operations.</li>
+        <li><a class="text-landing-accent underline" href={developmentEntryUrl}>Development entry point</a> for coding workflow, architecture, and testing references.</li>
+        <li><a class="text-landing-accent underline" href={`${repositoryUrl}/blob/main/docs/cross-cutting/development.md`}>Development workflow and coding standards</a> for repository-wide contribution rules.</li>
+      </ul>
+    </section>
+  </div>
+</DocsLayout>
+
+<style is:global>
+  .doc-content .operation-card > h3 {
+    margin-top: 0;
+  }
+
+  .doc-content .development-container-command figure.frame.is-terminal,
+  .doc-content .development-container-command figure.frame.is-terminal pre {
+    background-color: #102b24;
+  }
+</style>

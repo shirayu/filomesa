@@ -1,0 +1,19 @@
+[[guides]]
+id = "style.line.counts"
+source = "scripts/lint/py/style/check_line_counts.py"
+task = "lint:style:line-count"
+category = "style"
+priority = "low"
+audiences = ["human"]
+title = "Style Line Count"
+summary = "Check file line counts for oversize files."
+docs = []
+checks = [
+  "lint:style:line-count:backend:main",
+  "lint:style:line-count:backend:test",
+  "lint:style:line-count:frontend:main",
+  "lint:style:line-count:frontend:test",
+  "lint:style:line-count:scripts",
+  "lint:style:line-count:docs",
+]
+tags = ["style"]

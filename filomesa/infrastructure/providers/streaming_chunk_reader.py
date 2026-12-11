@@ -1,0 +1,98 @@
+"""Read and classify chunks from an OpenAI-compatible provider stream."""
+
+import asyncio
+from collections.abc import Awaitable
+from typing import Never, Protocol
+
+from openai import APIConnectionError, APITimeoutError
+from openai.types.chat import ChatCompletionChunk
+
+from filomesa.domain.errors.codes import ExternalApiErrorCode
+from filomesa.domain.errors.exceptions import AppException
+from filomesa.domain.value_objects.chat_stream_event import ModelLoadingEvent
+from filomesa.domain.value_objects.identifiers import ProviderModelId
+from filomesa.infrastructure.logging import get_logger
+from filomesa.infrastructure.providers.streaming_error_serializer import log_stream_error
+from filomesa.infrastructure.providers.streaming_events import (
+    build_model_loading_event,
+    is_model_loading_chunk,
+    model_loading_message,
+)
+
+logger = get_logger(__name__)
+
+
+class AsyncChunkStream(Protocol):
+    """Minimum upstream stream contract needed for one chunk read."""
+
+    def __anext__(self) -> Awaitable[object]: ...  # pragma: no cover
+
+
+async def read_stream_chunk(
+    stream: AsyncChunkStream,
+    model: ProviderModelId,
+    chunk_count: int,
+    first_token_timeout: float,
+    inter_chunk_timeout: float,
+    timeout_kind: str,
+) -> ChatCompletionChunk | ModelLoadingEvent | None:
+    """Read one chunk, applying the timeout appropriate for its position."""
+    timeout = first_token_timeout if chunk_count == 0 else inter_chunk_timeout
+    current_timeout_kind = timeout_kind if chunk_count == 0 else "inter_chunk"
+    try:
+        async with asyncio.timeout(timeout):
+            try:
+                raw_chunk = await stream.__anext__()
+            except StopAsyncIteration:
+                return None
+            except APITimeoutError:
+                raise
+            except APIConnectionError as exc:
+                raise_stream_interrupted_error(exc, "provider_disconnect", chunk_count)
+    except TimeoutError as exc:
+        raise_stream_timeout_error(exc, model, chunk_count, timeout, current_timeout_kind)
+
+    chunk = raw_chunk if isinstance(raw_chunk, ChatCompletionChunk) else ChatCompletionChunk.model_validate(raw_chunk)
+    if is_model_loading_chunk(chunk):
+        return build_model_loading_event(model_loading_message(chunk))
+    return chunk
+
+
+def raise_stream_timeout_error(
+    exc: TimeoutError,
+    model: ProviderModelId,
+    chunk_count: int,
+    timeout: float,
+    timeout_kind: str,
+) -> Never:
+    """Raise the domain error for an idle provider stream."""
+    phase = "first-token" if chunk_count == 0 else "inter-chunk"
+    error = AppException(
+        ExternalApiErrorCode.OPENAI_TIMEOUT,
+        f"Stream stalled: no chunk received within {timeout}s ({phase})",
+        context={
+            "phase": phase,
+            "timeout_kind": timeout_kind,
+            "timeout_seconds": timeout,
+            "chunk_count": chunk_count,
+        },
+    )
+    log_stream_error(logger, f"OpenAI-compatible stream idle timeout ({timeout_kind}, {timeout}s)", error)
+    raise error from exc
+
+
+def raise_stream_interrupted_error(
+    exc: APIConnectionError | None,
+    phase: str,
+    chunk_count: int,
+) -> Never:
+    """Raise a typed error when the provider stream ends before its completion marker."""
+    error = AppException(
+        ExternalApiErrorCode.OPENAI_STREAM_INTERRUPTED,
+        "Provider stream ended before completion.",
+        context={"phase": phase, "chunk_count": chunk_count},
+    )
+    log_stream_error(logger, f"OpenAI-compatible provider stream interrupted ({phase})", error)
+    if exc is not None:
+        raise error from exc
+    raise error

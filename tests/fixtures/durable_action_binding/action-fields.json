@@ -1,0 +1,18 @@
+{
+  "schema_version": "1",
+  "fields": [
+    { "record_field": "action_id", "proof_key": "binding.action-id" },
+    { "record_field": "request_correlation_id", "proof_key": "binding.correlation" },
+    { "record_field": "session_id", "proof_key": "binding.session" },
+    { "record_field": "user_id", "proof_key": "binding.user" },
+    { "record_field": "kind", "proof_key": "binding.kind" },
+    { "record_field": "effect", "proof_key": "binding.effect" },
+    { "record_field": "target", "proof_key": "binding.target" },
+    { "record_field": "target_digest", "proof_key": "binding.target-digest" },
+    { "record_field": "assistant_message_id", "proof_key": "binding.new-id" },
+    { "record_field": "base_revision", "proof_key": "binding.base-revision" },
+    { "record_field": "opened_revision", "proof_key": "binding.opened-revision" },
+    { "record_field": "fallback_selection_kind", "proof_key": "binding.fallback-selection-kind" },
+    { "record_field": "fallback_message_id", "proof_key": "binding.fallback-message" }
+  ]
+}

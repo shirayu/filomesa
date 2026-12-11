@@ -1,0 +1,4 @@
+{
+  "type": "modelStatus",
+  "data": "[{\"id\":\"ready-a\",\"name\":\"\",\"description\":\"\",\"state\":\"ready\",\"unlisted\":false,\"peerID\":\"\"},{\"id\":\"starting-a\",\"name\":\"\",\"description\":\"\",\"state\":\"starting\",\"unlisted\":false,\"peerID\":\"\",\"loadingProgress\":0.375,\"loadingMessage\":\"Loading weights\"},{\"id\":\"starting-b\",\"name\":\"\",\"description\":\"\",\"state\":\"starting\",\"unlisted\":false,\"peerID\":\"\",\"loadingMessage\":\"Initializing\"},{\"id\":\"starting-c\",\"name\":\"\",\"description\":\"\",\"state\":\"starting\",\"unlisted\":false,\"peerID\":\"\"},{\"id\":\"stopped-a\",\"name\":\"\",\"description\":\"\",\"state\":\"stopped\",\"unlisted\":false,\"peerID\":\"\"},{\"id\":\"stopping-a\",\"name\":\"\",\"description\":\"\",\"state\":\"stopping\",\"unlisted\":false,\"peerID\":\"\"},{\"id\":\"peer-a/model-a\",\"name\":\"\",\"description\":\"\",\"state\":\"\",\"unlisted\":false,\"peerID\":\"peer-a\"}]"
+}

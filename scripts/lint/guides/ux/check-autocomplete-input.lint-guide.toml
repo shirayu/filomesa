@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.autocomplete.input"
+source = "scripts/lint/ts/ux/check-autocomplete-input.ts"
+task = "lint:ux:autocomplete-input"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Ux Autocomplete Input"
+summary = "Ensure password/email inputs have autoComplete attribute (frontend UX)."
+docs = []
+checks = []
+tags = ["ux"]

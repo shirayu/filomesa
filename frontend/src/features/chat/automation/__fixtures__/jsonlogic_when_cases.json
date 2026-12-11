@@ -1,0 +1,125 @@
+{
+  "cases": [
+    {
+      "name": "event vars step_result all true",
+      "expression": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "event.chat.selected_model"
+              },
+              "gpt-4o-mini"
+            ]
+          },
+          {
+            "==": [
+              {
+                "var": "vars.mode"
+              },
+              "strict"
+            ]
+          },
+          {
+            "==": [
+              {
+                "var": "step_result.status"
+              },
+              "ok"
+            ]
+          }
+        ]
+      },
+      "context": {
+        "event": {
+          "chat": {
+            "selected_model": "gpt-4o-mini"
+          }
+        },
+        "vars": {
+          "mode": "strict"
+        },
+        "step_result": {
+          "status": "ok"
+        }
+      },
+      "expected": true
+    },
+    {
+      "name": "in operator matches substring",
+      "expression": {
+        "in": [
+          "mini",
+          {
+            "var": "event.chat.selected_model"
+          }
+        ]
+      },
+      "context": {
+        "event": {
+          "chat": {
+            "selected_model": "gpt-4o-mini"
+          }
+        },
+        "vars": {},
+        "step_result": null
+      },
+      "expected": true
+    },
+    {
+      "name": "var fallback works",
+      "expression": {
+        "==": [
+          {
+            "var": ["vars.mode", "default"]
+          },
+          "default"
+        ]
+      },
+      "context": {
+        "event": {},
+        "vars": {},
+        "step_result": null
+      },
+      "expected": true
+    },
+    {
+      "name": "step_result null is explicit scope value",
+      "expression": {
+        "==": [
+          {
+            "var": "step_result"
+          },
+          null
+        ]
+      },
+      "context": {
+        "event": {},
+        "vars": {},
+        "step_result": null
+      },
+      "expected": true
+    },
+    {
+      "name": "comparison false case",
+      "expression": {
+        ">=": [
+          {
+            "var": "event.stream.generated_chars"
+          },
+          100
+        ]
+      },
+      "context": {
+        "event": {
+          "stream": {
+            "generated_chars": 20
+          }
+        },
+        "vars": {},
+        "step_result": null
+      },
+      "expected": false
+    }
+  ]
+}

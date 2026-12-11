@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.destructive-action.variant"
+source = "scripts/lint/ts/ux/check-destructive-action-variant.ts"
+task = "lint:ux:destructive-action-variant"
+category = "ux"
+priority = "medium"
+audiences = ["human"]
+title = "Destructive Action Button Variant"
+summary = "Ensure statically identifiable delete and remove actions use the shared destructive button variant."
+docs = ["docs/frontend/architecture/ui.md"]
+checks = ["lint:ux:destructive-action-variant"]
+tags = ["ux", "frontend", "react", "destructive-actions"]

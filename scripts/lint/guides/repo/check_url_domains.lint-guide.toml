@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.url.domains"
+source = "scripts/lint/py/repo/check_url_domains.py"
+task = "lint:repo:url-domains"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Url Domains"
+summary = "Check URL and email domains against allowed configuration."
+docs = []
+checks = []
+tags = ["repo"]

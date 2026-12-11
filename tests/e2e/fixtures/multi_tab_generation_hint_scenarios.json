@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "focused_inventory": {
+    "path": "tests/fixtures/cross_tab_event/generation-state-contract.json",
+    "test_path": "frontend/src/features/chat/sessions/generationState.inventory.contract.test.ts",
+    "required_lifecycle_slugs": [
+      "stale-ended-non-effect",
+      "session-deleted-clears-all-episodes",
+      "heartbeat-expiry-clears-episode"
+    ]
+  },
+  "scenarios": {
+    "generation-hint-started": {
+      "description": "A started generation episode is visible as a remote hint in the other tab."
+    },
+    "generation-hint-matching-ended": {
+      "description": "The matching terminal removes the remote hint before expiry."
+    }
+  }
+}

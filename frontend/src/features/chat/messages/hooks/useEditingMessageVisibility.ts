@@ -1,0 +1,147 @@
+import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
+import type { VListHandle } from "virtua";
+import type { Message } from "@/types/chat";
+import type { MessageId } from "@/types/semantic-types.gen";
+
+type UseEditingMessageVisibilityOptions = {
+  messages: Message[];
+  editingMessageId: MessageId | null;
+  vListRef: RefObject<VListHandle | null>;
+};
+
+const hasPositiveArea = (rect: DOMRectReadOnly): boolean => rect.width > 0 && rect.height > 0;
+
+/**
+ * Tracks whether the inline editor's real DOM target intersects the message
+ * list viewport with positive area, and owns the two-stage jump back to it.
+ * Scoped to a single active editor; does not touch shouldFollowRef,
+ * isAutoScrollPaused, or paused offset memory.
+ */
+export const useEditingMessageVisibility = ({
+  messages,
+  editingMessageId,
+  vListRef,
+}: UseEditingMessageVisibilityOptions) => {
+  const [isEditingMessageVisible, setIsEditingMessageVisible] = useState(true);
+  const targetNodeRef = useRef<HTMLElement | null>(null);
+  const rootNodeRef = useRef<HTMLElement | null>(null);
+  const observerRef = useRef<IntersectionObserver | null>(null);
+  const pendingJumpRef = useRef(false);
+  const editingMessageIdRef = useRef<MessageId | null>(editingMessageId);
+  editingMessageIdRef.current = editingMessageId;
+  const messagesRef = useRef<Message[]>(messages);
+  messagesRef.current = messages;
+
+  const disconnectObserver = useCallback(() => {
+    observerRef.current?.disconnect();
+    observerRef.current = null;
+  }, []);
+
+  const connectObserver = useCallback(() => {
+    disconnectObserver();
+    const target = targetNodeRef.current;
+    const root = rootNodeRef.current;
+    if (!target || !root || editingMessageIdRef.current === null) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[entries.length - 1];
+        if (!entry) return;
+        setIsEditingMessageVisible(entry.isIntersecting && hasPositiveArea(entry.intersectionRect));
+      },
+      { root },
+    );
+    observer.observe(target);
+    observerRef.current = observer;
+  }, [disconnectObserver]);
+
+  const alignTargetToViewport = useCallback(() => {
+    const target = targetNodeRef.current;
+    const root = rootNodeRef.current;
+    const list = vListRef.current;
+    if (!target || !root || !list) return;
+
+    const targetRect = target.getBoundingClientRect();
+    const rootRect = root.getBoundingClientRect();
+    const targetCenter = targetRect.top + targetRect.height / 2;
+    const rootCenter = rootRect.top + rootRect.height / 2;
+    const delta = targetCenter - rootCenter;
+    if (delta === 0) return;
+    list.scrollBy(delta);
+  }, [vListRef]);
+
+  const editingTargetRef = useCallback(
+    (node: HTMLElement | null) => {
+      targetNodeRef.current = node;
+
+      if (node === null) {
+        disconnectObserver();
+        if (editingMessageIdRef.current !== null) setIsEditingMessageVisible(false);
+        return;
+      }
+
+      connectObserver();
+      if (pendingJumpRef.current) {
+        pendingJumpRef.current = false;
+        alignTargetToViewport();
+      }
+    },
+    [alignTargetToViewport, connectObserver, disconnectObserver],
+  );
+
+  const editingViewportRef = useCallback(
+    (node: HTMLElement | null) => {
+      rootNodeRef.current = node;
+
+      if (node === null) {
+        disconnectObserver();
+        if (editingMessageIdRef.current !== null) setIsEditingMessageVisible(false);
+        return;
+      }
+
+      connectObserver();
+    },
+    [connectObserver, disconnectObserver],
+  );
+
+  const scrollToEditingMessage = useCallback(() => {
+    const messageId = editingMessageIdRef.current;
+    if (messageId === null) return;
+
+    if (targetNodeRef.current) {
+      alignTargetToViewport();
+      return;
+    }
+
+    const list = vListRef.current;
+    const index = messagesRef.current.findIndex((message) => message.id === messageId);
+    if (index === -1 || !list) return;
+
+    pendingJumpRef.current = true;
+    list.scrollToIndex(index, { align: "center" });
+  }, [alignTargetToViewport, vListRef]);
+
+  useEffect(() => {
+    if (editingMessageId === null) {
+      pendingJumpRef.current = false;
+      disconnectObserver();
+      setIsEditingMessageVisible(true);
+      return;
+    }
+
+    setIsEditingMessageVisible(true);
+    connectObserver();
+
+    return () => {
+      pendingJumpRef.current = false;
+      disconnectObserver();
+    };
+  }, [editingMessageId, connectObserver, disconnectObserver]);
+
+  return {
+    editingTargetRef,
+    editingViewportRef,
+    isEditingMessageVisible,
+    scrollToEditingMessage,
+  };
+};

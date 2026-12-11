@@ -1,0 +1,61 @@
+{
+  "schema_version": 4,
+  "id": "00000000-0000-4000-8000-000000000001",
+  "name": "Gate1 Minimal Workflow",
+  "enabled": true,
+  "execution_priority": 100,
+  "on_error": "fail",
+  "events": [
+    {
+      "id": "on-before-stream-start",
+      "trigger": "trigger.chat.before_stream_start",
+      "steps": [
+        {
+          "type": "step.set.chat_params",
+          "id": "set-chat-params",
+          "params": {
+            "patch": {
+              "temperature": 0.2,
+              "max_completion_tokens": 256,
+              "max_tokens": null,
+              "top_p": 0.85,
+              "frequency_penalty": 0.1,
+              "presence_penalty": 0.2,
+              "n": 1,
+              "seed": 42,
+              "logit_bias": {
+                "198": -1
+              },
+              "logprobs": true,
+              "top_logprobs": 3
+            }
+          }
+        },
+        {
+          "type": "step.set.var",
+          "id": "set-model-var",
+          "params": {
+            "name": "selected_model_name",
+            "value": "{{event.chat.selected_model}}"
+          }
+        },
+        {
+          "type": "step.set.chat_prompt_config",
+          "id": "set-chat-prompt-config",
+          "params": {
+            "patch": {
+              "history_message_count": 7,
+              "manual_prompt_template": {
+                "before_system": "[system {{vars.selected_model_name}}]",
+                "after_system": "[/system]",
+                "before_user": "[user]",
+                "after_user": "[/user]",
+                "before_assistant": "[assistant]"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

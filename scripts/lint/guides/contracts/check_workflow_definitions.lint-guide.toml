@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.workflow.definitions"
+source = "scripts/lint/py/contracts/check_workflow_definitions.py"
+task = "lint:contracts:workflow:definitions"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts Workflow Definitions"
+summary = "Validate workflow definition JSON files."
+docs = []
+checks = []
+tags = ["contracts"]

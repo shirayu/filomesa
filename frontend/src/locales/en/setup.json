@@ -1,0 +1,58 @@
+{
+  "title": "Set up FiloMesa",
+  "confirmPassword": "Confirm password",
+  "sections": {
+    "claim": "Operator claim",
+    "administrator": "Administrator account"
+  },
+  "claim": {
+    "instructions": "Run this command from the repository root to issue a one-time setup claim. The claim is shown only once.",
+    "example": "Paste the resulting one-line value below. Example:",
+    "code": "Claim code"
+  },
+  "fields": {
+    "required": "Required"
+  },
+  "actions": {
+    "complete": "Create administrator"
+  },
+  "states": {
+    "submitting": "Creating administrator...",
+    "handoff": "Waiting for the normal application to become ready..."
+  },
+  "handoff": {
+    "title": "Setup complete",
+    "instruction": "Your administrator account has been created. Start the normal application from a terminal:",
+    "afterStarting": "After starting the application, click Check application. This page can be closed after the login screen becomes available.",
+    "check": "Check application",
+    "copyCommand": "Copy command",
+    "copiedCommand": "Command copied",
+    "timeout": "The application is not ready yet. Start the normal application if needed, then try again."
+  },
+  "engine": {
+    "label": "Container engine",
+    "docker": "Docker Compose",
+    "podman": "Podman Compose"
+  },
+  "errors": {
+    "title": "Deployment needs attention",
+    "status": "The setup service or normal application is not reachable. Check the service status and logs, then retry this page.",
+    "nextStepsTitle": "What to do next",
+    "recoveryPathsTitle": "After these checks, follow only the section that matches your installation.",
+    "checkServices": "Check whether the Compose services are running.",
+    "readLogs": "If a service is stopped or exited, read its recent logs.",
+    "firstInstallTitle": "First installation",
+    "firstInstall": "Use this section only if the first administrator has not been created. Issue a one-time claim, paste it into this page, and complete the form.",
+    "completedInstallTitle": "Installation already completed",
+    "completedInstall": "Use this section only if an administrator already exists. Start the normal application and refresh this page.",
+    "validation": "Check the claim and administrator fields, then try again.",
+    "passwordMismatch": "Passwords do not match",
+    "complete": "The setup claim was rejected or setup has already completed. Try again with a fresh claim."
+  },
+  "commands": {
+    "status": "docker compose -p filomesa -f containers/prod/compose.yaml ps -a",
+    "logs": "docker compose -p filomesa -f containers/prod/compose.yaml logs --tail=100 setup-web app phase-gateway",
+    "claim": "docker compose -p filomesa -f containers/prod/compose.yaml run --rm --no-deps db-bootstrap filomesa setup claim --database-url-file /run/filomesa-provisioning/database/operator/database-url",
+    "startApp": "docker compose -p filomesa -f containers/prod/compose.yaml up -d --no-recreate app"
+  }
+}

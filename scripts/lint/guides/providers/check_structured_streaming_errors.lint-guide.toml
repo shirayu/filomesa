@@ -1,0 +1,12 @@
+[[guides]]
+id = "providers.structured.streaming.errors"
+source = "scripts/lint/py/providers/check_structured_streaming_errors.py"
+task = "lint:providers:structured-streaming-errors"
+category = "providers"
+priority = "low"
+audiences = ["human"]
+title = "Providers Structured Streaming Errors"
+summary = "Check streaming error emitters preserve structured exception fields."
+docs = []
+checks = []
+tags = ["providers"]

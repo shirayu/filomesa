@@ -1,0 +1,327 @@
+{
+  "style": {
+    "checks": []
+  },
+  "architecture": {
+    "aggregateTask": "architecture:ts-custom",
+    "checks": [
+      {
+        "task": "architecture:frontend",
+        "script": "scripts/lint/ts/architecture/check-frontend-architecture.ts"
+      },
+      {
+        "task": "architecture:regex-usage:frontend",
+        "script": "scripts/lint/ts/architecture/check-regex-usage.ts"
+      },
+      {
+        "task": "architecture:raw-api-calls",
+        "script": "scripts/lint/ts/architecture/check-raw-api-calls.ts"
+      },
+      {
+        "task": "architecture:frontend:tempchat-export-timeout",
+        "script": "scripts/lint/ts/architecture/check-temporary-chat-export-deadline.ts"
+      },
+      {
+        "task": "architecture:chat-save-boundary",
+        "script": "scripts/lint/ts/architecture/check-chat-save-boundary.ts"
+      },
+      {
+        "task": "architecture:chat-save-boundary-extensions",
+        "script": "scripts/lint/ts/architecture/check-chat-save-boundary-extensions.ts"
+      },
+      {
+        "task": "architecture:chat-history-reconciliation-boundary",
+        "script": "scripts/lint/ts/architecture/check-chat-history-reconciliation-boundary.ts"
+      },
+      {
+        "task": "architecture:chat-history-reconciliation-caller-closure",
+        "script": "scripts/lint/ts/architecture/check-chat-history-reconciliation-caller-closure.ts"
+      },
+      {
+        "task": "architecture:persisted-action-save-proof",
+        "script": "scripts/lint/ts/architecture/check-persisted-action-save-proof.ts"
+      },
+      {
+        "task": "architecture:domain-model-spread",
+        "script": "scripts/lint/ts/architecture/check-domain-model-spread.ts"
+      },
+      {
+        "task": "architecture:frontend:singleton-effects",
+        "script": "scripts/lint/ts/architecture/check-frontend-singleton-effects.ts"
+      },
+      {
+        "task": "architecture:frontend:static-contract-tests",
+        "script": "scripts/lint/ts/architecture/check-frontend-static-contract-tests.ts"
+      },
+      {
+        "task": "architecture:frontend:production-test-imports",
+        "script": "scripts/lint/ts/architecture/check-frontend-production-test-imports.ts"
+      },
+      {
+        "task": "architecture:application-route-composition",
+        "script": "scripts/lint/ts/architecture/check-application-route-composition.ts"
+      },
+      {
+        "task": "architecture:frontend:cross-tab-singleton-export",
+        "script": "scripts/lint/ts/architecture/check-cross-tab-singleton-export.ts"
+      },
+      {
+        "task": "architecture:frontend:cross-tab-provider-composition",
+        "script": "scripts/lint/ts/architecture/check-cross-tab-event-provider-composition.ts"
+      },
+      {
+        "task": "architecture:frontend:hidden-query",
+        "script": "scripts/lint/ts/architecture/check-frontend-hidden-query.ts"
+      },
+      {
+        "task": "architecture:frontend:notification-preference-usage",
+        "script": "scripts/lint/ts/architecture/check-frontend-notification-preference-usage.ts"
+      },
+      {
+        "task": "architecture:forbidden-usage:frontend",
+        "script": "scripts/lint/ts/architecture/check-forbidden-usage-frontend.ts"
+      },
+      {
+        "task": "architecture:sdk-client",
+        "script": "scripts/lint/ts/architecture/check-sdk-client.ts"
+      }
+    ]
+  },
+  "contracts": {
+    "aggregateTask": "contracts:ts-custom",
+    "checks": [
+      {
+        "task": "contracts:i18n",
+        "script": "scripts/lint/ts/contracts/check-i18n-keys.ts"
+      },
+      {
+        "task": "contracts:chat-boundary",
+        "script": "scripts/lint/ts/contracts/check-chat-boundary-literals.ts"
+      },
+      {
+        "task": "contracts:contract-literals",
+        "script": "scripts/lint/ts/contracts/check-contract-literals.ts"
+      },
+      {
+        "task": "contracts:output-version-literals",
+        "script": "scripts/lint/ts/contracts/check-output-version-literals.ts"
+      },
+      {
+        "task": "contracts:frontend-duplicates",
+        "script": "scripts/lint/ts/contracts/check-frontend-contract-duplicates.ts"
+      },
+      {
+        "task": "contracts:semantic-widening-expected-failure-boundary",
+        "script": "scripts/lint/ts/contracts/check-semantic-widening-expected-failure-boundary.ts"
+      },
+      {
+        "task": "contracts:closed-contract-widening",
+        "script": "scripts/lint/ts/contracts/closed-contract-widening/check-closed-contract-widening-inventory.ts"
+      },
+      {
+        "task": "contracts:closed-contract-widening:config",
+        "script": "scripts/lint/ts/contracts/closed-contract-widening/check-closed-contract-widening-config.ts"
+      }
+    ]
+  },
+  "ux": {
+    "aggregateTask": "ux:ts-custom",
+    "checks": [
+      {
+        "task": "ux:page-title",
+        "script": "scripts/lint/ts/ux/check-use-page-title.ts"
+      },
+      {
+        "task": "ux:page-template",
+        "script": "scripts/lint/ts/ux/check-page-template.ts"
+      },
+      {
+        "task": "ux:page-layout-contract",
+        "script": "scripts/lint/ts/ux/check-page-layout-contract.ts"
+      },
+      {
+        "task": "ux:layout-contract",
+        "script": "scripts/lint/ts/ux/check-layout-contract.ts"
+      },
+      {
+        "task": "ux:modal-form-sections",
+        "script": "scripts/lint/ts/ux/check-modal-form-sections.ts"
+      },
+      {
+        "task": "ux:persistent-positioning",
+        "script": "scripts/lint/ts/ux/check-persistent-positioning.ts"
+      },
+      {
+        "task": "ux:settings-ui-template",
+        "script": "scripts/lint/ts/ux/check-settings-ui-template.ts"
+      },
+      {
+        "task": "ux:dashboard-card-template",
+        "script": "scripts/lint/ts/ux/check-dashboard-card-template.ts"
+      },
+      {
+        "task": "ux:destructive-action-variant",
+        "script": "scripts/lint/ts/ux/check-destructive-action-variant.ts"
+      },
+      {
+        "task": "ux:page-state-template",
+        "script": "scripts/lint/ts/ux/check-page-state-template.ts"
+      },
+      {
+        "task": "ux:admin-dashboard-link",
+        "script": "scripts/lint/ts/ux/check-admin-dashboard-link.ts"
+      },
+      {
+        "task": "ux:autocomplete-input",
+        "script": "scripts/lint/ts/ux/check-autocomplete-input.ts"
+      },
+      {
+        "task": "ux:draggable-media-img",
+        "script": "scripts/lint/ts/ux/check-draggable-media-img.ts"
+      },
+      {
+        "task": "ux:form-field-type-escape-hatches",
+        "script": "scripts/lint/ts/ux/check-form-field-type-escape-hatches.ts"
+      },
+      {
+        "task": "ux:button-size-override",
+        "script": "scripts/lint/ts/ux/check-frontend-button-size-override.ts"
+      },
+      {
+        "task": "ux:composer-trigger-size",
+        "script": "scripts/lint/ts/ux/check-frontend-composer-trigger-size.ts"
+      },
+      {
+        "task": "ux:focus-visible-ring",
+        "script": "scripts/lint/ts/ux/check-focus-visible-ring.ts"
+      },
+      {
+        "task": "ux:surface-elevation",
+        "script": "scripts/lint/ts/ux/check-surface-elevation.ts"
+      },
+      {
+        "task": "ux:typography-token",
+        "script": "scripts/lint/ts/ux/check-frontend-typography-token.ts"
+      },
+      {
+        "task": "ux:intent-alert-dialog",
+        "script": "scripts/lint/ts/ux/check-intent-alert-dialog.ts"
+      },
+      {
+        "task": "ux:reactnode-inline-wrapper",
+        "script": "scripts/lint/ts/ux/check-reactnode-inline-wrapper.ts"
+      },
+      {
+        "task": "ux:props-count",
+        "script": "scripts/lint/ts/ux/check-frontend-props-count.ts"
+      },
+      {
+        "task": "ux:ineffective-dynamic-imports",
+        "script": "scripts/lint/ts/ux/check-ineffective-dynamic-imports.ts"
+      },
+      {
+        "task": "ux:async-useeffect-cleanup",
+        "script": "scripts/lint/ts/ux/check-async-useeffect-cleanup.ts"
+      },
+      {
+        "task": "ux:navigation-leave-guard",
+        "script": "scripts/lint/ts/ux/check-navigation-leave-guard.ts"
+      },
+      {
+        "task": "ux:safe-search-params",
+        "script": "scripts/lint/ts/ux/check-safe-search-params.ts"
+      },
+      {
+        "task": "ux:mounted-ref-reset",
+        "script": "scripts/lint/ts/ux/check-mounted-ref-reset.ts"
+      },
+      {
+        "task": "ux:usestate-in-callback-deps",
+        "script": "scripts/lint/ts/ux/check-usestate-in-callback-deps.ts"
+      },
+      {
+        "task": "ux:navigation-links",
+        "script": "scripts/lint/ts/ux/check-navigation-links.ts"
+      },
+      {
+        "task": "ux:unhandled-clipboard-write",
+        "script": "scripts/lint/ts/ux/check-unhandled-clipboard-write.ts"
+      }
+    ]
+  },
+  "tests": {
+    "aggregateTask": "tests:ts-custom",
+    "checks": [
+      {
+        "task": "tests:toplevel-spyon",
+        "script": "scripts/lint/ts/tests/check-toplevel-spyon.ts"
+      },
+      {
+        "task": "tests:tmpdir-usage",
+        "script": "scripts/lint/ts/tests/check-test-tmpdir-usage.ts"
+      },
+      {
+        "task": "tests:mkdtemp-cleanup",
+        "script": "scripts/lint/ts/tests/check-test-mkdtemp-cleanup.ts"
+      },
+      {
+        "task": "tests:stable-time-fixtures",
+        "script": "scripts/lint/ts/tests/check-test-stable-time-fixtures.ts"
+      },
+      {
+        "task": "tests:external-io-timeouts",
+        "script": "scripts/lint/ts/tests/check-test-external-io-timeouts.ts"
+      },
+      {
+        "task": "tests:database-isolation",
+        "script": "scripts/lint/ts/tests/check-test-database-isolation.ts"
+      },
+      {
+        "task": "tests:integration-async-boundaries",
+        "script": "scripts/lint/ts/tests/check-integration-test-async-boundaries.ts"
+      }
+    ]
+  },
+  "repo": {
+    "aggregateTask": "repo:ts-custom",
+    "checks": [
+      {
+        "task": "repo:doc:shortcuts",
+        "script": "scripts/lint/ts/repo/check-shortcuts-coverage.ts"
+      },
+      {
+        "task": "repo:doc:workflow-contracts",
+        "script": "scripts/lint/ts/repo/check-workflow-docs.ts"
+      },
+      {
+        "task": "repo:doc:implementation-symbols",
+        "script": "scripts/lint/ts/repo/check-doc-implementation-symbols.ts"
+      },
+      {
+        "task": "repo:runner-usage",
+        "script": "scripts/lint/ts/repo/check-lint-runner-usage.ts"
+      },
+      {
+        "task": "repo:forbidden-process-execution",
+        "script": "scripts/lint/ts/repo/check-forbidden-process-execution.ts"
+      },
+      {
+        "task": "repo:cast-policy:typescript",
+        "script": "scripts/lint/ts/repo/check-typescript-cast-policy.ts"
+      },
+      {
+        "task": "repo:typescript-never-casts",
+        "script": "scripts/lint/ts/repo/check-typescript-never-casts.ts"
+      }
+    ]
+  },
+  "compat-exports": {
+    "aggregateTask": "compat-exports:ts",
+    "checks": [
+      {
+        "task": "compat-exports:ts",
+        "script": "scripts/lint/ts/compat-exports/check-compat-exports-ts.ts"
+      }
+    ]
+  }
+}

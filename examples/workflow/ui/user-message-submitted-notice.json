@@ -1,0 +1,29 @@
+{
+  "schema_version": 4,
+  "id": "3d1f9c42-5a0e-4b8b-9c73-2f1a6e8d0c45",
+  "name": "User Message Submitted Notice",
+  "description": "Shows a toast after a user message is submitted, including the submission source and message content.",
+  "enabled": true,
+  "execution_priority": 140,
+  "on_error": "continue",
+  "events": [
+    {
+      "id": "notify-user-message-submitted",
+      "trigger": "trigger.chat.user_message_submitted",
+      "when": true,
+      "steps": [
+        {
+          "id": "show-submission-notice",
+          "type": "step.notify.user",
+          "params": {
+            "level": "info",
+            "message_template": "Submitted from {{event.chat.source.kind}}: {{event.message.text_content}}"
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "ui/user-message-submitted-notice",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

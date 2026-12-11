@@ -1,0 +1,19 @@
+{
+  "_meta": {
+    "source_repository": "mostlygeek/llama-swap",
+    "observed_on": "2026-12-11"
+  },
+  "version_matrix": [
+    {
+      "release": "v279",
+      "commit": "8c8589e415363db3d203a85fba43710e1cd78658",
+      "loading_chunk_has_object": false
+    },
+    {
+      "release": "v280",
+      "commit": "acb9e0b6f174293c83b6739e89b0c2a8e9e1af6d",
+      "loading_chunk_has_object": true
+    }
+  ],
+  "fixture_files": ["v279.json", "v280.json"]
+}

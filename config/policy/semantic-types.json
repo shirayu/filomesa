@@ -1,0 +1,1075 @@
+{
+  "schema_version": 1,
+  "unregistered_id_matchers": [
+    { "kind": "exact_match", "value": "id" },
+    { "kind": "suffix", "value": "_id" },
+    { "kind": "suffix", "value": "_ids" },
+    { "kind": "suffix", "value": "Id", "require_longer_than": 2 },
+    { "kind": "suffix", "value": "Ids", "require_longer_than": 3 }
+  ],
+  "excluded_name_matchers": [
+    { "kind": "prefix", "value": "external_" },
+    { "kind": "prefix", "value": "upstream_" },
+    { "kind": "suffix", "value": "_external_id" },
+    { "kind": "suffix", "value": "_upstream_id" }
+  ],
+  "diagnostic_codes": {
+    "SEMTYP001": "unclassified primitive identifier",
+    "SEMTYP002": "incorrect semantic identifier type",
+    "SEMTYP003": "unauthorized semantic identifier assertion",
+    "SEMTYP004": "invalid semantic identifier exemption",
+    "SEMTYP005": "semantic identifier policy or artifact mismatch",
+    "SEMTYP006": "raw byte-size unit conversion outside sanctioned formatter",
+    "SEMTYP007": "semantic identifier exemption budget exceeded",
+    "SEMTYP011": "primitive to brand cast bypassing generated parser",
+    "SEMTYP012": "trusted brand constructor argument cast to never"
+  },
+  "identifiers": [
+    {
+      "category": "session",
+      "names": ["session_id"],
+      "python_type": "SessionId",
+      "typescript_type": "SessionId",
+      "runtime": "uuid",
+      "owner": "session domain",
+      "parser": "UUID validation at transport, route, and storage boundaries",
+      "boundaries": ["api", "route", "storage"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "durable_action",
+      "names": ["action_id"],
+      "python_type": "ActionId",
+      "typescript_type": "ActionId",
+      "runtime": "uuid",
+      "owner": "durable action domain",
+      "parser": "UUID validation at API, event, and storage boundaries",
+      "boundaries": ["api", "event", "storage"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "request_correlation",
+      "names": ["request_correlation_id"],
+      "python_type": "RequestCorrelationId",
+      "typescript_type": "RequestCorrelationId",
+      "runtime": "uuid",
+      "owner": "durable action admission",
+      "parser": "UUID validation at API and storage boundaries",
+      "boundaries": ["api", "storage"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "action_owner",
+      "names": ["action_owner_id", "claim_owner_id"],
+      "python_type": "ActionOwnerId",
+      "typescript_type": "ActionOwnerId",
+      "runtime": "uuid",
+      "owner": "durable action claim",
+      "parser": "UUID validation at runtime and storage boundaries",
+      "boundaries": ["runtime", "storage"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"]
+    },
+    {
+      "category": "startup_diagnostic",
+      "names": ["diagnostic_id"],
+      "python_type": "StartupDiagnosticId",
+      "typescript_type": "StartupDiagnosticId",
+      "runtime": "uuid",
+      "owner": "startup failure operator diagnostics",
+      "parser": "UUID generated for unexpected startup failures and safe operator correlation",
+      "boundaries": ["operator", "logging"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"]
+    },
+    {
+      "category": "error_occurrence",
+      "names": ["error_id"],
+      "python_type": "ErrorId",
+      "typescript_type": "ErrorId",
+      "runtime": "uuid",
+      "owner": "public error occurrence",
+      "parser": "UUID generated at the first public error boundary",
+      "boundaries": ["api", "event", "logging"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "chat_notification_scope",
+      "names": ["chat_notification_scope_id"],
+      "python_type": "ChatNotificationScopeId",
+      "typescript_type": "ChatNotificationScopeId",
+      "runtime": "uuid",
+      "owner": "frontend chat notification lifecycle",
+      "parser": "UUID generated when a temporary chat instance starts",
+      "boundaries": ["frontend-state"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "write_epoch",
+      "names": ["write_epoch_id"],
+      "python_type": "WriteEpochId",
+      "typescript_type": "WriteEpochId",
+      "runtime": "uuid",
+      "owner": "runtime write fence",
+      "parser": "UUID validation at configuration and storage boundaries",
+      "boundaries": ["configuration", "storage"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"]
+    },
+    {
+      "category": "epoch_token_digest",
+      "names": ["token_digest"],
+      "matchers": [],
+      "python_type": "EpochTokenDigest",
+      "typescript_type": "EpochTokenDigest",
+      "runtime": "string",
+      "owner": "runtime write epoch",
+      "parser": "SHA-256 hex validation at runtime and storage boundaries",
+      "boundaries": ["runtime", "storage"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"],
+      "decision_notes": [
+        "Frontend brand is intentionally omitted because the persistable epoch token digest only crosses backend runtime and storage boundaries; the raw epoch token is masked as SecretStr and never reaches the browser.",
+        "Reconsider frontend branding if token_digest becomes an API response field, route parameter, or persisted browser-state reference."
+      ]
+    },
+    {
+      "category": "runtime_cutover",
+      "names": ["cutover_id", "successor_cutover_id"],
+      "python_type": "CutoverId",
+      "typescript_type": "CutoverId",
+      "runtime": "uuid",
+      "owner": "runtime cutover ledger",
+      "parser": "UUID validation at operator and storage boundaries",
+      "boundaries": ["operator", "storage"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"]
+    },
+    {
+      "category": "runtime_cutover_release_generation",
+      "names": ["release_generation"],
+      "python_type": "ReleaseGeneration",
+      "typescript_type": "ReleaseGeneration",
+      "runtime": "integer",
+      "owner": "runtime cutover and write epoch",
+      "parser": "Positive generation validation at cutover, epoch, and storage boundaries",
+      "boundaries": ["operator", "usecase", "runtime", "storage"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"],
+      "decision_notes": [
+        "Frontend branding is omitted because release generations are owned by backend cutover and runtime write epoch operations; they are not frontend-submitted lookup keys or browser state.",
+        "Reconsider frontend branding if release_generation becomes an API response field, route parameter, or persisted browser-state reference."
+      ]
+    },
+    {
+      "category": "runtime_cutover_transition_generation",
+      "names": ["transition_generation"],
+      "python_type": "TransitionGeneration",
+      "typescript_type": "TransitionGeneration",
+      "runtime": "integer",
+      "owner": "runtime cutover ledger",
+      "parser": "Positive monotonic generation validation at cutover state transitions and storage boundaries",
+      "boundaries": ["usecase", "repository", "storage"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"],
+      "decision_notes": [
+        "Frontend branding is omitted because transition generations are backend ledger concurrency values and are not exposed to the browser.",
+        "Reconsider frontend branding if transition_generation becomes an API response field, route parameter, or persisted browser-state reference."
+      ]
+    },
+    {
+      "category": "message",
+      "names": [
+        "message_id",
+        "parent_chat_message_id",
+        "continuation_source_message_id",
+        "deleted_source_message_id",
+        "edited_source_message_id",
+        "regenerating_source_message_id",
+        "assistant_message_id",
+        "selected_message_id",
+        "fallback_message_id"
+      ],
+      "python_type": "MessageId",
+      "typescript_type": "MessageId",
+      "runtime": "uuid",
+      "owner": "message domain",
+      "parser": "UUID validation at transport and event boundaries",
+      "boundaries": ["api", "event"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "user",
+      "names": ["user_id", "owner_user_id", "actor_user_id"],
+      "python_type": "UserId",
+      "typescript_type": "UserId",
+      "runtime": "uuid",
+      "owner": "user domain",
+      "parser": "UUID validation at authentication, API, and storage boundaries",
+      "boundaries": ["api", "authentication", "storage"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "api_key",
+      "names": ["api_key_id"],
+      "python_type": "ApiKeyId",
+      "typescript_type": "ApiKeyId",
+      "runtime": "uuid",
+      "owner": "API key domain",
+      "parser": "UUID validation at API boundaries",
+      "boundaries": ["api"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "workflow",
+      "names": ["workflow_id"],
+      "python_type": "WorkflowId",
+      "typescript_type": "WorkflowId",
+      "runtime": "uuid",
+      "owner": "workflow domain",
+      "parser": "UUID validation after Mini62 route decoding and at API, event, and storage boundaries",
+      "boundaries": ["api", "event", "route", "storage"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "provider",
+      "names": ["provider_id"],
+      "python_type": "ProviderId",
+      "typescript_type": "ProviderId",
+      "runtime": "string",
+      "owner": "provider configuration domain",
+      "parser": "Non-empty provider identifier validation at provider configuration, registry, API, and model identity boundaries",
+      "boundaries": ["api", "configuration", "registry"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "wire_model",
+      "names": [
+        "wire_model_id",
+        "running_models",
+        "model_reference",
+        "model_id",
+        "model_ids",
+        "recent_model_ids",
+        "persistent_model_id",
+        "fallback_model_id",
+        "title_generation_model_id"
+      ],
+      "python_type": "WireModelId",
+      "typescript_type": "WireModelId",
+      "runtime": "string",
+      "owner": "chat model public wire reference",
+      "parser": "ModelIdentifier.parse() and ModelIdentifier.to_wire_value() at public model reference boundaries",
+      "boundaries": ["api", "route", "workflow", "frontend-state"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "provider_model",
+      "names": ["provider_model_id", "provider_local_id"],
+      "python_type": "ProviderModelId",
+      "typescript_type": "ProviderModelId",
+      "runtime": "string",
+      "owner": "provider adapter boundary",
+      "parser": "ModelIdentifier.parse() and provider catalog normalization keep provider-local opaque IDs separate from public wire references",
+      "boundaries": ["provider", "usecase", "api"],
+      "generate_frontend_brand": false,
+      "decision_notes": [
+        "Frontend brand is intentionally omitted because users select and persist WireModelId; ProviderModelId is upstream-owned opaque data exposed only for catalog detail/display.",
+        "Reconsider frontend branding if provider_local_id becomes a frontend-submitted key, persisted browser state, route parameter, or workflow/API input. Until then, backend typing and generated API schemas carry the boundary."
+      ]
+    },
+    {
+      "category": "content_part",
+      "names": ["part_id", "part_ids", "from_part_id", "to_part_id"],
+      "python_type": "PartId",
+      "typescript_type": "PartId",
+      "runtime": "uuid",
+      "owner": "message content-part domain",
+      "parser": "UUID validation at transport, event, and storage boundaries",
+      "boundaries": ["api", "event", "storage"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "text_attachment_filename",
+      "names": ["text_attachment_filename"],
+      "python_type": "TextAttachmentFilename",
+      "typescript_type": "TextAttachmentFilename",
+      "runtime": "string",
+      "owner": "chat message content-part domain",
+      "parser": "Text attachment filename validation at API and storage boundaries",
+      "boundaries": ["api", "storage", "workflow"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "media_asset",
+      "names": ["media_asset_id", "media_asset_ids", "deleted_media_asset_ids"],
+      "python_type": "MediaAssetId",
+      "typescript_type": "MediaAssetId",
+      "runtime": "uuid",
+      "owner": "media asset domain",
+      "parser": "UUID validation at API, event, and storage boundaries",
+      "boundaries": ["api", "event", "storage"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "admin_operation",
+      "names": ["operation_id"],
+      "python_type": "OperationId",
+      "typescript_type": "OperationId",
+      "runtime": "uuid",
+      "owner": "admin media operation domain",
+      "parser": "UUID validation at API and audit boundaries",
+      "boundaries": ["api", "audit"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "audit_log",
+      "names": ["audit_log_id"],
+      "python_type": "AuditLogId",
+      "typescript_type": "AuditLogId",
+      "runtime": "uuid",
+      "owner": "audit log domain",
+      "parser": "UUID validation at API and storage boundaries",
+      "boundaries": ["api", "storage"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "scan_run",
+      "names": ["scan_run_id"],
+      "python_type": "ScanRunId",
+      "typescript_type": "ScanRunId",
+      "runtime": "uuid",
+      "owner": "admin media scan domain",
+      "parser": "UUID validation at API and storage boundaries",
+      "boundaries": ["api", "storage"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "export_job",
+      "names": ["job_id"],
+      "python_type": "ExportJobId",
+      "typescript_type": "ExportJobId",
+      "runtime": "uuid",
+      "owner": "whole-account export job domain",
+      "parser": "UUID validation at API, route, and storage boundaries",
+      "boundaries": ["api", "route", "storage"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "orphan_candidate",
+      "names": ["orphan_candidate_id", "orphan_candidate_ids"],
+      "python_type": "OrphanCandidateId",
+      "typescript_type": "OrphanCandidateId",
+      "runtime": "string",
+      "owner": "admin media orphan candidate domain",
+      "parser": "Short-lived opaque token generated from storage metadata",
+      "boundaries": ["api"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "workflow_execution",
+      "names": ["execution_id", "execution_ids"],
+      "python_type": "ExecutionId",
+      "typescript_type": "ExecutionId",
+      "runtime": "string",
+      "owner": "workflow execution history domain",
+      "parser": "non-empty string validation at event and storage boundaries",
+      "boundaries": ["event", "storage"],
+      "generate_frontend_brand": false,
+      "decision_notes": [
+        "Frontend brand is intentionally omitted because execution identifiers are runtime trace/history correlation values displayed for diagnostics, not stable frontend routing, mutation, or browser-persistence keys.",
+        "Reconsider frontend branding if execution_id becomes a frontend-submitted lookup key, user-addressable route parameter, or persisted browser-state reference."
+      ]
+    },
+    {
+      "category": "workflow_run",
+      "names": ["run_id"],
+      "python_type": "WorkflowRunId",
+      "typescript_type": "WorkflowRunId",
+      "runtime": "string",
+      "owner": "workflow runtime domain",
+      "parser": "non-empty string validation at workflow runtime, API, event, and storage boundaries",
+      "boundaries": ["api", "event", "storage", "workflow"],
+      "generate_frontend_brand": true,
+      "decision_notes": [
+        "Workflow run identifiers correlate one execution of a workflow across the workflow runtime, API, events, persistence, and frontend runtime state.",
+        "The wire representation remains a non-empty string; generated frontend parsing and trusted construction are the only frontend brand construction paths."
+      ]
+    },
+    {
+      "category": "workflow_step",
+      "names": ["step_id"],
+      "python_type": "WorkflowStepId",
+      "typescript_type": "WorkflowStepId",
+      "runtime": "string",
+      "owner": "workflow definition domain",
+      "parser": "non-empty string validation at workflow runtime, API, and storage boundaries",
+      "boundaries": ["api", "storage", "workflow"],
+      "generate_frontend_brand": true,
+      "decision_notes": [
+        "Workflow step identifiers correlate one step execution within a workflow run across API responses, execution-history persistence, and frontend diagnostic traces.",
+        "The category is a non-null identifier; only fields whose step id is optional wrap the brand as nullable, and parsers never receive None.",
+        "StepDefinition.id inside workflow definition documents remains user-authored definition vocabulary under its existing backend allowed context and is not the execution-correlation step_id branded here."
+      ]
+    },
+    {
+      "category": "workflow_interaction",
+      "names": ["interaction_id"],
+      "python_type": "WorkflowInteractionId",
+      "typescript_type": "WorkflowInteractionId",
+      "runtime": "string",
+      "owner": "workflow UI action domain",
+      "parser": "non-empty string validation at workflow event and UI action boundaries",
+      "boundaries": ["api", "event", "workflow"],
+      "generate_frontend_brand": true,
+      "decision_notes": [
+        "Workflow interaction identifiers correlate one rendered interaction with the UI action event it produces across SSE event payloads, when-field matching, and frontend interaction state.",
+        "Raw wire values are always non-null strings at event and UI entry boundaries, so the brand is never nullable.",
+        "Frontend React key synthesis unwraps the brand to a plain string immediately before the key attribute; comparisons and branching keep the branded value."
+      ]
+    },
+    {
+      "category": "workflow_event",
+      "names": ["event_id", "event_ids"],
+      "python_type": "WorkflowEventId",
+      "typescript_type": "WorkflowEventId",
+      "runtime": "string",
+      "owner": "workflow definition domain",
+      "parser": "non-empty string validation at workflow definition and event boundaries",
+      "boundaries": ["event", "workflow"],
+      "generate_frontend_brand": false,
+      "decision_notes": [
+        "Frontend brand is intentionally omitted because workflow event identifiers are definition-local authoring labels and execution-history diagnostics, while the workflow contract treats them as local JSON vocabulary rather than global identity.",
+        "Reconsider frontend branding if event_id becomes a cross-workflow API lookup key, route parameter, or persisted browser-state reference outside the workflow definition document."
+      ]
+    },
+    {
+      "category": "workflow_preset",
+      "names": ["preset_id"],
+      "python_type": "WorkflowPresetId",
+      "typescript_type": "WorkflowPresetId",
+      "runtime": "string",
+      "owner": "workflow preset domain",
+      "parser": "category/name pattern validation at API, route, and file-storage boundaries",
+      "boundaries": ["api", "route", "storage"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "model_annotation",
+      "names": [
+        "canonical_model_key",
+        "canonical_model_keys",
+        "model_annotation_key",
+        "delete_model_preference_keys",
+        "source_canonical_model_key",
+        "target_canonical_model_key",
+        "target_canonical_model_keys"
+      ],
+      "python_type": "ModelAnnotationKey",
+      "typescript_type": "ModelAnnotationKey",
+      "runtime": "string",
+      "owner": "model annotation preference domain",
+      "parser": "mk1-prefixed canonical model key validation at API and storage boundaries",
+      "boundaries": ["api", "storage"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "model_match",
+      "names": ["model_match_key"],
+      "python_type": "ModelMatchKey",
+      "typescript_type": "ModelMatchKey",
+      "runtime": "string",
+      "owner": "model catalog reconciliation domain",
+      "parser": "mm1-prefixed provider migration candidate key validation at API boundaries",
+      "boundaries": ["api"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "model_label",
+      "names": ["label_id", "label_ids", "target_label_id", "source_label_ids"],
+      "python_type": "ModelLabelId",
+      "typescript_type": "ModelLabelId",
+      "runtime": "string",
+      "owner": "model annotation preference domain",
+      "parser": "ml_-prefixed user-owned label id validation at API and storage boundaries",
+      "boundaries": ["api", "storage"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "model_label_group",
+      "names": ["group_id", "group_ids", "delete_model_label_group_ids"],
+      "python_type": "ModelLabelGroupId",
+      "typescript_type": "ModelLabelGroupId",
+      "runtime": "string",
+      "owner": "model annotation preference domain",
+      "parser": "mlg_-prefixed user-owned label group id validation at API and storage boundaries",
+      "boundaries": ["api", "storage"],
+      "generate_frontend_brand": true
+    },
+    {
+      "category": "refresh_token_family",
+      "names": ["token_family_id", "refresh_token_family_id"],
+      "python_type": "RefreshTokenFamilyId",
+      "typescript_type": "RefreshTokenFamilyId",
+      "runtime": "uuid",
+      "owner": "refresh session domain",
+      "parser": "UUID validation at authentication and storage boundaries",
+      "boundaries": ["authentication", "storage"],
+      "generate_frontend_brand": false,
+      "decision_notes": [
+        "Frontend brand is intentionally omitted because refresh token family identifiers are server-side authentication and storage correlation values; the browser only receives cookie/token lifecycle results, not this identifier.",
+        "Reconsider frontend branding if token_family_id becomes a frontend-submitted key, route parameter, API response field consumed outside generated auth contracts, or persisted browser state."
+      ]
+    },
+    {
+      "category": "auth_session",
+      "names": ["auth_session_id"],
+      "python_type": "AuthSessionId",
+      "typescript_type": "AuthSessionId",
+      "runtime": "uuid",
+      "owner": "auth session domain",
+      "parser": "UUID validation at authentication and storage boundaries",
+      "boundaries": ["authentication", "storage", "api"],
+      "generate_frontend_brand": true,
+      "decision_notes": [
+        "Frontend brand generation enabled because auth_session_id is now a frontend-submitted route parameter (DELETE /auth/sessions/{auth_session_id}) and a UI-displayed identifier in the Sessions settings page (Task 01-02).",
+        "Previously the browser only received cookie-backed session lifecycle results; that no longer holds once the session list/revoke UI consumes and submits this identifier."
+      ]
+    },
+    {
+      "category": "refresh_session",
+      "names": ["refresh_session_id", "rotated_from_id"],
+      "python_type": "RefreshSessionId",
+      "typescript_type": "RefreshSessionId",
+      "runtime": "uuid",
+      "owner": "refresh session domain",
+      "parser": "UUID validation at authentication and storage boundaries",
+      "boundaries": ["authentication", "storage"],
+      "generate_frontend_brand": false,
+      "decision_notes": [
+        "Frontend brand is intentionally omitted because refresh session identifiers are owned by the backend authentication/session store and are not part of the browser contract.",
+        "Reconsider frontend branding if refresh_session_id is exposed for user-visible session management, route addressing, API mutation input, or persisted browser state."
+      ]
+    },
+    {
+      "category": "byte_size",
+      "names": [
+        "size_bytes",
+        "original_size_bytes",
+        "stored_size_bytes",
+        "source_size_bytes",
+        "original_variant_size_bytes",
+        "total_source_size_bytes",
+        "total_original_variant_size_bytes",
+        "total_stored_size_bytes",
+        "archive_size_limit_bytes"
+      ],
+      "matchers": [
+        { "kind": "suffix", "value": "_size_bytes" },
+        { "kind": "suffix", "value": "SizeBytes", "require_longer_than": 9 },
+        { "kind": "suffix", "value": "_max_bytes" },
+        { "kind": "suffix", "value": "MaxBytes", "require_longer_than": 8 },
+        { "kind": "suffix", "value": "_threshold_bytes" },
+        { "kind": "suffix", "value": "ThresholdBytes", "require_longer_than": 14 },
+        { "kind": "suffix", "value": "_total_max_bytes" },
+        { "kind": "suffix", "value": "TotalMaxBytes", "require_longer_than": 13 }
+      ],
+      "python_type": "ByteSize",
+      "typescript_type": "ByteSize",
+      "runtime": "integer",
+      "owner": "system storage",
+      "parser": "Byte size verification",
+      "boundaries": ["api", "storage"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "duration_seconds",
+      "names": [
+        "timeout_seconds",
+        "stream_first_token_timeout_seconds",
+        "stream_inter_chunk_timeout_seconds",
+        "older_than_seconds",
+        "stale_after_seconds"
+      ],
+      "matchers": [
+        { "kind": "suffix", "value": "timeout_seconds", "require_longer_than": 15 },
+        { "kind": "suffix", "value": "_timeout_seconds" },
+        { "kind": "suffix", "value": "TimeoutSeconds", "require_longer_than": 14 },
+        { "kind": "suffix", "value": "_interval_seconds" },
+        { "kind": "suffix", "value": "IntervalSeconds", "require_longer_than": 15 },
+        { "kind": "suffix", "value": "_startup_delay_seconds" },
+        { "kind": "suffix", "value": "StartupDelaySeconds", "require_longer_than": 19 },
+        { "kind": "suffix", "value": "_shutdown_grace_seconds" },
+        { "kind": "suffix", "value": "ShutdownGraceSeconds", "require_longer_than": 20 },
+        { "kind": "suffix", "value": "_retention_seconds" },
+        { "kind": "suffix", "value": "RetentionSeconds", "require_longer_than": 16 },
+        { "kind": "suffix", "value": "_grace_seconds" },
+        { "kind": "suffix", "value": "GraceSeconds", "require_longer_than": 12 },
+        { "kind": "suffix", "value": "_expires_seconds" },
+        { "kind": "suffix", "value": "ExpiresSeconds", "require_longer_than": 14 },
+        { "kind": "suffix", "value": "_expire_seconds" },
+        { "kind": "suffix", "value": "_older_than_seconds" }
+      ],
+      "python_type": "DurationSeconds",
+      "typescript_type": "DurationSeconds",
+      "runtime": "integer",
+      "owner": "server-side duration boundary, including provider API configuration",
+      "parser": "Non-negative integer seconds at provider configuration, wait_for, scheduler, retention, and storage-expiry boundaries",
+      "boundaries": ["api", "configuration", "usecase", "scheduler", "storage"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always",
+      "decision_notes": [
+        "Provider timeout settings cross the API boundary as integer seconds, so frontend forms use the generated DurationSeconds brand.",
+        "Frontend timing continues to use DurationMilliseconds where browser APIs require milliseconds; callers must convert explicitly at that boundary."
+      ]
+    },
+    {
+      "category": "retention_days",
+      "names": ["retention_days"],
+      "matchers": [
+        { "kind": "suffix", "value": "_retention_days" },
+        { "kind": "suffix", "value": "RetentionDays", "require_longer_than": 13 }
+      ],
+      "python_type": "RetentionDays",
+      "typescript_type": "RetentionDays",
+      "runtime": "integer",
+      "owner": "backend maintenance retention policy",
+      "parser": "Positive integer calendar days at maintenance configuration and cleanup boundaries",
+      "boundaries": ["configuration", "usecase"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"],
+      "decision_notes": [
+        "Frontend brand is intentionally omitted because RetentionDays is a backend maintenance/configuration policy value and is not currently accepted from or persisted by the browser.",
+        "Reconsider frontend branding if retention_days becomes a user-editable setting, API request field, route parameter, or workflow/browser-state value."
+      ]
+    },
+    {
+      "category": "token_count",
+      "names": ["prompt_tokens", "completion_tokens", "total_tokens"],
+      "matchers": [],
+      "python_type": "TokenCount",
+      "typescript_type": "TokenCount",
+      "runtime": "integer",
+      "owner": "chat generation token accounting",
+      "parser": "Non-negative integer token count at generation result and streaming metadata boundaries",
+      "boundaries": ["api", "usecase", "provider"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["backend", "frontend"],
+      "decision_notes": [
+        "Other *_count fields are paging and summary counters with no single narrow owner, so they are deliberately left unbranded in bulk instead of introducing a generic ItemCount category; only chat generation token accounting carries this branded contract."
+      ]
+    },
+    {
+      "category": "session_revision",
+      "names": ["revision", "expected_revision", "session_revision"],
+      "matchers": [],
+      "python_type": "SessionRevision",
+      "typescript_type": "SessionRevision",
+      "runtime": "integer",
+      "owner": "chat session optimistic concurrency",
+      "parser": "Positive monotonic revision validation at API, usecase, repository, and frontend mutation boundaries",
+      "boundaries": ["api", "usecase", "repository", "frontend-state"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["backend", "frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "settlement_generation",
+      "names": ["settlement_generation"],
+      "matchers": [],
+      "python_type": "SettlementGeneration",
+      "typescript_type": "SettlementGeneration",
+      "runtime": "integer",
+      "owner": "durable settlement projection",
+      "parser": "Positive monotonic generation validation at API and frontend reconciliation boundaries",
+      "boundaries": ["api", "repository", "frontend-state"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["backend", "frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "action_fence",
+      "names": ["action_fence"],
+      "matchers": [],
+      "python_type": "ActionFence",
+      "typescript_type": "ActionFence",
+      "runtime": "integer",
+      "owner": "durable action claim",
+      "parser": "Positive monotonic fence validation at runtime and storage boundaries",
+      "boundaries": ["runtime", "storage"],
+      "generate_frontend_brand": false,
+      "enforcement_scope": ["backend"]
+    },
+    {
+      "category": "duration_milliseconds",
+      "names": ["duration_ms", "loading_elapsed_ms"],
+      "matchers": [
+        { "kind": "suffix", "value": "_duration_ms" },
+        { "kind": "suffix", "value": "DurationMs", "require_longer_than": 10 },
+        { "kind": "suffix", "value": "time_to_first_token_ms" },
+        { "kind": "suffix", "value": "minimum_retry_after_ms" },
+        { "kind": "suffix", "value": "timeout_ms" }
+      ],
+      "python_type": "DurationMilliseconds",
+      "typescript_type": "DurationMilliseconds",
+      "runtime": "integer",
+      "owner": "workflow, telemetry, and frontend timer duration boundary",
+      "parser": "Non-negative integer milliseconds at workflow, telemetry, browser timer, and diagnostic boundaries",
+      "boundaries": ["api", "event", "workflow", "browser"],
+      "generate_frontend_brand": true,
+      "frontend_enforcement": "always",
+      "decision_notes": [
+        "Backend enforcement covers workflow runtime timeouts, provider telemetry timings, and retry-delay fields that cross API and event boundaries as integer milliseconds.",
+        "Frontend timing continues to use this category where browser APIs require milliseconds; DurationSeconds callers must convert explicitly at that boundary."
+      ]
+    },
+    {
+      "category": "auth_session_generation",
+      "names": ["auth_session_generation"],
+      "matchers": [
+        { "kind": "suffix", "value": "_auth_session_generation" },
+        { "kind": "suffix", "value": "AuthSessionGeneration", "require_longer_than": 21 }
+      ],
+      "python_type": "AuthSessionGeneration",
+      "typescript_type": "AuthSessionGeneration",
+      "runtime": "integer",
+      "owner": "frontend auth recovery stale-result guard",
+      "parser": "Monotonic non-negative browser counter branded when promoted from auth recovery state",
+      "boundaries": ["browser"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "reconciliation_episode_generation",
+      "names": ["reconciliation_episode_generation"],
+      "matchers": [
+        { "kind": "suffix", "value": "_reconciliation_episode_generation" },
+        { "kind": "suffix", "value": "ReconciliationEpisodeGeneration", "require_longer_than": 29 }
+      ],
+      "python_type": "ReconciliationEpisodeGeneration",
+      "typescript_type": "ReconciliationEpisodeGeneration",
+      "runtime": "integer",
+      "owner": "frontend chat history reconciliation episode identity",
+      "parser": "Monotonic non-negative browser counter branded when promoted from the reconciliation facade's episode generation",
+      "boundaries": ["browser"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "cross_tab_event",
+      "names": ["cross_tab_event_id"],
+      "matchers": [
+        { "kind": "suffix", "value": "CrossTabEventId", "require_longer_than": 15 },
+        { "kind": "suffix", "value": "_cross_tab_event_id" }
+      ],
+      "python_type": "CrossTabEventId",
+      "typescript_type": "CrossTabEventId",
+      "runtime": "string",
+      "owner": "frontend cross-tab event runtime",
+      "parser": "Non-empty UUID generated for duplicate suppression inside browser runtime event envelopes",
+      "boundaries": ["browser", "event"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "cross_tab_source",
+      "names": ["source_tab_id", "cross_tab_source_id"],
+      "matchers": [
+        { "kind": "suffix", "value": "SourceTabId", "require_longer_than": 11 },
+        { "kind": "suffix", "value": "_source_tab_id" },
+        { "kind": "suffix", "value": "CrossTabSourceId", "require_longer_than": 16 },
+        { "kind": "suffix", "value": "_cross_tab_source_id" }
+      ],
+      "python_type": "CrossTabSourceId",
+      "typescript_type": "CrossTabSourceId",
+      "runtime": "string",
+      "owner": "frontend cross-tab event runtime",
+      "parser": "Non-empty browser tab identity stored in sessionStorage for reload-stable cross-tab echo suppression",
+      "boundaries": ["browser", "event", "storage"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "generation_episode",
+      "names": ["generation_episode_id"],
+      "matchers": [
+        { "kind": "suffix", "value": "GenerationEpisodeId", "require_longer_than": 19 },
+        { "kind": "suffix", "value": "_generation_episode_id" }
+      ],
+      "python_type": "GenerationEpisodeId",
+      "typescript_type": "GenerationEpisodeId",
+      "runtime": "string",
+      "owner": "frontend cross-tab generation hint runtime",
+      "parser": "Non-empty UUID generated at cross-tab generation start to bind the started, heartbeat, and ended hints of one generation episode",
+      "boundaries": ["browser", "event"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "refresh_lease_holder",
+      "names": ["refresh_lease_holder_id"],
+      "matchers": [
+        { "kind": "suffix", "value": "RefreshLeaseHolderId", "require_longer_than": 20 },
+        { "kind": "suffix", "value": "_refresh_lease_holder_id" }
+      ],
+      "python_type": "RefreshLeaseHolderId",
+      "typescript_type": "RefreshLeaseHolderId",
+      "runtime": "string",
+      "owner": "frontend auth refresh lock service",
+      "parser": "Non-empty holder identity persisted only in the service-owned refresh lease lock",
+      "boundaries": ["browser", "storage"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "search_index_text",
+      "names": ["text_content", "snippet"],
+      "python_type": "SearchIndexText",
+      "typescript_type": "SearchIndexText",
+      "runtime": "string",
+      "owner": "chat message search domain",
+      "parser": "Opaque search-index text derived from message parts, not for direct rendering",
+      "boundaries": ["storage", "api"],
+      "generate_frontend_brand": false,
+      "decision_notes": [
+        "Frontend brand is intentionally omitted because SearchIndexText is derived server-side for storage/search and ordinary chat message API responses must expose parts-derived display text instead of text_content.",
+        "Search result snippets may expose this derived text for search UI only; reconsider branding if text_content itself is reintroduced to frontend message contracts or used as display/copy source."
+      ]
+    },
+    {
+      "category": "app_error_code",
+      "names": ["error_code"],
+      "python_type": "ErrorCode",
+      "typescript_type": "ErrorCode",
+      "runtime": "string",
+      "owner": "domain error contract",
+      "parser": "Closed ErrorCode StrEnum union validation at API, workflow, and error boundaries",
+      "boundaries": ["api", "event", "workflow"],
+      "generate_frontend_brand": false,
+      "decision_notes": [
+        "Frontend brand is intentionally omitted because ErrorCode is a closed generated enum/union contract, not an opaque identifier whose values should be branded.",
+        "Reconsider frontend branding only if error_code stops being generated as the canonical closed error-code contract and becomes an opaque string key carried outside generated API/workflow schemas."
+      ]
+    },
+    {
+      "category": "cookie_name",
+      "names": ["cookie_name"],
+      "matchers": [
+        { "kind": "suffix", "value": "CookieName", "require_longer_than": 10 },
+        { "kind": "suffix", "value": "_cookie_name" }
+      ],
+      "python_type": "CookieName",
+      "typescript_type": "CookieName",
+      "runtime": "string",
+      "owner": "frontend browser cookie boundary",
+      "parser": "Cookie name validation at browser Cookie API boundary",
+      "boundaries": ["browser"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "cookie_value",
+      "names": ["cookie_value"],
+      "matchers": [
+        { "kind": "suffix", "value": "CookieValue", "require_longer_than": 11 },
+        { "kind": "suffix", "value": "_cookie_value" }
+      ],
+      "python_type": "CookieValue",
+      "typescript_type": "CookieValue",
+      "runtime": "string",
+      "owner": "frontend browser cookie boundary",
+      "parser": "Opaque value returned by document.cookie decoding",
+      "boundaries": ["browser"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "client_attachment",
+      "names": ["client_id"],
+      "matchers": [
+        { "kind": "suffix", "value": "ClientId", "require_longer_than": 8 },
+        { "kind": "suffix", "value": "_client_id" }
+      ],
+      "python_type": "ClientAttachmentId",
+      "typescript_type": "ClientAttachmentId",
+      "runtime": "string",
+      "owner": "frontend attachment UI boundary",
+      "parser": "Locally generated UUIDv7 for in-browser attachment tracking",
+      "boundaries": ["browser"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "text_attachment_identity",
+      "names": ["text_attachment_identity"],
+      "matchers": [
+        { "kind": "suffix", "value": "TextAttachmentIdentity", "require_longer_than": 22 },
+        { "kind": "suffix", "value": "_text_attachment_identity" }
+      ],
+      "python_type": "TextAttachmentIdentity",
+      "typescript_type": "TextAttachmentIdentity",
+      "runtime": "string",
+      "owner": "chat attachment edit UI",
+      "parser": "Local text attachment edit identity construction",
+      "boundaries": ["browser"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "image_part_identity",
+      "names": ["image_part_identity"],
+      "matchers": [
+        { "kind": "suffix", "value": "ImagePartIdentity", "require_longer_than": 17 },
+        { "kind": "suffix", "value": "_image_part_identity" }
+      ],
+      "python_type": "ImagePartIdentity",
+      "typescript_type": "ImagePartIdentity",
+      "runtime": "string",
+      "owner": "chat image attachment edit UI",
+      "parser": "Local image part edit identity construction",
+      "boundaries": ["browser"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always",
+      "decision_notes": [
+        "Image edit identity is a browser-local key used by retained-image props, React keys, and removal actions, so it shares the same generated-brand contract as text attachment identity."
+      ]
+    },
+    {
+      "category": "audio_part_identity",
+      "names": ["audio_part_identity"],
+      "matchers": [
+        { "kind": "suffix", "value": "AudioPartIdentity", "require_longer_than": 17 },
+        { "kind": "suffix", "value": "_audio_part_identity" }
+      ],
+      "python_type": "AudioPartIdentity",
+      "typescript_type": "AudioPartIdentity",
+      "runtime": "string",
+      "owner": "chat audio attachment edit UI",
+      "parser": "Local audio part edit identity construction",
+      "boundaries": ["browser"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always",
+      "decision_notes": [
+        "Audio edit identity is a browser-local key used by retained-audio props, React keys, and removal actions, so it shares the same generated-brand contract as image part identity."
+      ]
+    },
+    {
+      "category": "chat_boundary_key",
+      "names": ["boundary_key"],
+      "matchers": [
+        { "kind": "suffix", "value": "BoundaryKey", "require_longer_than": 11 },
+        { "kind": "suffix", "value": "_boundary_key" }
+      ],
+      "python_type": "ChatBoundaryKey",
+      "typescript_type": "ChatBoundaryKey",
+      "runtime": "string",
+      "owner": "frontend chat UI/save/scroll boundary",
+      "parser": "chat-boundary:* namespacing at chat UI boundary helper",
+      "boundaries": ["browser"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    },
+    {
+      "category": "save_sequence",
+      "names": ["save_sequence"],
+      "matchers": [
+        { "kind": "suffix", "value": "SaveSequence", "require_longer_than": 12 },
+        { "kind": "suffix", "value": "_save_sequence" }
+      ],
+      "python_type": "SaveSequence",
+      "typescript_type": "SaveSequence",
+      "runtime": "integer",
+      "owner": "frontend chat save stale-result guard",
+      "parser": "Monotonic non-negative browser counter branded when promoted from a local ref",
+      "boundaries": ["browser"],
+      "generate_frontend_brand": true,
+      "enforcement_scope": ["frontend"],
+      "frontend_enforcement": "always"
+    }
+  ],
+  "forbidden_frontend_casts": [
+    {
+      "from_type": "ChatBoundaryKey",
+      "to_type": "SessionId",
+      "diagnostic_code": "SEMTYP009",
+      "message": "ChatBoundaryKey and SessionId must not be cast to each other; use chat boundary helpers."
+    }
+  ],
+  "forbidden_frontend_comparisons": [
+    {
+      "from_type": "ChatBoundaryKey",
+      "to_type": "SessionId",
+      "diagnostic_code": "SEMTYP010",
+      "message": "Compare ChatBoundaryKey values to ChatBoundaryKey values, not raw SessionId values."
+    }
+  ],
+  "allowed_categories": ["transport", "local", "external", "false_positive"],
+  "backend_allowed_contexts": [
+    { "kind": "class", "exact": "RefreshSessionRepositoryInterface" },
+    { "kind": "class", "exact": "SessionOpenedChatPayload" },
+    { "kind": "class", "exact": "StepDefinition" },
+    { "kind": "class", "exact": "UserMessageSubmittedChatPayload" },
+    { "kind": "class", "exact": "WorkflowUiActionChatPayload" },
+    { "kind": "function", "exact": "is_resignable_media_key_for_user" },
+    { "kind": "function", "exact": "normalize_part_ids" }
+  ],
+  "backend_structured_contexts": [],
+  "exemption_reasons": {
+    "minimum_length": 12,
+    "forbidden_terms": [
+      "todo",
+      "temporary",
+      "fix later",
+      "because needed",
+      "transport boundary, not yet migrated to branded type",
+      " local identifier"
+    ]
+  },
+  "frontend_exemption_budget": {
+    "max_total": 170,
+    "by_reason": {
+      "workflow-run correlation identifier": 89,
+      "workflow-run id": 3,
+      "workflow-interaction-local identifier": 6,
+      "workflow-runtime fixture identifier": 5,
+      "workflow-step-local identifier": 1,
+      "workflow-definition-local identifier": 9,
+      "workflow-execution-history correlation identifier": 9,
+      "client-side UI identifier": 12,
+      "DOM control identifier": 10,
+      "workflow-launch selection identifier array": 2,
+      "route param boundary, parsed immediately below": 2,
+      "workflow-local execution log identifier": 1,
+      "workflow-launch selection identifier": 9,
+      "import duplicate-detection identifier": 1,
+      "browser timer handle": 1,
+      "workflow UI option identifier": 1,
+      "generated MediaAssetId transport type is a string alias": 1,
+      "generated persisted mutation policy field, not a domain identifier": 2,
+      "generated model-lease owner transport field is validated by the backend contract": 4,
+      "generated model-lease command transport field is validated by the backend contract": 1,
+      "generated model-lease identity transport field is validated by the backend contract": 4
+    }
+  }
+}

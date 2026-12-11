@@ -1,0 +1,53 @@
+{
+  "schema_version": 1,
+  "operations": [
+    {
+      "operation": "list",
+      "method": "GET",
+      "path": "/api/models/leases",
+      "request_fields": [],
+      "query_fields": ["model_id"],
+      "response_fields": ["lease_id", "model_id", "owner_id", "expires_at", "control_revision"],
+      "required_response_fields": ["leases", "controls"],
+      "required_control_fields": ["model_id", "control_revision"]
+    },
+    {
+      "operation": "acquire",
+      "method": "POST",
+      "path": "/api/models/leases",
+      "request_fields": ["model_id", "owner_id", "command_id", "expected_control_revision"],
+      "required_request_fields": ["model_id", "owner_id", "command_id"],
+      "response_fields": ["lease_id", "model_id", "owner_id", "expires_at", "control_revision"]
+    },
+    {
+      "operation": "renew",
+      "method": "PATCH",
+      "path": "/api/models/leases/{lease_id}",
+      "request_fields": ["model_id", "owner_id"],
+      "response_fields": ["lease_id", "model_id", "owner_id", "expires_at", "control_revision"]
+    },
+    {
+      "operation": "release",
+      "method": "DELETE",
+      "path": "/api/models/leases/{lease_id}",
+      "request_fields": ["model_id", "owner_id"],
+      "response_fields": ["released"]
+    },
+    {
+      "operation": "release-all",
+      "method": "DELETE",
+      "path": "/api/models/leases",
+      "request_fields": ["model_id", "expected_control_revision"],
+      "response_fields": ["model_id", "released_count", "control_revision"]
+    }
+  ],
+  "error_http_status": {
+    "lease_not_found": 404,
+    "lease_expired": 404,
+    "lease_not_owned": 404,
+    "coordination_timeout": 500,
+    "model_management_unavailable": 400,
+    "control_revision_conflict": 409
+  },
+  "user_identity_source": "authenticated-context-only"
+}

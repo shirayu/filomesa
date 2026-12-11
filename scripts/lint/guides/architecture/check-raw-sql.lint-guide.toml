@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.raw-sql"
+source = "scripts/lint/py/architecture/check-raw-sql.py"
+task = "lint:architecture:raw-sql"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Raw SQL Execution Policy"
+summary = "Use SQLAlchemy expressions for production queries; direct SQL strings need a scoped technical exception."
+docs = ["docs/cross-cutting/database.md"]
+checks = ["lint:architecture:raw-sql"]
+tags = ["architecture", "database", "sql"]

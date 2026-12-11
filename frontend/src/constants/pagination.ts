@@ -1,0 +1,9 @@
+export const PAGINATION = {
+  DEFAULT_PAGE: 0,
+  DEFAULT_PAGE_SIZE: 20,
+} as const;
+
+export const USER_MEDIA_PAGE_SIZE = 50;
+export const CHAT_MESSAGE_SEARCH_PAGE_SIZE = 50;
+export const CHAT_SESSION_LIST_PAGE_SIZE = 10;
+export const EXPORT_ALL_SESSIONS_PAGE_SIZE = 20;

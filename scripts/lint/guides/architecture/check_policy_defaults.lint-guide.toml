@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.policy.defaults"
+source = "scripts/lint/py/architecture/check_policy_defaults.py"
+task = "lint:architecture:policy-defaults"
+category = "architecture"
+priority = "low"
+audiences = ["human"]
+title = "Policy Defaults"
+summary = "Keep policy-looking defaults in owned constants or settings instead of boundary-layer literals."
+docs = ["docs/cross-cutting/lint-strategy/README.md"]
+checks = []
+tags = ["architecture", "policy-defaults"]

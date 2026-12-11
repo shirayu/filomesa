@@ -1,0 +1,4 @@
+{
+  "type": "modelStatus",
+  "data": "[{\"id\":\"local-a\",\"name\":\"Local A\",\"description\":\"Reference model\",\"state\":\"ready\",\"unlisted\":false,\"peerID\":\"\",\"aliases\":[\"alias-a\",\"alias-b\"],\"capabilities\":{\"vision\":true,\"function_calling\":true},\"context_length\":8192,\"readySince\":\"2026-10-13T08:00:00Z\",\"uptimeMs\":1000},{\"id\":\"peer-a/model-b\",\"name\":\"\",\"description\":\"\",\"state\":\"\",\"unlisted\":false,\"peerID\":\"peer-a\"}]"
+}

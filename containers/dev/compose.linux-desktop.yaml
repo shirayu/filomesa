@@ -1,0 +1,15 @@
+services:
+  dev:
+    volumes:
+      - type: bind
+        source: ${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is required}/bus
+        target: /run/host-desktop/bus
+      - type: bind
+        source: ${XDG_RUNTIME_DIR:?XDG_RUNTIME_DIR is required}/pulse/native
+        target: /run/host-desktop/pulse/native
+    environment:
+      XDG_RUNTIME_DIR: /run/host-desktop
+      DBUS_SESSION_BUS_ADDRESS: unix:path=/run/host-desktop/bus
+      PULSE_SERVER: unix:/run/host-desktop/pulse/native
+      DISPLAY: ${DISPLAY:-}
+      WAYLAND_DISPLAY: ${WAYLAND_DISPLAY:-}

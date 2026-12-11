@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.e2e.stream-response-reads"
+source = "scripts/lint/py/tests/check_e2e_stream_response_reads.py"
+task = "lint:tests:e2e-stream-response-reads"
+category = "tests"
+priority = "medium"
+audiences = ["human"]
+title = "Tests E2E Stream Response Reads"
+summary = "Reject unbounded reads on active Playwright stream responses."
+docs = []
+checks = []
+tags = ["tests", "e2e", "sse"]

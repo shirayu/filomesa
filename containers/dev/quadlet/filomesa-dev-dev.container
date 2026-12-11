@@ -1,0 +1,54 @@
+[Unit]
+Description=FiloMesa development container
+PartOf=filomesa-dev.target
+Requires=filomesa-dev-db.service filomesa-dev-db-bootstrap.service filomesa-dev-seaweedfs-s3-init.service filomesa-dev-network-network.service
+After=filomesa-dev-db.service filomesa-dev-db-bootstrap.service filomesa-dev-seaweedfs-s3-init.service filomesa-dev-network-network.service
+
+[Container]
+Image=localhost/filomesa-dev:latest
+Pull=never
+UserNS=keep-id
+Network=filomesa-dev-network.network
+NetworkAlias=dev
+HostName=filomesa-dev
+PublishPort=@DEV_BIND_ADDRESS@:25070:25070
+PublishPort=@DEV_BIND_ADDRESS@:25071:25071
+PublishPort=@DEV_BIND_ADDRESS@:25072:25072
+PublishPort=@DEV_BIND_ADDRESS@:25073:25073
+Environment=NODE_ENV=development
+Environment=MISE_ENV=default
+Environment=UV_PROJECT_ENVIRONMENT=.venv-container
+Environment=TERM=xterm-256color
+Environment=LESSCHARSET=utf-8
+Environment=FILOMESA_DEV_COMPOSE_DB_HOST=db
+Environment=FILOMESA_DEV_FRONTEND_HOST=0.0.0.0
+Environment=FILOMESA_DEV_FRONTEND_PORT=25070
+Environment=FILOMESA_DEV_FRONTEND_ADDITIONAL_ALLOWED_HOSTS=
+Environment=FILOMESA_API__HOST=0.0.0.0
+Environment=FILOMESA_API__PORT=25071
+Environment=FILOMESA_DEV_FRONTEND_PREVIEW_PORT=40900
+Environment=FILOMESA_DEV_LANDING_PORT=25073
+Environment=FILOMESA_AUTH__COOKIE_SECURE=false
+Environment=FILOMESA_AUTH__COOKIE_SAME_SITE=lax
+Environment=FILOMESA_AUTH__REFRESH_TOKEN_EXPIRE_SECONDS=2592000
+Environment=FILOMESA_SECURITY_HEADERS__ALLOW_INSECURE_MEDIA_HTTP=true
+Environment=FILOMESA_WORKFLOW_PRESETS_DIR=/repo/examples/workflow
+Environment=FILOMESA_STORAGE__BUCKET=filomesa-media
+Environment=FILOMESA_STORAGE__ENDPOINT_URL=http://seaweedfs-s3:8333
+Environment=FILOMESA_STORAGE__REGION=us-east-1
+Environment=FILOMESA_STORAGE_TEST_ENDPOINT_URL=http://seaweedfs-s3:8333
+Volume=%h/.local/share/filomesa-dev/repo:/repo:z
+Volume=filomesa-dev-home.volume:/home/appuser
+Volume=filomesa-dev-provisioning-state.volume:/run/filomesa-provisioning:ro
+Volume=filomesa-dev-runtime-state.volume:/run/filomesa:ro
+Tmpfs=/tmp:size=8G
+PidsLimit=20480
+RunInit=true
+StopSignal=SIGKILL
+WorkingDir=/repo
+PodmanArgs=--interactive --tty
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=900

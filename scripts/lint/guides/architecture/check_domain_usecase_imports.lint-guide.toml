@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.domain-usecase-third-party-imports"
+source = "scripts/lint/py/architecture/check_domain_usecase_imports.py"
+task = "lint:architecture:domain-usecase-imports"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Domain and Usecase Third Party Imports"
+summary = "Domain and use-case code may depend on standard library, application code, and approved Pydantic validation packages only, plus the reviewed scoped exception for OpenAI SDK types in ChatParams."
+docs = ["docs/backend/architecture/overview.md"]
+checks = []
+tags = ["architecture", "domain", "usecase", "imports"]

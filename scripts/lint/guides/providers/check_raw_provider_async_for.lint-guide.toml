@@ -1,0 +1,16 @@
+[[guides]]
+id = "providers.streaming.timeout-contract"
+source = "scripts/lint/py/providers/check_raw_provider_async_for.py"
+task = "lint:providers:raw-provider-async-for"
+category = "providers"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Provider streaming timeout"
+summary = "Provider streaming code needs per-read timeout behavior and stalled-stream contract coverage."
+docs = ["docs/backend/architecture/providers.md"]
+checks = [
+  "lint:providers:structured-streaming-errors",
+  "lint:providers:raw-provider-async-for",
+  "lint:providers:provider-contract-tests",
+]
+tags = ["provider", "streaming", "timeout"]

@@ -1,0 +1,239 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "description": "Selected-leaf settlement points at a deleted chat message and must not violate the settlement payload constraint during session delete.",
+      "evidence": [
+        {
+          "case_id": "settled-selected-leaf",
+          "path": "tests/integration/test_chat_session_delete_persistence_matrix.py",
+          "policy": "integration",
+          "reason": "session-delete-selected-leaf-regression selected-leaf regression is owned by the session-delete-persistence-matrix real database matrix row.",
+          "test_function": "test_delete_session_for_user_persistence_matrix"
+        }
+      ],
+      "id": "session-delete-selected-leaf-settlement",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "A settled empty settlement row is removed with its session without depending on message rows.",
+      "evidence": [
+        {
+          "case_id": "settled-empty",
+          "path": "tests/integration/test_chat_session_delete_persistence_matrix.py",
+          "policy": "integration",
+          "reason": "session-delete-persistence-matrix matrix fixes the empty settlement delete shape as a real database integration case.",
+          "test_function": "test_delete_session_for_user_persistence_matrix"
+        }
+      ],
+      "id": "session-delete-settled-empty-settlement",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "An unsettled current-epoch durable action is deleted through the owner-scoped session delete path.",
+      "evidence": [
+        {
+          "case_id": "unsettled-active-action",
+          "path": "tests/integration/test_chat_session_delete_persistence_matrix.py",
+          "policy": "integration",
+          "reason": "session-delete-persistence-matrix matrix covers runtime action rows deleted through ChatSessionRepositoryImpl.delete_session_for_user.",
+          "test_function": "test_delete_session_for_user_persistence_matrix"
+        }
+      ],
+      "id": "session-delete-unsettled-active-action",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "A stale-epoch durable action rejects session delete and preserves the existing runtime rows.",
+      "evidence": [
+        {
+          "case_id": "stale-epoch-active-action-reject",
+          "path": "tests/integration/test_chat_session_delete_persistence_matrix.py",
+          "policy": "integration",
+          "reason": "session-delete-persistence-matrix matrix records the reject branch and verifies the durable action keeps its stale write epoch.",
+          "test_function": "test_delete_session_for_user_persistence_matrix"
+        }
+      ],
+      "id": "session-delete-stale-epoch-active-action-reject",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "Workflow execution history and steps cascade away with the deleted chat session.",
+      "evidence": [
+        {
+          "case_id": "workflow-history-cascade",
+          "path": "tests/integration/test_chat_session_delete_persistence_matrix.py",
+          "policy": "integration",
+          "reason": "session-delete-persistence-matrix matrix owns the workflow history cascade proof through independent SQL row counts.",
+          "test_function": "test_delete_session_for_user_persistence_matrix"
+        }
+      ],
+      "id": "workflow-history-delete-cascade",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "Deleting the selected message stages a valid successor settlement before the message foreign key is nullified.",
+      "evidence": [
+        {
+          "case_id": "message-delete-selected-leaf",
+          "path": "tests/integration/test_settled_graph_delete.py",
+          "policy": "integration",
+          "reason": "The production delete use case is exercised against PostgreSQL and the message, selection, revision, and generation are read back with independent SQL.",
+          "test_function": "test_delete_selected_message_reselects_leaf_before_foreign_key_nullification"
+        }
+      ],
+      "id": "message-delete-selected-leaf-settlement",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "Deleting sibling branches containing the selected descendant advances the settlement to the surviving parent leaf.",
+      "evidence": [
+        {
+          "case_id": "branch-delete-selected-descendant",
+          "path": "tests/integration/test_remove_session_messages_batch.py",
+          "policy": "integration",
+          "reason": "The production branch-delete use case removes the canonical sibling set and independently reads back the parent selection, revision, and generation.",
+          "test_function": "test_delete_chat_messages_batch_use_case_atomic_via_api"
+        }
+      ],
+      "id": "branch-delete-selected-descendant-settlement",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "A failure after settlement staging and a partial branch delete rolls back messages, selection, revision, and generation together.",
+      "evidence": [
+        {
+          "case_id": "branch-delete-staged-failure",
+          "path": "tests/integration/test_delete_chat_branch_rollback.py",
+          "policy": "integration",
+          "reason": "The injected second-delete failure is observed through the production use case and independent SQL verifies every staged mutation was rolled back.",
+          "test_function": "test_delete_chat_messages_rolls_back_when_one_planned_delete_fails"
+        }
+      ],
+      "id": "branch-delete-staged-failure-rollback",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "A stale branch delete leaves the message graph, session revision, selection, and settlement generation unchanged.",
+      "evidence": [
+        {
+          "case_id": "branch-delete-stale-conflict-non-effect",
+          "path": "tests/integration/test_settled_graph_delete.py",
+          "policy": "integration",
+          "reason": "The production branch-delete use case reports the stale conflict and independent SQL reads back every persisted surface from literal pre-state.",
+          "test_function": "test_stale_branch_delete_preserves_graph_session_and_settlement"
+        }
+      ],
+      "id": "branch-delete-stale-conflict-non-effect",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "Two message graph deletes at the same expected revision produce one complete commit and one conflict without a partial loser mutation.",
+      "evidence": [
+        {
+          "case_id": "message-delete-same-revision-race",
+          "path": "tests/integration/test_settled_graph_delete.py",
+          "policy": "integration",
+          "reason": "Two production delete use cases race through independent PostgreSQL transactions, and independent SQL reads back the winning graph, selection, revision, and settlement generation.",
+          "test_function": "test_same_revision_message_deletes_commit_one_complete_graph_mutation"
+        }
+      ],
+      "id": "message-delete-same-revision-race",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "A non-durable continuation replaces its selected source with the inserted continuation before the source foreign key is cleared.",
+      "evidence": [
+        {
+          "case_id": "continuation-source-delete-settled-selection",
+          "path": "tests/integration/test_continuation_settled_graph_persistence.py",
+          "policy": "integration",
+          "reason": "The production continuation persistence path runs against PostgreSQL and independent SQL reads back the inserted message, deleted source, selection, revision, and settlement generation.",
+          "test_function": "test_non_durable_continuation_source_delete_selects_inserted_successor"
+        }
+      ],
+      "id": "continuation-source-delete-settled-selection",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "A durable continuation deletes its source while unsettled and lets durable terminalization select the inserted continuation.",
+      "evidence": [
+        {
+          "case_id": "durable-continuation-source-delete-terminal-selection",
+          "path": "tests/integration/test_continuation_settled_graph_persistence.py",
+          "policy": "integration",
+          "reason": "The production continuation persistence and durable terminalization paths run against PostgreSQL, with the graph, settlement, revision, action state, and result read back independently.",
+          "test_function": "test_durable_continuation_source_delete_uses_terminalization_as_settlement_owner"
+        }
+      ],
+      "id": "durable-continuation-source-delete-terminal-selection",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    },
+    {
+      "description": "A durable continuation source-delete failure rolls back its message insert and revision bump while preserving the admitted action and unsettled settlement.",
+      "evidence": [
+        {
+          "case_id": "durable-continuation-source-delete-rollback",
+          "path": "tests/integration/test_continuation_settled_graph_persistence.py",
+          "policy": "integration",
+          "reason": "An injected repository delete failure exercises the production persistence transaction and independent SQL proves no partial graph, revision, settlement, or action mutation escaped.",
+          "test_function": "test_durable_continuation_source_delete_failure_rolls_back_first_write"
+        }
+      ],
+      "id": "durable-continuation-source-delete-rollback",
+      "required_proof_layers": [
+        "real_db_integration",
+        "owner_scoped_repository_delete",
+        "independent_sql_state_assertion"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "schema_version": 4,
+  "id": "8b8a6e2c-2e81-4c52-9d78-5b0f4e9a7c31",
+  "name": "Always Reply in Japanese",
+  "description": "Applies a simple system instruction so every normal response is written in Japanese.",
+  "enabled": true,
+  "execution_priority": 80,
+  "on_error": "fail",
+  "events": [
+    {
+      "id": "set-japanese-system",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": true,
+      "steps": [
+        {
+          "id": "set-system",
+          "type": "step.set.system",
+          "params": {
+            "content_template": "Always respond in Japanese. Keep code, commands, API names, and quoted source text in their original language when that is clearer."
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "before_stream_start/always-reply-in-japanese",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

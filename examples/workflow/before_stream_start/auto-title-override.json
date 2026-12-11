@@ -1,0 +1,34 @@
+{
+  "schema_version": 4,
+  "id": "55555555-5555-4555-8555-555555555555",
+  "name": "Automatic Title Override",
+  "description": "Use a fixed UTC-dated title for automatic title generation.",
+  "enabled": true,
+  "execution_priority": 420,
+  "events": [
+    {
+      "id": "on-auto-title-generate",
+      "trigger": "trigger.chat.before_stream_start",
+      "when": {
+        "and": [
+          {
+            "==": [{ "var": "event.request.source.kind" }, "conversation_title_generate"]
+          },
+          {
+            "==": [{ "var": "event.request.source.mode" }, "auto"]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "set-fixed-title",
+          "type": "step.set.title_override",
+          "params": { "title_format": "Translation {date}" }
+        }
+      ]
+    }
+  ],
+  "preset_id": "before_stream_start/auto-title-override",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

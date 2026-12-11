@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.usestate.in.callback.deps"
+source = "scripts/lint/ts/ux/check-usestate-in-callback-deps.ts"
+task = "lint:ux:usestate-in-callback-deps"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Ux Usestate In Callback Deps"
+summary = "Detect useState value in useCallback deps when the callback is in a useEffect dep array (frontend UX)."
+docs = []
+checks = []
+tags = ["ux"]

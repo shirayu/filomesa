@@ -1,0 +1,9 @@
+{
+  "placeholder": "Search messages",
+  "inputLabel": "Search messages in this session",
+  "matchCount": "{{current, number}}/{{total, number}}",
+  "noMatches": "No matches",
+  "previous": "Previous match",
+  "next": "Next match",
+  "close": "Close message search"
+}

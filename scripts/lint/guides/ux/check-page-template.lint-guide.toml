@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.page.template"
+source = "scripts/lint/ts/ux/check-page-template.ts"
+task = "lint:ux:page-template"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Route pages must use the right page template"
+summary = "Ensure route pages choose an approved page template, keep admin/settings pages on wide templates, and avoid using PageContainer directly."
+docs = ["docs/frontend/architecture/layout.md"]
+checks = ["lint:ux:page-template"]
+tags = ["ux"]

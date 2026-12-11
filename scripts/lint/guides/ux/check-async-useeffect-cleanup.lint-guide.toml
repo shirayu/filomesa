@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.async.useeffect.cleanup"
+source = "scripts/lint/ts/ux/check-async-useeffect-cleanup.ts"
+task = "lint:ux:async-useeffect-cleanup"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Ux Async Useeffect Cleanup"
+summary = "Detect useEffect with non-empty deps that starts async work touching setState without a cleanup/cancellation guard (frontend UX)."
+docs = []
+checks = []
+tags = ["ux"]

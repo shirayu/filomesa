@@ -1,0 +1,126 @@
+{
+  "title": "My Media",
+  "adminMediaLink": "Admin Media",
+  "settingsLink": "Cleanup settings",
+  "loading": "Loading media...",
+  "loadError": "Failed to load media.",
+  "emptyLibrary": {
+    "message": "No media yet. Attach images or audio to a chat message and they will appear here.",
+    "openChat": "Open chat"
+  },
+  "emptyFiltered": {
+    "message": "No media matches the current filters.",
+    "clear": "Clear filters"
+  },
+  "tableLabel": "My media assets",
+  "loadMore": "Load more",
+  "loadingMore": "Loading...",
+  "summary": {
+    "assetsTotal": "Assets Total",
+    "storageUsed": "Storage Used",
+    "inUse": "In Use Assets",
+    "unreferenced": "Unused Assets",
+    "purposeDetail": "{{vision}} images, {{audio}} audio, {{document}} documents",
+    "temporaryDetail": "{{count, number}} temporary",
+    "protectedDetail": "Protected from deletion",
+    "deletableDetail": "Available for cleanup",
+    "savedDetail": "{{size}} saved ({{percent}}%)"
+  },
+  "status": {
+    "temporary": "Temporary",
+    "in_use": "In Use",
+    "inUseWithCount": "In Use ({{count, number}})",
+    "unreferenced": "Unused"
+  },
+  "columns": {
+    "preview": "Preview",
+    "name": "Name",
+    "status": "Status",
+    "size": "Size",
+    "modified": "Modified",
+    "expires": "Expires",
+    "actions": "Actions"
+  },
+  "filter": {
+    "statusLabel": "Status filter",
+    "purposeLabel": "Purpose filter",
+    "all": "All media",
+    "allPurposes": "All types"
+  },
+  "purpose": {
+    "vision": "Image",
+    "audio": "Audio",
+    "document": "Document"
+  },
+  "thumbnail": {
+    "preview": "Preview {{name}}",
+    "play": "Play {{name}}"
+  },
+  "preview": {
+    "audioLabel": "Play {{name}}",
+    "audioUnavailable": "Audio preview is unavailable."
+  },
+  "variantKind": {
+    "original": "Original",
+    "thumbnail": "Thumbnail",
+    "resized": "Resized"
+  },
+  "references": {
+    "title": "Used in Chats",
+    "loading": "Loading chats...",
+    "loadError": "Failed to load chats.",
+    "empty": "This media item is not referenced by any chat.",
+    "untitledSession": "Untitled Session"
+  },
+  "actions": {
+    "download": "Download",
+    "delete": "Delete",
+    "viewSizeDetails": "View size details for {{name}}",
+    "viewReferencesLabel": "View chats using {{name}}",
+    "cleanupUnused": "Delete all unused ({{count, number}})",
+    "cleanupPending": "Delete temporary files ({{count, number}})"
+  },
+  "dialogs": {
+    "deleteMedia": {
+      "title": "Delete media",
+      "description": "Are you sure you want to delete \"{{name}}\"? This will permanently delete all variant files associated with this asset. This action cannot be undone.",
+      "confirm": "Delete"
+    },
+    "deletePending": {
+      "title": "Delete temporary file",
+      "description": "This file may be referenced by an unsent message or unsaved Tempchat. Deleting it now will prevent sending or saving if it is still attached. Delete anyway?",
+      "confirm": "Delete"
+    },
+    "cleanupUnused": {
+      "title": "Delete all unused media",
+      "description": "Delete {{count, number}} unused media file(s) that are not referenced by any message. This cannot be undone.",
+      "confirm": "Delete unused"
+    },
+    "cleanupPending": {
+      "title": "Delete temporary files",
+      "description": "Delete {{count, number}} temporary file(s). Files attached to unsent messages or unsaved Tempchats will no longer be available. This cannot be undone.",
+      "confirm": "Delete temporary files"
+    }
+  },
+  "errors": {
+    "deleteInUse": "This file is in use by a message and cannot be deleted.",
+    "deleteFailed": "Failed to delete file.",
+    "cleanupFailed": "Failed to clean up media.",
+    "previewFailed": "Failed to load preview."
+  },
+  "details": {
+    "sizeTitle": "Size details"
+  },
+  "success": {
+    "deleted": "File deleted.",
+    "cleaned": "Cleaned up {{count, number}} file(s)."
+  },
+  "expiration": {
+    "expired": "Expired"
+  },
+  "tooltip": {
+    "inUse": "Cannot delete: file is used by a message.",
+    "inUseCount": "Used in {{count, number}} conversation(s). Cannot delete.",
+    "originalUploadSize": "Original upload size"
+  }
+}

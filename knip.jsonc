@@ -1,0 +1,29 @@
+{
+  "$schema": "https://unpkg.com/knip@6/schema.json",
+  "entry": [
+    "frontend/src/main.tsx!",
+    "frontend/src/setup-main.tsx!",
+    "vite.config.ts!",
+    "vitest.config.ts!",
+    "vitest.scripts.config.ts!",
+    "scripts/**/*.test.ts",
+    "scripts/generate/**/*.ts!",
+    "scripts/generate/**/*.js!",
+    "scripts/lint/ts/**/*.ts!",
+    "landing/astro.config.mjs!",
+    "landing/src/pages/**/*.astro!"
+  ],
+  "project": ["frontend/src/**/*.{ts,tsx}!", "scripts/**/*.{ts,tsx,js}!", "landing/src/**/*.{ts,tsx,astro}!"],
+  "ignoreDependencies": ["katex"],
+  "ignore": [
+    "frontend/src/**/*{test,Test,fixture,Fixture}*.{ts,tsx}",
+    "frontend/src/**/{test,test-utils,__tests__}/**",
+    "frontend/src/**/*.gen.ts",
+    "frontend/src/types/api/index.ts",
+    "frontend/src/types/api/client/index.ts",
+    "frontend/src/types/setup-api/index.ts",
+    "frontend/src/types/setup-api/client/index.ts",
+    "frontend/src/types/workflow/index.ts",
+    "scripts/**/*test*.{ts,tsx}"
+  ]
+}

@@ -1,0 +1,12 @@
+[[guides]]
+id = "contracts.media.keys"
+source = "scripts/lint/py/contracts/check_media_keys.py"
+task = "lint:contracts:media-keys"
+category = "contracts"
+priority = "low"
+audiences = ["human"]
+title = "Contracts Media Keys"
+summary = "Check that media keys are built using MediaKeyBuilder, not raw string literals."
+docs = []
+checks = []
+tags = ["contracts"]

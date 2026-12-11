@@ -1,0 +1,53 @@
+[
+  {
+    "case": "suffix-only",
+    "input": {
+      "prefix": "Edited prefix",
+      "provider_content": " suffix"
+    },
+    "expected": {
+      "content": "Edited prefix suffix"
+    }
+  },
+  {
+    "case": "full-prefix-repeat",
+    "input": {
+      "prefix": "Info is",
+      "provider_content": "Info is meaningful"
+    },
+    "expected": {
+      "content": "Info is meaningful"
+    }
+  },
+  {
+    "case": "partial-overlap",
+    "input": {
+      "prefix": "abc",
+      "provider_content": "bcdef"
+    },
+    "expected": {
+      "content": "abcdef"
+    }
+  },
+  {
+    "case": "empty-provider-content",
+    "input": {
+      "prefix": "Prefix",
+      "provider_content": ""
+    },
+    "expected": {
+      "content": "Prefix"
+    }
+  },
+  {
+    "case": "provider-chunk-boundary-overlap-is-not-prefix-overlap",
+    "input": {
+      "prefix": "abc",
+      "provider_content": "zabc",
+      "provider_chunks": ["z", "abc"]
+    },
+    "expected": {
+      "content": "abczabc"
+    }
+  }
+]

@@ -1,0 +1,12 @@
+{
+  "previous": "Show previous message",
+  "next": "Show next message",
+  "position": "{{current, number}} of {{total, number}} sibling branches",
+  "branch": "Switch branch",
+  "selectBranch": "Select a branch",
+  "messageNumberLabel": "Message #{{position, number}}",
+  "popoverLabel": "Open message list",
+  "popoverTitle": "Messages",
+  "jumpToTop": "Jump to top",
+  "jumpToBottom": "Jump to bottom"
+}

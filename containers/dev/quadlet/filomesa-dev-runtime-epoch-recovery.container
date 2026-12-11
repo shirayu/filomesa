@@ -1,0 +1,21 @@
+[Unit]
+Description=FiloMesa dev runtime write epoch recovery
+PartOf=filomesa-dev.target
+Requires=filomesa-dev-db.service filomesa-dev-provisioning-state-volume.service filomesa-dev-runtime-state-volume.service filomesa-dev-legacy-deployment-state-volume.service filomesa-dev-network-network.service
+After=filomesa-dev-db.service filomesa-dev-provisioning-state-volume.service filomesa-dev-runtime-state-volume.service filomesa-dev-legacy-deployment-state-volume.service filomesa-dev-network-network.service
+
+[Container]
+Image=localhost/filomesa-dev-runtime:latest
+Pull=never
+UserNS=keep-id
+Network=filomesa-dev-network.network
+NetworkAlias=runtime-epoch-recovery
+Volume=filomesa-dev-provisioning-state.volume:/run/filomesa-provisioning:ro
+Volume=filomesa-dev-runtime-state.volume:/run/filomesa
+Volume=filomesa-dev-legacy-deployment-state.volume:/run/filomesa-legacy:ro
+Exec=filomesa bootstrap runtime-epoch --provisioning-database-url-file /run/filomesa-provisioning/database/provisioning/database-url --runtime-bundle /run/filomesa/secrets --legacy-bundle /run/filomesa-legacy/secrets
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+TimeoutStartSec=300

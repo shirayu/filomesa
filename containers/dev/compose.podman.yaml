@@ -1,0 +1,18 @@
+# Rootless Podman overlay. Layer it on compose.yaml; Docker uses compose.yaml alone.
+services:
+  secret-bootstrap:
+    userns_mode: keep-id
+  dev:
+    userns_mode: keep-id
+    volumes:
+      - type: bind
+        source: ${FILOMESA_DEV_REPO_DIR:-../..}
+        target: /repo
+        bind:
+          selinux: z
+  seaweedfs-s3-init:
+    userns_mode: keep-id
+  db-bootstrap:
+    userns_mode: keep-id
+  runtime-epoch-recovery:
+    userns_mode: keep-id

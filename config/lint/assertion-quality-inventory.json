@@ -1,0 +1,336 @@
+{
+  "version": 1,
+  "inventory_id": "assertion-quality-production-inventory",
+  "rows": [
+    {
+      "row_id": "assertion-present|tests/e2e/admin/test_user_management.py|test_regular_user_cannot_access_admin",
+      "rule": "assertion-present",
+      "path": "tests/e2e/admin/test_user_management.py",
+      "test_identity": "test_regular_user_cannot_access_admin",
+      "disposition": "observable_contract_test",
+      "disposition_owner": "e2e-authorization-negative-oracles",
+      "proof": "The negative authorization oracle asserts that a regular user leaves the admin URL area and cannot see the privileged users table.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/e2e/auth/test_logout.py|test_unauthenticated_redirect_to_login",
+      "rule": "assertion-present",
+      "path": "tests/e2e/auth/test_logout.py",
+      "test_identity": "test_unauthenticated_redirect_to_login",
+      "disposition": "observable_contract_test",
+      "disposition_owner": "e2e-authorization-negative-oracles",
+      "proof": "The negative authorization oracle asserts the login redirect, protected chat URL absence, and hidden authenticated-session control.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/domain/entities/test_api_key.py|TestValidateUserKeyLimit.test_validate_user_key_limit_within_limit",
+      "rule": "assertion-present",
+      "path": "tests/unit/domain/entities/test_api_key.py",
+      "test_identity": "TestValidateUserKeyLimit.test_validate_user_key_limit_within_limit",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-raise is the within-limit validator contract; the rejection boundary is asserted by TestValidateUserKeyLimit.test_validate_user_key_limit_exceeds_limit.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/domain/entities/test_api_key.py|TestValidateUserKeyLimit.test_validate_user_key_limit_zero_count",
+      "rule": "assertion-present",
+      "path": "tests/unit/domain/entities/test_api_key.py",
+      "test_identity": "TestValidateUserKeyLimit.test_validate_user_key_limit_zero_count",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-raise is the zero-count boundary contract; the rejection boundary is asserted by TestValidateUserKeyLimit.test_validate_user_key_limit_exceeds_limit.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/domain/entities/test_user.py|TestValidatePasswordStrength.test_validate_password_strength_minimum_requirements",
+      "rule": "assertion-present",
+      "path": "tests/unit/domain/entities/test_user.py",
+      "test_identity": "TestValidatePasswordStrength.test_validate_password_strength_minimum_requirements",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-raise is the exact 8-character boundary contract; the below-boundary case is asserted by TestValidatePasswordStrength.test_validate_password_strength_too_short.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/domain/entities/test_user.py|TestValidatePasswordStrength.test_validate_password_strength_valid",
+      "rule": "assertion-present",
+      "path": "tests/unit/domain/entities/test_user.py",
+      "test_identity": "TestValidatePasswordStrength.test_validate_password_strength_valid",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-raise is the valid-password contract; rejection boundaries are asserted by TestValidatePasswordStrength.test_validate_password_strength_too_short and test_validate_password_strength_no_special_char.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/domain/entities/test_user.py|TestValidatePasswordStrength.test_validate_password_strength_various_special_chars",
+      "rule": "assertion-present",
+      "path": "tests/unit/domain/entities/test_user.py",
+      "test_identity": "TestValidatePasswordStrength.test_validate_password_strength_various_special_chars",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-raise is the accepted-special-character contract; rejection is asserted by TestValidatePasswordStrength.test_validate_password_strength_no_special_char.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/infrastructure/maintenance/test_supervisor.py|test_stop_background_task_supervisor_no_supervisor",
+      "rule": "assertion-present",
+      "path": "tests/unit/infrastructure/maintenance/test_supervisor.py",
+      "test_identity": "test_stop_background_task_supervisor_no_supervisor",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Lifecycle no-op contract: stop must not raise when app state has no supervisor attribute; stopping a real supervisor is asserted by test_background_task_supervisor_stop_is_idempotent.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/infrastructure/media/test_image_transformer.py|test_semaphore_released_after_successful_transform",
+      "rule": "assertion-present",
+      "path": "tests/unit/infrastructure/media/test_image_transformer.py",
+      "test_identity": "test_semaphore_released_after_successful_transform",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "A succeeding second transform is the semaphore-release contract; a leaked slot raises BUSY, which test_raises_busy_when_queue_is_saturated asserts.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/infrastructure/providers/test_model_manager.py|test_load_model_not_configured_client",
+      "rule": "assertion-present",
+      "path": "tests/unit/infrastructure/providers/test_model_manager.py",
+      "test_identity": "test_load_model_not_configured_client",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-op guard contract: load_model must silently do nothing when the httpx client is unset; any network call attempt would raise.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/infrastructure/providers/test_model_manager.py|test_load_model_not_configured_url",
+      "rule": "assertion-present",
+      "path": "tests/unit/infrastructure/providers/test_model_manager.py",
+      "test_identity": "test_load_model_not_configured_url",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-op guard contract: load_model must silently do nothing when the model management URL is unset; with a None client any call attempt would raise.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/infrastructure/providers/test_model_manager.py|test_unload_model_not_configured_client",
+      "rule": "assertion-present",
+      "path": "tests/unit/infrastructure/providers/test_model_manager.py",
+      "test_identity": "test_unload_model_not_configured_client",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-op guard contract: unload_model must silently do nothing when the httpx client is unset.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/infrastructure/providers/test_model_manager.py|test_unload_model_not_configured_url",
+      "rule": "assertion-present",
+      "path": "tests/unit/infrastructure/providers/test_model_manager.py",
+      "test_identity": "test_unload_model_not_configured_url",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-op guard contract: unload_model must silently do nothing when the model management URL is unset.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/infrastructure/server/test_lifecycle_maintenance.py|test_dispatch_maintenance_jobs_without_scheduler_is_noop",
+      "rule": "assertion-present",
+      "path": "tests/unit/infrastructure/server/test_lifecycle_maintenance.py",
+      "test_identity": "test_dispatch_maintenance_jobs_without_scheduler_is_noop",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Lifecycle no-op contract: dispatch must not raise before the maintenance scheduler is initialized.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/infrastructure/server/test_lifecycle_maintenance.py|test_stop_maintenance_scheduler_without_scheduler_is_noop",
+      "rule": "assertion-present",
+      "path": "tests/unit/infrastructure/server/test_lifecycle_maintenance.py",
+      "test_identity": "test_stop_maintenance_scheduler_without_scheduler_is_noop",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Lifecycle no-op contract: async stop must not raise before the maintenance scheduler is initialized.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/infrastructure/server/test_lifecycle_shutdown.py|TestShutdown.test_lifespan_completes_successfully",
+      "rule": "assertion-present",
+      "path": "tests/unit/infrastructure/server/test_lifecycle_shutdown.py",
+      "test_identity": "TestShutdown.test_lifespan_completes_successfully",
+      "disposition": "deletion_with_independent_evidence",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Deleted as strictly subsumed by TestShutdown.test_shutdown_logs_message, which runs the identical lifespan flow and asserts runtime state transitions, exit code, database close, and the shutdown log.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/infrastructure/services/test_chat_stream_registry_impl.py|test_register_allowed_again_after_previous_entry_resolved",
+      "rule": "assertion-present",
+      "path": "tests/unit/infrastructure/services/test_chat_stream_registry_impl.py",
+      "test_identity": "test_register_allowed_again_after_previous_entry_resolved",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Re-registration succeeding after natural completion is the registry protocol contract; duplicate rejection while unresolved is asserted by test_register_rejects_duplicate_registration_while_unresolved.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/infrastructure/test_logging.py|TestGetLogger.test_logger_can_log_messages",
+      "rule": "assertion-present",
+      "path": "tests/unit/infrastructure/test_logging.py",
+      "test_identity": "TestGetLogger.test_logger_can_log_messages",
+      "disposition": "deletion_with_independent_evidence",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Deleted: the return-type contract is owned by TestGetLogger.test_get_logger_returns_logger, and not raising on stdlib logging calls is not application behavior.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/presentation/api/admin/test_providers.py|test_ensure_not_reserved_allows_custom_id",
+      "rule": "assertion-present",
+      "path": "tests/unit/presentation/api/admin/test_providers.py",
+      "test_identity": "test_ensure_not_reserved_allows_custom_id",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-raise is the non-reserved ID pass-through contract; reserved rejection is parametrized and asserted by test_ensure_not_reserved_rejects_reserved.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/presentation/schemas/test_chat_requests.py|TestSaveChatMessageRequestImagePart.test_accepts_image_part",
+      "rule": "assertion-present",
+      "path": "tests/unit/presentation/schemas/test_chat_requests.py",
+      "test_identity": "TestSaveChatMessageRequestImagePart.test_accepts_image_part",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Construction without ValidationError is the schema acceptance contract; rejection boundaries are asserted by the test_rejects_* siblings in the same class.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/scripts/test_check_character_in_codes.py|TestMainFunction.test_main_stdout_blocking_unsupported",
+      "rule": "assertion-present",
+      "path": "tests/unit/scripts/test_check_character_in_codes.py",
+      "test_identity": "TestMainFunction.test_main_stdout_blocking_unsupported",
+      "disposition": "observable_contract_test",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Replaced the stdlib surrogate with a test that runs main() against a stdout whose fileno raises UnsupportedOperation and asserts exit code 0 and success output through the real guard branch.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/scripts/test_check_export_schema.py|TestMainFunction.test_main_stdout_blocking_unsupported",
+      "rule": "assertion-present",
+      "path": "tests/unit/scripts/test_check_export_schema.py",
+      "test_identity": "TestMainFunction.test_main_stdout_blocking_unsupported",
+      "disposition": "observable_contract_test",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Replaced the stdlib surrogate with a test that runs main() against a stdout whose fileno raises UnsupportedOperation and asserts exit code 0 and success output through the real guard branch.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/scripts/test_check_raw_provider_async_for.py|TestMain.test_returns_0_when_no_violations",
+      "rule": "assertion-present",
+      "path": "tests/unit/scripts/test_check_raw_provider_async_for.py",
+      "test_identity": "TestMain.test_returns_0_when_no_violations",
+      "disposition": "observable_contract_test",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Now asserts main() returns 0 on a clean provider tree instead of discarding the return value.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/scripts/test_count_codebase_tables.py|TestCountCodebaseMain.test_main_runs_on_minimal_repo",
+      "rule": "assertion-present",
+      "path": "tests/unit/scripts/test_count_codebase_tables.py",
+      "test_identity": "TestCountCodebaseMain.test_main_runs_on_minimal_repo",
+      "disposition": "observable_contract_test",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Now asserts every report section renders, including the optional shell table that this layout's script.sh must trigger.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/scripts/test_count_codebase_tables.py|TestCountCodebaseMain.test_main_runs_with_script_tests_dir",
+      "rule": "assertion-present",
+      "path": "tests/unit/scripts/test_count_codebase_tables.py",
+      "test_identity": "TestCountCodebaseMain.test_main_runs_with_script_tests_dir",
+      "disposition": "observable_contract_test",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Now asserts every report section renders and the optional shell table stays absent because this layout has no .sh file.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/security/test_essential_security_headers.py|test_route",
+      "rule": "assertion-present",
+      "path": "tests/unit/security/test_essential_security_headers.py",
+      "test_identity": "test_route",
+      "disposition": "deletion_with_independent_evidence",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "The flagged identity was a nested FastAPI route handler, not a test; renamed to route_under_test. The observable contract (SPA middleware no-ops without a dist dir) is asserted by the enclosing test_spa_middleware_with_no_dist_dir status-code assertion.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/usecase/chat/test_save_chat_messages_validation.py|test_ensure_no_cycles_shared_subtree_visits_node_once",
+      "rule": "assertion-present",
+      "path": "tests/unit/usecase/chat/test_save_chat_messages_validation.py",
+      "test_identity": "test_ensure_no_cycles_shared_subtree_visits_node_once",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-raise is the acyclic diamond topology contract for the visited set; cycles must raise, asserted by test_save_messages_self_parent_raises_error and test_save_messages_circular_reference_raises_error.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/usecase/common/test_chat_utils.py|TestValidateTextAttachmentLimits.test_accepts_attachments_at_exact_limits",
+      "rule": "assertion-present",
+      "path": "tests/unit/usecase/common/test_chat_utils.py",
+      "test_identity": "TestValidateTextAttachmentLimits.test_accepts_attachments_at_exact_limits",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-raise is the inclusive exact-limit contract; over-limit rejection is asserted by the TestValidateTextAttachmentLimits.test_rejects_* siblings.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/usecase/common/test_chat_utils.py|TestValidateTextAttachmentLimits.test_accepts_attachments_within_limits",
+      "rule": "assertion-present",
+      "path": "tests/unit/usecase/common/test_chat_utils.py",
+      "test_identity": "TestValidateTextAttachmentLimits.test_accepts_attachments_within_limits",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-raise is the below-limits acceptance contract; over-limit rejection is asserted by the TestValidateTextAttachmentLimits.test_rejects_* siblings.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/usecase/common/test_chat_utils.py|TestValidateTextAttachmentLimits.test_no_attachments_is_a_no_op",
+      "rule": "assertion-present",
+      "path": "tests/unit/usecase/common/test_chat_utils.py",
+      "test_identity": "TestValidateTextAttachmentLimits.test_no_attachments_is_a_no_op",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-raise is the zero-attachment boundary contract; over-limit rejection is asserted by the TestValidateTextAttachmentLimits.test_rejects_* siblings.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/unit/usecase/common/test_chat_utils.py|test_validate_parent_relationships_accepts_empty_message_batch",
+      "rule": "assertion-present",
+      "path": "tests/unit/usecase/common/test_chat_utils.py",
+      "test_identity": "test_validate_parent_relationships_accepts_empty_message_batch",
+      "disposition": "reasoned_exemption",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "No-raise is the empty-batch boundary contract; invalid parent graphs must raise, asserted by the save-messages validation tests.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "assertion-present|tests/integration/test_update_user_setting.py|test_concurrent_setting_regions_preserve_both_changes",
+      "rule": "assertion-present",
+      "path": "tests/integration/test_update_user_setting.py",
+      "test_identity": "test_concurrent_setting_regions_preserve_both_changes",
+      "disposition": "observable_contract_test",
+      "disposition_owner": "setting-region-concurrency-contract",
+      "proof": "The integration oracle verifies both representative setting regions survive both transaction start orders while the second transaction waits on the real database row lock.",
+      "promotion_eligible": true
+    },
+    {
+      "row_id": "trivial-assert:ts|frontend/src/features/chat/messages/hooks/useMessageScroll.pause.test.ts|useMessageScroll - user-scroll pause > should handle rapid state changes",
+      "rule": "trivial-assert:ts",
+      "path": "frontend/src/features/chat/messages/hooks/useMessageScroll.pause.test.ts",
+      "test_identity": "useMessageScroll - user-scroll pause > should handle rapid state changes",
+      "disposition": "observable_contract_test",
+      "disposition_owner": "assertion-quality-production-inventory-closure",
+      "proof": "Replaced expect(true).toBe(true) with an assertion that isAutoScrollPaused is false after the rapid prop cycle settles.",
+      "promotion_eligible": true
+    }
+  ]
+}

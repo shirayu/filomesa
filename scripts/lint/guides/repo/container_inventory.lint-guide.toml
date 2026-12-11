@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.container.inventory"
+source = "scripts/lint/py/repo/check_container_inventory.py"
+task = "lint:repo:container-inventory"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Container Docs Inventory"
+summary = "Keep container design docs' service/volume tables synchronized with the dev and prod Compose files."
+docs = ["docs/cross-cutting/container/topology.md"]
+checks = []
+tags = ["repo", "containers"]

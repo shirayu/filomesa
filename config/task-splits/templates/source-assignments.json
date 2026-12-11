@@ -1,0 +1,12 @@
+{
+  "assignments": [
+    {
+      "source_inventory_id": "replace-with-source-inventory-id",
+      "selection": "all",
+      "source_item_ids": [],
+      "disposition": "implementation",
+      "contract_item_ids": ["contract.required-behavior"],
+      "verification_owner": "implementation-task"
+    }
+  ]
+}

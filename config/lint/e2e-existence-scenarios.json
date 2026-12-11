@@ -1,0 +1,172 @@
+{
+  "version": 1,
+  "scenarios": [
+    {
+      "scenario_id": "api-keys-create-button-visible",
+      "description": "The lifecycle journey opens the production create form through its stable create action.",
+      "path": "tests/e2e/admin/test_api_keys.py",
+      "test_function": "test_api_key_create_and_revoke_lifecycle",
+      "disposition": "migrated",
+      "stable_selectors": ["api-keys-create-button"],
+      "reason": "The production create action is a stable selector and the lifecycle test requires it through a fail-closed attached check."
+    },
+    {
+      "scenario_id": "api-keys-list-or-empty-state",
+      "description": "Admin API keys page renders either the keys table or the legitimate empty state.",
+      "path": "tests/e2e/admin/test_api_keys.py",
+      "test_function": "test_api_key_list_visible",
+      "disposition": "migrated",
+      "stable_selectors": ["api-keys-table", "api-keys-empty-state"],
+      "reason": "Either outcome is a valid loaded page; the closed disjunction fails when neither the table nor the empty state is attached."
+    },
+    {
+      "scenario_id": "api-key-create-name-input",
+      "description": "The lifecycle journey opens the production dialog and enters the created key name.",
+      "path": "tests/e2e/admin/test_api_keys.py",
+      "test_function": "test_api_key_create_and_revoke_lifecycle",
+      "disposition": "migrated",
+      "stable_selectors": ["api-keys-create-button", "api-key-create-name-input"],
+      "reason": "The created name is entered through the production dialog; fail-closed helpers require both the opening action and input."
+    },
+    {
+      "scenario_id": "api-key-deactivate-or-empty-state",
+      "description": "The lifecycle journey checks the initial list state and then finds the created key deactivate control in its own row.",
+      "path": "tests/e2e/admin/test_api_keys.py",
+      "test_function": "test_api_key_create_and_revoke_lifecycle",
+      "disposition": "migrated",
+      "stable_selectors": ["api-key-deactivate-button", "api-keys-empty-state"],
+      "reason": "The initial list accepts an active key action or legitimate empty state; after creation, a fail-closed check is scoped to that key row before real deactivation."
+    },
+    {
+      "scenario_id": "api-key-scope-selector",
+      "description": "The lifecycle journey exposes the scope selector and creates a user-scoped key through the production form.",
+      "path": "tests/e2e/admin/test_api_keys.py",
+      "test_function": "test_api_key_create_and_revoke_lifecycle",
+      "disposition": "migrated",
+      "stable_selectors": ["api-keys-create-button", "api-key-scope-selector"],
+      "reason": "The lifecycle test opens the production create dialog and uses fail-closed checks for its action and scope selector before choosing the user scope."
+    },
+    {
+      "scenario_id": "api-key-copy-after-creation",
+      "description": "The lifecycle journey creates a key and verifies its one-time secret with the success dialog copy control.",
+      "path": "tests/e2e/admin/test_api_keys.py",
+      "test_function": "test_api_key_create_and_revoke_lifecycle",
+      "disposition": "migrated",
+      "stable_selectors": [
+        "api-keys-create-button",
+        "api-key-create-name-input",
+        "api-key-create-form",
+        "api-key-scope-selector",
+        "api-key-copy-button"
+      ],
+      "reason": "The production form creates the key; fail-closed helpers require its action, input, form, scope selector, and success-dialog copy control."
+    },
+    {
+      "scenario_id": "admin-users-table-visible",
+      "description": "Admin users page renders the user table once loaded.",
+      "path": "tests/e2e/admin/test_user_management.py",
+      "test_function": "test_user_list_visible_to_admin",
+      "disposition": "migrated",
+      "stable_selectors": ["users-table"],
+      "reason": "The table is always attached after load (empty state renders inside it), so a single stable selector is a fail-closed existence check."
+    },
+    {
+      "scenario_id": "admin-users-create-button-visible",
+      "description": "Admin users page exposes the add-user action as a stable control.",
+      "path": "tests/e2e/admin/test_user_management.py",
+      "test_function": "test_create_user_button_visible",
+      "disposition": "migrated",
+      "stable_selectors": ["users-create-button"],
+      "reason": "The add-user action is a stable production control."
+    },
+    {
+      "scenario_id": "admin-users-search-input",
+      "description": "Admin users page user search input.",
+      "path": "tests/e2e/admin/test_user_management.py",
+      "test_function": "test_user_search_functionality",
+      "disposition": "deleted",
+      "stable_selectors": [],
+      "reason": "The admin users page has no search feature; the soft loop could never match and passed implicitly, so the test asserted nothing real."
+    },
+    {
+      "scenario_id": "admin-user-edit-control",
+      "description": "Seeded user rows expose per-row edit controls on the admin users page.",
+      "path": "tests/e2e/admin/test_user_management.py",
+      "test_function": "test_user_edit_button_present",
+      "disposition": "migrated",
+      "stable_selectors": ["user-edit-button"],
+      "reason": "The E2E database seeds at least the admin user, so row edit controls must be attached; a single fail-closed candidate is stronger than a disjunction with the always-attached table."
+    },
+    {
+      "scenario_id": "admin-user-delete-control",
+      "description": "Seeded user rows expose per-row delete controls on the admin users page.",
+      "path": "tests/e2e/admin/test_user_management.py",
+      "test_function": "test_user_delete_button_present",
+      "disposition": "migrated",
+      "stable_selectors": ["user-delete-button"],
+      "reason": "The E2E database seeds at least the admin user, so row delete controls must be attached; a single fail-closed candidate is stronger than a disjunction with the always-attached table."
+    },
+    {
+      "scenario_id": "regular-user-admin-denial",
+      "description": "Regular users are denied the admin panel through a negative authorization oracle.",
+      "path": "tests/e2e/admin/test_user_management.py",
+      "test_function": "test_regular_user_cannot_access_admin",
+      "disposition": "security_resolved",
+      "stable_selectors": ["users-table"],
+      "security_scenario": "regular-user-admin-denial",
+      "forbidden_url_part": "admin",
+      "reason": "The negative authorization oracle proves a regular user leaves the admin URL area and cannot see the privileged users table."
+    },
+    {
+      "scenario_id": "login-invalid-credentials-error-surface",
+      "description": "Invalid credentials do not establish a session that can access chat.",
+      "path": "tests/e2e/auth/test_login.py",
+      "test_function": "test_unauthorized_surface_is_rejected",
+      "disposition": "security_resolved",
+      "stable_selectors": ["logout-button"],
+      "security_scenario": "login-invalid-credentials-error-surface",
+      "forbidden_url_part": "chat",
+      "required_redirect_url_part": "login",
+      "reason": "After the failed login action, the negative authorization oracle proves chat redirects to login and the authenticated-session control remains hidden."
+    },
+    {
+      "scenario_id": "unauthenticated-chat-redirect",
+      "description": "Unauthenticated users are redirected from chat and cannot see authenticated-session controls.",
+      "path": "tests/e2e/auth/test_logout.py",
+      "test_function": "test_unauthenticated_redirect_to_login",
+      "disposition": "security_resolved",
+      "stable_selectors": ["logout-button"],
+      "security_scenario": "unauthenticated-chat-redirect",
+      "forbidden_url_part": "chat",
+      "required_redirect_url_part": "login",
+      "reason": "The negative authorization oracle proves the login redirect, protected chat URL absence, and hidden authenticated-session control."
+    },
+    {
+      "scenario_id": "logout-button-present",
+      "description": "An authenticated session exposes the logout control.",
+      "path": "tests/e2e/auth/test_logout.py",
+      "test_function": "test_authenticated_session_exposes_logout_control",
+      "disposition": "migrated",
+      "stable_selectors": ["logout-button"],
+      "reason": "The function name describes its actual assertion: the stable logout control is rendered for authenticated sessions; production logout is exercised by the multi-tab convergence scenario."
+    },
+    {
+      "scenario_id": "language-preference-available",
+      "description": "Settings page language selector.",
+      "path": "tests/e2e/user/test_user_settings.py",
+      "test_function": "test_language_preference_available",
+      "disposition": "deleted",
+      "stable_selectors": [],
+      "reason": "No language preference feature exists on the settings pages; the soft loop could never match and passed implicitly."
+    },
+    {
+      "scenario_id": "user-api-key-management-accessible",
+      "description": "Regular-user API key management entry from settings.",
+      "path": "tests/e2e/user/test_user_settings.py",
+      "test_function": "test_api_key_management_accessible",
+      "disposition": "deleted",
+      "stable_selectors": [],
+      "reason": "No regular-user API key management entry exists; AdminRoute redirects non-admins away from /admin/api-keys, so the soft loop passed implicitly without exercising a real surface."
+    }
+  ]
+}

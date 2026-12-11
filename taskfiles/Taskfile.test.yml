@@ -1,0 +1,330 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+vars:
+  # TEST_MAX_WORKERS is an optional host-side environment variable (not a repository
+  # setting) that caps worker counts for pytest-xdist and Vitest alike, for
+  # machines where full-core parallelism competes with other work. See
+  # containers/dev/README.md.
+  PYTEST_XDIST_ARGS: "{{if .XDIST_ARGS}}{{.XDIST_ARGS}}{{else if .CLI_ARGS}}-n 0{{else if .TEST_MAX_WORKERS}}-n {{.TEST_MAX_WORKERS}}{{else}}-n auto{{end}}"
+  VITEST_WORKER_ARGS: "{{if .TEST_MAX_WORKERS}}--maxWorkers={{.TEST_MAX_WORKERS}}{{end}}"
+
+tasks:
+  all:
+    desc: "Run each test suite sequentially; each runner may use all available CPU cores"
+    cmds:
+      - |
+        if [ -n "{{.CLI_ARGS}}" ]; then
+          echo "test:all does not accept targeted runner arguments; use a specific test task."
+          exit 1
+        fi
+      - task: scripts-python
+      - task: scripts-ts
+      - task: backend
+      - task: subprocess
+      - task: frontend
+      - task: workflow
+      - task: e2e
+      - task: :landing:test
+
+  backend:
+    desc: "Run backend tests"
+    cmds:
+      - |
+        if [ "$(uname -s)" = "Linux" ] && command -v bash >/dev/null 2>&1; then
+          {{.PYTEST_ENV_PREFIX}} {{.PYTEST}} --ignore={{.DIR_TESTS_UNIT_SCRIPTS}}/ --ignore={{.DIR_TESTS_E2E}}/ --ignore={{.DIR_TESTS_SUBPROCESS_E2E}}/ -p no:playwright {{.PYTEST_XDIST_ARGS}} {{.CLI_ARGS}}
+        else
+          {{.PYTEST_ENV_PREFIX}} {{.PYTEST}} --ignore={{.DIR_TESTS_UNIT_SCRIPTS}}/ --ignore={{.DIR_TESTS_E2E}}/ --ignore={{.DIR_TESTS_SUBPROCESS_E2E}}/ -m "not linux_only and not requires_bash" -p no:playwright {{.PYTEST_XDIST_ARGS}} {{.CLI_ARGS}}
+        fi
+
+  e2e:operations-receipt:
+    # lint:exempt - operator-invoked full-suite receipt check; not part of the local aggregate suite.
+    desc: "Validate the full E2E run-level JUnit artifact's root selection, collection, and normal-run exclusion"
+    cmds:
+      - >-
+        {{.PYTHON}} -m scripts.packages.test_quality.full_e2e_operations_receipt
+        --junit-xml {{.DIR_COVERAGE_E2E}}/{{.FILE_JUNIT_XML}}
+        --operations-json {{.DIR_COVERAGE_E2E}}/{{.FILE_E2E_OPERATIONS_JSON}}
+        {{.CLI_ARGS}}
+
+  subprocess:
+    desc: "Run real-subprocess process-result/exit/resource integration tests (real-subprocess-resource-exit)"
+    cmds:
+      - "{{.PYTEST_SUBPROCESS_ENV_PREFIX}} {{.PYTEST}} {{.DIR_TESTS_SUBPROCESS_E2E}}/ -p no:playwright -n 0 {{.CLI_ARGS}}"
+
+  frontend:
+    desc: "Run frontend tests"
+    deps: [":build:setup:generate"]
+    cmds:
+      - "{{.PNPM}} exec vitest run {{.VITEST_WORKER_ARGS}} {{.CLI_ARGS}}"
+
+  # lint:exempt - multi-round manual/CI verification for the cross-tab bus-proxy regression harness; the harness files themselves already run in test:frontend
+  frontend:cross-tab-isolation-harness:
+    desc: "Run the auth cross-tab BroadcastChannel isolation regression harness repeatedly to catch non-deterministic worker-thread leaks"
+    deps: [":build:setup:generate"]
+    vars:
+      ROUNDS: "{{.ROUNDS | default 3}}"
+      HARNESS_FILES: >-
+        frontend/src/features/auth/components/authOverlayCrossTabIsolation.parallel-1.test.tsx
+        frontend/src/features/auth/components/authOverlayCrossTabIsolation.parallel-2.test.tsx
+        frontend/src/features/auth/components/authOverlayCrossTabIsolation.parallel-3.test.tsx
+        frontend/src/features/auth/components/authOverlayCrossTabIsolation.parallel-4.test.tsx
+    cmds:
+      - |
+        for i in $(seq 1 {{.ROUNDS}}); do
+          echo "=== round $i/{{.ROUNDS}} ==="
+          {{.PNPM}} exec vitest run --maxWorkers=4 --fileParallelism {{.HARNESS_FILES}} || exit 1
+        done
+
+  scripts-python:
+    desc: "Run Python script tests"
+    cmds:
+      - "{{.PYTEST_ENV_PREFIX}} {{.PYTEST}} {{.DIR_TESTS_UNIT_SCRIPTS}}/ -p no:playwright {{.PYTEST_XDIST_ARGS}} {{.CLI_ARGS}}"
+
+  scripts-ts:
+    desc: "Run TypeScript script tests"
+    cmds:
+      - "{{.PNPM}} exec vitest run --config {{.FILE_VITEST_SCRIPTS_CONFIG}} {{.VITEST_WORKER_ARGS}} {{.CLI_ARGS}}"
+
+  e2e:_core:
+    internal: true
+    desc: "Internal helper to run E2E tests (server setup + cleanup)"
+    vars:
+      TEST_DB_BASE_URL: '{{.FILOMESA_E2E_DATABASE_URL | default .FILOMESA_DATABASE_PROVISIONING_URL | default "postgresql+asyncpg://filomesa:password@localhost:25432/filomesa"}}'
+      PYTEST_XDIST_ARGS: "{{if .XDIST_ARGS}}{{.XDIST_ARGS}}{{else if .CLI_ARGS}}-n 0{{else if .E2E_MAX_WORKERS}}-n {{if .TEST_MAX_WORKERS}}{{min (atoi .TEST_MAX_WORKERS) (atoi .E2E_MAX_WORKERS)}}{{else}}{{.E2E_MAX_WORKERS}}{{end}} --dist=loadfile{{else if .TEST_MAX_WORKERS}}-n {{.TEST_MAX_WORKERS}} --dist=loadfile{{else}}-n auto --dist=loadfile{{end}}"
+      INSTALL_PLAYWRIGHT: '{{.INSTALL_PLAYWRIGHT | default "true"}}'
+      PYTEST_TARGETS: "{{if .E2E_TARGETS}}{{.E2E_TARGETS}}{{else if .CLI_ARGS}}{{.CLI_ARGS}}{{else}}{{.DIR_TESTS_E2E}}/{{end}}"
+      MARK_EXPRESSION: '{{.MARK_EXPRESSION | default .E2E_MARK_EXPRESSION | default "e2e and not controlled_model_selection and not controlled_chat_history and not memory_audit"}}'
+      MODEL_SELECTION_EXECUTION_MODE: '{{.MODEL_SELECTION_EXECUTION_MODE | default "normal"}}'
+      MODEL_SELECTION_DISTRIBUTION: '{{.MODEL_SELECTION_DISTRIBUTION | default ""}}'
+      MEMORY_AUDIT_OUTPUT: '{{.MEMORY_AUDIT_OUTPUT | default ""}}'
+      JUNIT_PATH: "{{if .JUNIT_PATH}}{{.JUNIT_PATH}}{{else}}{{.DIR_COVERAGE_E2E}}/{{.FILE_JUNIT_XML}}{{end}}"
+      OPERATIONS_PATH: "{{if .OPERATIONS_PATH}}{{.OPERATIONS_PATH}}{{else}}{{.DIR_COVERAGE_E2E}}/{{.FILE_E2E_OPERATIONS_JSON}}{{end}}"
+      PYTEST_BROWSER_ARGS: "--browser-channel=chromium"
+    env:
+      FILOMESA_WORKFLOW_PRESETS_DIR: "{{.DIR_WORKFLOW_SAMPLE}}"
+      E2E_CPU_THROTTLE_RATE: '{{.E2E_CPU_THROTTLE_RATE | default ""}}'
+      E2E_MARK_EXPRESSION: "{{.MARK_EXPRESSION}}"
+      MODEL_SELECTION_EXECUTION_MODE: "{{.MODEL_SELECTION_EXECUTION_MODE}}"
+      MODEL_SELECTION_DISTRIBUTION: "{{.MODEL_SELECTION_DISTRIBUTION}}"
+    cmds:
+      - |
+        if [ "{{.INSTALL_PLAYWRIGHT}}" = "true" ]; then
+          {{.PYTHON}} -m playwright install chromium --no-shell
+        fi
+      # go-task runs inline commands with a shell interpreter that cannot register
+      # signal traps, so the orchestration (server lifecycle, cleanup traps, pytest
+      # watchdog invocation) lives in a real bash script; see tests/e2e/run_e2e.sh.
+      # The pytest selection and xdist args ride as positional arguments so CLI_ARGS
+      # keeps exactly the shell word semantics the inline version had; the script
+      # splits the two groups on the --e2e-args separator.
+      - mkdir -p '{{.DIR_COVERAGE_E2E}}'
+      - |
+        E2E_PYTHON='{{.PYTHON}}' \
+        E2E_PYTEST='{{.PYTEST}}' \
+        E2E_INIT_DB='{{.FILE_TESTS_E2E_INIT_DB}}' \
+        E2E_CLEANUP_LIB='{{.FILE_TESTS_E2E_CLEANUP}}' \
+        E2E_DB_BASE_URL='{{.TEST_DB_BASE_URL}}' \
+        E2E_PACKAGE_NAME='{{.PACKAGE_NAME}}' \
+        E2E_PYTEST_CACHE_DIR='{{.DIR_PYTEST_CACHE_E2E}}' \
+        E2E_BROWSER_ARGS='{{.PYTEST_BROWSER_ARGS}}' \
+        E2E_JUNIT_XML='{{.JUNIT_PATH}}' \
+        E2E_OPERATIONS_JSON='{{.OPERATIONS_PATH}}' \
+        MEMORY_AUDIT_OUTPUT='{{.MEMORY_AUDIT_OUTPUT}}' \
+        bash '{{.FILE_TESTS_E2E_RUNNER}}' {{.PYTEST_TARGETS}} --e2e-args {{.PYTEST_XDIST_ARGS}}
+
+  e2e:_controlled-model-selection:
+    internal: true
+    desc: "Internal controlled model-selection E2E phase"
+    cmds:
+      - task: e2e:_core
+        vars:
+          INSTALL_PLAYWRIGHT: "false"
+          E2E_MAX_WORKERS: "2"
+          XDIST_ARGS: "-n 2 --dist=load"
+          E2E_TARGETS: "tests/e2e/chat/test_model_selection_parallel_isolation.py tests/e2e/chat/test_model_selection_parallel_isolation_peer.py"
+          MARK_EXPRESSION: "e2e and controlled_model_selection"
+          MODEL_SELECTION_EXECUTION_MODE: "controlled-xdist"
+          MODEL_SELECTION_DISTRIBUTION: "load"
+          JUNIT_PATH: "{{.DIR_COVERAGE_E2E}}/controlled-model-selection-junit.xml"
+          OPERATIONS_PATH: "{{.DIR_COVERAGE_E2E}}/controlled-model-selection-operations.json"
+
+  e2e:_controlled-chat-history:
+    internal: true
+    desc: "Internal controlled chat-history worker isolation E2E phase"
+    cmds:
+      - task: e2e:_core
+        vars:
+          INSTALL_PLAYWRIGHT: "false"
+          E2E_MAX_WORKERS: "2"
+          XDIST_ARGS: "-n 2 --dist=loadfile"
+          E2E_TARGETS: "tests/e2e/chat/test_chat_history_worker_isolation_primary.py tests/e2e/chat/test_chat_history_worker_isolation_peer.py"
+          MARK_EXPRESSION: "e2e and controlled_chat_history"
+          JUNIT_PATH: "{{.DIR_COVERAGE_E2E}}/controlled-chat-history-junit.xml"
+          OPERATIONS_PATH: "{{.DIR_COVERAGE_E2E}}/controlled-chat-history-operations.json"
+
+  e2e:
+    desc: "Build frontend (if needed) and run normal plus controlled E2E phases"
+    deps:
+      - task: :build:frontend
+    cmds:
+      - task: e2e:_core
+        vars:
+          E2E_MAX_WORKERS: "{{.E2E_NORMAL_CAP_LOCAL}}"
+      - task: e2e:_controlled-model-selection
+      - task: e2e:_controlled-chat-history
+
+  # lint:exempt - explicit operator-invoked memory diagnostic; excluded from normal E2E runs.
+  e2e:memory-audit:
+    desc: "Run the opt-in long-chat browser memory audit and write its evidence artifact"
+    deps:
+      - task: :build:frontend
+    vars:
+      MEMORY_AUDIT_OUTPUT: '{{.MEMORY_AUDIT_OUTPUT | default "coverage/e2e/memory-usage-audit.json"}}'
+    cmds:
+      - task: e2e:_core
+        vars:
+          E2E_MAX_WORKERS: "1"
+          XDIST_ARGS: "-n 0"
+          INSTALL_PLAYWRIGHT: "false"
+          E2E_TARGETS: "tests/e2e/chat/test_memory_usage_audit.py"
+          MARK_EXPRESSION: "e2e and memory_audit"
+          MEMORY_AUDIT_OUTPUT: "{{.MEMORY_AUDIT_OUTPUT}}"
+
+  e2e:ci:
+    # lint:exempt - CI runs explicit frontend build and Playwright install steps first
+    desc: "Run normal plus controlled E2E phases with CI-prepared frontend and browser"
+    cmds:
+      - task: e2e:_core
+        vars:
+          E2E_MAX_WORKERS: "2"
+          INSTALL_PLAYWRIGHT: "false"
+      - task: e2e:_controlled-model-selection
+      - task: e2e:_controlled-chat-history
+
+  # lint:exempt - local timing investigation task; intentionally excluded from the aggregate test suite.
+  e2e:ci-like:
+    desc: "Run E2E tests with CI-like browser CPU throttling to surface timing-dependent flakiness locally"
+    deps:
+      - task: :build:frontend
+    cmds:
+      - task: e2e:_core
+        vars:
+          E2E_CPU_THROTTLE_RATE: "4"
+          XDIST_ARGS: "-n 2 --dist=loadfile"
+
+  scripts-python:coverage:_run:
+    internal: true
+    vars:
+      HTML_REPORT: '{{.HTML_REPORT | default "false"}}'
+    env:
+      COVERAGE_FILE: "{{.DIR_COVERAGE_SCRIPTS_PYTHON}}/coverage.bin"
+    cmds:
+      - |
+        html_report_args=""
+        if [ "{{.HTML_REPORT}}" = "true" ]; then
+          html_report_args="--cov-report=html:{{.DIR_COVERAGE_SCRIPTS_PYTHON}}"
+        fi
+        {{.PYTEST_ENV_PREFIX}} {{.PYTEST}} {{.DIR_TESTS_UNIT_SCRIPTS}}/ --cov={{.DIR_SCRIPTS}} --cov-branch --cov-report=xml:{{.DIR_COVERAGE_SCRIPTS_PYTHON}}/{{.FILE_COVERAGE_XML}} $html_report_args --cov-config=/dev/null -p no:playwright {{.PYTEST_XDIST_ARGS}} -q --junit-xml={{.DIR_COVERAGE_SCRIPTS_PYTHON}}/{{.FILE_JUNIT_XML}}
+
+  scripts-python:coverage:
+    # lint:exempt - coverage variant, invoked via coverage: task
+    desc: "Run Python script tests with coverage"
+    vars:
+      HTML_REPORT: '{{.HTML_REPORT | default "false"}}'
+    cmds:
+      - task: scripts-python:coverage:_run
+        vars:
+          HTML_REPORT: "{{.HTML_REPORT}}"
+
+  scripts-ts:coverage:_run:
+    internal: true
+    vars:
+      COVERAGE_REPORTERS: '{{.COVERAGE_REPORTERS | default "--coverage.reporter=cobertura"}}'
+    cmds:
+      - >-
+        {{.PNPM}} exec vitest run --config {{.FILE_VITEST_SCRIPTS_CONFIG}} {{.VITEST_WORKER_ARGS}} --coverage {{.COVERAGE_REPORTERS}} --coverage.reportsDirectory={{.DIR_COVERAGE_SCRIPTS_TS}} --reporter=dot --reporter=junit --outputFile.junit={{.DIR_COVERAGE_SCRIPTS_TS}}/{{.FILE_JUNIT_XML}} --silent &&
+        mv -f {{.DIR_COVERAGE_SCRIPTS_TS}}/cobertura-coverage.xml {{.DIR_COVERAGE_SCRIPTS_TS}}/{{.FILE_COVERAGE_XML}}
+
+  scripts-ts:coverage:
+    # lint:exempt - coverage variant, invoked via coverage: task
+    desc: "Run TypeScript script tests with coverage"
+    vars:
+      COVERAGE_REPORTERS: '{{.COVERAGE_REPORTERS | default "--coverage.reporter=cobertura"}}'
+    cmds:
+      - task: scripts-ts:coverage:_run
+        vars:
+          COVERAGE_REPORTERS: "{{.COVERAGE_REPORTERS}}"
+
+  backend:coverage:_run:
+    internal: true
+    vars:
+      HTML_REPORT: '{{.HTML_REPORT | default "false"}}'
+    env:
+      COVERAGE_FILE: "{{.DIR_COVERAGE_BACKEND}}/coverage.bin"
+    cmds:
+      - |
+        html_report_args=""
+        if [ "{{.HTML_REPORT}}" = "true" ]; then
+          html_report_args="--cov-report=html:{{.DIR_COVERAGE_BACKEND}}"
+        fi
+        {{.PYTEST_ENV_PREFIX}} {{.PYTEST}} --ignore={{.DIR_TESTS_UNIT_SCRIPTS}}/ --ignore={{.DIR_TESTS_E2E}}/ --ignore={{.DIR_TESTS_SUBPROCESS_E2E}}/ --cov={{.DIR_BACKEND}} --cov-branch --cov-report=xml:{{.DIR_COVERAGE_BACKEND}}/{{.FILE_COVERAGE_XML}} $html_report_args -p no:playwright {{.PYTEST_XDIST_ARGS}} -q --junit-xml={{.DIR_COVERAGE_BACKEND}}/{{.FILE_JUNIT_XML}}
+
+  backend:coverage:
+    # lint:exempt - coverage variant, invoked via coverage: task
+    desc: "Run backend tests with coverage"
+    vars:
+      HTML_REPORT: '{{.HTML_REPORT | default "false"}}'
+    cmds:
+      - task: backend:coverage:_run
+        vars:
+          HTML_REPORT: "{{.HTML_REPORT}}"
+
+  frontend:coverage:_run:
+    internal: true
+    vars:
+      COVERAGE_REPORTERS: '{{.COVERAGE_REPORTERS | default "--coverage.reporter=text --coverage.reporter=cobertura"}}'
+    cmds:
+      - >-
+        {{.PNPM}} exec vitest run {{.VITEST_WORKER_ARGS}} --coverage {{.COVERAGE_REPORTERS}} --reporter=dot --reporter=junit --outputFile.junit={{.DIR_COVERAGE_FRONTEND}}/{{.FILE_JUNIT_XML}} --silent &&
+        mv -f {{.DIR_COVERAGE_FRONTEND}}/cobertura-coverage.xml {{.DIR_COVERAGE_FRONTEND}}/{{.FILE_COVERAGE_XML}}
+
+  frontend:coverage:
+    # lint:exempt - coverage variant, invoked via coverage: task
+    desc: "Run frontend tests with coverage"
+    vars:
+      COVERAGE_REPORTERS: '{{.COVERAGE_REPORTERS | default "--coverage.reporter=text --coverage.reporter=cobertura"}}'
+    cmds:
+      - task: frontend:coverage:_run
+        vars:
+          COVERAGE_REPORTERS: "{{.COVERAGE_REPORTERS}}"
+
+  workflow:
+    desc: "Check workflow sample contract coverage"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_WORKFLOW_SAMPLE_COVERAGE}}
+        --paths 'examples/workflow/**/*.json'
+
+  workflow:coverage:
+    # lint:exempt - coverage variant, invoked via coverage: task
+    desc: "Check workflow sample contract coverage and write coverage metrics"
+    cmds:
+      - >-
+        {{.PYTHON}} {{.FILE_SCRIPT_CHECK_WORKFLOW_SAMPLE_COVERAGE}}
+        --paths 'examples/workflow/**/*.json'
+        --coverage-output {{.DIR_COVERAGE_WORKFLOW}}/{{.FILE_WORKFLOW_COVERAGE_JSON}}
+
+  coverage:
+    # lint:exempt - manual coverage aggregation, not part of default pipeline
+    desc: "Generate test coverage for both backend and frontend"
+    cmds:
+      - task: scripts-python:coverage
+      - task: scripts-ts:coverage
+      - task: backend:coverage
+      - task: frontend:coverage
+      - task: workflow:coverage

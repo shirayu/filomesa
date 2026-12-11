@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.doc.forbidden-terms"
+source = "scripts/lint/py/repo/check_doc_forbidden_terms.py"
+task = "lint:repo:doc:forbidden-terms"
+category = "repo"
+priority = "high"
+audiences = ["human"]
+title = "Repo Doc Forbidden Terms"
+summary = "Reject renamed legacy identifiers in configured documentation paths."
+docs = ["docs/backend/architecture/database_baseline.md"]
+checks = []
+tags = ["repo"]

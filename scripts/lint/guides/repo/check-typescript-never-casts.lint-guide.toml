@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.typescript.never-casts"
+source = "scripts/lint/ts/repo/check-typescript-never-casts.ts"
+task = "lint:repo:typescript-never-casts"
+category = "repo"
+priority = "medium"
+audiences = ["human", "maintainer"]
+title = "TypeScript Never Casts"
+summary = "Reject TypeScript assertions to never in frontend and repository tooling source."
+docs = ["docs/cross-cutting/lint-strategy/README.md"]
+checks = ["lint:repo:typescript-never-casts"]
+tags = ["repo", "type-safety", "typescript"]

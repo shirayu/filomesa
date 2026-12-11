@@ -1,0 +1,35 @@
+coverage:
+  paths:
+    - coverage/backend/coverage.xml # Backend Python coverage
+    - coverage/frontend/coverage.xml # Frontend TypeScript coverage
+    - coverage/scripts_python/coverage.xml # Scripts Python coverage
+    - coverage/scripts_ts/coverage.xml # Scripts TypeScript coverage
+
+codeToTestRatio:
+  code:
+    - "filomesa/**/*.py"
+    - "!filomesa/**/*_test.py"
+    - "!filomesa/**/test_*.py"
+    - "scripts/**/*.py"
+    - "!scripts/**/*_test.py"
+    - "!scripts/**/test_*.py"
+    - "frontend/src/**/*.{ts,tsx}"
+    - "!frontend/src/**/*.test.*"
+    - "!frontend/src/test/**/*"
+    - "!frontend/src/types/api/**/*"
+  test:
+    - "tests/**/*.py"
+    - "tests_scripts/**/*.py"
+    - "frontend/src/**/*.test.*"
+
+diff:
+  datastores:
+    - artifact://${GITHUB_REPOSITORY}
+
+comment:
+  if: is_pull_request
+
+report:
+  if: is_default_branch
+  datastores:
+    - artifact://${GITHUB_REPOSITORY}

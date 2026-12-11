@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "files": [
+    "frontend/src/hooks/api/useApiKeys.cache-config.test.tsx",
+    "frontend/src/hooks/api/useProviderStatus.test.ts",
+    "frontend/src/hooks/api/useProviders.test.ts",
+    "frontend/src/hooks/api/useUsers.test.ts",
+    "frontend/src/hooks/api/useWorkflowPresets.test.ts"
+  ]
+}

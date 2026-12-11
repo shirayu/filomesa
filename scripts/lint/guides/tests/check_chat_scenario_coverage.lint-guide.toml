@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.chat-scenario-coverage"
+source = "scripts/lint/py/tests/check_chat_scenario_coverage.py"
+task = "lint:tests:chat-scenario-coverage"
+category = "tests"
+priority = "low"
+audiences = ["human", "agent"]
+title = "Chat scenario coverage"
+summary = "Checks that chat scenarios listed in the manifest have existing required proof-layer evidence."
+docs = ["docs/cross-cutting/test.e2e.md"]
+checks = []
+tags = ["tests", "chat", "scenario-coverage"]

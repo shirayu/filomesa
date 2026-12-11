@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.dashboard.card.template"
+source = "scripts/lint/ts/ux/check-dashboard-card-template.ts"
+task = "lint:ux:dashboard-card-template"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Dashboard shortcuts must use approved body components"
+summary = "Route dashboards should consume DashboardShortcutCard and DashboardShortcutGrid instead of local card implementations."
+docs = ["docs/frontend/architecture/layout.md"]
+checks = ["lint:ux:dashboard-card-template"]
+tags = ["ux", "dashboard"]

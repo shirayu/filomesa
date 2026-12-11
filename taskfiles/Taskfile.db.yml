@@ -1,0 +1,147 @@
+---
+version: "3"
+
+includes:
+  vars:
+    taskfile: ./Taskfile.vars.yml
+
+tasks:
+  setup:dev:
+    desc: "Wait for the dev database, complete setup, and run runtime diagnostics"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - |
+        environment_file=/run/filomesa/dev-environment
+        if [ ! -r "$environment_file" ]; then
+          echo "Development environment file is missing: $environment_file" >&2
+          echo "Recreate the dev Compose services so secret-bootstrap can run." >&2
+          exit 1
+        fi
+        # shellcheck source=/dev/null
+        . "$environment_file"
+
+        until pg_isready -q -h "${FILOMESA_DEV_COMPOSE_DB_HOST:-db}" -U filomesa -d filomesa; do
+          sleep 2
+        done
+        task db:setup:database
+        task db:check:runtime-write
+        task db:check:runtime-permissions
+
+  setup:database:
+    desc: "Complete administrator setup after database provisioning for local/dev/test bootstrap"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - ': "${FILOMESA_DATABASE_OPERATOR_URL_FILE:?Set FILOMESA_DATABASE_OPERATOR_URL_FILE for administrator setup}"'
+      - ': "${FILOMESA_DATABASE_RUNTIME_URL_FILE:?Set FILOMESA_DATABASE_RUNTIME_URL_FILE for administrator setup}"'
+      - task: setup:database:pending
+      - '{{.PYTHON}} {{.FILE_SCRIPT_DEV_SETUP_BOOTSTRAP}} --database-url-file "$FILOMESA_DATABASE_OPERATOR_URL_FILE" --runtime-database-url-file "$FILOMESA_DATABASE_RUNTIME_URL_FILE" {{.CLI_ARGS}}'
+
+  setup:database:pending:
+    desc: "Provision or verify the database without an administrator (installation remains pending)"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - |
+        if [ "${FILOMESA_DEV_DATABASE_BOOTSTRAPPED:-false}" = "true" ]; then
+          : "${FILOMESA_DATABASE_PROVISIONING_URL_FILE:?Set the provisioning URL file}"
+          : "${FILOMESA_RUNTIME_WRITE__EPOCH_TOKEN_FILE:?Set the runtime-write epoch token file}"
+          {{.PYTHON}} -m {{.PACKAGE_NAME}} db provision \
+            --database-url-file "$FILOMESA_DATABASE_PROVISIONING_URL_FILE" \
+            --runtime-write-epoch-token-file "$FILOMESA_RUNTIME_WRITE__EPOCH_TOKEN_FILE" \
+            --non-interactive --verify-existing {{.CLI_ARGS}}
+        else
+          : "${FILOMESA_DATABASE_PROVISIONING_URL:?Set FILOMESA_DATABASE_PROVISIONING_URL for database provisioning}"
+          : "${FILOMESA_RUNTIME_WRITE__EPOCH_TOKEN_FILE:?Set the runtime-write epoch token file for database provisioning}"
+          {{.PYTHON}} -m {{.PACKAGE_NAME}} db provision "$FILOMESA_DATABASE_PROVISIONING_URL" \
+            --runtime-write-epoch-token-file "$FILOMESA_RUNTIME_WRITE__EPOCH_TOKEN_FILE" {{.CLI_ARGS}}
+        fi
+
+  setup:runtime-login:
+    desc: "Provision a runtime-only database login from the deployment secret bundle"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - ': "${FILOMESA_DATABASE_PROVISIONING_URL_FILE:?Set FILOMESA_DATABASE_PROVISIONING_URL_FILE for runtime login provisioning}"'
+      - ': "${FILOMESA_SECRET_BUNDLE_DIR:?Set FILOMESA_SECRET_BUNDLE_DIR for runtime login provisioning}"'
+      - '{{.PYTHON}} -m {{.PACKAGE_NAME}} db provision-runtime-login --provisioning-url-file "$FILOMESA_DATABASE_PROVISIONING_URL_FILE" --secret-bundle "$FILOMESA_SECRET_BUNDLE_DIR" {{.CLI_ARGS}}'
+
+  check:database:
+    desc: "Run database health check and schema verification with the provisioning URL"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - ': "${FILOMESA_DATABASE_PROVISIONING_URL:?Set FILOMESA_DATABASE_PROVISIONING_URL for database health checks}"'
+      - 'FILOMESA_DATABASE_URL="$FILOMESA_DATABASE_PROVISIONING_URL" {{.PYTHON}} -m {{.PACKAGE_NAME}} db health {{.CLI_ARGS}}'
+
+  upgrade:
+    desc: "Plan or apply a quiesced Alembic upgrade with the provisioning URL"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - ': "${FILOMESA_DATABASE_PROVISIONING_URL:?Set FILOMESA_DATABASE_PROVISIONING_URL for migration operations}"'
+      - 'FILOMESA_DATABASE_URL="$FILOMESA_DATABASE_PROVISIONING_URL" {{.PYTHON}} -m {{.PACKAGE_NAME}} db migrate {{if .CLI_ARGS}}{{.CLI_ARGS}}{{else}}--help{{end}}'
+
+  upgrade:dev:
+    desc: "Recover a schema-drifted dev Compose database from the host: plan, apply, and re-verify db-bootstrap"
+    cmds:
+      - "{{.DIR_CONTAINER_DEV}}/upgrade_dev_db.sh"
+
+  current:
+    desc: "Show the applied Alembic revision (read-only; uses the provisioning URL)"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - ': "${FILOMESA_DATABASE_PROVISIONING_URL:?Set FILOMESA_DATABASE_PROVISIONING_URL for migration revision inspection}"'
+      - "{{.PYTHON}} -m alembic -c alembic.ini current"
+
+  history:
+    desc: "Show the checked-in Alembic migration history (read-only; no database connection)"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - "{{.PYTHON}} -m alembic -c alembic.ini history"
+
+  repair:artifacts:
+    desc: "Repair current database artifacts and grants with the provisioning URL"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - ': "${FILOMESA_DATABASE_PROVISIONING_URL:?Set FILOMESA_DATABASE_PROVISIONING_URL for current artifact repair}"'
+      - 'FILOMESA_DATABASE_URL="$FILOMESA_DATABASE_PROVISIONING_URL" {{.PYTHON}} -m {{.PACKAGE_NAME}} db repair-artifacts {{if .CLI_ARGS}}{{.CLI_ARGS}}{{else}}--help{{end}}'
+
+  check:runtime-write:
+    desc: "Check that the runtime write epoch token matches the active database epoch"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - ': "${FILOMESA_DATABASE_PROVISIONING_URL:?Set FILOMESA_DATABASE_PROVISIONING_URL for runtime write health checks}"'
+      - 'FILOMESA_DATABASE_URL="$FILOMESA_DATABASE_PROVISIONING_URL" {{.PYTHON}} -m {{.PACKAGE_NAME}} db runtime-write-health {{.CLI_ARGS}}'
+
+  check:runtime-permissions:
+    desc: "Check runtime login permissions against the current database contract"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - ': "${FILOMESA_DATABASE_URL:?Set FILOMESA_DATABASE_URL for runtime permission checks}"'
+      - "{{.PYTHON}} -m {{.PACKAGE_NAME}} db runtime-permissions {{.CLI_ARGS}}"
+
+  check:
+    desc: "Run all read-only database diagnostics and aggregate their status"
+    vars:
+      _HAS_CLI_ARGS: "{{if .CLI_ARGS}}true{{else}}false{{end}}"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - |
+        if [ "{{._HAS_CLI_ARGS}}" = "true" ]; then
+          echo "task db:check does not accept arguments" >&2
+          exit 2
+        fi
+
+        database_status=0
+        task --silent db:check:database || database_status=$?
+        runtime_write_status=0
+        task --silent db:check:runtime-write || runtime_write_status=$?
+        runtime_permissions_status=0
+        task --silent db:check:runtime-permissions || runtime_permissions_status=$?
+
+        if [ "$database_status" -ne 0 ] || [ "$runtime_write_status" -ne 0 ] || [ "$runtime_permissions_status" -ne 0 ]; then
+          exit 1
+        fi
+
+  cutover:
+    desc: "Operate the ordered runtime cutover ledger with the provisioning URL"
+    deps: [":build:setup:deps:python"]
+    cmds:
+      - ': "${FILOMESA_DATABASE_PROVISIONING_URL:?Set FILOMESA_DATABASE_PROVISIONING_URL for runtime cutover operations}"'
+      - 'FILOMESA_DATABASE_URL="$FILOMESA_DATABASE_PROVISIONING_URL" {{.PYTHON}} -m {{.PACKAGE_NAME}} db cutover {{if .CLI_ARGS}}{{.CLI_ARGS}}{{else}}--help{{end}}'

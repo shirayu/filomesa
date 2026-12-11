@@ -1,0 +1,7 @@
+{
+  "aggregates": {
+    "ChatSession": ["ChatMessage"],
+    "MediaAsset": ["MediaVariant"],
+    "User": ["ApiKey"]
+  }
+}

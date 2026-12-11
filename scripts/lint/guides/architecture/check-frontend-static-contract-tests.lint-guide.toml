@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.frontend.static-contract-tests"
+source = "scripts/lint/ts/architecture/check-frontend-static-contract-tests.ts"
+task = "lint:architecture:frontend:static-contract-tests"
+category = "architecture"
+priority = "medium"
+audiences = ["agent", "human"]
+title = "Frontend static contract test ownership"
+summary = "Repository-wide TypeScript static contract analysis belongs to a custom contract check, not a frontend Vitest test source."
+docs = ["docs/frontend/testing.md"]
+checks = ["lint:architecture:frontend:static-contract-tests"]
+tags = ["frontend", "testing", "architecture"]

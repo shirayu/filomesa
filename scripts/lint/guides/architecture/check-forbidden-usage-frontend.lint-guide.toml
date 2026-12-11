@@ -1,0 +1,15 @@
+[[guides]]
+id = "architecture.frontend.storage-api"
+source = "scripts/lint/ts/architecture/check-forbidden-usage-frontend.ts"
+task = "lint:architecture:forbidden-usage:frontend"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Frontend browser APIs"
+summary = "Use the shared storage API and STORAGE_KEYS instead of direct storage access or raw keys, and route clipboard writes through the shared utility."
+docs = [
+  "docs/frontend/architecture/localstorage.md",
+  "docs/frontend/architecture/overview.md",
+]
+checks = ["lint:architecture:forbidden-usage:frontend"]
+tags = ["frontend", "storage", "clipboard"]

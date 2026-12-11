@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.modal.form.sections"
+source = "scripts/lint/ts/ux/check-modal-form-sections.ts"
+task = "lint:ux:modal-form-sections"
+category = "ux"
+priority = "low"
+audiences = ["human", "maintainer"]
+title = "FormModalTemplate consumers must group fields through ModalFormSection"
+summary = "Keep modal form fields and composite fields inside ModalFormBody/ModalFormSection instead of ungrouped placement or bespoke section wrappers."
+docs = ["docs/frontend/architecture/layout.md"]
+checks = ["lint:ux:modal-form-sections"]
+tags = ["ux", "layout", "modal", "forms"]

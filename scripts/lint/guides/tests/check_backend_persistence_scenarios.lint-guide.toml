@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.backend-persistence-scenarios"
+source = "scripts/lint/py/tests/check_backend_persistence_scenarios.py"
+task = "lint:tests:backend-persistence-scenarios"
+category = "tests"
+priority = "low"
+audiences = ["human", "agent"]
+title = "Backend persistence scenario coverage"
+summary = "Checks that backend DB persistence scenarios listed in the manifest have existing integration evidence."
+docs = ["docs/backend/testing.md"]
+checks = []
+tags = ["tests", "backend", "persistence"]

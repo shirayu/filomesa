@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.call-index-coupling"
+source = "scripts/lint/ts/tests/check-call-index-coupling.ts"
+task = "lint:tests:call-index-coupling"
+category = "tests"
+priority = "medium"
+audiences = ["human"]
+title = "Fixed-inventory call-index coupling check"
+summary = "Fails only for reviewed setting-payload tests that couple assertions to mock call order or argument position."
+docs = ["docs/cross-cutting/lint-strategy/test-quality.md"]
+checks = []
+tags = ["tests", "call-index"]

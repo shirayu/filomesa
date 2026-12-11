@@ -1,0 +1,54 @@
+{
+  "schema_version": 4,
+  "id": "eb8e817b-3c7e-4cab-bc68-f4c283afedaf",
+  "name": "Confirm Draft Starter",
+  "description": "Shows a confirmation button and inserts a starter prompt when the user confirms.",
+  "enabled": true,
+  "events": [
+    {
+      "id": "show-draft-confirmation",
+      "trigger": "trigger.chat.session_opened",
+      "when": {
+        "==": [{ "var": "event.chat.is_temp_session" }, false]
+      },
+      "steps": [
+        {
+          "id": "show-start-draft-confirmation",
+          "type": "step.ui.show_interaction",
+          "params": {
+            "interaction_id": "start-draft-confirmation",
+            "interaction_kind": "confirmation",
+            "component": "button",
+            "variant": "secondary",
+            "label": "Start draft",
+            "description": "Prepare a concise draft prompt in the composer.",
+            "payload": { "action": "start_draft" }
+          }
+        }
+      ]
+    },
+    {
+      "id": "handle-draft-confirmation",
+      "trigger": "trigger.chat.workflow_ui_action",
+      "when": {
+        "==": [{ "var": "event.interaction.payload.action" }, "start_draft"]
+      },
+      "steps": [
+        {
+          "id": "fill-draft-prompt",
+          "type": "step.ui.set_compose_input",
+          "params": {
+            "text_template": "Draft a concise response for the current conversation. Include the main point, necessary context, and a clear next action."
+          }
+        },
+        {
+          "id": "finish-draft-action",
+          "type": "step.control.stop_workflow"
+        }
+      ]
+    }
+  ],
+  "preset_id": "ui/confirm-draft-starter",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

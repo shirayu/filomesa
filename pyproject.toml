@@ -1,0 +1,170 @@
+[project]
+name = "filomesa"
+version = "2026.10.23.1"
+authors = [{ name = "Yuta Hayashibe", email = "yuta@hayashibe.jp" }]
+license = "AGPL-3.0-only"
+description = ""
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+  "PyYAML>=6.0",
+  "pydantic[email]>=2.0",
+  "pydantic-core>=2.0.0",
+  "fastapi>=0.100.0",
+  "starlette>=0.27.0",
+  "httpx2>=2.10.0",
+  "uvicorn[standard]>=0.20.0",
+  "pydantic-settings>=2.0.0",
+  "sqlmodel>=0.0.16",
+  "sqlalchemy[asyncio]>=2.0.0",
+  "alembic>=1.15.0",
+  "asyncpg>=0.30.0",
+  "argon2-cffi>=23.1.0",
+  "openai>=1.0.0",
+  "python-multipart>=0.0.6",
+  "rich>=13.0.0",
+  "aioboto3>=13.0.0",
+  "boto3>=1.40.0",
+  "botocore>=1.40.0",
+  "Pillow>=10.3.0",
+  "pillow-avif-plugin>=1.4.3",
+  "mutagen>=1.47.0",
+  "tomlkit>=0.13.0",
+]
+
+[project.scripts]
+filomesa = "filomesa.presentation.cli.main:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[dependency-groups]
+dev = [
+  "ruff >=0.13.0",
+  "pytest >=8.0.0",
+  "pytest-asyncio >=0.21.0",
+  "pytest-cov >=6.0.0",
+  "pytest-xdist >=3.0.0",
+  "playwright >=1.48.0",
+  "pytest-playwright >=0.6.0",
+  "pytest-timeout >=2.3.0",
+  "requests >=2.31.0",
+  "complexipy>=4.2.0",
+  "deptry>=0.23.0",
+  "types-pyyaml>=6.0.12.20260518",
+  "vulture>=2.16",
+  "tree-sitter>=0.26.0",
+  "tree-sitter-go>=0.25.0",
+]
+license-inventory = ["pip-licenses>=6.0.1"]
+
+[tool.uv]
+package = true
+
+[tool.hatch.build.targets.wheel]
+force-include = { "alembic.ini" = "alembic.ini", "database_migrations" = "database_migrations" }
+
+[tool.deptry]
+known_first_party = ["filomesa"]
+ignore = ["DEP002"]
+
+[tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "fixture-scope"
+markers = [
+  "e2e: End-to-end tests using Playwright (deselect with '-m \"not e2e\"')",
+  "e2e_browser_oracle: Fail on browser console errors, page errors, or server 500 responses",
+  "controlled_model_selection: E2E participants that require the dedicated two-worker controlled task",
+  "controlled_chat_history: E2E participants that require the dedicated two-worker chat-history isolation task",
+  "memory_audit: Opt-in long-chat browser memory diagnostic; excluded from normal E2E runs",
+  "integration: Integration tests (deselect with '-m \"not integration\"')",
+  "linux_only: Tests that require Linux process supervision semantics",
+  "requires_bash: Tests that require the bash executable",
+]
+# tmp/ hosts external taskfiles/scratch content (not product tests); without this
+# exclusion its duplicate tool test basenames collide during collection.
+norecursedirs = [
+  "*.egg",
+  ".*",
+  "_darcs",
+  "build",
+  "CVS",
+  "dist",
+  "node_modules",
+  "venv",
+  "{arch}",
+  "tmp",
+  "coverage",
+]
+timeout = 30
+
+[tool.pyright]
+typeCheckingMode = "strict"
+venvPath = "."
+venv = ".venv-container"
+include = [
+  "containers/prod/license_inventory.py",
+  "filomesa",
+  "scripts",
+  "tests",
+  "database_migrations",
+  ".agents/skills",
+]
+exclude = [
+  "**/node_modules",
+  "**/__pycache__",
+  "**/.venv",
+  "**/.venv-container",
+  ".claude",
+  "tmp",
+  "tests/vulture_whitelist.py",
+]
+# Disable in strict mode since our source code has type annotations (no .pyi stubs needed)
+reportMissingTypeStubs = "none"
+
+reportDeprecated = "error"
+reportIncompatibleVariableOverride = "error"
+reportAttributeAccessIssue = "error"
+reportUnusedImport = "error"
+reportUnusedClass = "error"
+reportUnusedFunction = "error"
+reportUnnecessaryComparison = "error"
+reportUnknownLambdaType = "error"
+reportUnnecessaryIsInstance = "error"
+reportMissingTypeArgument = "error"
+reportArgumentType = "error"
+reportMissingParameterType = "error"
+reportPrivateUsage = "error"
+reportUnknownArgumentType = "error"
+reportUnknownMemberType = "error"
+reportUnknownParameterType = "error"
+reportUnknownVariableType = "error"
+reportUnnecessaryCast = "error"
+
+[[tool.pyright.executionEnvironments]]
+root = "tests"
+reportPrivateUsage = "none"
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "TID", "C4", "N"]
+ignore = ["B008"]                                          # Ignore Depends() in argument defaults (FastAPI pattern)
+fixable = ["ALL"]
+
+[tool.coverage.run]
+source = ["filomesa"]
+branch = true
+omit = ["*/tests/*", "*/test_*", "*/__pycache__/*", "scripts/*"]
+
+[tool.coverage.report]
+exclude_lines = [
+  "pragma: no cover",
+  "def __repr__",
+  "raise AssertionError",
+  "raise NotImplementedError",
+]
+
+[tool.coverage.xml]
+output = "coverage/backend/coverage.xml"

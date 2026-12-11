@@ -1,0 +1,51 @@
+{
+  "schema_version": 4,
+  "id": "9d2c5f46-b0d9-4c57-8f0a-2757058f0f42",
+  "name": "UI Session Switch Tip",
+  "description": "Adds a lightweight orientation notice after switching to a saved chat so the next action is clearer.",
+  "enabled": true,
+  "execution_priority": 110,
+  "events": [
+    {
+      "id": "on-session-switch",
+      "trigger": "trigger.chat.session_opened",
+      "when": {
+        "and": [
+          {
+            "==": [
+              {
+                "var": "event.chat.is_temp_session"
+              },
+              false
+            ]
+          },
+          {
+            "==": [
+              {
+                "var": "event.chat.open_reason"
+              },
+              "session_switch"
+            ]
+          }
+        ]
+      },
+      "steps": [
+        {
+          "id": "show-session-switch-tip",
+          "type": "step.ui.show_interaction",
+          "params": {
+            "interaction_id": "session-switch-tip",
+            "interaction_kind": "display",
+            "component": "notice",
+            "label": "Conversation switched",
+            "title": "Review recent context",
+            "description": "You opened another saved chat. Scan the latest messages before sending a follow-up request."
+          }
+        }
+      ]
+    }
+  ],
+  "preset_id": "ui/session-opened-session-switch-tip",
+  "version": "v2026-11-13 00:00 JST",
+  "update_note": "Initial catalog version."
+}

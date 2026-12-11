@@ -1,0 +1,304 @@
+{
+  "rows": [
+    {
+      "row_id": "heartbeat.lease-lost",
+      "area": "heartbeat",
+      "input": "running tick-lease-lost",
+      "result": "lease-loss once",
+      "effect": "worker ends",
+      "next_state": "failed",
+      "proof": "cause and task done",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "heartbeat.worker-exit",
+      "area": "heartbeat",
+      "input": "running worker-exit",
+      "result": "unexpected lease-loss once",
+      "effect": "worker ends",
+      "next_state": "failed",
+      "proof": "task done",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "heartbeat.worker-failure",
+      "area": "heartbeat",
+      "input": "running worker-failure",
+      "result": "lease-loss with first cause",
+      "effect": "worker ends",
+      "next_state": "failed",
+      "proof": "cause identity",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "heartbeat.stop-running",
+      "area": "heartbeat",
+      "input": "running stop",
+      "result": "stop requested once",
+      "effect": "join outside lock",
+      "next_state": "stopping",
+      "proof": "task identity",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "heartbeat.stopping-progress",
+      "area": "heartbeat",
+      "input": "stopping tick-renewed or tick-stop-observed",
+      "result": "no new signal",
+      "effect": "continue shutdown",
+      "next_state": "stopping",
+      "proof": "notification count",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "heartbeat.stopping-failure",
+      "area": "heartbeat",
+      "input": "stopping tick-lease-lost or worker-failure",
+      "result": "first cause preserved",
+      "effect": "reap worker",
+      "next_state": "failed",
+      "proof": "cause and task done",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "heartbeat.stopped",
+      "area": "heartbeat",
+      "input": "stopping worker-exit",
+      "result": "stopped",
+      "effect": "resource zero",
+      "next_state": "stopped",
+      "proof": "task done",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "heartbeat.stop-repeat",
+      "area": "heartbeat",
+      "input": "stopping stopped or failed stop",
+      "result": "typed already result",
+      "effect": "none",
+      "next_state": "same state",
+      "proof": "same task and cause",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "cleanup.complete",
+      "area": "cleanup",
+      "input": "any primary complete no recancel",
+      "result": "primary preserved",
+      "effect": "secondary complete",
+      "next_state": "finished",
+      "proof": "cancellation accounting",
+      "owner": "cleanup"
+    },
+    {
+      "row_id": "cleanup.failure",
+      "area": "cleanup",
+      "input": "any primary failure no recancel",
+      "result": "primary preserved",
+      "effect": "secondary failure",
+      "next_state": "finished",
+      "proof": "failure identity",
+      "owner": "cleanup"
+    },
+    {
+      "row_id": "cleanup.timeout",
+      "area": "cleanup",
+      "input": "any primary timeout no recancel",
+      "result": "primary preserved",
+      "effect": "runtime-resource fatal if resource nonzero",
+      "next_state": "finished",
+      "proof": "resource count and fatal identity",
+      "owner": "cleanup"
+    },
+    {
+      "row_id": "cleanup.recancellation",
+      "area": "cleanup",
+      "input": "complete failure or timeout with observed recancel",
+      "result": "primary preserved",
+      "effect": "restore entry cancellation count",
+      "next_state": "finished",
+      "proof": "Task cancelling count",
+      "owner": "cleanup"
+    },
+    {
+      "row_id": "history.unsettled",
+      "area": "history",
+      "input": "active action or retryable header instability",
+      "result": "payload-less unsettled",
+      "effect": "no apply capability",
+      "next_state": "retry",
+      "proof": "deadline only response",
+      "owner": "runtime history"
+    },
+    {
+      "row_id": "history.settled",
+      "area": "history",
+      "input": "matching initial graph final identities with no active action",
+      "result": "settled payload",
+      "effect": "grant validated apply input",
+      "next_state": "apply-ready",
+      "proof": "header and topology equality",
+      "owner": "runtime history"
+    },
+    {
+      "row_id": "history.contract-failure",
+      "area": "history",
+      "input": "identity or topology mismatch",
+      "result": "typed contract failure",
+      "effect": "no payload",
+      "next_state": "handoff",
+      "proof": "mismatch identity",
+      "owner": "runtime history"
+    },
+    {
+      "row_id": "history.probe",
+      "area": "history",
+      "input": "comparison probe",
+      "result": "settled identity or payload-less unsettled",
+      "effect": "no apply capability",
+      "next_state": "comparison-only",
+      "proof": "closed response",
+      "owner": "runtime history"
+    },
+    {
+      "row_id": "stop.complete",
+      "area": "stop",
+      "input": "durable request then closed or expired",
+      "result": "terminal-complete",
+      "effect": "return settlement",
+      "next_state": "complete",
+      "proof": "settlement row",
+      "owner": "stop use case"
+    },
+    {
+      "row_id": "stop.session-deleted",
+      "area": "stop",
+      "input": "durable request then owner session delete",
+      "result": "terminal-session-deleted",
+      "effect": "return session identity",
+      "next_state": "complete",
+      "proof": "post-request absence",
+      "owner": "stop use case"
+    },
+    {
+      "row_id": "stop.pending",
+      "area": "stop",
+      "input": "durable request then request deadline",
+      "result": "stop-pending",
+      "effect": "retain durable request",
+      "next_state": "retry",
+      "proof": "action and retry deadline",
+      "owner": "stop use case"
+    },
+    {
+      "row_id": "stop.initial-absent",
+      "area": "stop",
+      "input": "session or action absent before request",
+      "result": "typed not-found",
+      "effect": "none",
+      "next_state": "absent",
+      "proof": "initial lookup",
+      "owner": "stop use case"
+    },
+    {
+      "row_id": "stop.caller-cancel",
+      "area": "stop",
+      "input": "caller cancellation after persistence",
+      "result": "transport cancelled",
+      "effect": "durable request remains",
+      "next_state": "terminal convergence",
+      "proof": "action row",
+      "owner": "stop use case"
+    },
+    {
+      "row_id": "frontend.settled",
+      "area": "frontend",
+      "input": "validated settled result current generation",
+      "result": "apply request",
+      "effect": "commit exact branded acknowledgment then open gate",
+      "next_state": "idle",
+      "proof": "apply acknowledgment",
+      "owner": "reconciliation facade"
+    },
+    {
+      "row_id": "frontend.unsettled",
+      "area": "frontend",
+      "input": "unsettled with backend minimum delay",
+      "result": "retry scheduled",
+      "effect": "monotonic target",
+      "next_state": "waiting",
+      "proof": "fake monotonic clock",
+      "owner": "reconciliation facade"
+    },
+    {
+      "row_id": "frontend.transient",
+      "area": "frontend",
+      "input": "transient failure before attempt five",
+      "result": "local retry scheduled",
+      "effect": "single timer",
+      "next_state": "waiting",
+      "proof": "attempt counter",
+      "owner": "reconciliation facade"
+    },
+    {
+      "row_id": "frontend.exhausted",
+      "area": "frontend",
+      "input": "transient failure at attempt five",
+      "result": "transient-exhausted handoff",
+      "effect": "handoff once",
+      "next_state": "terminal",
+      "proof": "handoff count",
+      "owner": "reconciliation facade"
+    },
+    {
+      "row_id": "frontend.upgrade",
+      "area": "frontend",
+      "input": "runtime mismatch",
+      "result": "upgrade-required expected version",
+      "effect": "close global gate and notify once",
+      "next_state": "terminal",
+      "proof": "version identity and handoff count",
+      "owner": "runtime contract owner"
+    },
+    {
+      "row_id": "frontend.contract",
+      "area": "frontend",
+      "input": "validation or apply failure",
+      "result": "contract-failure handoff",
+      "effect": "gate closed",
+      "next_state": "terminal",
+      "proof": "failure identity",
+      "owner": "reconciliation facade"
+    },
+    {
+      "row_id": "frontend.auth-session",
+      "area": "frontend",
+      "input": "auth-required or session-gone",
+      "result": "typed terminal handoff",
+      "effect": "final owner once",
+      "next_state": "terminal",
+      "proof": "handoff count",
+      "owner": "reconciliation facade"
+    },
+    {
+      "row_id": "frontend.owner-cancel",
+      "area": "frontend",
+      "input": "stale generation hidden departure unmount new stream or stop start",
+      "result": "owner-cancelled",
+      "effect": "abort and reject late result",
+      "next_state": "idle",
+      "proof": "unchanged state and cache",
+      "owner": "reconciliation facade"
+    },
+    {
+      "row_id": "frontend.priority",
+      "area": "frontend",
+      "input": "multiple same-turn signals",
+      "result": "consume owner cancellation then handoff then result then trigger then timer",
+      "effect": "one winner",
+      "next_state": "winner-defined",
+      "proof": "barrier trace",
+      "owner": "reconciliation facade"
+    }
+  ]
+}

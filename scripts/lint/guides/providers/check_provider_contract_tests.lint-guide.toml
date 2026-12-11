@@ -1,0 +1,12 @@
+[[guides]]
+id = "providers.provider.contract.tests"
+source = "scripts/lint/py/providers/check_provider_contract_tests.py"
+task = "lint:providers:provider-contract-tests"
+category = "providers"
+priority = "low"
+audiences = ["human"]
+title = "Providers Provider Contract Tests"
+summary = "Check every LLM provider has a stalled-stream contract test class."
+docs = []
+checks = []
+tags = ["providers"]

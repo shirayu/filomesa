@@ -1,0 +1,69 @@
+{
+  "time": {
+    "timeWithRelative": "{{time}} ({{relativeTime}})"
+  },
+  "actions": {
+    "login": "Login",
+    "logout": "Logout",
+    "cancel": "Cancel",
+    "openNavigation": "Open navigation",
+    "save": "Save",
+    "delete": "Delete",
+    "edit": "Edit",
+    "refresh": "Refresh",
+    "retry": "Retry",
+    "clearSearch": "Clear search",
+    "close": "Close",
+    "openInNewTab": "Open as page in a new tab"
+  },
+  "dialogs": {
+    "logout": {
+      "title": "Confirm Logout",
+      "message": "Are you sure you want to logout?",
+      "messageWithOtherSessionsOne": "You have {{count, number}} other session that is still active.",
+      "messageWithOtherSessionsOther": "You have {{count, number}} other sessions that are still active.",
+      "confirm": "$t(common.actions.logout)",
+      "cancel": "$t(common.actions.cancel)"
+    },
+    "logoutAll": {
+      "trigger": "Log out all devices instead",
+      "title": "Log out all devices?",
+      "messageOne": "This will end every session, including this device, right now. You and anyone signed in on {{count, number}} other device will need to sign in again.",
+      "messageOther": "This will end every session, including this device, right now. You and anyone signed in on {{count, number}} other devices will need to sign in again.",
+      "confirm": "End all sessions",
+      "cancel": "$t(common.actions.cancel)"
+    }
+  },
+  "states": {
+    "loading": "Loading...",
+    "loggingIn": "Logging in...",
+    "saving": "Saving...",
+    "deleting": "Deleting..."
+  },
+  "labels": {
+    "username": "Username",
+    "email": "Email",
+    "password": "Password",
+    "role": "Role",
+    "status": "Status",
+    "actions": "Actions",
+    "name": "Name",
+    "scope": "Scope",
+    "expiresAt": "Expires At",
+    "optional": "Optional"
+  },
+  "messages": {
+    "actionIrreversible": "This action cannot be undone."
+  },
+  "errors": {
+    "unknown": "Unknown error"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "roles": {
+    "admin": "Admin",
+    "user": "User"
+  }
+}

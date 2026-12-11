@@ -1,0 +1,29 @@
+{
+  "button": "Add from presets",
+  "dialogTitle": "Workflow Presets",
+  "importButton": "Add",
+  "importing": "Adding...",
+  "importSuccess": "Workflow added successfully",
+  "importError": "Failed to add workflow",
+  "latest": "Latest",
+  "updateAvailable": "Update available",
+  "updatesAvailableButton": "Updates ({{count, number}})",
+  "latestVersion": "Latest · {{version}}",
+  "outdatedVersion": "Installed {{installed}} · Current {{current, number}}",
+  "updateButton": "Update",
+  "updating": "Updating...",
+  "updateSuccess": "Workflow updated successfully",
+  "updateWorkflow": "Update {{name}} from preset",
+  "replaceTitle": "Replace local changes to {{name}}?",
+  "replaceWarning": "This workflow has local edits. Updating replaces its workflow contents with the preset version.",
+  "replaceTarget": "Only {{name}} will be replaced. Its enabled state and workflow identity will be kept.",
+  "replaceButton": "Replace workflow",
+  "loading": "Loading presets...",
+  "empty": "No presets available.",
+  "searchPlaceholder": "Search presets",
+  "noSearchResults": "No presets match your search.",
+  "category": {
+    "ui": "Chat interface",
+    "before_stream_start": "Before generation"
+  }
+}

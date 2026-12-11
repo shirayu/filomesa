@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.focus.visible-ring"
+source = "scripts/lint/ts/ux/check-focus-visible-ring.ts"
+task = "lint:ux:focus-visible-ring"
+category = "ux"
+priority = "medium"
+audiences = ["human"]
+title = "Ux Focus Visible Ring"
+summary = "Detect bare focus:ring-* utilities that should be focus-visible:ring-* so the ring only shows for keyboard focus."
+docs = ["docs/frontend/architecture/ui.md"]
+checks = ["lint:ux:focus-visible-ring"]
+tags = ["ux", "frontend", "react", "accessibility", "focus"]

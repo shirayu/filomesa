@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.integration-async-boundaries"
+source = "scripts/lint/ts/tests/check-integration-test-async-boundaries.ts"
+task = "lint:tests:integration-async-boundaries"
+category = "tests"
+priority = "low"
+audiences = ["human"]
+title = "Integration Test Async Boundaries"
+summary = "Keep asynchronous interaction boundaries explicit in integration tests."
+docs = ["docs/frontend/testing.md"]
+checks = []
+tags = ["tests", "integration"]

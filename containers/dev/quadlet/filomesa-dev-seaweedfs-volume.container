@@ -1,0 +1,18 @@
+[Unit]
+Description=FiloMesa dev SeaweedFS volume server
+PartOf=filomesa-dev.target
+Requires=filomesa-dev-seaweedfs-master.service filomesa-dev-network-network.service
+After=filomesa-dev-seaweedfs-master.service filomesa-dev-network-network.service
+
+[Container]
+Image=docker.io/chrislusf/seaweedfs:4.57
+Pull=missing
+Network=filomesa-dev-network.network
+NetworkAlias=seaweedfs-volume
+Exec=volume -ip.bind=0.0.0.0 -mserver=seaweedfs-master:9333 -dir=/data -port=8080
+Volume=filomesa-dev-seaweedfs-volume.volume:/data
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=300

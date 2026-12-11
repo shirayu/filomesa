@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.trivial-assert"
+source = "scripts/lint/py/tests/check_trivial_assert.py"
+task = "lint:tests:trivial-assert"
+category = "tests"
+priority = "high"
+audiences = ["human"]
+title = "Python trivial assertion check"
+summary = "Fails non-exempt assert True and assert 1 in test files."
+docs = ["docs/cross-cutting/lint-strategy/test-quality.md"]
+checks = []
+tags = ["tests", "assertion-quality"]

@@ -1,0 +1,6 @@
+{
+  "length": "The response was cut off because it reached the token limit.",
+  "contentFilter": "The response was stopped by the provider's content filter.",
+  "empty": "The model returned an empty response.",
+  "continue": "Continue generating"
+}

@@ -1,0 +1,15 @@
+[[guides]]
+id = "repo.lint-naming"
+source = "scripts/lint/py/repo/check_lint_naming.py"
+task = "lint:repo:lint-naming"
+category = "repo"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Lint Script Naming"
+summary = "Prefix lint entrypoints with check-, keep checker implementations in a reusable package rather than the entrypoint group, and never use the word linter."
+docs = [
+  "docs/cross-cutting/lint-strategy/README.md",
+  "docs/cross-cutting/repository-tools.md",
+]
+checks = ["lint:repo:lint-naming"]
+tags = ["repo", "lint", "naming"]

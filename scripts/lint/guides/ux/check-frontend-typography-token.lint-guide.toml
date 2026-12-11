@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.typography.token"
+source = "scripts/lint/ts/ux/check-frontend-typography-token.ts"
+task = "lint:ux:typography-token"
+category = "ux"
+priority = "medium"
+audiences = ["human"]
+title = "Ux Typography Token"
+summary = "Pin chat message body text to the text-body semantic token and forbid unowned body-scale arbitrary font sizes."
+docs = ["docs/frontend/architecture/typography.md"]
+checks = ["lint:ux:typography-token"]
+tags = ["ux", "frontend", "react", "typography"]

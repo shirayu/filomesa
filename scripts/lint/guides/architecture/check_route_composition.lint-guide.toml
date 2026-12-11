@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.route.composition"
+source = "scripts/lint/py/architecture/check_route_composition.py"
+task = "lint:architecture:route-composition"
+category = "architecture"
+priority = "medium"
+audiences = ["agent", "human", "maintainer"]
+title = "Application route composition ownership"
+summary = "Production dispatch entries must be registered through the sealed application route composer."
+docs = ["docs/cross-cutting/multi-tab/streaming-recovery.md"]
+checks = ["lint:architecture:route-composition"]
+tags = ["backend", "routing", "runtime-contract"]

@@ -1,0 +1,12 @@
+[[guides]]
+id = "tests.assertion-inventory"
+source = "scripts/lint/py/tests/check_assertion_inventory.py"
+task = "lint:tests:assertion-inventory"
+category = "tests"
+priority = "high"
+audiences = ["human"]
+title = "Assertion inventory closure check"
+summary = "Fails bidirectional drift between Python assertion-quality findings and the closed production inventory."
+docs = ["docs/cross-cutting/lint-strategy/test-quality.md"]
+checks = []
+tags = ["tests", "assertion-quality"]

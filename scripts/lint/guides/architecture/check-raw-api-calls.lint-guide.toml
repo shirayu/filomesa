@@ -1,0 +1,15 @@
+[[guides]]
+id = "architecture.frontend.raw-api-calls"
+source = "scripts/lint/ts/architecture/check-raw-api-calls.ts"
+task = "lint:architecture:raw-api-calls"
+category = "architecture"
+priority = "medium"
+audiences = ["agent", "human"]
+title = "Architecture Frontend Raw API Calls"
+summary = "Use generated SDK clients for frontend API endpoint calls; keep raw fetch exemptions line-scoped and documented."
+docs = [
+  "docs/frontend/architecture/contract-literals.md",
+  "docs/cross-cutting/tasks.md",
+]
+checks = ["lint:architecture:frontend"]
+tags = ["architecture", "frontend", "contracts"]

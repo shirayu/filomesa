@@ -1,0 +1,304 @@
+{
+  "rows": [
+    {
+      "row_id": "graph.empty",
+      "area": "graph",
+      "input": "valid empty graph",
+      "result": "empty selection",
+      "effect": "initial settlement",
+      "next_state": "settled",
+      "proof": "graph fixture",
+      "owner": "migration"
+    },
+    {
+      "row_id": "graph.latest-leaf",
+      "area": "graph",
+      "input": "valid non-empty graph",
+      "result": "max UTC and message ID leaf",
+      "effect": "initial settlement without revision increment",
+      "next_state": "settled",
+      "proof": "graph fixture",
+      "owner": "migration"
+    },
+    {
+      "row_id": "graph.invalid",
+      "area": "graph",
+      "input": "cycle missing parent cross-session duplicate invalid UTC or leafless",
+      "result": "reject",
+      "effect": "transaction rollback",
+      "next_state": "legacy",
+      "proof": "graph fixture",
+      "owner": "migration"
+    },
+    {
+      "row_id": "action.open-claim",
+      "area": "action",
+      "input": "open claim before deadline with exact binding",
+      "result": "claim winner",
+      "effect": "assign owner fence and lease",
+      "next_state": "claimed",
+      "proof": "conditional row count",
+      "owner": "action lifecycle"
+    },
+    {
+      "row_id": "action.open-expire",
+      "area": "action",
+      "input": "open expire at or after deadline",
+      "result": "deterministic settlement",
+      "effect": "close authority",
+      "next_state": "expired",
+      "proof": "settlement row",
+      "owner": "action lifecycle"
+    },
+    {
+      "row_id": "action.claimed-renew",
+      "area": "action",
+      "input": "claimed renew before deadline with owner and fence",
+      "result": "renewed",
+      "effect": "extend lease",
+      "next_state": "claimed",
+      "proof": "conditional row count",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "action.claimed-stop",
+      "area": "action",
+      "input": "claimed request-stop with owner session action assistant binding",
+      "result": "stop requested",
+      "effect": "persist durable signal",
+      "next_state": "stop-requested",
+      "proof": "action row",
+      "owner": "stop use case"
+    },
+    {
+      "row_id": "action.stop-idempotent",
+      "area": "action",
+      "input": "stop-requested request-stop with exact binding",
+      "result": "idempotent",
+      "effect": "none",
+      "next_state": "stop-requested",
+      "proof": "same action row",
+      "owner": "stop use case"
+    },
+    {
+      "row_id": "action.stop-renew",
+      "area": "action",
+      "input": "stop-requested renew before deadline with owner and fence",
+      "result": "renewed",
+      "effect": "extend lease",
+      "next_state": "stop-requested",
+      "proof": "conditional row count",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "action.terminalize",
+      "area": "action",
+      "input": "claimed or stop-requested terminalize before deadline with exact proof",
+      "result": "settlement",
+      "effect": "atomic terminal commit",
+      "next_state": "closed",
+      "proof": "settlement and action rows",
+      "owner": "settlement transaction"
+    },
+    {
+      "row_id": "action.lease-expire",
+      "area": "action",
+      "input": "claimed or stop-requested expire at or after deadline",
+      "result": "deterministic settlement",
+      "effect": "discard process buffer",
+      "next_state": "expired",
+      "proof": "settlement and action rows",
+      "owner": "recovery"
+    },
+    {
+      "row_id": "action.delete-session",
+      "area": "action",
+      "input": "any state owner-scoped delete with current epoch",
+      "result": "deleted",
+      "effect": "cascade session runtime rows",
+      "next_state": "absent",
+      "proof": "cascade row counts",
+      "owner": "session deletion"
+    },
+    {
+      "row_id": "action.table-reject",
+      "area": "action",
+      "input": "unlisted command state or mismatched proof",
+      "result": "reject",
+      "effect": "rollback",
+      "next_state": "unchanged",
+      "proof": "zero changed rows",
+      "owner": "action lifecycle"
+    },
+    {
+      "row_id": "process.claim-control",
+      "area": "process",
+      "input": "claimed control-prepared without ready event",
+      "result": "control capability",
+      "effect": "no IO",
+      "next_state": "control-ready",
+      "proof": "transition result",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.control-yield",
+      "area": "process",
+      "input": "control-ready control-yielded without ready event",
+      "result": "provider start",
+      "effect": "acquire inside cleanup scope",
+      "next_state": "provider-running",
+      "proof": "resource registry",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.lease-loss",
+      "area": "process",
+      "input": "claimed control-ready or provider-running lease-loss",
+      "result": "lease-loss primary",
+      "effect": "discard buffer and forbid write",
+      "next_state": "cleaning",
+      "proof": "primary identity",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.stop",
+      "area": "process",
+      "input": "claimed control-ready or provider-running durable-stop",
+      "result": "terminal input fixed",
+      "effect": "capture valid buffer",
+      "next_state": "terminalizing",
+      "proof": "terminal identity",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.departure",
+      "area": "process",
+      "input": "claimed control-ready or provider-running client-departure",
+      "result": "terminal input fixed",
+      "effect": "capture valid buffer",
+      "next_state": "terminalizing",
+      "proof": "terminal identity",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.provider-terminal",
+      "area": "process",
+      "input": "provider-running provider-terminal",
+      "result": "completion or failure fixed",
+      "effect": "create terminal input",
+      "next_state": "terminalizing",
+      "proof": "terminal identity",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.chunk",
+      "area": "process",
+      "input": "provider-running provider-chunk",
+      "result": "chunk consumed",
+      "effect": "append and yield once",
+      "next_state": "provider-running",
+      "proof": "chunk identity",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.commit",
+      "area": "process",
+      "input": "terminalizing commit-proof",
+      "result": "durable result primary",
+      "effect": "freeze terminal proof",
+      "next_state": "cleaning",
+      "proof": "settlement identity",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.terminal-lease-loss",
+      "area": "process",
+      "input": "terminalizing lease-loss",
+      "result": "lease-loss primary",
+      "effect": "discard buffer",
+      "next_state": "cleaning",
+      "proof": "primary identity",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.db-failure",
+      "area": "process",
+      "input": "terminalizing terminal-db-failure",
+      "result": "typed recovery failure",
+      "effect": "leave recovery authority",
+      "next_state": "cleaning",
+      "proof": "failure identity",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.late-terminal",
+      "area": "process",
+      "input": "terminalizing durable-stop departure or provider-terminal",
+      "result": "consume without replacement",
+      "effect": "preserve fixed input",
+      "next_state": "terminalizing",
+      "proof": "unchanged primary",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.cleanup",
+      "area": "process",
+      "input": "cleaning cleanup-finished closed outcome",
+      "result": "secondary recorded",
+      "effect": "restore cancellation count",
+      "next_state": "finished",
+      "proof": "resource zero or fatal handoff",
+      "owner": "stream runtime"
+    },
+    {
+      "row_id": "process.illegal",
+      "area": "process",
+      "input": "empty multiple lifecycle double terminal or illegal ready subset",
+      "result": "contract failure",
+      "effect": "none",
+      "next_state": "unchanged",
+      "proof": "closed input validation",
+      "owner": "stream transition"
+    },
+    {
+      "row_id": "heartbeat.start",
+      "area": "heartbeat",
+      "input": "new start",
+      "result": "started",
+      "effect": "one worker",
+      "next_state": "running",
+      "proof": "task identity",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "heartbeat.stop-new",
+      "area": "heartbeat",
+      "input": "new stop",
+      "result": "stopped-before-start",
+      "effect": "worker zero",
+      "next_state": "stopped",
+      "proof": "resource count",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "heartbeat.renew",
+      "area": "heartbeat",
+      "input": "running tick-renewed",
+      "result": "renewed",
+      "effect": "independent UoW",
+      "next_state": "running",
+      "proof": "lease row",
+      "owner": "heartbeat"
+    },
+    {
+      "row_id": "heartbeat.stop-observed",
+      "area": "heartbeat",
+      "input": "running tick-stop-observed",
+      "result": "durable-stop once",
+      "effect": "continue renew",
+      "next_state": "running",
+      "proof": "signal identity",
+      "owner": "heartbeat"
+    }
+  ]
+}

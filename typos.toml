@@ -1,0 +1,29 @@
+# Files for typos
+# Instruction:  https://github.com/marketplace/actions/typos-action#getting-started
+
+[default]
+extend-ignore-re = ["(?Rm)^.*(#|//)\\s*spellchecker:disable-line$"]
+
+[default.extend-identifiers]
+noInferrableTypes = "noInferrableTypes"
+
+[default.extend-words]
+virtua = "virtua"
+gourp = "group"
+grops = "groups"
+goroup = "group"
+guroup = "group"
+unparseable = "unparseable"
+
+[files]
+extend-exclude = [
+  'package*.json',
+  '*.csv',
+  'tmp',
+  'data',
+  'build',
+  '*.yml',
+  'frontend/src/types/api',
+  'config/cast-inventory',
+  "_tmp_*",
+]

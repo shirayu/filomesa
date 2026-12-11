@@ -1,0 +1,12 @@
+[[guides]]
+id = "ux.use.page.title"
+source = "scripts/lint/ts/ux/check-use-page-title.ts"
+task = "lint:ux:page-title"
+category = "ux"
+priority = "low"
+audiences = ["human"]
+title = "Ux Page Title"
+summary = "Ensure all page components use usePageTitle hook (frontend UX)."
+docs = []
+checks = []
+tags = ["ux"]
