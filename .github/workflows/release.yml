@@ -1,0 +1,53 @@
+name: Release
+
+on:
+  push:
+    tags:
+      # Release tags are bare YYYY.M.D.N versions; the tag check below enforces
+      # the exact canonical form and the match with pyproject.toml.
+      - "[0-9]*.[0-9]*.[0-9]*.[0-9]*"
+
+env:
+  MISE_LOCKED: "1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up toolchain with mise
+        uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          install: true
+          cache: true
+
+      - name: Trust mise configuration
+        run: mise trust "${GITHUB_WORKSPACE}/mise.toml"
+
+      - name: Install Python dependencies
+        run: task -p build:setup:deps:python
+
+      - name: Check the tag matches the project version
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: task lint:repo:release-tag -- --tag "${RELEASE_TAG}"
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "${RELEASE_TAG}" --verify-tag --generate-notes --title "${RELEASE_TAG}"

@@ -111,6 +111,7 @@ tasks:
       - repo:lint-naming
       - repo:lint-guides
       - repo:package-manager
+      - repo:release-tag
       - repo:container-toolchain
       - repo:container-image-references
       - repo:container-inventory

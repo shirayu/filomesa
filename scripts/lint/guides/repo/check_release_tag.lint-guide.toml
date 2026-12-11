@@ -1,0 +1,12 @@
+[[guides]]
+id = "repo.release.tag"
+source = "scripts/lint/py/repo/check_release_tag.py"
+task = "lint:repo:release-tag"
+category = "repo"
+priority = "low"
+audiences = ["human"]
+title = "Repo Release Tag"
+summary = "Ensure project.version and the release tag use the canonical release version and match."
+docs = ["docs/cross-cutting/application-release-version.md"]
+checks = []
+tags = ["repo"]
