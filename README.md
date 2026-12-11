@@ -41,7 +41,7 @@
       <img src="landing/public/images/model-selection.avif" alt="Model selector showing the selected model and other models in the catalog.">
       <br>
       <strong>Choose from your model catalog</strong><br>
-      <sub>With <a href="https://github.com/mostlygeek/llama-swap">llama-swap</a>, size, context length, and capabilities appear automatically.</sub>
+      <sub>With <a href="https://github.com/mostlygeek/llama-swap">llama-swap</a>, context length and capabilities are detected once a model has loaded; size and family come from your <a href="https://filomesa.shirayu.net/docs/model-metadata/">llama-swap config</a>.</sub>
     </td>
   </tr>
 </table>

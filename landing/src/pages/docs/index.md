@@ -16,7 +16,8 @@ Start with [Get started](/docs/get-started/) to choose your computer and contain
 
 - [Database and Credential Maintenance](/docs/maintenance/): recover a database schema and complete a required password storage cutover.
 - [Storage and Cleanup](/docs/storage/): configure external storage, plan backups, and understand what uninstalling or removing a deployment deletes.
-- [llama-swap Model Metadata](/docs/model-metadata/): show model capabilities and recommended generation settings.
+- [Show Model Details with llama-swap](/docs/model-metadata/): make the model selector show capabilities, context window, family, and size.
+- [Model Metadata Reference](/docs/model-metadata-reference/): review detection rules, caching, and every configuration field.
 
 ## Network access
 
