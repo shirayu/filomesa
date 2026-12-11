@@ -110,8 +110,16 @@ def ensure_current_error_runtime_context() -> ErrorRuntimeContext:
 
 
 def reset_error_runtime_context(token: Token[ErrorRuntimeContext | None]) -> None:
-    """Restore the caller's context after a request or stream finishes."""
-    _CURRENT_ERROR_CONTEXT.reset(token)
+    """Restore the caller's context after a request or stream finishes.
+
+    Abandoned streams can be finalized by asyncio in a different Context than the
+    one that bound the token (for example after a client disconnect). That Context
+    never saw the binding, so there is nothing to restore there.
+    """
+    try:
+        _CURRENT_ERROR_CONTEXT.reset(token)
+    except ValueError:
+        return
 
 
 async def stream_with_error_context[T](

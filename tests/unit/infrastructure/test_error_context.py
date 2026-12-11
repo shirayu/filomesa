@@ -1,5 +1,6 @@
 """Tests for request-scoped error context propagation."""
 
+import asyncio
 from collections.abc import AsyncGenerator
 from uuid import UUID
 
@@ -19,6 +20,7 @@ from filomesa.infrastructure.error_context import (
     ErrorRuntimeContext,
     get_or_create_error_runtime_context,
     stream_chat_with_error_context,
+    stream_with_error_context,
 )
 from tests.unit.stubs.chat_stream_events import event_from_sse_fixture
 
@@ -124,3 +126,21 @@ async def test_chat_stream_does_not_append_a_second_done_frame_after_provider_do
 
     chunks = [chunk async for chunk in stream_chat_with_error_context(completion(), context)]
     assert sum(isinstance(chunk, DoneEvent) for chunk in chunks) == 1
+
+
+async def _two_chunks() -> AsyncGenerator[int]:
+    yield 1
+    yield 2
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("wrapper", [stream_with_error_context, stream_chat_with_error_context])
+async def test_stream_closed_from_a_different_context_does_not_raise(wrapper: object) -> None:
+    context = ErrorRuntimeContext(ErrorOccurrenceContext.create(), debug_enabled=False)
+    stream = wrapper(_two_chunks(), context)  # type: ignore[operator]
+
+    # Start the generator in one task context, then close it from another, as
+    # asyncio does for abandoned streams after a client disconnect.
+    await asyncio.create_task(anext(stream))
+
+    await asyncio.create_task(stream.aclose())
