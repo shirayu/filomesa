@@ -13,8 +13,6 @@ def model_loading_message(chunk: ChatCompletionChunk) -> str | None:
     """Return the provider progress text when a chunk has the loading shape."""
     if not is_model_loading_chunk(chunk):
         return None
-    if not chunk.choices:
-        return None
     delta: Any = chunk.choices[0].delta
     message = getattr(delta, "reasoning_content", None)
     return message if isinstance(message, str) else None
