@@ -1,7 +1,7 @@
 """Tests for request-scoped error context propagation."""
 
 import asyncio
-from collections.abc import AsyncGenerator
+from collections.abc import AsyncGenerator, Callable
 from uuid import UUID
 
 import pytest
@@ -129,23 +129,31 @@ async def test_chat_stream_does_not_append_a_second_done_frame_after_provider_do
     assert sum(isinstance(chunk, DoneEvent) for chunk in chunks) == 1
 
 
-async def _two_chunks() -> AsyncGenerator[int]:
-    yield 1
-    yield 2
-
-
 @pytest.mark.asyncio
 @pytest.mark.parametrize("wrapper", [stream_with_error_context, stream_chat_with_error_context])
-async def test_stream_closed_from_a_different_context_does_not_raise(wrapper: object) -> None:
+async def test_stream_restores_caller_context_and_closes_in_another_task(
+    wrapper: Callable[[AsyncGenerator[ChatStreamEvent], ErrorRuntimeContext], AsyncGenerator[ChatStreamEvent]],
+) -> None:
     context = ErrorRuntimeContext(ErrorOccurrenceContext.create(), debug_enabled=False)
     before = get_current_error_runtime_context()
-    stream = wrapper(_two_chunks(), context)  # type: ignore[operator]
+    closed_with = None
+    event = DoneEvent()
 
-    # Start the generator in one task context, then close it from another, as
-    # asyncio does for abandoned streams after a client disconnect.
-    await asyncio.create_task(anext(stream))
+    async def completion() -> AsyncGenerator[ChatStreamEvent]:
+        nonlocal closed_with
+        try:
+            assert get_current_error_runtime_context() is context
+            yield event
+        finally:
+            closed_with = get_current_error_runtime_context()
+
+    stream = wrapper(completion(), context)
+    assert await anext(stream) is event
     assert get_current_error_runtime_context() is before
 
-    await asyncio.create_task(stream.aclose())
+    async def close_stream() -> None:
+        await stream.aclose()
+        assert get_current_error_runtime_context() is before
 
-    assert get_current_error_runtime_context() is before
+    await asyncio.create_task(close_stream())
+    assert closed_with is context

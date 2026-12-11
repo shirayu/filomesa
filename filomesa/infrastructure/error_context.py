@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncGenerator, Iterator
+from collections.abc import AsyncGenerator, Generator
 from contextlib import contextmanager
 from contextvars import ContextVar, Token
 from typing import Any
@@ -116,7 +116,7 @@ def reset_error_runtime_context(token: Token[ErrorRuntimeContext | None]) -> Non
 
 
 @contextmanager
-def _bound_error_context(context: ErrorRuntimeContext) -> Iterator[None]:
+def _bound_error_context(context: ErrorRuntimeContext) -> Generator[None]:
     """Bind the context for one step that is awaited within a single task Context.
 
     Generators must not hold a binding across ``yield``: the consumer, or asyncio
