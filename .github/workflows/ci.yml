@@ -247,6 +247,16 @@ jobs:
       - *pnpm_cache
       - *pnpm_install
 
+      # The runtime image build is cached through the Actions cache backend,
+      # which needs a docker-container builder and the Actions runtime variables.
+      - &setup_buildx
+        name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+
+      - &expose_actions_runtime
+        name: Expose GitHub Actions runtime for the build cache
+        uses: crazy-max/ghaction-github-runtime@878d8b7a6623bf7103d29f99dc61bf060c1253a5 # v4.1.0
+
       - name: Start SeaweedFS
         env:
           FILOMESA_STORAGE__BUCKET: ${{ env.FILOMESA_STORAGE__BUCKET }}
@@ -326,6 +336,9 @@ jobs:
       - *uv_sync
       - *pnpm_cache
       - *pnpm_install
+
+      - *setup_buildx
+      - *expose_actions_runtime
 
       - name: Start SeaweedFS
         env:

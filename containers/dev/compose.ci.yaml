@@ -1,0 +1,19 @@
+# CI-only override: shares the runtime image build cache through the GitHub
+# Actions cache backend. Layer with `-f compose.yaml -f compose.ci.yaml` only
+# after the job has set up a docker-container buildx builder and exported the
+# Actions runtime variables (see scripts/tools/github/ci_start_seaweedfs.sh).
+x-runtime-build-cache: &runtime-build-cache
+  cache_from:
+    - type=gha,scope=filomesa-dev-runtime
+  cache_to:
+    - type=gha,scope=filomesa-dev-runtime,mode=max,ignore-error=true
+
+services:
+  secret-bootstrap:
+    build: *runtime-build-cache
+  seaweedfs-s3-init:
+    build: *runtime-build-cache
+  runtime-epoch-recovery:
+    build: *runtime-build-cache
+  db-bootstrap:
+    build: *runtime-build-cache
