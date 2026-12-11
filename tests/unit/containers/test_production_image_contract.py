@@ -91,9 +91,7 @@ def test_application_is_installed_under_app() -> None:
 
 def test_light_runtime_stage_excludes_frontend_and_license_inventory() -> None:
     dockerfile = DOCKERFILE.read_text(encoding="utf-8")
-    light_stage = dockerfile.split(" AS runtime-light\n", maxsplit=1)[1].split(
-        "# ====", maxsplit=1
-    )[0]
+    light_stage = dockerfile.split(" AS runtime-light\n", maxsplit=1)[1].split("# ====", maxsplit=1)[0]
     runtime_python_stage = dockerfile.split(" AS runtime-python\n", maxsplit=1)[1].split(
         " AS runtime-base\n", maxsplit=1
     )[0]
