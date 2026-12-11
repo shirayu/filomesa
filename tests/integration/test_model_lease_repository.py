@@ -314,12 +314,13 @@ async def test_model_lease_usecase_acquires_concurrently_through_production_uow(
     model = ModelIdentifier.parse("provider/concurrent")
     owner_ids = (uuid.uuid4(), uuid.uuid4())
     engines = [create_async_engine(integration_database_url, echo=False) for _ in owner_ids]
+    acquired_leases: list[tuple[uuid.UUID, uuid.UUID]] = []
 
     async def acquire(engine: AsyncEngine, owner_id: uuid.UUID):
         def session_factory() -> AsyncSession:
             return AsyncSession(bind=engine, expire_on_commit=False)
 
-        return await AcquireModelLeaseUseCase(SqlAlchemyUnitOfWork(session_factory)).execute(
+        response = await AcquireModelLeaseUseCase(SqlAlchemyUnitOfWork(session_factory)).execute(
             AcquireModelLeaseUseCaseRequest(
                 user_id=user_id,
                 model_identifier=model,
@@ -327,6 +328,8 @@ async def test_model_lease_usecase_acquires_concurrently_through_production_uow(
                 command_id=uuid.uuid4(),
             )
         )
+        acquired_leases.append((response.lease.lease_id, owner_id))
+        return response
 
     try:
         responses = await asyncio.gather(
@@ -335,6 +338,17 @@ async def test_model_lease_usecase_acquires_concurrently_through_production_uow(
         assert len({response.lease.lease_id for response in responses}) == 2
         assert {response.lease.owner_id for response in responses} == set(owner_ids)
     finally:
+        for lease_id, owner_id in acquired_leases:
+            await ReleaseModelLeaseUseCase(
+                SqlAlchemyUnitOfWork(lambda: AsyncSession(bind=engines[0], expire_on_commit=False))
+            ).execute(
+                ReleaseModelLeaseUseCaseRequest(
+                    user_id=user_id,
+                    lease_id=lease_id,
+                    model_identifier=model,
+                    owner_id=owner_id,
+                )
+            )
         await asyncio.gather(*(engine.dispose() for engine in engines))
 
 
@@ -351,6 +365,7 @@ async def test_model_lease_renew_usecase_extends_expiry_through_production_uow(
     def session_factory() -> AsyncSession:
         return AsyncSession(bind=engine, expire_on_commit=False)
 
+    lease_id: uuid.UUID | None = None
     try:
         acquired = await AcquireModelLeaseUseCase(SqlAlchemyUnitOfWork(session_factory)).execute(
             AcquireModelLeaseUseCaseRequest(
@@ -360,6 +375,7 @@ async def test_model_lease_renew_usecase_extends_expiry_through_production_uow(
                 command_id=uuid.uuid4(),
             )
         )
+        lease_id = acquired.lease.lease_id
 
         renewed = await RenewModelLeaseUseCase(SqlAlchemyUnitOfWork(session_factory)).execute(
             RenewModelLeaseUseCaseRequest(
@@ -373,6 +389,15 @@ async def test_model_lease_renew_usecase_extends_expiry_through_production_uow(
         assert renewed.lease.lease_id == acquired.lease.lease_id
         assert renewed.lease.expires_at > acquired.lease.expires_at
     finally:
+        if lease_id is not None:
+            await ReleaseModelLeaseUseCase(SqlAlchemyUnitOfWork(session_factory)).execute(
+                ReleaseModelLeaseUseCaseRequest(
+                    user_id=user_id,
+                    lease_id=lease_id,
+                    model_identifier=model,
+                    owner_id=owner_id,
+                )
+            )
         await engine.dispose()
 
 
