@@ -570,6 +570,23 @@ export const CHAT_TITLE_MAX_LENGTH = 500 as const;
 
 export const STREAMING_ERROR_DETAIL_MAX_LENGTH = 1000 as const;
 
+export const STREAMING_ERROR_CONTEXT_VALUE_KINDS = {
+  status_code: "integer",
+  error_type: "string",
+  provider_code: "string_or_integer",
+  phase: "string",
+  timeout_kind: "string",
+  timeout_seconds: "number",
+  chunk_count: "integer",
+  prompt_length: "positive_integer",
+  context_limit: "positive_integer",
+} as const;
+
+export const STREAMING_ERROR_CONTEXT_PAIRED_KEYS = [
+  "prompt_length",
+  "context_limit",
+] as const satisfies readonly (keyof typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS)[];
+
 export const PASSWORD_REQUIREMENTS_CONTRACT = {
   minLength: 8,
   maxLength: 128,

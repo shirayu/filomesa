@@ -348,6 +348,44 @@ class TestStreamingChatHandlerErrors:
         assert error["error_code"] == ChatErrorCode.CONTEXT_SIZE_EXCEEDED.value
         assert error["detail"] == body["message"]
         assert error["type"] == "context_size_error"
+
+    @pytest.mark.asyncio
+    async def test_stream_chat_llama_cpp_context_size_error_exposes_numbers_in_sse_context(
+        self,
+        streaming_handler: StreamingChatHandler,
+        mock_openai_client: MagicMock,
+        sample_request: ChatStreamRequest,
+        sample_payload: dict[str, Any],
+        mock_response: MagicMock,
+    ) -> None:
+        mock_response.status_code = 400
+        body = {
+            "error": {
+                "code": 400,
+                "message": "prompt too long",
+                "type": "exceed_context_size_error",
+                "n_prompt_tokens": 5120,
+                "n_ctx": 4096,
+                "request_body": "must not leak",
+            }
+        }
+        mock_openai_client.chat.completions.create.side_effect = BadRequestError(
+            "prompt too long", response=mock_response, body=body
+        )
+
+        chunks = [
+            serialize_chat_stream_event(chunk)
+            async for chunk in streaming_handler.stream_chat(sample_request, sample_payload)
+        ]
+
+        error = decode_sse_json(chunks[0])["error"]
+        assert error["error_code"] == ChatErrorCode.CONTEXT_SIZE_EXCEEDED.value
+        assert error["context"] == {
+            "status_code": 400,
+            "error_type": "exceed_context_size_error",
+            "prompt_length": 5120,
+            "context_limit": 4096,
+        }
         assert error["category"] == "chat"
         assert error["workflow_error_policy"] is None
 

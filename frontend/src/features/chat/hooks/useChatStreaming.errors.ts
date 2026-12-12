@@ -2,6 +2,8 @@ import { StreamingError } from "@/features/chat/streaming/chatStream.errors";
 import {
   CHAT_ERROR_CODE,
   EXTERNAL_API_ERROR_CODE,
+  STREAMING_ERROR_CONTEXT_PAIRED_KEYS,
+  STREAMING_ERROR_CONTEXT_VALUE_KINDS,
   STREAMING_ERROR_DETAIL_MAX_LENGTH,
   VALIDATION_ERROR_CODE,
 } from "@/types/api/contracts.gen";
@@ -49,15 +51,26 @@ const PROVIDER_DIAGNOSTIC_CODES = new Set<string>([
   VALIDATION_ERROR_CODE.FIELD_INVALID,
 ]);
 
-const SAFE_STREAM_CONTEXT_KEYS = new Set([
-  "status_code",
-  "error_type",
-  "provider_code",
-  "phase",
-  "timeout_kind",
-  "timeout_seconds",
-  "chunk_count",
-]);
+type StreamContextValueKind =
+  (typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS)[keyof typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS];
+
+const isStreamContextKey = (key: string): key is keyof typeof STREAMING_ERROR_CONTEXT_VALUE_KINDS =>
+  Object.hasOwn(STREAMING_ERROR_CONTEXT_VALUE_KINDS, key);
+
+const isValidStreamContextValue = (kind: StreamContextValueKind, value: unknown): boolean => {
+  switch (kind) {
+    case "string":
+      return typeof value === "string";
+    case "integer":
+      return typeof value === "number" && Number.isInteger(value);
+    case "positive_integer":
+      return typeof value === "number" && Number.isInteger(value) && value > 0;
+    case "number":
+      return typeof value === "number" && Number.isFinite(value);
+    case "string_or_integer":
+      return typeof value === "string" || (typeof value === "number" && Number.isInteger(value));
+  }
+};
 
 const projectStreamDetail = (detail: string | null | undefined): string | undefined => {
   if (detail == null) return undefined;
@@ -83,18 +96,21 @@ const projectStreamDetail = (detail: string | null | undefined): string | undefi
 
 const projectStreamContext = (
   context: Record<string, unknown> | null | undefined,
+  errorCode: StreamingError["response"]["error_code"],
 ): Record<string, unknown> | undefined => {
   if (!context) return undefined;
   const projected = Object.fromEntries(
-    Object.entries(context).filter(([key, value]) => {
-      if (!SAFE_STREAM_CONTEXT_KEYS.has(key)) return false;
-      if (key === "status_code" || key === "chunk_count") return typeof value === "number" && Number.isInteger(value);
-      if (key === "timeout_seconds") return typeof value === "number" && Number.isFinite(value);
-      if (key === "provider_code")
-        return typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
-      return typeof value === "string";
-    }),
+    Object.entries(context).filter(
+      ([key, value]) =>
+        isStreamContextKey(key) && isValidStreamContextValue(STREAMING_ERROR_CONTEXT_VALUE_KINDS[key], value),
+    ),
   );
+  if (
+    errorCode !== CHAT_ERROR_CODE.CONTEXT_SIZE_EXCEEDED ||
+    !STREAMING_ERROR_CONTEXT_PAIRED_KEYS.every((key) => key in projected)
+  ) {
+    for (const key of STREAMING_ERROR_CONTEXT_PAIRED_KEYS) delete projected[key];
+  }
   return Object.keys(projected).length > 0 ? projected : undefined;
 };
 
@@ -112,7 +128,7 @@ export const toStreamOperationError = (
     return {
       ...normalized,
       detail: providerDiagnostic ? projectStreamDetail(error.response.detail) : undefined,
-      context: providerDiagnostic ? projectStreamContext(error.response.context) : undefined,
+      context: providerDiagnostic ? projectStreamContext(error.response.context, error.response.error_code) : undefined,
       debug: undefined,
     };
   }

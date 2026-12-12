@@ -169,6 +169,77 @@ def test_handle_api_error_classifies_context_size_payloads(payload: dict[str, ob
     assert exc.context["status_code"] == 400
 
 
+def _llama_cpp_overflow_body(**overrides: object) -> dict[str, object]:
+    # Shape written by llama.cpp server_task_result_error::to_json for exceed_context_size_error.
+    error: dict[str, object] = {
+        "code": 400,
+        "message": "request (5120 tokens) exceeds the available context size (4096 tokens)",
+        "type": "exceed_context_size_error",
+        "n_prompt_tokens": 5120,
+        "n_ctx": 4096,
+    }
+    error.update(overrides)
+    return {"error": error}
+
+
+def _raise_context_overflow(body: dict[str, object]) -> AppException:
+    error = BadRequestError("overflow", response=_response(400), body=body)
+    with pytest.raises(AppException) as exc_info:
+        OpenAIErrorHandler.handle_api_error(error, "complete chat")
+    return exc_info.value
+
+
+def test_llama_cpp_context_overflow_exposes_prompt_length_and_context_limit() -> None:
+    exc = _raise_context_overflow(_llama_cpp_overflow_body())
+
+    assert exc.error_code == ChatErrorCode.CONTEXT_SIZE_EXCEEDED
+    assert exc.context == {
+        "status_code": 400,
+        "error_type": "exceed_context_size_error",
+        "prompt_length": 5120,
+        "context_limit": 4096,
+    }
+
+
+@pytest.mark.parametrize("invalid", ["5120", 5120.0, 0, -1, True, None])
+@pytest.mark.parametrize("field", ["n_prompt_tokens", "n_ctx"])
+def test_llama_cpp_context_overflow_omits_both_numbers_when_one_is_invalid(field: str, invalid: object) -> None:
+    exc = _raise_context_overflow(_llama_cpp_overflow_body(**{field: invalid}))
+
+    assert exc.error_code == ChatErrorCode.CONTEXT_SIZE_EXCEEDED
+    assert "prompt_length" not in exc.context
+    assert "context_limit" not in exc.context
+
+
+@pytest.mark.parametrize("missing", ["n_prompt_tokens", "n_ctx"])
+def test_llama_cpp_context_overflow_omits_both_numbers_when_one_is_missing(missing: str) -> None:
+    body = _llama_cpp_overflow_body()
+    nested = body["error"]
+    assert isinstance(nested, dict)
+    del nested[missing]
+
+    exc = _raise_context_overflow(body)
+
+    assert exc.error_code == ChatErrorCode.CONTEXT_SIZE_EXCEEDED
+    assert "prompt_length" not in exc.context
+    assert "context_limit" not in exc.context
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        {"code": "context_length_exceeded", "message": "maximum context length is 8192"},
+        {"type": "BadRequestError", "code": 400, "message": "maximum context length exceeded"},
+    ],
+)
+def test_non_llama_cpp_context_overflow_never_exposes_numbers(error: dict[str, object]) -> None:
+    exc = _raise_context_overflow({"error": {**error, "n_prompt_tokens": 5120, "n_ctx": 4096}})
+
+    assert exc.error_code == ChatErrorCode.CONTEXT_SIZE_EXCEEDED
+    assert "prompt_length" not in exc.context
+    assert "context_limit" not in exc.context
+
+
 @pytest.mark.parametrize(
     ("status_code", "payload"),
     [
