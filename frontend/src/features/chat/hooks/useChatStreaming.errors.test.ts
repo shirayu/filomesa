@@ -366,8 +366,6 @@ describe("useChatStreaming – error source classification", () => {
           timeout_kind: "inter_chunk",
           timeout_seconds: 0.5,
           chunk_count: 2,
-          prompt_length: 5120,
-          context_limit: 4096,
         },
         debug: undefined,
       }),

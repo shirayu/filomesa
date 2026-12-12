@@ -68,7 +68,7 @@ const isValidStreamContextValue = (kind: StreamContextValueKind, value: unknown)
     case "number":
       return typeof value === "number" && Number.isFinite(value);
     case "string_or_integer":
-      return typeof value === "string" || (typeof value === "number" && Number.isFinite(value));
+      return typeof value === "string" || (typeof value === "number" && Number.isInteger(value));
   }
 };
 
@@ -96,6 +96,7 @@ const projectStreamDetail = (detail: string | null | undefined): string | undefi
 
 const projectStreamContext = (
   context: Record<string, unknown> | null | undefined,
+  errorCode: StreamingError["response"]["error_code"],
 ): Record<string, unknown> | undefined => {
   if (!context) return undefined;
   const projected = Object.fromEntries(
@@ -104,7 +105,10 @@ const projectStreamContext = (
         isStreamContextKey(key) && isValidStreamContextValue(STREAMING_ERROR_CONTEXT_VALUE_KINDS[key], value),
     ),
   );
-  if (!STREAMING_ERROR_CONTEXT_PAIRED_KEYS.every((key) => key in projected)) {
+  if (
+    errorCode !== CHAT_ERROR_CODE.CONTEXT_SIZE_EXCEEDED ||
+    !STREAMING_ERROR_CONTEXT_PAIRED_KEYS.every((key) => key in projected)
+  ) {
     for (const key of STREAMING_ERROR_CONTEXT_PAIRED_KEYS) delete projected[key];
   }
   return Object.keys(projected).length > 0 ? projected : undefined;
@@ -124,7 +128,7 @@ export const toStreamOperationError = (
     return {
       ...normalized,
       detail: providerDiagnostic ? projectStreamDetail(error.response.detail) : undefined,
-      context: providerDiagnostic ? projectStreamContext(error.response.context) : undefined,
+      context: providerDiagnostic ? projectStreamContext(error.response.context, error.response.error_code) : undefined,
       debug: undefined,
     };
   }

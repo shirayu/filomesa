@@ -8,6 +8,7 @@ from unicodedata import category
 
 from pydantic import BaseModel, Field
 
+from filomesa.domain.errors.codes import ChatErrorCode, ErrorCode
 from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.errors.occurrence import ErrorOccurrenceContext
 from filomesa.domain.errors.response import ErrorDebugDetails, ErrorResponseData
@@ -74,7 +75,9 @@ def _is_valid_context_value(kind: StreamingErrorContextValueKind, value: object)
             return type(value) in (str, int)
 
 
-def project_streaming_error_context(context: Mapping[str, object] | None) -> dict[str, object] | None:
+def project_streaming_error_context(
+    context: Mapping[str, object] | None, error_code: ErrorCode
+) -> dict[str, object] | None:
     """Retain only the structured provider diagnostics owned by the SSE contract."""
     if context is None:
         return None
@@ -82,7 +85,9 @@ def project_streaming_error_context(context: Mapping[str, object] | None) -> dic
     for key, kind in STREAMING_ERROR_CONTEXT_VALUE_KINDS.items():
         if key.value in context and _is_valid_context_value(kind, context[key.value]):
             projected[key.value] = context[key.value]
-    if not all(key.value in projected for key in STREAMING_ERROR_CONTEXT_PAIRED_KEYS):
+    if error_code != ChatErrorCode.CONTEXT_SIZE_EXCEEDED or not all(
+        key.value in projected for key in STREAMING_ERROR_CONTEXT_PAIRED_KEYS
+    ):
         for key in STREAMING_ERROR_CONTEXT_PAIRED_KEYS:
             projected.pop(key.value, None)
     return projected or None
@@ -138,7 +143,7 @@ class StreamingErrorDetail(ErrorResponseData):
         )
         response_values = response.model_dump()
         response_values["detail"] = project_streaming_error_detail(response.detail)
-        response_values["context"] = project_streaming_error_context(response.context)
+        response_values["context"] = project_streaming_error_context(response.context, response.error_code)
         return cls(**response_values, type=error_type)
 
 

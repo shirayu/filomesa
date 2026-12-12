@@ -23,6 +23,14 @@ describe("toStreamOperationError context overflow diagnostics", () => {
     ).context;
   };
 
+  it.each(["not_found", 404])("keeps valid provider code %s", (providerCode) => {
+    expect(project({ provider_code: providerCode })).toEqual({ provider_code: providerCode });
+  });
+
+  it("drops a fractional provider code and preserves the status", () => {
+    expect(project({ status_code: 400, provider_code: 1.5 })).toEqual({ status_code: 400 });
+  });
+
   it("keeps a valid prompt length and context limit pair", () => {
     expect(project({ status_code: 400, prompt_length: 5120, context_limit: 4096, request_body: "x" })).toEqual({
       status_code: 400,
