@@ -1,21 +1,15 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import type { UserMessageSubmittedSourceInput } from "@/features/chat/automation/events";
 import { triggerChatHistoryReconciliation } from "@/features/chat/sessions/chatHistoryReconciliationTrigger";
-import { chatSessionService } from "@/features/chat/sessions/chatSessionService";
 import { createLocalStreamLifecycle } from "@/features/chat/sessions/localStreamLifecycle";
 import { createChatBoundaryKeyForSessionState } from "@/features/chat/shared/chatBoundaryKey";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
 import type { ModelLoadingStreamEvent } from "@/types/api/types.gen";
-import type { Message } from "@/types/chat";
-import { WORKFLOW_TRIGGER_TYPE } from "@/types/workflow/contracts.gen";
-import { buildRequestMessages } from "../services/requestMessages";
+import { appendModelLoadingMessage } from "./modelLoadingMessage";
 import { shouldTriggerStreamTerminalReconciliation } from "./streamTerminalReconciliationPolicy";
 import { useExecuteAssistantStream } from "./useChatFacade.executeAssistantStream";
-import { useChatFacadeSendMessage } from "./useChatFacade.sendMessageAction";
+import { useChatFacadeMessageActions } from "./useChatFacade.messageActions";
 import type { UseChatFacadeOptions } from "./useChatFacade.types";
-import { triggerUserMessageSubmittedAutomation } from "./useChatFacade.userMessageSubmitted";
-import { useChatMessageActions } from "./useChatMessageActions";
 import { useChatState } from "./useChatState";
 import { useChatStreaming } from "./useChatStreaming";
 import { toStreamOperationError } from "./useChatStreaming.errors";
@@ -46,15 +40,9 @@ export const useChatFacade = ({
     () => providedLocalStreamLifecycle ?? createLocalStreamLifecycle(),
     [providedLocalStreamLifecycle],
   );
-  const hasUserMessageSubmittedAutomation =
-    automationWorkflows?.some(
-      (workflow) =>
-        workflow.enabled &&
-        workflow.events.some((event) => event.trigger === WORKFLOW_TRIGGER_TYPE.CHAT_USER_MESSAGE_SUBMITTED),
-    ) ?? false;
+  const chatState = useChatState();
   const {
     messages,
-    activeBranchMessages,
     saveableMessages,
     projectedAssistantEditContinuationMessageIds,
     generationFinalizedVersion,
@@ -62,9 +50,9 @@ export const useChatFacade = ({
     setIsLoading,
     streamingMessageId,
     setStreamingMessageId,
+    setRegeneratingMessageId,
     error,
     setError,
-    addMessage,
     beginAssistantEditContinuationProjection,
     clearAssistantEditContinuationProjection,
     initializeStreamBuffer,
@@ -84,12 +72,10 @@ export const useChatFacade = ({
     setActiveMessageId,
     loadChatHistory,
     regeneratingMessageId,
-    setRegeneratingMessageId,
     resendingMessageId,
-    setResendingMessageId,
     messageOperationState,
     setMessageOperationState,
-  } = useChatState();
+  } = chatState;
   const currentBoundaryKeyRef = useRef(createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId }));
   currentBoundaryKeyRef.current = createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId });
   const getCurrentBoundaryKey = useCallback(() => currentBoundaryKeyRef.current, []);
@@ -106,10 +92,13 @@ export const useChatFacade = ({
     },
     [applyCanonicalMessage, currentSessionId, finishStreaming, queryClient],
   );
+  const onModelLoading = useCallback((event: ModelLoadingStreamEvent | null) => {
+    setModelLoading((previous) => appendModelLoadingMessage(previous, event));
+  }, []);
   const streaming = useChatStreaming({
     onContentUpdate: updateMessageContent,
     onReasoningUpdate: updateMessageReasoning,
-    onModelLoading: setModelLoading,
+    onModelLoading,
     onInitializeStreamBuffer: initializeStreamBuffer,
     onReasoningPartIdAssigned: setReasoningPartId,
     onFinish: finishStreamingAndReconcile,
@@ -135,90 +124,19 @@ export const useChatFacade = ({
     onNotification,
     runWithModelLease,
   });
-  const triggerUserMessageSubmitted = useCallback(
-    async (message: Message, source: UserMessageSubmittedSourceInput, signal?: AbortSignal) => {
-      const boundaryKey = createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId });
-      await triggerUserMessageSubmittedAutomation({
-        message,
-        source,
-        selectedModel,
-        chatParams,
-        chatPromptConfig,
-        automationWorkflows,
-        onWorkflowDebug,
-        onNotification,
-        isTempMode,
-        currentSessionId,
-        setError: (nextError) => {
-          if (signal?.aborted || getCurrentBoundaryKey() !== boundaryKey) return;
-          setError(nextError);
-        },
-        signal,
-      });
-    },
-    [
-      automationWorkflows,
-      chatParams,
-      chatPromptConfig,
-      currentSessionId,
-      getCurrentBoundaryKey,
-      isTempMode,
-      onNotification,
-      onWorkflowDebug,
-      selectedModel,
-      setError,
-    ],
-  );
-  const messageActions = useChatMessageActions(
-    {
-      addMessage,
-      removeMessage,
-      clearAssistantEditContinuationProjection,
-      updateMessageId,
-      applyCanonicalMessage,
-      setActiveMessageId,
-      setResendingMessageId,
-      setMessageOperationState,
-    },
-    {
-      chatTree,
-      messages: activeBranchMessages,
-      activeMessageId,
-      isLoading,
-      isTempMode,
-      hasUserMessageSubmittedAutomation,
-      currentSessionId,
-      getCurrentBoundaryKey,
-      chatPromptConfig,
-      executeAssistantStream,
-      buildRequestMessages,
-      deleteMessage: async (sessionId, messageId) => {
-        await chatSessionService.deleteMessage(sessionId, messageId);
-      },
-      triggerUserMessageSubmitted,
-      onSessionSaved,
-      onInvalidCanonicalResponse: currentSessionId
-        ? () => void triggerChatHistoryReconciliation(queryClient, currentSessionId, "mutation-completion")
-        : undefined,
-    },
-  );
-
-  const { sendMessage, cancelSendPreparation, saveDecisionPair } = useChatFacadeSendMessage({
+  const { messageActions, sendMessage, cancelSendPreparation, saveDecisionPair } = useChatFacadeMessageActions({
+    state: chatState,
     isTempMode,
     currentSessionId,
-    isLoading,
-    activeBranchMessages,
+    selectedModel,
+    chatParams,
     chatPromptConfig,
-    hasUserMessageSubmittedAutomation,
-    addMessage,
-    removeMessage,
-    activeMessageId,
-    setActiveMessageId,
-    triggerUserMessageSubmitted,
-    executeAssistantStream,
-    applyCanonicalMessage,
+    automationWorkflows,
+    onWorkflowDebug,
+    onNotification,
     onSessionSaved,
-    buildRequestMessages,
+    getCurrentBoundaryKey,
+    executeAssistantStream,
     onGenerationPendingChange: setIsGenerationPending,
     queryClient,
   });
