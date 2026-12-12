@@ -369,7 +369,7 @@ describe("MessageListViewport", () => {
 
   it("shows the provider model-loading event outside the virtualised list", () => {
     renderViewport({
-      modelLoading: { type: "model_loading", message: "Queue position: #2", queue_position: 2 },
+      modelLoading: { type: "model_loading", queue_position: 2 },
     });
 
     const indicator = screen.getByTestId("model-loading-status");

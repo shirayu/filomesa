@@ -5170,8 +5170,7 @@ export const zModelLoadingStreamEventType = z.enum(['model_loading']);
  * Progress emitted while a provider is loading a model before real output.
  */
 export const zModelLoadingStreamEvent = z.object({
-  type: zModelLoadingStreamEventType.optional(),
-  message: z.string(),
+  type: zModelLoadingStreamEventType,
   queue_position: z.int().gte(0).nullish()
 });
 

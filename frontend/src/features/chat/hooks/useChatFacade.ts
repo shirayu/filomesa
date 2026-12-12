@@ -5,7 +5,6 @@ import { createLocalStreamLifecycle } from "@/features/chat/sessions/localStream
 import { createChatBoundaryKeyForSessionState } from "@/features/chat/shared/chatBoundaryKey";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
 import type { ModelLoadingStreamEvent } from "@/types/api/types.gen";
-import { appendModelLoadingMessage } from "./modelLoadingMessage";
 import { shouldTriggerStreamTerminalReconciliation } from "./streamTerminalReconciliationPolicy";
 import { useExecuteAssistantStream } from "./useChatFacade.executeAssistantStream";
 import { useChatFacadeMessageActions } from "./useChatFacade.messageActions";
@@ -93,7 +92,7 @@ export const useChatFacade = ({
     [applyCanonicalMessage, currentSessionId, finishStreaming, queryClient],
   );
   const onModelLoading = useCallback((event: ModelLoadingStreamEvent | null) => {
-    setModelLoading((previous) => appendModelLoadingMessage(previous, event));
+    setModelLoading(event);
   }, []);
   const streaming = useChatStreaming({
     onContentUpdate: updateMessageContent,

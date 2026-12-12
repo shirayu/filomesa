@@ -9775,11 +9775,7 @@ export type JsonValue = JsonPrimitive | JsonObject | Array<JsonValue>;
  * Progress emitted while a provider is loading a model before real output.
  */
 export type ModelLoadingStreamEvent = {
-  type?: ModelLoadingStreamEventType;
-  /**
-   * Message
-   */
-  message: string;
+  type: ModelLoadingStreamEventType;
   /**
    * Queue Position
    */

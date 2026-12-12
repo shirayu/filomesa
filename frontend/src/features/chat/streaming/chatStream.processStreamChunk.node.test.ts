@@ -51,7 +51,6 @@ describe("processStreamChunk", () => {
   it("extracts model-loading progress without treating it as provider content", () => {
     const chunk = {
       type: "model_loading",
-      message: "Queue position: #2",
       queue_position: 2,
     };
 
@@ -63,7 +62,7 @@ describe("processStreamChunk", () => {
   });
 
   it("rejects malformed model-loading progress frames", () => {
-    expect(processStreamChunk({ type: "model_loading", message: "Queue position: #2", queue_position: -1 })).toEqual({
+    expect(processStreamChunk({ type: "model_loading", queue_position: -1 })).toEqual({
       content: null,
       reasoningContent: null,
     });

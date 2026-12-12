@@ -26,6 +26,11 @@ receives stream deltas. The frontend consumes `content` and
 `reasoning_content` directly and keeps only continuation-prefix overlap
 handling; saved-message rendering does not reinterpret provider tags.
 
+The chat facade replaces model-loading state with each typed SSE event and
+clears it when provider output or stream termination arrives. The indicator
+uses a locale-owned fixed label and may append the structured queue position;
+it never renders upstream loading text.
+
 The chat facade protects the selected model with a runtime lease for each
 send, regenerate, resend, and continue operation. Operations in the same tab
 share that model's lease, and ending one operation cannot release protection
