@@ -37,8 +37,10 @@ def _serialize_json_payload(payload: dict[str, object], *, compact: bool = False
 
 
 def _model_loading_payload(event: ModelLoadingEvent) -> dict[str, object]:
-    payload = event.model_dump(mode="json", exclude={"kind"})
-    return {"type": "model_loading", **{key: value for key, value in payload.items() if key != "type"}}
+    payload: dict[str, object] = {"type": "model_loading"}
+    if event.queue_position is not None:
+        payload["queue_position"] = event.queue_position
+    return payload
 
 
 def _metadata_payload(event: StreamMetadataEvent) -> dict[str, object]:

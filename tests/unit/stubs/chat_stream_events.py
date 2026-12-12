@@ -52,7 +52,7 @@ def event_from_sse_fixture(frame: str) -> ChatStreamEvent:
     if payload.get("type") == "metadata":
         return StreamMetadataEvent.model_validate({key: value for key, value in payload.items() if key != "type"})
     if payload.get("type") == "model_loading":
-        return ModelLoadingEvent(message=str(payload.get("message", "")), queue_position=payload.get("queue_position"))
+        return ModelLoadingEvent(queue_position=payload.get("queue_position"))
     if "error" in payload:
         try:
             return StreamErrorEvent(data=StreamingErrorData.model_validate(payload))

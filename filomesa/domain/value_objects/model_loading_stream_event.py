@@ -14,6 +14,5 @@ class ModelLoadingStreamEventType(StrEnum):
 class ModelLoadingStreamEvent(BaseModel):
     """Progress emitted while a provider is loading a model before real output."""
 
-    type: ModelLoadingStreamEventType = ModelLoadingStreamEventType.MODEL_LOADING
-    message: str
+    type: ModelLoadingStreamEventType
     queue_position: int | None = Field(default=None, ge=0)

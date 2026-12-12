@@ -45,3 +45,10 @@ configured model-load timeout and records `timeout_kind: "model_load"` in a
 terminal timeout context. Other states, an absent model, unsupported management,
 or a failed lookup use the normal first-token timeout. The lookup is not polled;
 its failure never prevents the chat request from proceeding.
+
+Only the llama-swap provider interprets its id-less, model-less,
+reasoning-only loading envelope as a loading event. Its adapter keeps a bounded
+per-stream line candidate and publishes only a queue position after the
+upstream text confirms the complete value. Provider banners, model names,
+remarks, and reasoning fragments are discarded at that boundary. Loading
+events do not count as answer chunks or produce first-token metadata.

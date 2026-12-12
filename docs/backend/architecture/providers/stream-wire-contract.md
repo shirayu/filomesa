@@ -6,6 +6,12 @@ See [Providers](../providers.md) for the core adapter contract this page extends
 extension: reasoning text travels in `delta.reasoning_content` (and
 `message.reasoning_content` for non-streaming responses). `content` is always a string or null.
 
+The chat SSE `model_loading` extension is app-owned and closed: `type` is the
+required discriminator and `queue_position` is an optional non-negative
+integer. It carries no provider text. This is a breaking change for external
+SSE consumers that previously required `message`; consumers should render a
+fixed loading label and may show the structured queue position.
+
 The OpenAI-compatible adapter projects SDK chunks onto the declared provider-event fields before
 validating the closed internal event. Unknown fields at the chunk, choice, delta, usage, and usage
 detail levels are omitted; known fields still undergo normal type validation. Values inside

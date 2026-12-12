@@ -89,6 +89,7 @@ class OpenAICompatibleProvider(LLMProviderInterface):
             stream_model_load_timeout_seconds=stream_model_load_timeout_seconds,
             model_state_reader=self._model_manager,
             inference_pause_reader=self._model_manager,
+            provider_type=provider_type,
         )
         self._error_handler = OpenAIErrorHandler()
         self._request_builder = RequestPayloadBuilder()

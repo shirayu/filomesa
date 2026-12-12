@@ -6,13 +6,40 @@ from openai._models import construct_type
 from openai.types.chat import ChatCompletionChunk
 
 from filomesa.infrastructure.providers.streaming_events import (
+    LlamaSwapLoadingParser,
     build_model_loading_event,
     is_model_loading_chunk,
-    model_loading_message,
 )
 
 
-def test_model_loading_message_returns_none_for_regular_chunk() -> None:
+def test_loading_parser_returns_confirmed_fragmented_queue_position_only() -> None:
+    parser = LlamaSwapLoadingParser()
+    assert [parser.consume(part) for part in ("Queue", " posi", "tion:", " #123", "4", " ")] == [
+        None,
+        None,
+        None,
+        None,
+        None,
+        1234,
+    ]
+
+
+def test_loading_parser_holds_last_position_and_rejects_incomplete_or_oversized_candidates() -> None:
+    parser = LlamaSwapLoadingParser()
+    parser.consume("Queue position: #12 ")
+    assert parser.consume("\nremark") == 12
+    assert parser.consume("\nQueue position: #8") == 12
+    assert LlamaSwapLoadingParser().consume("Queue position: #1234") is None
+    assert LlamaSwapLoadingParser().consume("Queue position: #" + "9" * 70 + " ") is None
+
+
+def test_model_loading_event_contains_only_structured_position() -> None:
+    parser = LlamaSwapLoadingParser()
+    assert build_model_loading_event("initial banner", parser).queue_position is None
+    assert build_model_loading_event("Queue position: #2 ", parser).queue_position == 2
+
+
+def test_is_model_loading_chunk_rejects_regular_chunk() -> None:
     chunk = ChatCompletionChunk(
         id="chunk-1",
         object="chat.completion.chunk",
@@ -21,30 +48,16 @@ def test_model_loading_message_returns_none_for_regular_chunk() -> None:
         choices=[],
     )
 
-    assert model_loading_message(chunk) is None
+    assert not is_model_loading_chunk(chunk)
 
 
-def test_model_loading_message_returns_none_for_empty_loading_chunk() -> None:
+def test_is_model_loading_chunk_returns_false_for_empty_chunk() -> None:
     chunk = ChatCompletionChunk.model_construct()
 
-    assert model_loading_message(chunk) is None
+    assert not is_model_loading_chunk(chunk)
 
 
-def test_build_model_loading_event_returns_null_queue_position_without_prefix() -> None:
-    event = build_model_loading_event("Loading model")
-
-    assert event.message == "Loading model"
-    assert event.queue_position is None
-
-
-def test_build_model_loading_event_returns_null_queue_position_for_invalid_value() -> None:
-    event = build_model_loading_event("Queue position: #unknown")
-
-    assert event.message == "Queue position: #unknown"
-    assert event.queue_position is None
-
-
-def test_model_loading_message_reads_llama_swap_loading_chunk_with_object() -> None:
+def test_is_model_loading_chunk_reads_llama_swap_loading_chunk_with_object() -> None:
     # llama-swap v280+ (#1417) adds object/index/finish_reason to loading chunks but still sends no id/model.
     # v278-v279 sent neither; test_streaming_handler_success covers that older shape.
     chunk = construct_type(
@@ -57,7 +70,6 @@ def test_model_loading_message_reads_llama_swap_loading_chunk_with_object() -> N
     assert isinstance(chunk, ChatCompletionChunk)
 
     assert is_model_loading_chunk(chunk)
-    assert model_loading_message(chunk) == "Loading"
 
 
 def _chunk_without_id_and_model(choice: dict[str, object]) -> ChatCompletionChunk:
@@ -73,7 +85,6 @@ def test_chunk_without_id_and_model_is_not_loading_when_delta_carries_answer_con
     chunk = _chunk_without_id_and_model({"index": 0, "delta": {"content": "hello"}, "finish_reason": None})
 
     assert not is_model_loading_chunk(chunk)
-    assert model_loading_message(chunk) is None
 
 
 def test_chunk_without_id_and_model_is_not_loading_when_delta_carries_reasoning_and_content() -> None:

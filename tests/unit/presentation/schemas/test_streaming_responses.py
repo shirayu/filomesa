@@ -93,10 +93,9 @@ def test_streaming_error_response_schema_extends_shared_error_response() -> None
 def test_model_loading_stream_event_schema_is_closed() -> None:
     schema = streaming_schema.model_loading_stream_event_schema()
 
-    assert schema["required"] == ["message"]
+    assert schema["required"] == ["type"]
     assert schema["properties"]["type"] == {
         "$ref": "#/$defs/ModelLoadingStreamEventType",
-        "default": "model_loading",
     }
     assert schema["$defs"]["ModelLoadingStreamEventType"]["enum"] == ["model_loading"]
     assert schema["properties"]["queue_position"]["anyOf"] == [

@@ -15,5 +15,5 @@
       "loading_chunk_has_object": true
     }
   ],
-  "fixture_files": ["v279.json", "v280.json"]
+  "fixture_files": ["v279.json", "v280.json", "queue_fragments.json"]
 }

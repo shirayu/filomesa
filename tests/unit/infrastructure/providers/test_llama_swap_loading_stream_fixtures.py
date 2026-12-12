@@ -10,7 +10,7 @@ import pytest
 from openai._models import construct_type
 from openai.types.chat import ChatCompletionChunk
 
-from filomesa.infrastructure.providers.streaming_events import is_model_loading_chunk, model_loading_message
+from filomesa.infrastructure.providers.streaming_events import LlamaSwapLoadingParser, is_model_loading_chunk
 
 _FIXTURE_DIR = Path("tests/fixtures/llama_swap_loading_stream")
 
@@ -31,8 +31,13 @@ def _chunks(name: str) -> list[ChatCompletionChunk]:
 def test_fixture_inventory_and_version_matrix_are_closed() -> None:
     manifest = _load("manifest.json")
 
-    assert manifest["fixture_files"] == ["v279.json", "v280.json"]
-    assert {path.name for path in _FIXTURE_DIR.glob("*.json")} == {"manifest.json", "v279.json", "v280.json"}
+    assert manifest["fixture_files"] == ["v279.json", "v280.json", "queue_fragments.json"]
+    assert {path.name for path in _FIXTURE_DIR.glob("*.json")} == {
+        "manifest.json",
+        "v279.json",
+        "v280.json",
+        "queue_fragments.json",
+    }
     assert [(row["release"], row["loading_chunk_has_object"]) for row in manifest["version_matrix"]] == [
         ("v279", False),
         ("v280", True),
@@ -55,9 +60,11 @@ def test_every_captured_frame_is_a_loading_chunk(name: str) -> None:
     assert all(is_model_loading_chunk(chunk) for chunk in _chunks(name))
 
 
-@pytest.mark.parametrize("name", ["v279.json", "v280.json"])
-def test_captured_frames_carry_the_banner_text_as_loading_messages(name: str) -> None:
-    text = "".join(model_loading_message(chunk) or "" for chunk in _chunks(name))
+def test_upstream_fragment_expectation_hides_text_and_confirms_queue_position() -> None:
+    fixture = _load("queue_fragments.json")
+    parser = LlamaSwapLoadingParser()
+    observed = [parser.consume(fragment) for fragment in fixture["fragments"]]
 
-    assert "llama-swap loading model: test-model" in text
-    assert text.endswith("Queue position: #2")
+    assert fixture["source_commit"] == "866f043d94fb95db9a6cd5b83be531af38507229"
+    assert fixture["split_width"] == 5
+    assert observed == fixture["expected_positions"]

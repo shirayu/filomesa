@@ -91,7 +91,7 @@ def test_stream_completion_ignores_chunks_without_content(monkeypatch: pytest.Mo
 
 
 def test_stream_completion_ignores_model_loading_events(monkeypatch: pytest.MonkeyPatch) -> None:
-    client = StubStreamingClient(['{"type":"model_loading","message":"Loading model","queue_position":null}', "[DONE]"])
+    client = StubStreamingClient(['{"type":"model_loading"}', "[DONE]"])
     console = MagicMock()
 
     monkeypatch.setattr(chat_streaming, "rich_console", console)
@@ -198,10 +198,9 @@ def test_parse_stream_event_returns_metadata_payload() -> None:
 
 
 def test_parse_stream_event_returns_model_loading_payload() -> None:
-    payload = parse_stream_event('{"type":"model_loading","message":"Loading model","queue_position":3}')
+    payload = parse_stream_event('{"type":"model_loading","queue_position":3}')
 
     assert isinstance(payload, ModelLoadingStreamEvent)
-    assert payload.message == "Loading model"
     assert payload.queue_position == 3
 
 
