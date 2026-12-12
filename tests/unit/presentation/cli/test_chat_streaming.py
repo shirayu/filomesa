@@ -90,8 +90,14 @@ def test_stream_completion_ignores_chunks_without_content(monkeypatch: pytest.Mo
     console.print_plain.assert_not_called()
 
 
-def test_stream_completion_ignores_model_loading_events(monkeypatch: pytest.MonkeyPatch) -> None:
-    client = StubStreamingClient(['{"type":"model_loading"}', "[DONE]"])
+def test_stream_completion_ignores_loading_events_and_returns_only_answer(monkeypatch: pytest.MonkeyPatch) -> None:
+    client = StubStreamingClient(
+        [
+            '{"type":"model_loading"}',
+            '{"id":"chatcmpl-1","object":"chat.completion.chunk","created":0,"model":"openai/gpt-4.1","choices":[{"index":0,"delta":{"content":"answer"},"finish_reason":null}]}',
+            "[DONE]",
+        ]
+    )
     console = MagicMock()
 
     monkeypatch.setattr(chat_streaming, "rich_console", console)
@@ -100,9 +106,12 @@ def test_stream_completion_ignores_model_loading_events(monkeypatch: pytest.Monk
         client, model="openai/gpt-4.1", messages=[{"role": "user", "content": "hi"}]
     )
 
-    assert assistant_text == ""
+    assert assistant_text == "answer"
     assert metadata is None
-    console.print_plain.assert_not_called()
+    assert console.print_plain.call_args_list == [
+        (("answer",), {"style": "white", "end": ""}),
+        (("",), {}),
+    ]
 
 
 def test_stream_completion_prints_chunks_without_inserting_newlines(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -197,11 +206,19 @@ def test_parse_stream_event_returns_metadata_payload() -> None:
     assert payload.generation_result.token_usage.total_tokens == 12
 
 
-def test_parse_stream_event_returns_model_loading_payload() -> None:
-    payload = parse_stream_event('{"type":"model_loading","queue_position":3}')
+@pytest.mark.parametrize(
+    ("event_json", "queue_position"),
+    [
+        ('{"type":"model_loading"}', None),
+        ('{"type":"model_loading","queue_position":null}', None),
+        ('{"type":"model_loading","queue_position":3}', 3),
+    ],
+)
+def test_parse_stream_event_returns_model_loading_payload(event_json: str, queue_position: int | None) -> None:
+    payload = parse_stream_event(event_json)
 
     assert isinstance(payload, ModelLoadingStreamEvent)
-    assert payload.queue_position == 3
+    assert payload.queue_position == queue_position
 
 
 def test_parse_stream_event_returns_error_payload() -> None:

@@ -16,6 +16,7 @@ from filomesa.domain.errors.codes import ExternalApiErrorCode
 from filomesa.domain.value_objects.chat_request import ChatStreamRequest
 from filomesa.domain.value_objects.message_role import MessageRole
 from filomesa.domain.value_objects.provider_message import ProviderMessage
+from filomesa.domain.value_objects.provider_type import ProviderType
 from filomesa.infrastructure.providers.streaming_handler import StreamingChatHandler
 from filomesa.presentation.streaming import serialize_chat_stream_event
 from tests.unit.infrastructure.providers.streaming_handler_test_helpers import (
@@ -66,7 +67,7 @@ def _usage_chunk() -> ChatCompletionChunk:
     )
 
 
-def _model_loading_chunk() -> ChatCompletionChunk:
+def _model_loading_chunk(message: str = "\nQueue position: #2 ") -> ChatCompletionChunk:
     return ChatCompletionChunk.model_construct(
         id=None,
         object=None,
@@ -75,7 +76,7 @@ def _model_loading_chunk() -> ChatCompletionChunk:
         choices=[
             ChunkChoice.model_construct(
                 index=0,
-                delta=construct_type(value={"reasoning_content": "Queue position: #2"}, type_=ChoiceDelta),
+                delta=construct_type(value={"reasoning_content": message}, type_=ChoiceDelta),
             )
         ],
     )
@@ -91,18 +92,24 @@ def sample_request() -> ChatStreamRequest:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    ("sequence", "expected_count"),
-    [([], 0), ([_chunk()], 1), ([_usage_chunk()], 1), ([_model_loading_chunk()], 0)],
+    ("sequence", "expected_count", "provider_type"),
+    [
+        ([], 0, ProviderType.OPENAI_COMPATIBLE),
+        ([_chunk()], 1, ProviderType.OPENAI_COMPATIBLE),
+        ([_usage_chunk()], 1, ProviderType.OPENAI_COMPATIBLE),
+        ([_model_loading_chunk()], 0, ProviderType.LLAMA_SWAP),
+    ],
     ids=["immediate-eof", "after-content", "usage-without-finish", "model-loading-only"],
 )
 async def test_eof_without_finish_reason_is_failure(
-    streaming_handler: StreamingChatHandler,
     mock_openai_client: MagicMock,
     sample_request: ChatStreamRequest,
     sequence: list[ChatCompletionChunk],
     expected_count: int,
+    provider_type: ProviderType,
 ) -> None:
     mock_openai_client.chat.completions.create.return_value = StubAsyncStream(sequence)
+    streaming_handler = StreamingChatHandler(mock_openai_client, provider_type=provider_type)
 
     chunks = [
         serialize_chat_stream_event(event)
@@ -113,6 +120,68 @@ async def test_eof_without_finish_reason_is_failure(
     assert error["error_code"] == ExternalApiErrorCode.OPENAI_STREAM_INTERRUPTED.value
     assert error["context"] == {"phase": "provider_eof", "chunk_count": expected_count}
     assert chunks[-1] == "data: [DONE]\n\n"
+
+
+@pytest.mark.asyncio
+async def test_non_llama_swap_preserves_reasoning_with_loading_chunk_shape(
+    mock_openai_client: MagicMock,
+    sample_request: ChatStreamRequest,
+) -> None:
+    mock_openai_client.chat.completions.create.return_value = StubAsyncStream([_model_loading_chunk(), _finish_chunk()])
+    handler = StreamingChatHandler(mock_openai_client)
+
+    chunks = [
+        serialize_chat_stream_event(event)
+        async for event in handler.stream_chat(sample_request, build_api_payload(sample_request))
+    ]
+    payloads = [decode_sse_json(chunk) for chunk in chunks if chunk.startswith("data: {")]
+
+    assert not any(payload.get("type") == "model_loading" for payload in payloads)
+    assert any(
+        payload.get("choices", [{}])[0].get("delta", {}).get("reasoning_content") == "\nQueue position: #2 "
+        for payload in payloads
+    )
+
+
+@pytest.mark.asyncio
+async def test_llama_swap_loading_events_keep_only_confirmed_queue_position(
+    mock_openai_client: MagicMock,
+    sample_request: ChatStreamRequest,
+) -> None:
+    fragments = [
+        "initial banner\n",
+        "Queue",
+        " posi",
+        "tion:",
+        " #2",
+        " ",
+        "\nremark\n",
+        "Queue position: #3 ",
+    ]
+    mock_openai_client.chat.completions.create.return_value = StubAsyncStream(
+        [_model_loading_chunk(fragment) for fragment in fragments] + [_finish_chunk()]
+    )
+    handler = StreamingChatHandler(mock_openai_client, provider_type=ProviderType.LLAMA_SWAP)
+
+    chunks = [
+        serialize_chat_stream_event(event)
+        async for event in handler.stream_chat(sample_request, build_api_payload(sample_request))
+    ]
+    payloads = [decode_sse_json(chunk) for chunk in chunks if chunk.startswith("data: {")]
+    loading_events = [payload for payload in payloads if payload.get("type") == "model_loading"]
+
+    assert [payload.get("queue_position") for payload in loading_events] == [
+        None,
+        None,
+        None,
+        None,
+        None,
+        2,
+        2,
+        3,
+    ]
+    assert all("message" not in payload for payload in loading_events)
+    assert all("Queue" not in chunk and "initial banner" not in chunk and "remark" not in chunk for chunk in chunks)
 
 
 @pytest.mark.asyncio

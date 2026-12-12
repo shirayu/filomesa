@@ -16,10 +16,10 @@ from openai.types.completion_usage import CompletionUsage
 from filomesa.domain.errors.codes import ExternalApiErrorCode
 from filomesa.domain.value_objects.chat_params import ChatParams
 from filomesa.domain.value_objects.chat_request import ChatStreamRequest
-from filomesa.domain.value_objects.provider_type import ProviderType
 from filomesa.domain.value_objects.chat_stream_event import ProviderChunkEvent, StreamMetadataEvent
 from filomesa.domain.value_objects.message_role import MessageRole
 from filomesa.domain.value_objects.provider_message import ProviderMessage
+from filomesa.domain.value_objects.provider_type import ProviderType
 from filomesa.infrastructure.providers.streaming_handler import StreamingChatHandler
 from filomesa.infrastructure.providers.streaming_reasoning_timing import extract_content_and_reasoning_delta
 from filomesa.presentation.streaming import serialize_chat_stream_event
@@ -113,12 +113,7 @@ class TestStreamingChatHandlerSuccess:
             model="gpt-4o",
             choices=[ChunkChoice(index=0, delta=ChoiceDelta(content="ready"), finish_reason="stop")],
         )
-        reasoning_chunk = construct_type(
-            value={"choices": [{"delta": {"reasoning_content": "ordinary reasoning"}}]},
-            type_=ChatCompletionChunk,
-        )
-        assert isinstance(reasoning_chunk, ChatCompletionChunk)
-        mock_openai_client.chat.completions.create.return_value = StubAsyncStream([reasoning_chunk, chunk])
+        mock_openai_client.chat.completions.create.return_value = StubAsyncStream([chunk])
         handler = StreamingChatHandler(mock_openai_client)
 
         chunks = [
@@ -128,10 +123,6 @@ class TestStreamingChatHandlerSuccess:
 
         payloads = [decode_sse_json(chunk) for chunk in chunks if chunk.startswith("data: {")]
         assert not any(payload.get("type") == "model_loading" for payload in payloads)
-        assert any(
-            payload.get("choices", [{}])[0].get("delta", {}).get("reasoning_content") == "ordinary reasoning"
-            for payload in payloads
-        )
         assert any(payload.get("choices", [{}])[0].get("delta", {}).get("content") == "ready" for payload in payloads)
 
     @pytest.mark.asyncio

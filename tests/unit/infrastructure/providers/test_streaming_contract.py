@@ -11,6 +11,7 @@ from unittest.mock import AsyncMock, MagicMock
 
 import pytest
 from openai import AsyncOpenAI
+from openai._models import construct_type
 from openai.types.chat import ChatCompletionChunk
 from openai.types.chat.chat_completion_chunk import Choice as ChunkChoice
 from openai.types.chat.chat_completion_chunk import ChoiceDelta
@@ -18,6 +19,7 @@ from openai.types.chat.chat_completion_chunk import ChoiceDelta
 from filomesa.domain.value_objects.chat_request import ChatStreamRequest
 from filomesa.domain.value_objects.message_role import MessageRole
 from filomesa.domain.value_objects.provider_message import ProviderMessage
+from filomesa.domain.value_objects.provider_type import ProviderType
 from filomesa.infrastructure.providers.streaming_handler import StreamingChatHandler
 from filomesa.presentation.streaming import serialize_chat_stream_event
 from tests.unit.stubs.openai import StalledAsyncStream
@@ -153,6 +155,44 @@ class TestOpenAICompatibleStalledStreamContract:
         assert error["context"]["timeout_seconds"] == 0.01
         assert error["context"]["timeout_kind"] == "first_token"
         model_state_reader.get_model_state.assert_awaited_once_with("gpt-4o")
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize(
+        ("model_state", "expected_timeout_kind"),
+        [("ready", "first_token"), ("starting", "model_load")],
+    )
+    async def test_loading_only_stream_keeps_first_token_timeout_and_metadata_count(
+        self,
+        mock_openai_client: MagicMock,
+        model_state: str,
+        expected_timeout_kind: str,
+    ) -> None:
+        loading_chunk = construct_type(
+            value={"choices": [{"delta": {"reasoning_content": "banner"}}]},
+            type_=ChatCompletionChunk,
+        )
+        assert isinstance(loading_chunk, ChatCompletionChunk)
+        model_state_reader = MagicMock()
+        model_state_reader.get_model_state = AsyncMock(return_value=model_state)
+        handler = StreamingChatHandler(
+            mock_openai_client,
+            first_token_timeout=0.01,
+            inter_chunk_timeout=30.0,
+            stream_model_load_timeout_seconds=1,
+            model_state_reader=model_state_reader,
+            provider_type=ProviderType.LLAMA_SWAP,
+        )
+        mock_openai_client.chat.completions.create.return_value = StalledAsyncStream(prefix=[loading_chunk])
+
+        chunks = [
+            serialize_chat_stream_event(chunk)
+            async for chunk in handler.stream_chat(_make_openai_request(), {"model": "gpt-4o", "messages": []})
+        ]
+
+        error = _decode([chunk for chunk in chunks if '"error_code"' in chunk][0])["error"]
+        assert error["context"]["timeout_kind"] == expected_timeout_kind
+        assert error["context"]["chunk_count"] == 0
+        assert not any('"type": "metadata"' in chunk for chunk in chunks)
 
     @pytest.mark.asyncio
     async def test_stall_after_one_chunk(self, mock_openai_client: MagicMock) -> None:

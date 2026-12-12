@@ -35,7 +35,7 @@
   },
   "generation": {
     "modelLoading": "Model loading",
-    "modelLoadingQueue": "Model loading · Queue position {{queuePosition}}",
+    "queuePosition": "Queue position",
     "generating": "Generating",
     "completed": "Completed",
     "pauseAutoScroll": "Pause auto-scroll",

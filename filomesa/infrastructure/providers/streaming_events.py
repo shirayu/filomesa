@@ -20,25 +20,30 @@ class LlamaSwapLoadingParser:
 
     def consume(self, fragment: str) -> int | None:
         for character in fragment:
-            if character == "\n":
-                self._line = ""
-                self._overflow = False
-                continue
-            if self._overflow:
-                continue
-            if len(self._line) >= _MAX_QUEUE_LINE_LENGTH:
-                self._line = ""
-                self._overflow = True
-                continue
-            self._line += character
-            if self._line.startswith(_QUEUE_POSITION_PREFIX):
-                suffix = self._line[len(_QUEUE_POSITION_PREFIX) :]
-                digits = suffix.rstrip()
-                if digits and digits.isdecimal() and digits != suffix:
-                    position = int(digits)
-                    if position >= 0:
-                        self.queue_position = position
+            self._consume_character(character)
         return self.queue_position
+
+    def _consume_character(self, character: str) -> None:
+        if character == "\n":
+            self._line = ""
+            self._overflow = False
+            return
+        if self._overflow:
+            return
+        if len(self._line) >= _MAX_QUEUE_LINE_LENGTH:
+            self._line = ""
+            self._overflow = True
+            return
+        self._line += character
+        self._confirm_queue_position()
+
+    def _confirm_queue_position(self) -> None:
+        if not self._line.startswith(_QUEUE_POSITION_PREFIX):
+            return
+        suffix = self._line[len(_QUEUE_POSITION_PREFIX) :]
+        digits = suffix.rstrip()
+        if digits and digits.isascii() and digits.isdigit() and digits != suffix:
+            self.queue_position = int(digits)
 
 
 def is_model_loading_chunk(chunk: ChatCompletionChunk) -> bool:

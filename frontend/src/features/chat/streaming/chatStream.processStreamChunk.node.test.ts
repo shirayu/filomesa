@@ -61,6 +61,14 @@ describe("processStreamChunk", () => {
     });
   });
 
+  it("accepts a model-loading event before queue position is known", () => {
+    expect(processStreamChunk({ type: "model_loading", queue_position: null })).toEqual({
+      content: null,
+      reasoningContent: null,
+      modelLoading: { type: "model_loading", queue_position: null },
+    });
+  });
+
   it("rejects malformed model-loading progress frames", () => {
     expect(processStreamChunk({ type: "model_loading", queue_position: -1 })).toEqual({
       content: null,

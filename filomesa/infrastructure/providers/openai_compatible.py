@@ -1,9 +1,7 @@
 """OpenAI-compatible LLM provider implementation.
 
-This provider supports OpenAI-compatible APIs including:
-- OpenAI API (https://api.openai.com)
-- llama-swap (local OpenAI-compatible server)
-- Other OpenAI-compatible endpoints
+This provider supports OpenAI-compatible APIs, including OpenAI, llama-swap, and
+other endpoints.
 """
 
 from collections.abc import AsyncGenerator

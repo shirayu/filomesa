@@ -39,8 +39,8 @@ from filomesa.infrastructure.providers.streaming_error_serializer import (
     format_stream_error,
     log_stream_error,
 )
-from filomesa.infrastructure.providers.streaming_metadata import build_early_metadata, build_final_metadata
 from filomesa.infrastructure.providers.streaming_events import LlamaSwapLoadingParser
+from filomesa.infrastructure.providers.streaming_metadata import build_early_metadata, build_final_metadata
 
 logger = get_logger(__name__)
 

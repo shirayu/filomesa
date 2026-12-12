@@ -29,13 +29,14 @@ def test_loading_parser_holds_last_position_and_rejects_incomplete_or_oversized_
     parser.consume("Queue position: #12 ")
     assert parser.consume("\nremark") == 12
     assert parser.consume("\nQueue position: #8") == 12
+    assert parser.consume("\nQueue position: #3 ") == 3
     assert LlamaSwapLoadingParser().consume("Queue position: #1234") is None
     assert LlamaSwapLoadingParser().consume("Queue position: #" + "9" * 70 + " ") is None
 
 
 def test_model_loading_event_contains_only_structured_position() -> None:
     parser = LlamaSwapLoadingParser()
-    assert build_model_loading_event("initial banner", parser).queue_position is None
+    assert build_model_loading_event("initial banner\n", parser).queue_position is None
     assert build_model_loading_event("Queue position: #2 ", parser).queue_position == 2
 
 

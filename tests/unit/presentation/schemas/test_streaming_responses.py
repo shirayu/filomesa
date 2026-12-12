@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+import pytest
+from pydantic import ValidationError
+
+from filomesa.domain.value_objects.model_loading_stream_event import ModelLoadingStreamEvent
 from filomesa.presentation.app_factory import create_schema_app
 from filomesa.presentation.schemas.responses import streaming as streaming_schema
 from filomesa.usecase.common.persisted_mutation_policy import PersistedMutationStepKind
@@ -102,6 +106,8 @@ def test_model_loading_stream_event_schema_is_closed() -> None:
         {"minimum": 0, "type": "integer"},
         {"type": "null"},
     ]
+    with pytest.raises(ValidationError):
+        ModelLoadingStreamEvent.model_validate({})
 
 
 def test_streaming_response_schema_is_registered_for_all_chat_sse_endpoints() -> None:
