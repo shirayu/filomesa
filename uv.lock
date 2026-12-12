@@ -730,7 +730,7 @@ wheels = [
 
 [[package]]
 name = "filomesa"
-version = "2026.12.11.2"
+version = "2026.12.12.1"
 source = { editable = "." }
 dependencies = [
     { name = "aioboto3" },

@@ -1,6 +1,6 @@
 [project]
 name = "filomesa"
-version = "2026.12.11.2"
+version = "2026.12.12.1"
 authors = [{ name = "Yuta Hayashibe", email = "yuta@hayashibe.jp" }]
 license = "AGPL-3.0-only"
 description = ""
