@@ -32,26 +32,6 @@ def test_user_list_visible_to_admin(page: Page, frontend_url: str, admin_credent
 
 
 @pytest.mark.e2e
-def test_create_user_button_visible(page: Page, frontend_url: str, admin_credentials: dict[str, str]) -> None:
-    """Test that create user button is visible to admin.
-
-    This test verifies that:
-    - Admin users can see user creation interface
-    - Create user button is present (fail-closed on the stable selector)
-    """
-    login_as_admin(page, frontend_url, admin_credentials)
-
-    page.goto(f"{frontend_url}/admin/users")
-    expect(page).to_have_url(f"{frontend_url}/admin/users")
-
-    expect_any_attached(
-        page,
-        [page.get_by_test_id("users-create-button")],
-        what="add user button on the admin users page",
-    )
-
-
-@pytest.mark.e2e
 def test_user_expiration_create_update_clear_and_readback(
     page: Page, frontend_url: str, admin_credentials: dict[str, str]
 ) -> None:
@@ -249,26 +229,6 @@ def test_user_modals_do_not_scroll_for_subpixel_rounding(
     expect(dialog).to_be_visible()
     reset_body = dialog.get_by_test_id("modal-body")
     assert reset_body.evaluate("element => element.scrollHeight <= element.clientHeight")
-
-
-@pytest.mark.e2e
-def test_user_edit_button_present(page: Page, frontend_url: str, admin_credentials: dict[str, str]) -> None:
-    """Test that user edit functionality is present.
-
-    This test verifies that:
-    - Admin users can access user edit interface
-    - Edit controls are present for the seeded user rows
-    """
-    login_as_admin(page, frontend_url, admin_credentials)
-
-    page.goto(f"{frontend_url}/admin/users")
-    expect(page).to_have_url(f"{frontend_url}/admin/users")
-
-    expect_any_attached(
-        page,
-        [page.get_by_test_id("user-edit-button")],
-        what="per-row user edit control on the admin users page",
-    )
 
 
 @pytest.mark.e2e

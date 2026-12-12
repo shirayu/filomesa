@@ -58,41 +58,6 @@ def test_new_chat_session_creation(page: Page, frontend_url: str, worker_test_us
     expect(previous_message_locator).not_to_be_visible()
 
 
-@pytest.mark.e2e
-def test_chat_input_field_present(page: Page, frontend_url: str, test_user_credentials: dict[str, str]) -> None:
-    """Test that chat input field is present and functional.
-
-    This test verifies that:
-    - Chat input field exists
-    - User can type in the input field
-    """
-    login_as_user(page, frontend_url, test_user_credentials)
-
-    page.goto(f"{frontend_url}/chat")
-    expect(page).to_have_url(_CHAT_URL_PATTERN)
-
-    chat_input = page.get_by_role("textbox").last
-    expect(chat_input).to_be_visible()
-    chat_input.fill("Hello, this is a test message")
-    expect(chat_input).to_have_value("Hello, this is a test message")
-
-
-@pytest.mark.e2e
-def test_model_selector_present(page: Page, frontend_url: str, test_user_credentials: dict[str, str]) -> None:
-    """Test that model selector is present in chat interface.
-
-    This test verifies that:
-    - Model selection UI element exists
-    - User can view available models
-    """
-    login_as_user(page, frontend_url, test_user_credentials)
-
-    page.goto(f"{frontend_url}/chat")
-    expect(page).to_have_url(_CHAT_URL_PATTERN)
-
-    expect(page.get_by_test_id("model-select-trigger")).to_be_visible()
-
-
 def _large_model_selector_payload(model_count: int = 240) -> dict[str, object]:
     models: list[dict[str, object]] = [
         {

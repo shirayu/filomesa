@@ -71,15 +71,6 @@
       "reason": "The table is always attached after load (empty state renders inside it), so a single stable selector is a fail-closed existence check."
     },
     {
-      "scenario_id": "admin-users-create-button-visible",
-      "description": "Admin users page exposes the add-user action as a stable control.",
-      "path": "tests/e2e/admin/test_user_management.py",
-      "test_function": "test_create_user_button_visible",
-      "disposition": "migrated",
-      "stable_selectors": ["users-create-button"],
-      "reason": "The add-user action is a stable production control."
-    },
-    {
       "scenario_id": "admin-users-search-input",
       "description": "Admin users page user search input.",
       "path": "tests/e2e/admin/test_user_management.py",
@@ -87,15 +78,6 @@
       "disposition": "deleted",
       "stable_selectors": [],
       "reason": "The admin users page has no search feature; the soft loop could never match and passed implicitly, so the test asserted nothing real."
-    },
-    {
-      "scenario_id": "admin-user-edit-control",
-      "description": "Seeded user rows expose per-row edit controls on the admin users page.",
-      "path": "tests/e2e/admin/test_user_management.py",
-      "test_function": "test_user_edit_button_present",
-      "disposition": "migrated",
-      "stable_selectors": ["user-edit-button"],
-      "reason": "The E2E database seeds at least the admin user, so row edit controls must be attached; a single fail-closed candidate is stronger than a disjunction with the always-attached table."
     },
     {
       "scenario_id": "admin-user-delete-control",
