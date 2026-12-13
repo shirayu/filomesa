@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import cast
@@ -94,6 +95,10 @@ class MemoryAuditCollector:
     @staticmethod
     def _send_cdp(session: CDPSession, method: str, params: dict[str, object] | None = None) -> object:
         return session.send(method, params)  # pyright: ignore[reportUnknownMemberType, reportUnknownVariableType] - Playwright CDP response is validated below
+
+    @staticmethod
+    def _listen_cdp(session: CDPSession, event: str, handler: Callable[[object], None]) -> None:
+        session.on(event, handler)  # pyright: ignore[reportUnknownMemberType] - Playwright stub types the event payload as untyped Dict; handlers validate it
 
     def _evaluate_page(self, expression: str) -> object:
         return self._page.evaluate(expression)  # pyright: ignore[reportUnknownMemberType] - page payload is validated below
@@ -249,7 +254,7 @@ class MemoryAuditCollector:
             if isinstance(chunk, str):
                 chunks.append(chunk)
 
-        self._page_cdp.on("HeapProfiler.addHeapSnapshotChunk", record_chunk)  # pyright: ignore[reportUnknownMemberType]
+        self._listen_cdp(self._page_cdp, "HeapProfiler.addHeapSnapshotChunk", record_chunk)
         try:
             self._send_cdp(self._page_cdp, "HeapProfiler.enable")
             self._send_cdp(self._page_cdp, "HeapProfiler.takeHeapSnapshot", {"reportProgress": False})

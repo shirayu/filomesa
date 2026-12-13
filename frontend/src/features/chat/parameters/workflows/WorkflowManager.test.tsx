@@ -17,9 +17,8 @@ const { handleErrorMock, editorDialogMock, deleteDialogMock, downloadBlobMock } 
 }));
 const mockUseWorkflowPresets = vi.fn();
 const mockUseUpdateWorkflowPreset = vi.fn();
-vi.mock("@/lib/downloadFile", () => ({
-  downloadBlob: downloadBlobMock,
-}));
+vi.mock("@/hooks/useMediaQuery", () => ({ useMediaQuery: () => false }));
+vi.mock("@/lib/downloadFile", () => ({ downloadBlob: downloadBlobMock }));
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),
   useTranslation: () => ({
