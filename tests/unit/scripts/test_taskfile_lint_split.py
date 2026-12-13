@@ -21,12 +21,14 @@ ADDED_AFTER_SPLIT = frozenset(
         "architecture:domain-usecase-imports",
         "licenses",
         "style:line-count:taskfiles",
+        "ux:timer-lifecycle",
     }
 )
 ADDED_LINT_SCRIPT_SOURCES = frozenset(
     {
         "scripts/lint/py/architecture/check-raw-sql.py",
         "scripts/lint/py/architecture/check_domain_usecase_imports.py",
+        "scripts/lint/ts/ux/check-timer-lifecycle.ts",
     }
 )
 ORACLE = json.loads(Path("tests/unit/scripts/data/taskfile_lint_split_oracle.json").read_text(encoding="utf-8"))
