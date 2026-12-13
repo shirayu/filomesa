@@ -52,16 +52,20 @@ def _install_chat_model_route(page: Page) -> None:
     )
 
 
-def _install_attachment_routes(page: Page) -> list[dict[str, object]]:
-    uploaded: list[dict[str, object]] = []
-    upload_ids = [
-        "00000000-0000-4000-8000-000000000101",
-        "00000000-0000-4000-8000-000000000102",
-    ]
+def _install_attachment_routes(page: Page) -> list[str]:
+    uploaded: list[str] = []
+    # Uploads run concurrently, so IDs are keyed by file name, never by request arrival order.
+    upload_ids = {
+        b'filename="first.png"': "00000000-0000-4000-8000-000000000101",
+        b'filename="second.png"': "00000000-0000-4000-8000-000000000102",
+    }
 
     def handle_upload(route: Route) -> None:
-        asset_id = upload_ids[len(uploaded)]
-        uploaded.append({"media_asset_id": asset_id})
+        body = route.request.post_data_buffer or b""
+        matched = [asset_id for marker, asset_id in upload_ids.items() if marker in body]
+        assert len(matched) == 1, "upload body must name exactly one known file"
+        asset_id = matched[0]
+        uploaded.append(asset_id)
         route.fulfill(
             status=200,
             content_type="application/json",
@@ -152,10 +156,12 @@ def test_chat_composer_touch_reorder_preserves_payload_order(
 
     page.get_by_role("textbox").last.fill("touch reorder")
     page.get_by_test_id("chat-send-button").click()
-    assert uploaded == [
-        {"media_asset_id": "00000000-0000-4000-8000-000000000101"},
-        {"media_asset_id": "00000000-0000-4000-8000-000000000102"},
-    ]
+    assert sorted(uploaded) == sorted(
+        [
+            "00000000-0000-4000-8000-000000000101",
+            "00000000-0000-4000-8000-000000000102",
+        ]
+    )
     assert requests
     request = requests[-1]
     messages = [validate_json_object(message) for message in validate_json_array(request["messages"])]
