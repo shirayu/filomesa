@@ -160,6 +160,8 @@ export function useModelSelectorState({
     }
   }, []);
 
+  useEffect(() => handleGroupLongPressEnd, [handleGroupLongPressEnd]);
+
   return {
     isModelSelectOpen,
     isDesktopViewport,
