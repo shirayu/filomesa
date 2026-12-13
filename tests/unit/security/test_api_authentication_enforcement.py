@@ -138,7 +138,7 @@ class TestAPIAuthenticationEnforcement:
         """Check if a route has authentication dependency."""
         import inspect
 
-        from fastapi import Depends
+        from fastapi.params import Depends
 
         from filomesa.presentation.dependencies.auth_dependencies import AccessControl
 
@@ -156,7 +156,7 @@ class TestAPIAuthenticationEnforcement:
                     return True
 
                 # Check if parameter uses Depends() with authentication dependency
-                if isinstance(param.default, type(Depends(lambda: None))):
+                if isinstance(param.default, Depends):
                     if hasattr(param.default, "dependency"):
                         dep = param.default.dependency
                         # Check for AccessControl class
@@ -169,7 +169,7 @@ class TestAPIAuthenticationEnforcement:
         # Check route-level dependencies for authentication
         if route.dependencies:
             for dependency in route.dependencies:
-                if isinstance(dependency, type(Depends(lambda: None))):
+                if isinstance(dependency, Depends):
                     if hasattr(dependency, "dependency"):
                         dep = dependency.dependency
                         # Check for AccessControl class

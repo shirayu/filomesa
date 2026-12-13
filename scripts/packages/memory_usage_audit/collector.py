@@ -249,7 +249,7 @@ class MemoryAuditCollector:
             if isinstance(chunk, str):
                 chunks.append(chunk)
 
-        self._page_cdp.on("HeapProfiler.addHeapSnapshotChunk", record_chunk)
+        self._page_cdp.on("HeapProfiler.addHeapSnapshotChunk", record_chunk)  # pyright: ignore[reportUnknownMemberType]
         try:
             self._send_cdp(self._page_cdp, "HeapProfiler.enable")
             self._send_cdp(self._page_cdp, "HeapProfiler.takeHeapSnapshot", {"reportProgress": False})

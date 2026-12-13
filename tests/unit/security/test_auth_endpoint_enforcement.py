@@ -46,7 +46,7 @@ class TestAuthEndpointEnforcement:
 
     def _check_route_has_authentication(self, route: APIRoute) -> bool:
         """Check if a route has authentication dependency."""
-        from fastapi import Depends
+        from fastapi.params import Depends
 
         # Check endpoint function dependencies
         if hasattr(route.endpoint, "__code__"):
@@ -62,7 +62,7 @@ class TestAuthEndpointEnforcement:
                     return True
 
                 # Check if parameter uses Depends() with authentication dependency
-                if isinstance(param.default, type(Depends(lambda: None))):
+                if isinstance(param.default, Depends):
                     if hasattr(param.default, "dependency"):
                         dep_name = getattr(param.default.dependency, "__name__", "")
                         if (
@@ -75,7 +75,7 @@ class TestAuthEndpointEnforcement:
         # Check route-level dependencies for authentication (including AccessControl)
         if route.dependencies:
             for dependency in route.dependencies:
-                if isinstance(dependency, type(Depends(lambda: None))):
+                if isinstance(dependency, Depends):
                     if hasattr(dependency, "dependency"):
                         dep = dependency.dependency
                         dep_name = getattr(dep, "__name__", "")

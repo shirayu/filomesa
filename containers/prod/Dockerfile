@@ -2,7 +2,7 @@
 
 # These versions are checked against mise.lock by
 # scripts/lint/py/repo/check_container_toolchain.py.
-FROM ghcr.io/astral-sh/uv:0.13.13 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
 
 # ============================================
 # Stage 1: Python Wheel Build
