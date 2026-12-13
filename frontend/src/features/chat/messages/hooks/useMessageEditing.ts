@@ -225,6 +225,7 @@ export function useMessageEditing({
       editAttachments.actions.begin(message);
       editAudioAttachments.actions.begin(message);
       editTextAttachments.actions.begin(message);
+      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
       setTimeout(() => {
         editTextareaRef.current?.focus();
         const textarea = editTextareaRef.current;

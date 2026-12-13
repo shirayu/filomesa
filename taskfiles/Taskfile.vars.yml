@@ -307,6 +307,7 @@ vars:
   FILE_SCRIPT_CHECK_CLOSED_CONTRACT_WIDENING_SCOPE_REFERENCE: "{{.DIR_SCRIPTS}}/lint/ts/contracts/closed-contract-widening/check-closed-contract-widening-scope-reference.ts"
   FILE_SCRIPT_CHECK_MOUNTED_REF_RESET: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-mounted-ref-reset.ts"
   FILE_SCRIPT_CHECK_NAVIGATION_LEAVE_GUARD: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-navigation-leave-guard.ts"
+  FILE_SCRIPT_CHECK_TIMER_LIFECYCLE: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-timer-lifecycle.ts"
   FILE_SCRIPT_CHECK_NAVIGATION_LINKS: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-navigation-links.ts"
   FILE_SCRIPT_CHECK_SAFE_SEARCH_PARAMS: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-safe-search-params.ts"
   FILE_SCRIPT_CHECK_UNHANDLED_CLIPBOARD_WRITE: "{{.DIR_SCRIPTS}}/lint/ts/ux/check-unhandled-clipboard-write.ts"

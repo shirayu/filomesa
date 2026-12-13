@@ -47,6 +47,7 @@ const CodeBlock = ({
     try {
       await copyToClipboard(codeString);
       setCopied(true);
+      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
       setTimeout(() => setCopied(false), MARKDOWN_COPY_FEEDBACK_DURATION_MS);
     } catch (error) {
       console.error("Failed to copy code:", error);

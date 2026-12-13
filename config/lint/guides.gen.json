@@ -1998,6 +1998,19 @@
     {
       "audiences": ["human"],
       "category": "ux",
+      "checks": ["lint:ux:timer-lifecycle"],
+      "docs": [],
+      "id": "ux.lifecycle.timer-lifecycle",
+      "priority": "high",
+      "source": "scripts/lint/ts/ux/check-timer-lifecycle.ts",
+      "summary": "Component and hook files must not call setTimeout or setInterval outside an effect. Use useTimeoutScheduler so the pending timer is dropped on unmount, or create the timer inside the effect that clears it; otherwise it can fire after the owner is gone.",
+      "tags": ["ux", "lifecycle", "timers"],
+      "task": "lint:ux:timer-lifecycle",
+      "title": "Timer Lifecycle"
+    },
+    {
+      "audiences": ["human"],
+      "category": "ux",
       "checks": [],
       "docs": [],
       "id": "ux.unhandled.clipboard.write",

@@ -130,6 +130,7 @@ export function useModelSelectorState({
       if (open) {
         setModelFilter("");
         if (typeof window !== "undefined") {
+          // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
           window.setTimeout(() => {
             modelFilterInputRef.current?.focus();
           }, 0);
@@ -148,6 +149,7 @@ export function useModelSelectorState({
 
   const handleGroupLongPressStart = useCallback(() => {
     if (storedGroupingMode === null) return;
+    // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
     groupLongPressTimerRef.current = setTimeout(() => {
       removeStoredGroupingMode();
     }, MODEL_SELECTOR_GROUP_LONG_PRESS_DURATION_MS);

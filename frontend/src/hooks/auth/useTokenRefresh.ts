@@ -82,6 +82,7 @@ export const useTokenRefresh = ({ authStatus, locationPathname, queryClient }: U
       return;
     }
 
+    // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
     refreshRetryTimeoutRef.current = setTimeout(() => {
       refreshRetryTimeoutRef.current = null;
       if (canRefreshRef.current) {
@@ -111,6 +112,7 @@ export const useTokenRefresh = ({ authStatus, locationPathname, queryClient }: U
           );
     const refreshDelay = parseDurationMilliseconds(refreshDelayMs);
 
+    // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
     scheduledRefreshTimeoutRef.current = setTimeout(() => {
       scheduledRefreshTimeoutRef.current = null;
       void attemptRefreshRef.current();

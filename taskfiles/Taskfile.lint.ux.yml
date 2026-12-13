@@ -150,6 +150,11 @@ tasks:
     cmds:
       - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_MOUNTED_REF_RESET}}"
 
+  ux:timer-lifecycle:
+    desc: "Require timers in component/hook files to be effect-scoped or owned by useTimeoutScheduler"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_TIMER_LIFECYCLE}}"
+
   ux:navigation-links:
     desc: "Require real links for user-initiated navigation"
     cmds:

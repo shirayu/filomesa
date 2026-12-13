@@ -77,6 +77,7 @@ export const ActivityLogItem = ({
       await copyToClipboard(JSON.stringify(toCopyableActivityLogEntry(log), null, 2));
       handleSuccess(t("chat.parameters.workflows.debug.copied"));
       setCopied(true);
+      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
       setTimeout(() => setCopied(false), ACTIVITY_LOG_COPY_FEEDBACK_DURATION_MS);
     } catch (error) {
       handleError(error, "Failed to copy activity log");

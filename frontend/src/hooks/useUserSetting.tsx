@@ -179,6 +179,7 @@ export function UserSettingProvider({ children }: { children: ReactNode }) {
         },
       }));
       if (saveState.saveTimer !== null) clearTimeout(saveState.saveTimer);
+      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
       saveState.saveTimer = setTimeout(flushChatModelViewSave, CHAT_MODEL_VIEW_SAVE_DEBOUNCE_MS);
     },
     [flushChatModelViewSave],

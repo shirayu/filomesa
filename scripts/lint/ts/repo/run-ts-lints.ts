@@ -65,6 +65,7 @@ import { runCheck as runReactNodeInlineWrapper } from "../ux/check-reactnode-inl
 import { runCheck as runSafeSearchParams } from "../ux/check-safe-search-params";
 import { runCheck as runSettingsUiTemplate } from "../ux/check-settings-ui-template";
 import { runCheck as runSurfaceElevation } from "../ux/check-surface-elevation";
+import { runCheck as runTimerLifecycle } from "../ux/check-timer-lifecycle";
 import { runCheck as runUnhandledClipboardWrite } from "../ux/check-unhandled-clipboard-write";
 import { runCheck as runUsePageTitle } from "../ux/check-use-page-title";
 import { runCheck as runUseStateInCallbackDeps } from "../ux/check-usestate-in-callback-deps";
@@ -142,6 +143,7 @@ const runnerByScript: Record<string, CheckRunner> = {
   "scripts/lint/ts/ux/check-mounted-ref-reset.ts": () => runMountedRefReset(rootDir),
   "scripts/lint/ts/ux/check-navigation-leave-guard.ts": () => runNavigationLeaveGuard(rootDir),
   "scripts/lint/ts/ux/check-navigation-links.ts": () => runNavigationLinks(rootDir),
+  "scripts/lint/ts/ux/check-timer-lifecycle.ts": () => runTimerLifecycle(rootDir),
   "scripts/lint/ts/contracts/check-output-version-literals.ts": () => runOutputVersionLiterals(rootDir),
   "scripts/lint/ts/ux/check-page-layout-contract.ts": () => runPageLayoutContract(rootDir),
   "scripts/lint/ts/ux/check-page-template.ts": () => runPageTemplate(rootDir),
