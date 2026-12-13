@@ -8,7 +8,7 @@ import { has_typescript_exemption } from "../../../packages/test_quality/exempti
 
 const EXEMPTION_RULE = "timer-lifecycle-exempt";
 const TIMER_FUNCTIONS = new Set(["setTimeout", "setInterval"]);
-const TIMER_GLOBALS = new Set(["window", "globalThis"]);
+const TIMER_GLOBALS = new Set(["window", "globalThis", "self"]);
 const EFFECT_HOOKS = new Set(["useEffect", "useLayoutEffect", "useInsertionEffect"]);
 
 let currentRootDir = process.cwd();
@@ -57,6 +57,12 @@ const isEffectHookCall = (node: ts.CallExpression): boolean => {
   );
 };
 
+const isFunctionNode = (node: ts.Node): boolean =>
+  ts.isArrowFunction(node) ||
+  ts.isFunctionExpression(node) ||
+  ts.isFunctionDeclaration(node) ||
+  ts.isMethodDeclaration(node);
+
 const issueAt = (filePath: string, sourceFile: ts.SourceFile, node: ts.Node, name: string): Issue => {
   const { line, character } = sourceFile.getLineAndCharacterOfPosition(node.getStart());
   return {
@@ -74,18 +80,32 @@ const issueAt = (filePath: string, sourceFile: ts.SourceFile, node: ts.Node, nam
 const checkFile = (filePath: string, issues: Issue[]): void => {
   const sourceFile = ts.createSourceFile(filePath, fs.readFileSync(filePath, "utf8"), ts.ScriptTarget.Latest, true);
 
-  const visit = (node: ts.Node, insideEffect: boolean) => {
+  // `insideEffect` holds only for code that runs synchronously in the effect body.
+  // A nested function (event handler, callback) can run after the effect's
+  // cleanup, so it starts a new, non-effect scope.
+  const visit = (node: ts.Node, insideEffect: boolean): void => {
     if (ts.isCallExpression(node)) {
       const name = timerName(node);
       if (name && !insideEffect && !hasExemption(sourceFile, node)) {
         issues.push(issueAt(filePath, sourceFile, node, name));
       }
       if (isEffectHookCall(node)) {
-        ts.forEachChild(node, (child) => visit(child, true));
+        visitEffectCall(node, insideEffect);
         return;
       }
     }
-    ts.forEachChild(node, (child) => visit(child, insideEffect));
+    ts.forEachChild(node, (child) => visit(child, isFunctionNode(node) ? false : insideEffect));
+  };
+
+  const visitEffectCall = (call: ts.CallExpression, insideEffect: boolean): void => {
+    visit(call.expression, insideEffect);
+    for (const argument of call.arguments) {
+      if (ts.isArrowFunction(argument) || ts.isFunctionExpression(argument)) {
+        ts.forEachChild(argument, (child) => visit(child, true));
+      } else {
+        visit(argument, insideEffect);
+      }
+    }
   };
 
   visit(sourceFile, false);

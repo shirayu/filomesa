@@ -155,6 +155,7 @@ export const useVisibleHistoryRecoveryEffect = ({
         cancelProbeWait = () => resolve(PROBE_CANCELLED);
       });
       const timedOut = new Promise<typeof PROBE_TIMED_OUT>((resolve) => {
+        // lint: timer-lifecycle-exempt - cleared when the probe settles and by the effect cleanup
         timeoutHandle = setTimeout(() => {
           controller.abort();
           resolve(PROBE_TIMED_OUT);
@@ -195,6 +196,7 @@ export const useVisibleHistoryRecoveryEffect = ({
         return;
       }
       const delay = Math.max(0, nextDeadline - Date.now());
+      // lint: timer-lifecycle-exempt - re-armed from the effect's probe loop and cleared by the effect cleanup (clearTimer)
       timer = setTimeout(() => {
         timer = null;
         if (!canRun() || workKind !== null) {

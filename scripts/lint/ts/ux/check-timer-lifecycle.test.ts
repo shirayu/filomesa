@@ -88,6 +88,29 @@ export const Thing = () => {
     expect(runCheck(rootDir)).toEqual([]);
   });
 
+  it("fails on a timer inside a handler defined within an effect", () => {
+    writeSrc(
+      "hooks/useThing.ts",
+      `
+export const useThing = (el: HTMLElement) => {
+  useEffect(() => {
+    const onClick = () => setTimeout(() => {}, 1000);
+    el.addEventListener("click", onClick);
+    return () => el.removeEventListener("click", onClick);
+  }, [el]);
+};
+      `,
+    );
+
+    expect(runCheck(rootDir)).toHaveLength(1);
+  });
+
+  it("fails on self.setTimeout outside an effect", () => {
+    writeSrc("components/Thing.tsx", "export const Thing = () => () => self.setTimeout(() => {}, 1);");
+
+    expect(runCheck(rootDir)).toHaveLength(1);
+  });
+
   it("does not treat a handler defined next to an effect as effect-scoped", () => {
     writeSrc(
       "hooks/useThing.ts",

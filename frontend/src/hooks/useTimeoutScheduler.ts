@@ -11,6 +11,9 @@ export interface TimeoutScheduler {
  * Owns one pending timeout for a component or hook. The pending callback is
  * dropped on unmount, so it can never run after the owner is gone. Prefer this
  * over a raw `setTimeout` in event handlers; the timer-lifecycle lint enforces it.
+ *
+ * The scheduler holds a single pending callback: scheduling again replaces it.
+ * Independent timers in one component each need their own scheduler instance.
  */
 export function useTimeoutScheduler(): TimeoutScheduler {
   const handleRef = useRef<ReturnType<typeof setTimeout> | null>(null);

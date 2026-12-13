@@ -55,6 +55,7 @@ export const useAutoSave = <T>({
             pendingSaveKeyRef.current = null;
             if (notifyStatus) {
               onStatusChangeRef.current("saved");
+              // lint: timer-lifecycle-exempt - cleared by the unmount cleanup of resetStatusTimeoutRef
               resetStatusTimeoutRef.current = window.setTimeout(() => {
                 onStatusChangeRef.current("idle");
                 resetStatusTimeoutRef.current = undefined;
