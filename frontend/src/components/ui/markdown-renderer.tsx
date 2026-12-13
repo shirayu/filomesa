@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { type Components, defaultRehypePlugins, Streamdown, useIsCodeFenceIncomplete } from "streamdown";
 import { Button } from "@/components/ui/button";
 import { MARKDOWN_COPY_FEEDBACK_DURATION_MS } from "@/constants/ui";
+import { useTimeoutScheduler } from "@/hooks/useTimeoutScheduler";
 import { copyToClipboard } from "@/utils/clipboard";
 import { getMarkdownNodeStart, highlightMarkdownChildren } from "@/utils/highlightMarkdown";
 import { withMarkdownImagePolicy } from "@/utils/markdownImage";
@@ -35,6 +36,7 @@ const CodeBlock = ({
 }) => {
   const { t } = useTranslation();
   const [copied, setCopied] = useState(false);
+  const copyFeedbackTimer = useTimeoutScheduler();
   const [highlightedHtml, setHighlightedHtml] = useState<string>("");
   const isIncomplete = useIsCodeFenceIncomplete();
   const languageToken = splitOnWhitespace(className || "").find((token) => token.startsWith("language-"));
@@ -47,8 +49,7 @@ const CodeBlock = ({
     try {
       await copyToClipboard(codeString);
       setCopied(true);
-      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
-      setTimeout(() => setCopied(false), MARKDOWN_COPY_FEEDBACK_DURATION_MS);
+      copyFeedbackTimer.schedule(() => setCopied(false), MARKDOWN_COPY_FEEDBACK_DURATION_MS);
     } catch (error) {
       console.error("Failed to copy code:", error);
     }

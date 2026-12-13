@@ -9,7 +9,8 @@ export interface TimeoutScheduler {
 
 /**
  * Owns one pending timeout for a component or hook. The pending callback is
- * dropped on unmount, so it can never run after the owner is gone. Prefer this
+ * dropped on unmount and later `schedule` calls are ignored, so it can never run
+ * after the owner is gone. Prefer this
  * over a raw `setTimeout` in event handlers; the timer-lifecycle lint enforces it.
  *
  * The scheduler holds a single pending callback: scheduling again replaces it.
@@ -17,6 +18,7 @@ export interface TimeoutScheduler {
  */
 export function useTimeoutScheduler(): TimeoutScheduler {
   const handleRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const mountedRef = useRef(false);
 
   const cancel = useCallback(() => {
     if (handleRef.current === null) return;
@@ -27,6 +29,8 @@ export function useTimeoutScheduler(): TimeoutScheduler {
   const schedule = useCallback(
     (callback: () => void, delayMs: number) => {
       cancel();
+      // Async handlers (e.g. copy after `await`) can reach here after unmount.
+      if (!mountedRef.current) return;
       // lint: timer-lifecycle-exempt - this hook is the owner that clears the timer on unmount
       handleRef.current = setTimeout(() => {
         handleRef.current = null;
@@ -36,7 +40,13 @@ export function useTimeoutScheduler(): TimeoutScheduler {
     [cancel],
   );
 
-  useEffect(() => cancel, [cancel]);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      cancel();
+    };
+  }, [cancel]);
 
   return useMemo(() => ({ schedule, cancel }), [schedule, cancel]);
 }

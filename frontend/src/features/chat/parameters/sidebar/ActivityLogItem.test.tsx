@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type {
   ErrorActivityLogEntry,
   WorkflowActivityLogEntry,
@@ -307,6 +307,47 @@ describe("ActivityLogItem", () => {
       render(<ActivityLogItem log={makeWorkflowLog()} sessionId={SESSION_ID} isTempMode={false} />);
 
       expect(screen.getByLabelText("chat.parameters.workflows.debug.save")).toBeDisabled();
+    });
+  });
+
+  describe("copy feedback timer lifecycle", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("leaves no timer when unmounted while the copy is still pending", async () => {
+      const { unmount } = render(<ActivityLogItem log={makeErrorLog()} />);
+      const button = screen.getByLabelText("chat.parameters.workflows.debug.copy");
+      vi.useFakeTimers();
+      let resolveCopy: () => void = () => {};
+      vi.mocked(copyToClipboard).mockReturnValue(
+        new Promise<void>((resolve) => {
+          resolveCopy = resolve;
+        }),
+      );
+      fireEvent.click(button);
+      unmount();
+
+      await act(async () => {
+        resolveCopy();
+      });
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("clears the feedback timer when unmounted after the copy succeeded", async () => {
+      const { unmount } = render(<ActivityLogItem log={makeErrorLog()} />);
+      const button = screen.getByLabelText("chat.parameters.workflows.debug.copy");
+      vi.useFakeTimers();
+      vi.mocked(copyToClipboard).mockResolvedValue(undefined);
+      await act(async () => {
+        fireEvent.click(button);
+      });
+      expect(vi.getTimerCount()).toBe(1);
+
+      unmount();
+
+      expect(vi.getTimerCount()).toBe(0);
     });
   });
 });

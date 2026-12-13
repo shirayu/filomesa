@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import type { Mock } from "vitest";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { extractDisplayText } from "@/features/chat/messages/components/messageItemUtils";
 import { buildMessageId } from "@/test/utils/semantic-type-builders";
 import type { Message } from "@/types/chat";
@@ -120,6 +120,49 @@ describe("useMessageEditing - Basic Operations", () => {
         expect(mockTextarea.selectionStart).toBe(mockTextarea.value.length);
         expect(mockTextarea.selectionEnd).toBe(mockTextarea.value.length);
       });
+    });
+  });
+
+  describe("startEdit focus timer lifecycle", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("leaves no timer and skips focus when unmounted before the deferred focus runs", () => {
+      vi.useFakeTimers();
+      const { result, unmount } = renderHook(() => useMessageEditing({ messages, onEditMessage: mockOnEditMessage }));
+      const textarea = document.createElement("textarea");
+      const focus = vi.spyOn(textarea, "focus");
+      Object.assign(result.current.state.editTextareaRef, { current: textarea });
+
+      act(() => {
+        result.current.actions.startEdit(createMockMessage());
+      });
+      expect(vi.getTimerCount()).toBe(1);
+      unmount();
+
+      expect(vi.getTimerCount()).toBe(0);
+      vi.runAllTimers();
+      expect(focus).not.toHaveBeenCalled();
+    });
+
+    it("keeps a single pending focus when startEdit is called repeatedly", () => {
+      vi.useFakeTimers();
+      const { result } = renderHook(() => useMessageEditing({ messages, onEditMessage: mockOnEditMessage }));
+      const textarea = document.createElement("textarea");
+      const focus = vi.spyOn(textarea, "focus");
+      Object.assign(result.current.state.editTextareaRef, { current: textarea });
+
+      act(() => {
+        result.current.actions.startEdit(createMockMessage());
+        result.current.actions.startEdit(createMockMessage());
+      });
+      expect(vi.getTimerCount()).toBe(1);
+      act(() => {
+        vi.runAllTimers();
+      });
+
+      expect(focus).toHaveBeenCalledTimes(1);
     });
   });
 

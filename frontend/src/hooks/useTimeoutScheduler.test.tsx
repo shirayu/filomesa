@@ -1,4 +1,5 @@
 import { act, renderHook } from "@testing-library/react";
+import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useTimeoutScheduler } from "./useTimeoutScheduler";
 
@@ -61,6 +62,28 @@ describe("useTimeoutScheduler", () => {
 
     expect(callback).not.toHaveBeenCalled();
     expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it("ignores schedule calls made after unmount", () => {
+    const callback = vi.fn();
+    const { result, unmount } = renderHook(() => useTimeoutScheduler());
+
+    unmount();
+    result.current.schedule(callback, 100);
+
+    expect(vi.getTimerCount()).toBe(0);
+    vi.advanceTimersByTime(200);
+    expect(callback).not.toHaveBeenCalled();
+  });
+
+  it("still schedules after the StrictMode mount-cleanup-mount cycle", () => {
+    const callback = vi.fn();
+    const { result } = renderHook(() => useTimeoutScheduler(), { wrapper: StrictMode });
+
+    act(() => result.current.schedule(callback, 100));
+    act(() => vi.advanceTimersByTime(100));
+
+    expect(callback).toHaveBeenCalledTimes(1);
   });
 
   it("keeps stable schedule and cancel identities across renders", () => {

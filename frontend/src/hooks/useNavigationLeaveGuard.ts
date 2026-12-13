@@ -173,7 +173,7 @@ export const useNavigationLeaveGuard = ({
       suppressNextPopRef.current = true;
       historyGuardArmedRef.current = false;
       window.history.back();
-      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
+      // lint: timer-lifecycle-exempt - the leave action must still run after unmount, so it cannot use the unmount-cancelling useTimeoutScheduler
       window.setTimeout(action, 0);
       return;
     }

@@ -7,6 +7,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { ACTIVITY_LOG_COPY_FEEDBACK_DURATION_MS } from "@/constants/ui";
 import type { ActivityLogEntry } from "@/features/chat/activityLog/types";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
+import { useTimeoutScheduler } from "@/hooks/useTimeoutScheduler";
 import type { SessionId } from "@/types/semantic-types.gen";
 import { copyToClipboard } from "@/utils/clipboard";
 import { ActivityLogItem } from "./ActivityLogItem";
@@ -23,6 +24,7 @@ export const ActivityLogPanel = ({ logs, onClear, sessionId = null, isTempMode =
   const { t } = useTranslation();
   const { handleError, handleSuccess } = useApiErrorHandler("chat");
   const [copiedAll, setCopiedAll] = useState(false);
+  const copyFeedbackTimer = useTimeoutScheduler();
   const [isExpandedDialogOpen, setIsExpandedDialogOpen] = useState(false);
   const [bulkAction, setBulkAction] = useState<{ id: number; type: "expand" | "collapse" } | undefined>(undefined);
   const [allExpanded, setAllExpanded] = useState(false);
@@ -32,8 +34,7 @@ export const ActivityLogPanel = ({ logs, onClear, sessionId = null, isTempMode =
       await copyToClipboard(JSON.stringify(logs.map(toCopyableActivityLogEntry), null, 2));
       handleSuccess(t("chat.parameters.workflows.debug.copied"));
       setCopiedAll(true);
-      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
-      setTimeout(() => setCopiedAll(false), ACTIVITY_LOG_COPY_FEEDBACK_DURATION_MS);
+      copyFeedbackTimer.schedule(() => setCopiedAll(false), ACTIVITY_LOG_COPY_FEEDBACK_DURATION_MS);
     } catch (error) {
       handleError(error, "Failed to copy activity logs");
     }
