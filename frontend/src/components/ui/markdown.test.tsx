@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { Markdown } from "@/components/ui/markdown";
 
 const copyToClipboardMock = vi.fn().mockResolvedValue(undefined);
@@ -324,6 +324,47 @@ describe("Markdown", () => {
       expect(await screen.findByText("ts")).toBeInTheDocument();
       // After shiki failure, plain code should be shown via React node
       expect(await screen.findByText("const fail = true;")).toBeInTheDocument();
+    });
+  });
+
+  describe("copy feedback timer lifecycle", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("leaves no timer when unmounted while the copy is still pending", async () => {
+      const { unmount } = render(<Markdown>{"```ts\nconst a = 1;\n```"}</Markdown>);
+      const button = await screen.findByRole("button", { name: "chat.actions.copyCode" });
+      vi.useFakeTimers();
+      let resolveCopy: () => void = () => {};
+      copyToClipboardMock.mockReturnValue(
+        new Promise<void>((resolve) => {
+          resolveCopy = resolve;
+        }),
+      );
+      fireEvent.click(button);
+      unmount();
+
+      await act(async () => {
+        resolveCopy();
+      });
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("clears the feedback timer when unmounted after the copy succeeded", async () => {
+      const { unmount } = render(<Markdown>{"```ts\nconst a = 1;\n```"}</Markdown>);
+      const button = await screen.findByRole("button", { name: "chat.actions.copyCode" });
+      vi.useFakeTimers();
+      copyToClipboardMock.mockResolvedValue(undefined);
+      await act(async () => {
+        fireEvent.click(button);
+      });
+      expect(vi.getTimerCount()).toBe(1);
+
+      unmount();
+
+      expect(vi.getTimerCount()).toBe(0);
     });
   });
 });

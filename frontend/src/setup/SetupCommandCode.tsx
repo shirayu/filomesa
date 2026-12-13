@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { MARKDOWN_COPY_FEEDBACK_DURATION_MS } from "@/constants/ui";
+import { useTimeoutScheduler } from "@/hooks/useTimeoutScheduler";
 import { copyToClipboard } from "@/utils/clipboard";
 
 interface SetupCommandCodeProps {
@@ -13,6 +14,7 @@ export function SetupCommandCode({ command }: SetupCommandCodeProps) {
   const { t } = useTranslation();
   const [highlightedHtml, setHighlightedHtml] = useState("");
   const [copied, setCopied] = useState(false);
+  const copyFeedbackTimer = useTimeoutScheduler();
 
   useEffect(() => {
     let cancelled = false;
@@ -46,8 +48,7 @@ export function SetupCommandCode({ command }: SetupCommandCodeProps) {
     try {
       await copyToClipboard(command);
       setCopied(true);
-      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
-      window.setTimeout(() => setCopied(false), MARKDOWN_COPY_FEEDBACK_DURATION_MS);
+      copyFeedbackTimer.schedule(() => setCopied(false), MARKDOWN_COPY_FEEDBACK_DURATION_MS);
     } catch (error) {
       console.error("Failed to copy setup command:", error);
     }

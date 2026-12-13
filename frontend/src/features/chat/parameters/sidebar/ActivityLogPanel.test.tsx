@@ -1,6 +1,6 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { ErrorActivityLogEntry } from "@/features/chat/activityLog/types";
 import { copyToClipboard } from "@/utils/clipboard";
 import { ActivityLogPanel } from "./ActivityLogPanel";
@@ -137,5 +137,46 @@ describe("ActivityLogPanel", () => {
     expect(screen.getByText("chat.parameters.workflows.debug.title")).toBeInTheDocument();
     expect(screen.getAllByText("Dialog failure")).toHaveLength(2);
     expect(screen.getAllByLabelText("chat.parameters.workflows.debug.copyAll")).toHaveLength(2);
+  });
+
+  describe("copy feedback timer lifecycle", () => {
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("leaves no timer when unmounted while the copy is still pending", async () => {
+      const { unmount } = render(<ActivityLogPanel logs={[makeErrorLog("log-1", "Copy me")]} onClear={vi.fn()} />);
+      const button = screen.getByLabelText("chat.parameters.workflows.debug.copyAll");
+      vi.useFakeTimers();
+      let resolveCopy: () => void = () => {};
+      vi.mocked(copyToClipboard).mockReturnValue(
+        new Promise<void>((resolve) => {
+          resolveCopy = resolve;
+        }),
+      );
+      fireEvent.click(button);
+      unmount();
+
+      await act(async () => {
+        resolveCopy();
+      });
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
+
+    it("clears the feedback timer when unmounted after the copy succeeded", async () => {
+      const { unmount } = render(<ActivityLogPanel logs={[makeErrorLog("log-1", "Copy me")]} onClear={vi.fn()} />);
+      const button = screen.getByLabelText("chat.parameters.workflows.debug.copyAll");
+      vi.useFakeTimers();
+      vi.mocked(copyToClipboard).mockResolvedValue(undefined);
+      await act(async () => {
+        fireEvent.click(button);
+      });
+      expect(vi.getTimerCount()).toBe(1);
+
+      unmount();
+
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 });

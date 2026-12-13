@@ -6,6 +6,7 @@ import { ACTIVITY_LOG_COPY_FEEDBACK_DURATION_MS } from "@/constants/ui";
 import type { ActivityLogEntry } from "@/features/chat/activityLog/types";
 import { useSaveWorkflowExecutionHistory } from "@/features/chat/execution-history/useWorkflowExecutionHistory.persistence";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
+import { useTimeoutScheduler } from "@/hooks/useTimeoutScheduler";
 import type { SessionId } from "@/types/semantic-types.gen";
 import { copyToClipboard } from "@/utils/clipboard";
 import { ActivityLogFieldBlock, MAX_CHARS_PER_LINE } from "./ActivityLogFieldBlock";
@@ -32,6 +33,7 @@ export const ActivityLogItem = ({
   const { handleError, handleSuccess } = useApiErrorHandler("chat");
   const saveWorkflowExecutionHistory = useSaveWorkflowExecutionHistory();
   const [copied, setCopied] = useState(false);
+  const copyFeedbackTimer = useTimeoutScheduler();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const canSave = log.kind === "workflow" && log.trace.length > 0 && !isTempMode && sessionId !== null;
   const fields = buildActivityLogFields(log);
@@ -77,8 +79,7 @@ export const ActivityLogItem = ({
       await copyToClipboard(JSON.stringify(toCopyableActivityLogEntry(log), null, 2));
       handleSuccess(t("chat.parameters.workflows.debug.copied"));
       setCopied(true);
-      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
-      setTimeout(() => setCopied(false), ACTIVITY_LOG_COPY_FEEDBACK_DURATION_MS);
+      copyFeedbackTimer.schedule(() => setCopied(false), ACTIVITY_LOG_COPY_FEEDBACK_DURATION_MS);
     } catch (error) {
       handleError(error, "Failed to copy activity log");
     }
