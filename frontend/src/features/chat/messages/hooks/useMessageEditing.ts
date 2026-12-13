@@ -11,6 +11,7 @@ import {
   replaceEditAttachmentOrderKey,
 } from "@/features/chat/messages/editing";
 import { CHAT_BOUNDARY_KEYS } from "@/features/chat/shared/chatBoundaryKey";
+import { useTimeoutScheduler } from "@/hooks/useTimeoutScheduler";
 import { useUserSetting } from "@/hooks/useUserSetting";
 import { USER_SETTING_DEFAULTS } from "@/types/api/contracts.gen";
 import type { Message } from "@/types/chat";
@@ -65,6 +66,7 @@ export function useMessageEditing({
     [],
   );
   const editTextareaRef = useRef<HTMLTextAreaElement>(null);
+  const focusScheduler = useTimeoutScheduler();
   const { setting } = useUserSetting();
   const clientImageResizeStrategy = useClientImageResizeStrategy(setting);
   const editAttachments = useMessageEditAttachments({
@@ -225,8 +227,7 @@ export function useMessageEditing({
       editAttachments.actions.begin(message);
       editAudioAttachments.actions.begin(message);
       editTextAttachments.actions.begin(message);
-      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
-      setTimeout(() => {
+      focusScheduler.schedule(() => {
         editTextareaRef.current?.focus();
         const textarea = editTextareaRef.current;
         if (textarea) {
@@ -236,6 +237,7 @@ export function useMessageEditing({
       }, 0);
     },
     [
+      focusScheduler,
       editAttachments.actions,
       editAudioAttachments.actions,
       editTextAttachments.actions,
