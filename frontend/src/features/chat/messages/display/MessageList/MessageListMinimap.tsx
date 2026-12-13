@@ -105,6 +105,7 @@ export const MessageListMinimap = ({
 
   const scheduleClose = useCallback(() => {
     clearCloseTimeout();
+    // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
     closeTimeoutRef.current = setTimeout(closeIfOutside, CLOSE_DELAY_MS);
   }, [clearCloseTimeout, closeIfOutside]);
 

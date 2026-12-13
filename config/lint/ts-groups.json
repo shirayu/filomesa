@@ -246,6 +246,10 @@
       {
         "task": "ux:unhandled-clipboard-write",
         "script": "scripts/lint/ts/ux/check-unhandled-clipboard-write.ts"
+      },
+      {
+        "task": "ux:timer-lifecycle",
+        "script": "scripts/lint/ts/ux/check-timer-lifecycle.ts"
       }
     ]
   },

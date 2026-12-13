@@ -67,6 +67,14 @@ or Facade. Hidden Dialog, Sheet, or Popover content must not run query hooks
 unless the query is gated by open state, conditionally mounted, or explicitly
 exempted.
 
+Timers in component and hook files are tied to the owner's lifetime. A timer
+started from an event handler or callback uses `useTimeoutScheduler`, which drops
+the pending callback on unmount; a timer created inside an effect is cleared by
+that effect's cleanup. Direct `setTimeout`/`setInterval` calls outside an effect
+in those files need a reasoned `timer-lifecycle-exempt` exemption, owned by
+`lint:ux:timer-lifecycle`. Existing exemptions are legacy sites to migrate, not a
+pattern to copy.
+
 App-global component trees mounted outside `<Router>` in `App.tsx` render for
 unauthenticated users and must not depend, directly or transitively, on
 Providers scoped to authenticated-only routes. The notification tree has the

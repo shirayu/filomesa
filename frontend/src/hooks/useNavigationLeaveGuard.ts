@@ -173,6 +173,7 @@ export const useNavigationLeaveGuard = ({
       suppressNextPopRef.current = true;
       historyGuardArmedRef.current = false;
       window.history.back();
+      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
       window.setTimeout(action, 0);
       return;
     }

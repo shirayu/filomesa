@@ -46,6 +46,7 @@ export function SetupCommandCode({ command }: SetupCommandCodeProps) {
     try {
       await copyToClipboard(command);
       setCopied(true);
+      // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
       window.setTimeout(() => setCopied(false), MARKDOWN_COPY_FEEDBACK_DURATION_MS);
     } catch (error) {
       console.error("Failed to copy setup command:", error);

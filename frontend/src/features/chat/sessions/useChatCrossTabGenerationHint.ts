@@ -95,6 +95,7 @@ export const useChatCrossTabGenerationHint = ({
       // The deadline is owned by GENERATION_HINT_EXPIRY_MS and stays longer than the producer
       // heartbeat interval plus tolerated delivery delay, so one delayed heartbeat keeps the hint.
       let expiryHandle: number;
+      // lint: timer-lifecycle-exempt - one expiry timer per tracked episode, cleared through the episode map (a single-slot scheduler cannot own them)
       expiryHandle = window.setTimeout(() => {
         const tracked = episodesRef.current.get(sessionId)?.get(episodeId);
         if (tracked !== undefined && tracked.expiryHandle === expiryHandle) {

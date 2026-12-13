@@ -68,6 +68,7 @@ export const useMessageJumpTarget = (
       list.scrollToIndex(index, { align: "center" });
       setHighlightedMessageId(jumpToMessageId);
       clearTimeout(highlightTimeoutRef.current);
+      // lint: timer-lifecycle-exempt - cleared by the unmount effect (clearTimeout of highlightTimeoutRef)
       highlightTimeoutRef.current = setTimeout(() => {
         setHighlightedMessageId(null);
       }, HIGHLIGHT_DURATION_MS);

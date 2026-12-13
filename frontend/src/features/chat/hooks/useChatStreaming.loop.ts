@@ -98,6 +98,7 @@ const readNextStreamChunk = async (
     }
 
     abortSignal.addEventListener("abort", handleAbort, { once: true });
+    // lint: timer-lifecycle-exempt - legacy site, migrate to useTimeoutScheduler in the timer-lifecycle follow-up
     timeoutId = globalThis.setTimeout(() => {
       const timeoutError = createStreamIdleTimeoutError();
       cleanup();
