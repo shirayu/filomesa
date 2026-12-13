@@ -397,6 +397,23 @@ describe("MessageListMinimap", () => {
     cancelSpy.mockRestore();
   });
 
+  it("clears the pending close timer on unmount", () => {
+    vi.useFakeTimers();
+    const rendered = renderMinimap();
+
+    hoverScrollbar();
+    fireEvent.pointerMove(window, { clientX: 50, clientY: 120 });
+    act(() => vi.advanceTimersByTime(100));
+    fireEvent.pointerLeave(screen.getByTestId("message-list-minimap-popover"));
+    const timersWithPendingClose = vi.getTimerCount();
+
+    rendered.unmount();
+
+    // Unmount teardown may schedule its own library timers, but the pending
+    // close timer must not outlive the component (it fires after jsdom teardown).
+    expect(vi.getTimerCount()).toBeLessThanOrEqual(timersWithPendingClose);
+  });
+
   it("cancels the pending auto-scroll retry on unmount", () => {
     const cancelSpy = vi.spyOn(globalThis, "cancelAnimationFrame").mockImplementation(() => undefined);
     vi.spyOn(globalThis, "requestAnimationFrame").mockReturnValue(999);

@@ -90,6 +90,8 @@ export const MessageListMinimap = ({
     closeTimeoutRef.current = null;
   }, []);
 
+  useEffect(() => clearCloseTimeout, [clearCloseTimeout]);
+
   const closeIfOutside = useCallback(() => {
     closeTimeoutRef.current = null;
     const pointerOutside = !scrollbarInsideRef.current && !contentInsideRef.current;
