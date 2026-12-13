@@ -20,6 +20,7 @@ from filomesa.domain.value_objects.chat_stream_event import (
 )
 from filomesa.domain.value_objects.generation_record import FinishReason, normalize_finish_reason
 from filomesa.domain.value_objects.identifiers import DurationSeconds, ProviderModelId, TokenCount
+from filomesa.domain.value_objects.provider_type import ProviderType
 from filomesa.domain.value_objects.streaming_error import StreamingErrorType
 from filomesa.infrastructure.logging import get_logger
 from filomesa.infrastructure.providers.reasoning_envelope import normalize_reasoning_envelope
@@ -38,6 +39,7 @@ from filomesa.infrastructure.providers.streaming_error_serializer import (
     format_stream_error,
     log_stream_error,
 )
+from filomesa.infrastructure.providers.streaming_events import LlamaSwapLoadingParser
 from filomesa.infrastructure.providers.streaming_metadata import build_early_metadata, build_final_metadata
 
 logger = get_logger(__name__)
@@ -77,6 +79,7 @@ class StreamingChatHandler:
         ),
         model_state_reader: _ModelStateReader | None = None,
         inference_pause_reader: _InferencePauseReader | None = None,
+        provider_type: ProviderType = ProviderType.OPENAI_COMPATIBLE,
     ) -> None:
         self._openai_client = openai_client
         self._first_token_timeout = first_token_timeout
@@ -84,6 +87,7 @@ class StreamingChatHandler:
         self._model_load_timeout = stream_model_load_timeout_seconds
         self._model_state_reader = model_state_reader
         self._inference_pause_reader = inference_pause_reader
+        self._provider_type = provider_type
 
     async def stream_chat(
         self, request: ChatStreamRequest, api_payload: dict[str, Any]
@@ -187,6 +191,7 @@ class StreamingChatHandler:
         first_token_time: datetime | None = None
         chunk_count = 0
         unknown_chunk_fields = UnknownProviderChunkFields()
+        loading_parser = LlamaSwapLoadingParser()
 
         if not isinstance(stream, _AsyncChunkStream):
             raise AppException(
@@ -203,6 +208,8 @@ class StreamingChatHandler:
                     first_token_timeout,
                     self._inter_chunk_timeout,
                     timeout_kind,
+                    self._provider_type,
+                    loading_parser,
                 )
                 if stream_item is None:
                     _require_completion_marker(completion_marker_received, chunk_count)

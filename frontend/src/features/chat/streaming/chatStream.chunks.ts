@@ -95,9 +95,6 @@ const processMetadataChunk = (chunk: unknown): FrameParseResult<ProcessedMetadat
 const processModelLoadingChunk = (chunk: unknown): FrameParseResult<ModelLoadingStreamEvent> => {
   if (!isRecord(chunk) || chunk.type !== "model_loading") return noMatch();
   const queuePosition = chunk.queue_position;
-  if (typeof chunk.message !== "string") {
-    return invalid();
-  }
   if (queuePosition !== null && queuePosition !== undefined && typeof queuePosition !== "number") {
     return invalid();
   }
@@ -108,7 +105,6 @@ const processModelLoadingChunk = (chunk: unknown): FrameParseResult<ModelLoading
     kind: "valid",
     value: {
       type: "model_loading",
-      message: chunk.message,
       queue_position: queuePosition,
     },
   };

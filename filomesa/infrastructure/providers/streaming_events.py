@@ -7,15 +7,43 @@ from openai.types.chat import ChatCompletionChunk
 from filomesa.domain.value_objects.chat_stream_event import ModelLoadingEvent
 
 _QUEUE_POSITION_PREFIX = "Queue position: #"
+_MAX_QUEUE_LINE_LENGTH = 64
 
 
-def model_loading_message(chunk: ChatCompletionChunk) -> str | None:
-    """Return the provider progress text when a chunk has the loading shape."""
-    if not is_model_loading_chunk(chunk):
-        return None
-    delta: Any = chunk.choices[0].delta
-    message = getattr(delta, "reasoning_content", None)
-    return message if isinstance(message, str) else None
+class LlamaSwapLoadingParser:
+    """Extract only complete queue positions from bounded llama-swap fragments."""
+
+    def __init__(self) -> None:
+        self.queue_position: int | None = None
+        self._line = ""
+        self._overflow = False
+
+    def consume(self, fragment: str) -> int | None:
+        for character in fragment:
+            self._consume_character(character)
+        return self.queue_position
+
+    def _consume_character(self, character: str) -> None:
+        if character == "\n":
+            self._line = ""
+            self._overflow = False
+            return
+        if self._overflow:
+            return
+        if len(self._line) >= _MAX_QUEUE_LINE_LENGTH:
+            self._line = ""
+            self._overflow = True
+            return
+        self._line += character
+        self._confirm_queue_position()
+
+    def _confirm_queue_position(self) -> None:
+        if not self._line.startswith(_QUEUE_POSITION_PREFIX):
+            return
+        suffix = self._line[len(_QUEUE_POSITION_PREFIX) :]
+        digits = suffix.rstrip()
+        if digits and digits.isascii() and digits.isdigit() and digits != suffix:
+            self.queue_position = int(digits)
 
 
 def is_model_loading_chunk(chunk: ChatCompletionChunk) -> bool:
@@ -41,18 +69,7 @@ def _is_loading_choice(choice: Any) -> bool:
     return set(carried) == {"reasoning_content"} and isinstance(carried["reasoning_content"], str)
 
 
-def build_model_loading_event(message: str | None) -> ModelLoadingEvent:
-    """Build a model-loading progress event from a provider heartbeat."""
-    normalized_message = message or ""
-    queue_position = _parse_queue_position(normalized_message)
-    return ModelLoadingEvent(message=normalized_message, queue_position=queue_position)
-
-
-def _parse_queue_position(message: str) -> int | None:
-    if not message.startswith(_QUEUE_POSITION_PREFIX):
-        return None
-    candidate = message.removeprefix(_QUEUE_POSITION_PREFIX).split(maxsplit=1)[0]
-    try:
-        return int(candidate)
-    except ValueError:
-        return None
+def build_model_loading_event(fragment: str | None, parser: LlamaSwapLoadingParser) -> ModelLoadingEvent:
+    """Build a sanitized event while retaining only a confirmed queue position."""
+    queue_position = parser.consume(fragment or "")
+    return ModelLoadingEvent(queue_position=queue_position)

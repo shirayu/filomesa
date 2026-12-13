@@ -369,11 +369,12 @@ describe("MessageListViewport", () => {
 
   it("shows the provider model-loading event outside the virtualised list", () => {
     renderViewport({
-      modelLoading: { type: "model_loading", message: "Queue position: #2", queue_position: 2 },
+      modelLoading: { type: "model_loading", queue_position: 2 },
     });
 
     const indicator = screen.getByTestId("model-loading-status");
-    expect(indicator).toHaveTextContent("Queue position: #2");
+    expect(indicator).toHaveTextContent("chat.generation.modelLoading");
+    expect(indicator).toHaveTextContent("chat.generation.queuePosition: 2");
     expect(screen.getByTestId("message-list-scroll-owner")).not.toContainElement(indicator);
   });
 

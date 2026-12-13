@@ -71,9 +71,10 @@ def test_metadata_model_loading_and_done_wire_fixtures() -> None:
         '"generation_result": {"finish_reason": "stop"}, '
         '"generation_telemetry": {"started_at": "2023-11-14T22:13:20Z"}}\n\n'
     )
-    assert serialize_chat_stream_event(ModelLoadingEvent(message="Queue position: #2", queue_position=2)) == (
-        'data: {"type":"model_loading","message":"Queue position: #2","queue_position":2}\n\n'
+    assert serialize_chat_stream_event(ModelLoadingEvent(queue_position=2)) == (
+        'data: {"type":"model_loading","queue_position":2}\n\n'
     )
+    assert serialize_chat_stream_event(ModelLoadingEvent()) == 'data: {"type":"model_loading"}\n\n'
     assert serialize_chat_stream_event(DoneEvent()) == "data: [DONE]\n\n"
 
 

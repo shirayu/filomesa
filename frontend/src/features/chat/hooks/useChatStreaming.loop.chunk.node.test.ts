@@ -147,7 +147,7 @@ describe("applyProcessedChunk", () => {
       .mockReturnValueOnce({
         content: null,
         reasoningContent: null,
-        modelLoading: { type: "model_loading", message: "Queue position: #2", queue_position: 2 },
+        modelLoading: { type: "model_loading", queue_position: 2 },
       })
       .mockReturnValueOnce({ content: "ready", reasoningContent: null });
 
@@ -178,7 +178,6 @@ describe("applyProcessedChunk", () => {
 
     expect(onModelLoading).toHaveBeenNthCalledWith(1, {
       type: "model_loading",
-      message: "Queue position: #2",
       queue_position: 2,
     });
     expect(onModelLoading).toHaveBeenLastCalledWith(null);

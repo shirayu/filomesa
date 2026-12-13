@@ -91,7 +91,6 @@ class ProviderChunkEvent(_StreamEvent):
 
 class ModelLoadingEvent(_StreamEvent):
     kind: ChatStreamEventKind = ChatStreamEventKind.MODEL_LOADING
-    message: str
     queue_position: int | None = None
 
 

@@ -66,6 +66,13 @@ upstream snapshot is unavailable, the app baseline and `Enabled` recommendation
 remain known while observed values are unavailable. Other authenticated users retain
 runtime status access but do not call the readback endpoint.
 
+For chat SSE, llama-swap loading frames are normalized to the app-owned
+`model_loading` event. Only a confirmed queue position may cross the boundary;
+raw `reasoning_content` loading text is never exposed to chat consumers. Other
+OpenAI-compatible providers keep ordinary reasoning semantics for the same
+chunk shape. The `model_loading` event requires `type` and optionally carries
+`queue_position`; its former free-text `message` field has been removed.
+
 The model-load timeout is distinct from `stream_first_token_timeout_seconds`, which
 remains the normal stalled-stream guard when a model is not identified as
 loading. Streaming runtime behavior is defined in

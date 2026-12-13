@@ -1,9 +1,7 @@
 """OpenAI-compatible LLM provider implementation.
 
-This provider supports OpenAI-compatible APIs including:
-- OpenAI API (https://api.openai.com)
-- llama-swap (local OpenAI-compatible server)
-- Other OpenAI-compatible endpoints
+This provider supports OpenAI-compatible APIs, including OpenAI, llama-swap, and
+other endpoints.
 """
 
 from collections.abc import AsyncGenerator
@@ -89,6 +87,7 @@ class OpenAICompatibleProvider(LLMProviderInterface):
             stream_model_load_timeout_seconds=stream_model_load_timeout_seconds,
             model_state_reader=self._model_manager,
             inference_pause_reader=self._model_manager,
+            provider_type=provider_type,
         )
         self._error_handler = OpenAIErrorHandler()
         self._request_builder = RequestPayloadBuilder()

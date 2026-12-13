@@ -19,6 +19,7 @@ from filomesa.domain.value_objects.chat_request import ChatStreamRequest
 from filomesa.domain.value_objects.chat_stream_event import ProviderChunkEvent, StreamMetadataEvent
 from filomesa.domain.value_objects.message_role import MessageRole
 from filomesa.domain.value_objects.provider_message import ProviderMessage
+from filomesa.domain.value_objects.provider_type import ProviderType
 from filomesa.infrastructure.providers.streaming_handler import StreamingChatHandler
 from filomesa.infrastructure.providers.streaming_reasoning_timing import extract_content_and_reasoning_delta
 from filomesa.presentation.streaming import serialize_chat_stream_event
@@ -61,7 +62,7 @@ class TestStreamingChatHandlerSuccess:
             messages=[ProviderMessage(role=MessageRole.USER, text_content="hello")],
         )
         loading_chunk = construct_type(
-            value={"choices": [{"delta": {"reasoning_content": "Queue position: #2"}}]},
+            value={"choices": [{"delta": {"reasoning_content": "Queue position: #2 "}}]},
             type_=ChatCompletionChunk,
         )
         assert isinstance(loading_chunk, ChatCompletionChunk)
@@ -76,7 +77,12 @@ class TestStreamingChatHandlerSuccess:
             [loading_chunk, loading_chunk, real_chunk],
             delay_seconds=0.02,
         )
-        handler = StreamingChatHandler(mock_openai_client, first_token_timeout=0.05, inter_chunk_timeout=0.05)
+        handler = StreamingChatHandler(
+            mock_openai_client,
+            first_token_timeout=0.05,
+            inter_chunk_timeout=0.05,
+            provider_type=ProviderType.LLAMA_SWAP,
+        )
 
         chunks = [
             serialize_chat_stream_event(chunk)
@@ -86,8 +92,8 @@ class TestStreamingChatHandlerSuccess:
         payloads = [decode_sse_json(chunk) for chunk in chunks if chunk.startswith("data: {")]
         loading_events = [payload for payload in payloads if payload.get("type") == "model_loading"]
         assert loading_events == [
-            {"type": "model_loading", "message": "Queue position: #2", "queue_position": 2},
-            {"type": "model_loading", "message": "Queue position: #2", "queue_position": 2},
+            {"type": "model_loading", "queue_position": 2},
+            {"type": "model_loading", "queue_position": 2},
         ]
         assert all("reasoning_content" not in chunk for chunk in chunks)
         assert any(payload.get("choices", [{}])[0].get("delta", {}).get("content") == "ready" for payload in payloads)

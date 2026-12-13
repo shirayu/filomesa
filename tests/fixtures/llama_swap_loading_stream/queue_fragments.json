@@ -1,0 +1,9 @@
+{
+  "source_repository": "mostlygeek/llama-swap",
+  "source_commit": "866f043d94fb95db9a6cd5b83be531af38507229",
+  "source_files": ["internal/router/base.go", "internal/router/loading.go"],
+  "capture_method": "Transcribed the five-character sendInline fragment boundaries from the pinned upstream implementation.",
+  "split_width": 5,
+  "fragments": ["Queue", " posi", "tion:", " #123", "4", " "],
+  "expected_positions": [null, null, null, null, null, 1234]
+}

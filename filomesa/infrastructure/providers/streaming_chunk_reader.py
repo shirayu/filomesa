@@ -11,12 +11,13 @@ from filomesa.domain.errors.codes import ExternalApiErrorCode
 from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.value_objects.chat_stream_event import ModelLoadingEvent
 from filomesa.domain.value_objects.identifiers import ProviderModelId
+from filomesa.domain.value_objects.provider_type import ProviderType
 from filomesa.infrastructure.logging import get_logger
 from filomesa.infrastructure.providers.streaming_error_serializer import log_stream_error
 from filomesa.infrastructure.providers.streaming_events import (
+    LlamaSwapLoadingParser,
     build_model_loading_event,
     is_model_loading_chunk,
-    model_loading_message,
 )
 
 logger = get_logger(__name__)
@@ -35,6 +36,8 @@ async def read_stream_chunk(
     first_token_timeout: float,
     inter_chunk_timeout: float,
     timeout_kind: str,
+    provider_type: ProviderType,
+    loading_parser: LlamaSwapLoadingParser,
 ) -> ChatCompletionChunk | ModelLoadingEvent | None:
     """Read one chunk, applying the timeout appropriate for its position."""
     timeout = first_token_timeout if chunk_count == 0 else inter_chunk_timeout
@@ -53,8 +56,10 @@ async def read_stream_chunk(
         raise_stream_timeout_error(exc, model, chunk_count, timeout, current_timeout_kind)
 
     chunk = raw_chunk if isinstance(raw_chunk, ChatCompletionChunk) else ChatCompletionChunk.model_validate(raw_chunk)
-    if is_model_loading_chunk(chunk):
-        return build_model_loading_event(model_loading_message(chunk))
+    if provider_type is ProviderType.LLAMA_SWAP and is_model_loading_chunk(chunk):
+        delta = chunk.choices[0].delta
+        message = getattr(delta, "reasoning_content", None)
+        return build_model_loading_event(message if isinstance(message, str) else None, loading_parser)
     return chunk
 
 
