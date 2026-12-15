@@ -20,6 +20,8 @@ interface ActivityLogItemProps {
   highlight?: boolean;
   sessionId?: SessionId | null;
   isTempMode?: boolean;
+  onOverlayOpenChange?: (overlayKey: string, open: boolean) => void;
+  overlayScope?: string;
 }
 
 export const ActivityLogItem = ({
@@ -28,6 +30,8 @@ export const ActivityLogItem = ({
   highlight = false,
   sessionId = null,
   isTempMode = false,
+  onOverlayOpenChange,
+  overlayScope = "inline",
 }: ActivityLogItemProps) => {
   const { t } = useTranslation();
   const { handleError, handleSuccess } = useApiErrorHandler("chat");
@@ -35,6 +39,7 @@ export const ActivityLogItem = ({
   const [copied, setCopied] = useState(false);
   const copyFeedbackTimer = useTimeoutScheduler();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const overlayKey = `activity-log-item:${overlayScope}:${log.id}`;
   const canSave = log.kind === "workflow" && log.trace.length > 0 && !isTempMode && sessionId !== null;
   const fields = buildActivityLogFields(log);
   const expandLabel = t("chat.parameters.workflows.debug.expand");
@@ -73,6 +78,11 @@ export const ActivityLogItem = ({
     }
     setExpandedFields(next);
   }, [bulkAction, multilineFieldLabels]);
+
+  useEffect(() => {
+    onOverlayOpenChange?.(overlayKey, isDialogOpen);
+    return () => onOverlayOpenChange?.(overlayKey, false);
+  }, [isDialogOpen, onOverlayOpenChange, overlayKey]);
 
   const handleCopy = async () => {
     try {
