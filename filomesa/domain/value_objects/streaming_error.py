@@ -73,6 +73,7 @@ def _is_valid_context_value(kind: StreamingErrorContextValueKind, value: object)
             return type(value) in (int, float)
         case StreamingErrorContextValueKind.STRING_OR_INTEGER:
             return type(value) in (str, int)
+    return False  # pragma: no cover - StreamingErrorContextValueKind is a closed enum
 
 
 def project_streaming_error_context(

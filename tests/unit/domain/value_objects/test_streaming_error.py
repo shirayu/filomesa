@@ -30,6 +30,10 @@ def test_context_projection_keeps_allowed_diagnostics_and_drops_unknown_keys() -
     }
 
 
+def test_context_projection_rejects_boolean_provider_code() -> None:
+    assert project_streaming_error_context({"provider_code": True}, ChatErrorCode.CONTEXT_SIZE_EXCEEDED) is None
+
+
 @pytest.mark.parametrize(
     "invalid",
     ["5120", 5120.0, 0, -1, True],
