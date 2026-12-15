@@ -37,7 +37,7 @@ type WorkflowManagerProps = {
   canManage: boolean;
   actions?: WorkflowManagerActions;
   workflowTabActive?: boolean;
-  onOverlayOpenChange?: (open: boolean) => void;
+  onOverlayOpenChange?: (overlayId: string, open: boolean) => void;
 };
 
 type EditingWorkflow =
@@ -77,16 +77,20 @@ export const WorkflowManager = ({
   const [dialog, setDialog] = useState<DialogState>({ open: false });
   const [deleteTarget, setDeleteTarget] = useState<DeleteTarget>(null);
   const [presetDialogOpen, setPresetDialogOpen] = useState(false);
+  const [toolbarMenuOpen, setToolbarMenuOpen] = useState(false);
   const { data: presetData } = useWorkflowPresets({ enabled: workflowTabActive });
   const presets = presetData?.presets ?? [];
   const sortedWorkflows = useMemo(() => workflows.slice().sort(compareWorkflowPriority), [workflows]);
-
-  useEffect(() => () => onOverlayOpenChange?.(false), [onOverlayOpenChange]);
-
   const hasHandlers = !!onCreateWorkflow && !!onUpdateWorkflow && !!onDeleteWorkflow && !!onSetWorkflowEnabled;
   const isEditable = canManage && hasHandlers;
-
   const presetUpdate = useWorkflowPresetUpdate({ isEditable, getWorkflowRevision, onReloadWorkflows });
+
+  const hasOpenOverlay = dialog.open || presetDialogOpen || toolbarMenuOpen || !!presetUpdate.confirmation || !!deleteTarget;
+
+  useEffect(() => {
+    onOverlayOpenChange?.("workflow-manager", hasOpenOverlay);
+    return () => onOverlayOpenChange?.("workflow-manager", false);
+  }, [hasOpenOverlay, onOverlayOpenChange]);
 
   const openNew = () => setDialog({ open: true, editing: { kind: "new" } });
   const openEdit = (workflow: WorkflowDefinition) => setDialog({ open: true, editing: { kind: "valid", workflow } });
@@ -199,7 +203,7 @@ export const WorkflowManager = ({
           onImport={handleImportAll}
           onNew={openNew}
           onOpenPresets={() => setPresetDialogOpen(true)}
-          onOverlayOpenChange={onOverlayOpenChange}
+          onOverlayOpenChange={setToolbarMenuOpen}
         />
         <div className="space-y-2.5">
           {sortedWorkflows.length === 0 && invalidWorkflows.length === 0 && (

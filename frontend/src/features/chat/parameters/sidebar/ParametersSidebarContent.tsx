@@ -20,7 +20,7 @@ type ParametersSidebarContentProps = {
   isPinned?: boolean;
   onPinToggle?: () => void;
   onCollapse?: () => void;
-  onOverlayOpenChange?: (open: boolean) => void;
+  onOverlayOpenChange?: (overlayId: string, open: boolean) => void;
 };
 
 export const ParametersSidebarContent = ({
@@ -122,6 +122,7 @@ export const ParametersSidebarContent = ({
             onClear={activity?.clearLogs}
             sessionId={activity?.sessionId ?? null}
             isTempMode={activity?.isTempMode ?? false}
+            onOverlayOpenChange={onOverlayOpenChange}
           />
         </TabsContent>
         <TabsContent value="execution" className="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden">

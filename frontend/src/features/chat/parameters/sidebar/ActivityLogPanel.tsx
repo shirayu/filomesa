@@ -1,5 +1,5 @@
 import { ChevronsDown, ChevronsUp, Copy, Expand, Trash2 } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -18,9 +18,16 @@ interface ActivityLogPanelProps {
   onClear?: () => void;
   sessionId?: SessionId | null;
   isTempMode?: boolean;
+  onOverlayOpenChange?: (overlayId: string, open: boolean) => void;
 }
 
-export const ActivityLogPanel = ({ logs, onClear, sessionId = null, isTempMode = false }: ActivityLogPanelProps) => {
+export const ActivityLogPanel = ({
+  logs,
+  onClear,
+  sessionId = null,
+  isTempMode = false,
+  onOverlayOpenChange,
+}: ActivityLogPanelProps) => {
   const { t } = useTranslation();
   const { handleError, handleSuccess } = useApiErrorHandler("chat");
   const [copiedAll, setCopiedAll] = useState(false);
@@ -28,6 +35,11 @@ export const ActivityLogPanel = ({ logs, onClear, sessionId = null, isTempMode =
   const [isExpandedDialogOpen, setIsExpandedDialogOpen] = useState(false);
   const [bulkAction, setBulkAction] = useState<{ id: number; type: "expand" | "collapse" } | undefined>(undefined);
   const [allExpanded, setAllExpanded] = useState(false);
+
+  useEffect(() => {
+    onOverlayOpenChange?.("activity-log-expanded", isExpandedDialogOpen);
+    return () => onOverlayOpenChange?.("activity-log-expanded", false);
+  }, [isExpandedDialogOpen, onOverlayOpenChange]);
 
   const handleCopyAll = async () => {
     try {
@@ -125,6 +137,8 @@ export const ActivityLogPanel = ({ logs, onClear, sessionId = null, isTempMode =
                   highlight={getActivityLogEntryOutcome(log) === "fail"}
                   sessionId={sessionId}
                   isTempMode={isTempMode}
+                  onOverlayOpenChange={onOverlayOpenChange}
+                  overlayScope="inline"
                 />
               ))}
           </div>
@@ -151,6 +165,8 @@ export const ActivityLogPanel = ({ logs, onClear, sessionId = null, isTempMode =
                       highlight={getActivityLogEntryOutcome(log) === "fail"}
                       sessionId={sessionId}
                       isTempMode={isTempMode}
+                      onOverlayOpenChange={onOverlayOpenChange}
+                      overlayScope="expanded"
                     />
                   ))}
               </div>

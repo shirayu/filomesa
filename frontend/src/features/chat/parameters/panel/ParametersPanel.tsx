@@ -1,4 +1,5 @@
 import { startTransition, useCallback, useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import { useTranslation } from "react-i18next";
 import type { ActivityLogEntry } from "@/features/chat/activityLog/types";
 import type { WorkflowDefinition } from "@/features/chat/automation/types";
@@ -73,17 +74,29 @@ export const ParametersPanel = ({
   const [isContentReady, setIsContentReady] = useState(!contentVisible);
   const idleCallbackIdRef = useRef<number | null>(null);
   const timeoutIdRef = useRef<number | null>(null);
-  const isOverlayOpenRef = useRef(false);
+  const openOverlaysRef = useRef(new Set<string>());
+  const suppressedPeekLeaveRef = useRef(false);
   const previousPanelStateRef = useRef({ isPinned, isPeekOpen });
 
-  const handleOverlayOpenChange = useCallback((open: boolean) => {
-    isOverlayOpenRef.current = open;
-  }, []);
+  const handleOverlayOpenChange = useCallback((overlayId: string, open: boolean) => {
+    const wasOpen = openOverlaysRef.current.has(overlayId);
+    if (wasOpen === open) return;
+    if (open) {
+      openOverlaysRef.current.add(overlayId);
+      return;
+    }
+    openOverlaysRef.current.delete(overlayId);
+    if (openOverlaysRef.current.size === 0 && suppressedPeekLeaveRef.current) {
+      suppressedPeekLeaveRef.current = false;
+      if (!isPinned) onPeekOpenChange?.(false);
+    }
+  }, [isPinned, onPeekOpenChange]);
 
   useEffect(() => {
     const previous = previousPanelStateRef.current;
     if (previous.isPinned !== isPinned || previous.isPeekOpen !== isPeekOpen) {
-      isOverlayOpenRef.current = false;
+      openOverlaysRef.current.clear();
+      suppressedPeekLeaveRef.current = false;
       previousPanelStateRef.current = { isPinned, isPeekOpen };
     }
   });
@@ -142,7 +155,17 @@ export const ParametersPanel = ({
   }, [contentVisible]);
 
   const handlePeekLeave = () => {
-    if (!isPinned && !isOverlayOpenRef.current) onPeekOpenChange?.(false);
+    if (isPinned) return;
+    if (openOverlaysRef.current.size > 0) {
+      suppressedPeekLeaveRef.current = true;
+      return;
+    }
+    onPeekOpenChange?.(false);
+  };
+
+  const handlePeekEnter = (event: ReactPointerEvent<HTMLElement>) => {
+    if (!event.currentTarget.contains(event.target as Node)) return;
+    suppressedPeekLeaveRef.current = false;
   };
 
   const handlePinToggle = () => {
@@ -192,6 +215,7 @@ export const ParametersPanel = ({
       aria-label={t("chat.parameters.title")}
       data-testid="chat-parameters-panel"
       data-parameters-panel-state={isPinned ? "pinned" : isPeekOpen ? "peek" : "rail"}
+      onPointerEnter={handlePeekEnter}
       onPointerLeave={handlePeekLeave}
       className={cn("relative h-full transition-[width] duration-300", isPinned ? "w-80" : "w-0", className)}
     >
