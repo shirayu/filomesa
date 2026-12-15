@@ -1,6 +1,6 @@
 import { MoreHorizontal, Pencil } from "lucide-react";
 import type { MouseEvent } from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router";
 import { VList } from "virtua";
@@ -32,9 +32,10 @@ interface ChatSessionListProps {
   maxItems?: number;
   onNavigate?: () => void;
   departureCommand?: SessionDepartureCommand;
+  onOverlayOpenChange?: (overlayId: string, open: boolean) => void;
 }
 
-export const ChatSessionList = ({ maxItems = 5, onNavigate, departureCommand }: ChatSessionListProps) => {
+export const ChatSessionList = ({ maxItems = 5, onNavigate, departureCommand, onOverlayOpenChange }: ChatSessionListProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
@@ -47,6 +48,7 @@ export const ChatSessionList = ({ maxItems = 5, onNavigate, departureCommand }: 
   const { formatDisplay } = useDateTime();
   const [editingSessionId, setEditingSessionId] = useState<SessionId | null>(null);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [openMenuSessionId, setOpenMenuSessionId] = useState<SessionId | null>(null);
   const [sessionToDelete, setSessionToDelete] = useState<SessionId | null>(null);
   const displaySessions = sessions;
   const canShowMore = Boolean(hasNextPage);
@@ -63,6 +65,12 @@ export const ChatSessionList = ({ maxItems = 5, onNavigate, departureCommand }: 
     setting.settings.chat.session_display.show_session_message_count,
     setting.settings.chat.session_display.show_session_preview,
   ].join("|");
+
+  const hasOpenOverlay = deleteDialogOpen || openMenuSessionId !== null;
+  useEffect(() => {
+    onOverlayOpenChange?.("chat-session-actions", hasOpenOverlay);
+    return () => onOverlayOpenChange?.("chat-session-actions", false);
+  }, [hasOpenOverlay, onOverlayOpenChange]);
 
   const handleSessionClick = (event: MouseEvent<HTMLAnchorElement>, sessionId: SessionId) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -185,7 +193,7 @@ export const ChatSessionList = ({ maxItems = 5, onNavigate, departureCommand }: 
                         iconClassName="h-3 w-3"
                         persistedMutationUnavailableReason={persistedMutationUnavailableReason}
                       />
-                      <DropdownMenu>
+                      <DropdownMenu onOpenChange={(open) => setOpenMenuSessionId(open ? session.id : null)}>
                         <DropdownMenuTrigger asChild>
                           <SurfaceIconButton
                             size="icon"

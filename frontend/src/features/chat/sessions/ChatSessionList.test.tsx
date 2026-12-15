@@ -253,6 +253,23 @@ describe("ChatSessionList", () => {
     expect(screen.getByRole("menuitem", { name: "Delete session" })).toBeInTheDocument();
   });
 
+  it("keeps the sidebar overlay notification active while a row menu opens the delete dialog", async () => {
+    const user = userEvent.setup();
+    const onOverlayOpenChange = vi.fn();
+    mockUseChatSessions.mockReturnValue(createHookReturn());
+
+    render(<ChatSessionList onOverlayOpenChange={onOverlayOpenChange} />);
+
+    await user.click(screen.getAllByRole("button", { name: "Actions" })[0]!);
+    expect(onOverlayOpenChange).toHaveBeenLastCalledWith("chat-session-actions", true);
+    await user.click(screen.getByRole("menuitem", { name: "Delete session" }));
+    expect(screen.getByTestId("delete-session-dialog")).toBeInTheDocument();
+    expect(onOverlayOpenChange).toHaveBeenLastCalledWith("chat-session-actions", true);
+
+    await user.click(screen.getByText("Confirm Delete"));
+    expect(onOverlayOpenChange).toHaveBeenLastCalledWith("chat-session-actions", false);
+  });
+
   it("loads more sessions when show more is clicked and shows loading state", async () => {
     const user = userEvent.setup();
     const fetchNextPage = vi.fn();
