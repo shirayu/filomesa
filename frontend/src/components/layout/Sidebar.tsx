@@ -1,5 +1,5 @@
 import { ChevronRight } from "lucide-react";
-import { type PointerEvent as ReactPointerEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Button } from "@/components/ui/button";
@@ -16,6 +16,7 @@ import { KeyboardShortcutsDialog } from "./sidebar/KeyboardShortcutsDialog";
 import { LogoutButton } from "./sidebar/LogoutDialog";
 import { NavigationItemRenderer } from "./sidebar/NavigationItem";
 import { getSidebarLinkState } from "./sidebar/sidebarLinkState";
+import { useSidebarOverlayPeek } from "./sidebar/useSidebarOverlayPeek";
 
 interface SidebarProps {
   isPinned: boolean;
@@ -103,51 +104,11 @@ export const Sidebar = ({
   const visibleItems = customNavItems ?? defaultNavigationItems;
   const adminNavigationItem = adminNavigationItems[0];
   const [isPeekOpen, setIsPeekOpen] = useState(false);
-  const openOverlaysRef = useRef(new Set<string>());
-  const suppressedPeekLeaveRef = useRef(false);
-  const previousPanelStateRef = useRef({ isPinned, isPeekOpen });
-
-  const handleOverlayOpenChange = useCallback((overlayId: string, open: boolean) => {
-    const wasOpen = openOverlaysRef.current.has(overlayId);
-    if (wasOpen === open) return;
-    if (open) {
-      openOverlaysRef.current.add(overlayId);
-      return;
-    }
-    openOverlaysRef.current.delete(overlayId);
-    if (openOverlaysRef.current.size === 0 && suppressedPeekLeaveRef.current) {
-      suppressedPeekLeaveRef.current = false;
-      if (!isPinned) setIsPeekOpen(false);
-    }
-  }, [isPinned]);
-
-  useEffect(() => {
-    const previous = previousPanelStateRef.current;
-    if (previous.isPinned !== isPinned || previous.isPeekOpen !== isPeekOpen) {
-      openOverlaysRef.current.clear();
-      suppressedPeekLeaveRef.current = false;
-      previousPanelStateRef.current = { isPinned, isPeekOpen };
-    }
-  });
-
-  const handlePeekEnter = () => {
-    suppressedPeekLeaveRef.current = false;
-    if (!isPinned) setIsPeekOpen(true);
-  };
-
-  const handlePeekLeave = () => {
-    if (isPinned) return;
-    if (openOverlaysRef.current.size > 0) {
-      suppressedPeekLeaveRef.current = true;
-      return;
-    }
-    setIsPeekOpen(false);
-  };
-
-  const handlePanelPointerEnter = (event: ReactPointerEvent<HTMLElement>) => {
-    if (!event.currentTarget.contains(event.target as Node)) return;
-    suppressedPeekLeaveRef.current = false;
-  };
+  const { handleOverlayOpenChange, handlePeekEnter, handlePeekLeave, handlePanelPointerEnter } = useSidebarOverlayPeek(
+    isPinned,
+    isPeekOpen,
+    setIsPeekOpen,
+  );
 
   const handlePinToggle = () => {
     if (isPinned) setIsPeekOpen(true);

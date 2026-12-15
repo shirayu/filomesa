@@ -176,6 +176,9 @@ describe("Sidebar", () => {
               <button type="button" onClick={() => onOverlayOpenChange?.("test-overlay", true)}>
                 Open overlay
               </button>
+              <button type="button" onClick={() => onOverlayOpenChange?.("test-overlay", false)}>
+                Close overlay inside sidebar
+              </button>
               {createPortal(
                 <button
                   type="button"
@@ -196,7 +199,7 @@ describe("Sidebar", () => {
     await user.hover(screen.getByTestId("sidebar-rail-trigger"));
     await user.click(screen.getByRole("button", { name: "Open overlay" }));
     fireEvent.pointerLeave(sidebar, { relatedTarget: document.body });
-    fireEvent.pointerEnter(screen.getByTestId("outside-overlay"), { relatedTarget: sidebar });
+    fireEvent.pointerOver(screen.getByTestId("outside-overlay"), { relatedTarget: sidebar });
     expect(sidebar).toHaveAttribute("data-sidebar-state", "peek");
 
     await user.click(screen.getByRole("button", { name: "Close overlay" }));
@@ -205,8 +208,8 @@ describe("Sidebar", () => {
     await user.hover(screen.getByTestId("sidebar-rail-trigger"));
     await user.click(screen.getByRole("button", { name: "Open overlay" }));
     fireEvent.pointerLeave(sidebar, { relatedTarget: document.body });
-    fireEvent.pointerEnter(screen.getByRole("button", { name: "Open overlay" }), { relatedTarget: document.body });
-    await user.click(screen.getByRole("button", { name: "Close overlay" }));
+    fireEvent.pointerOver(screen.getByRole("button", { name: "Open overlay" }), { relatedTarget: document.body });
+    await user.click(screen.getByRole("button", { name: "Close overlay inside sidebar" }));
     expect(sidebar).toHaveAttribute("data-sidebar-state", "peek");
   });
 

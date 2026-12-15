@@ -32,10 +32,15 @@ interface ChatSessionListProps {
   maxItems?: number;
   onNavigate?: () => void;
   departureCommand?: SessionDepartureCommand;
-  onOverlayOpenChange?: (overlayId: string, open: boolean) => void;
+  onOverlayOpenChange?: (overlayKey: string, open: boolean) => void;
 }
 
-export const ChatSessionList = ({ maxItems = 5, onNavigate, departureCommand, onOverlayOpenChange }: ChatSessionListProps) => {
+export const ChatSessionList = ({
+  maxItems = 5,
+  onNavigate,
+  departureCommand,
+  onOverlayOpenChange,
+}: ChatSessionListProps) => {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();

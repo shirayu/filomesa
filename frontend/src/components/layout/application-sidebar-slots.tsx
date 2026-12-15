@@ -5,7 +5,7 @@ export interface SessionSidebarItemProps {
   maxItems: number;
   onNavigate?: () => void;
   departureCommand?: (sessionId: SessionId, reason: "session-gone") => void;
-  onOverlayOpenChange?: (overlayId: string, open: boolean) => void;
+  onOverlayOpenChange?: (overlayKey: string, open: boolean) => void;
 }
 
 export interface QuickActionSidebarProps {
