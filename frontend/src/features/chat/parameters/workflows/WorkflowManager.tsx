@@ -37,7 +37,7 @@ type WorkflowManagerProps = {
   canManage: boolean;
   actions?: WorkflowManagerActions;
   workflowTabActive?: boolean;
-  onOverlayOpenChange?: (overlayId: string, open: boolean) => void;
+  onOverlayOpenChange?: (overlayKey: string, open: boolean) => void;
 };
 
 type EditingWorkflow =
@@ -85,7 +85,8 @@ export const WorkflowManager = ({
   const isEditable = canManage && hasHandlers;
   const presetUpdate = useWorkflowPresetUpdate({ isEditable, getWorkflowRevision, onReloadWorkflows });
 
-  const hasOpenOverlay = dialog.open || presetDialogOpen || toolbarMenuOpen || !!presetUpdate.confirmation || !!deleteTarget;
+  const hasOpenOverlay =
+    dialog.open || presetDialogOpen || toolbarMenuOpen || !!presetUpdate.confirmation || !!deleteTarget;
 
   useEffect(() => {
     onOverlayOpenChange?.("workflow-manager", hasOpenOverlay);

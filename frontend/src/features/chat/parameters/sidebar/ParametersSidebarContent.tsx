@@ -20,7 +20,7 @@ type ParametersSidebarContentProps = {
   isPinned?: boolean;
   onPinToggle?: () => void;
   onCollapse?: () => void;
-  onOverlayOpenChange?: (overlayId: string, open: boolean) => void;
+  onOverlayOpenChange?: (overlayKey: string, open: boolean) => void;
 };
 
 export const ParametersSidebarContent = ({

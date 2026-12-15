@@ -143,7 +143,7 @@ type TestWorkflowManagerProps = {
   onReloadWorkflows?: WorkflowManagerActions["onReloadWorkflows"];
   getWorkflowRevision?: WorkflowManagerActions["getWorkflowRevision"];
   workflowTabActive?: boolean;
-  onOverlayOpenChange?: (overlayId: string, open: boolean) => void;
+  onOverlayOpenChange?: (overlayKey: string, open: boolean) => void;
 };
 const toWorkflowManagerProps = (props: TestWorkflowManagerProps): React.ComponentProps<typeof WorkflowManager> => ({
   data: {

@@ -18,7 +18,7 @@ interface ActivityLogPanelProps {
   onClear?: () => void;
   sessionId?: SessionId | null;
   isTempMode?: boolean;
-  onOverlayOpenChange?: (overlayId: string, open: boolean) => void;
+  onOverlayOpenChange?: (overlayKey: string, open: boolean) => void;
 }
 
 export const ActivityLogPanel = ({
