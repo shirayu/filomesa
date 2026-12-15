@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps, ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it, vi } from "vitest";
 import { ApplicationSidebarSlotsProvider } from "./application-sidebar-slots";
@@ -45,10 +46,13 @@ vi.mock("@/features/chat/sessions/ChatSessionQuickActions", () => ({
 }));
 
 describe("Sidebar", () => {
-  const renderSidebar = (children: ReactNode) => (
+  const renderSidebar = (
+    children: ReactNode,
+    renderSessionList?: (props: { onOverlayOpenChange?: (overlayId: string, open: boolean) => void }) => ReactNode,
+  ) => (
     <ApplicationSidebarSlotsProvider
       value={{
-        renderSessionList: () => <div data-testid="session-list">sessions</div>,
+        renderSessionList: renderSessionList ?? (() => <div data-testid="session-list">sessions</div>),
         renderQuickActions: () => <div data-testid="session-quick-actions">quick-actions</div>,
       }}
     >
@@ -156,6 +160,57 @@ describe("Sidebar", () => {
     expect(rail).not.toBeInTheDocument();
     expect(screen.getByTestId("sidebar-expanded")).toBeInTheDocument();
     expect(screen.getByTestId("sidebar-pin")).toBeVisible();
+  });
+
+  it("keeps an overlay mounted through pointer leave and closes the peek after the overlay closes", async () => {
+    const user = userEvent.setup();
+    const queryClient = new QueryClient();
+    render(
+      <QueryClientProvider client={queryClient}>
+        {renderSidebar(
+          <MemoryRouter>
+            <Sidebar isPinned={false} onPinnedChange={() => undefined} />
+          </MemoryRouter>,
+          ({ onOverlayOpenChange }) => (
+            <>
+              <button type="button" onClick={() => onOverlayOpenChange?.("test-overlay", true)}>
+                Open overlay
+              </button>
+              <button type="button" onClick={() => onOverlayOpenChange?.("test-overlay", false)}>
+                Close overlay inside sidebar
+              </button>
+              {createPortal(
+                <button
+                  type="button"
+                  data-testid="outside-overlay"
+                  onClick={() => onOverlayOpenChange?.("test-overlay", false)}
+                >
+                  Close overlay
+                </button>,
+                document.body,
+              )}
+            </>
+          ),
+        )}
+      </QueryClientProvider>,
+    );
+
+    const sidebar = screen.getByTestId("sidebar");
+    await user.hover(screen.getByTestId("sidebar-rail-trigger"));
+    await user.click(screen.getByRole("button", { name: "Open overlay" }));
+    fireEvent.pointerLeave(sidebar, { relatedTarget: document.body });
+    fireEvent.pointerOver(screen.getByTestId("outside-overlay"), { relatedTarget: sidebar });
+    expect(sidebar).toHaveAttribute("data-sidebar-state", "peek");
+
+    await user.click(screen.getByRole("button", { name: "Close overlay" }));
+    expect(sidebar).toHaveAttribute("data-sidebar-state", "rail");
+
+    await user.hover(screen.getByTestId("sidebar-rail-trigger"));
+    await user.click(screen.getByRole("button", { name: "Open overlay" }));
+    fireEvent.pointerLeave(sidebar, { relatedTarget: document.body });
+    fireEvent.pointerOver(screen.getByRole("button", { name: "Open overlay" }), { relatedTarget: document.body });
+    await user.click(screen.getByRole("button", { name: "Close overlay inside sidebar" }));
+    expect(sidebar).toHaveAttribute("data-sidebar-state", "peek");
   });
 
   it("keeps pin and collapse as separate actions", async () => {

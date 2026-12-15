@@ -16,6 +16,7 @@ import { KeyboardShortcutsDialog } from "./sidebar/KeyboardShortcutsDialog";
 import { LogoutButton } from "./sidebar/LogoutDialog";
 import { NavigationItemRenderer } from "./sidebar/NavigationItem";
 import { getSidebarLinkState } from "./sidebar/sidebarLinkState";
+import { useSidebarOverlayPeek } from "./sidebar/useSidebarOverlayPeek";
 
 interface SidebarProps {
   isPinned: boolean;
@@ -103,14 +104,11 @@ export const Sidebar = ({
   const visibleItems = customNavItems ?? defaultNavigationItems;
   const adminNavigationItem = adminNavigationItems[0];
   const [isPeekOpen, setIsPeekOpen] = useState(false);
-
-  const handlePeekEnter = () => {
-    if (!isPinned) setIsPeekOpen(true);
-  };
-
-  const handlePeekLeave = () => {
-    if (!isPinned) setIsPeekOpen(false);
-  };
+  const { handleOverlayOpenChange, handlePeekEnter, handlePeekLeave, handlePanelPointerEnter } = useSidebarOverlayPeek(
+    isPinned,
+    isPeekOpen,
+    setIsPeekOpen,
+  );
 
   const handlePinToggle = () => {
     if (isPinned) setIsPeekOpen(true);
@@ -156,6 +154,7 @@ export const Sidebar = ({
             maxItems: 10,
             onNavigate,
             departureCommand: sidebarSlots.departureCommand,
+            onOverlayOpenChange: handleOverlayOpenChange,
           })}
         </section>
       ) : null}
@@ -238,6 +237,7 @@ export const Sidebar = ({
       aria-label={t("navigation.application")}
       data-testid="sidebar"
       data-sidebar-state={isPinned ? "pinned" : isPeekOpen ? "peek" : "rail"}
+      onPointerEnter={handlePanelPointerEnter}
       onPointerLeave={handlePeekLeave}
       className={cn(
         "relative h-full flex-shrink-0 transition-[width] duration-300 overflow-visible",
