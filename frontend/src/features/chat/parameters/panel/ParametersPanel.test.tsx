@@ -40,7 +40,7 @@ vi.mock("../sidebar/ParametersSidebarContent", () => ({
           onImport={vi.fn().mockResolvedValue(undefined)}
           onNew={vi.fn()}
           onOpenPresets={vi.fn()}
-          onOverlayOpenChange={props.onOverlayOpenChange}
+          onOverlayOpenChange={(open) => props.onOverlayOpenChange?.("workflow-manager", open)}
         />
       </div>
     );

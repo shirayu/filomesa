@@ -199,11 +199,11 @@ describe("WorkflowManager", () => {
     const { unmount } = render(<TestWorkflowManager onOverlayOpenChange={onOverlayOpenChange} />);
 
     await openToolbarActions(user);
-    expect(onOverlayOpenChange).toHaveBeenLastCalledWith(true);
+    expect(onOverlayOpenChange).toHaveBeenLastCalledWith("workflow-manager", true);
 
     unmount();
 
-    expect(onOverlayOpenChange).toHaveBeenLastCalledWith(false);
+    expect(onOverlayOpenChange).toHaveBeenLastCalledWith("workflow-manager", false);
   });
   it("shows edit and delete actions for invalid workflows when management is enabled", async () => {
     const user = userEvent.setup();
