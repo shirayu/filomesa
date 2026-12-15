@@ -105,8 +105,7 @@ tasks:
       - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_RUN_TS_LINTS}} repo"
 
   repo:regex-usage:non-production:
-    ignore_error: true
-    desc: "Report regex candidates in scripts and tests without blocking the build"
+    desc: "Fail on regex candidates in scripts and tests"
     cmds:
       - "{{.PYTHON}} {{.FILE_SCRIPT_CHECK_REGEX_USAGE_PY}} --root {{.ROOT_DIR}} --scope non-production --policy-path {{.FILE_REGEX_USAGE_POLICY}}"
       - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_REGEX_USAGE_TS}} non-production"

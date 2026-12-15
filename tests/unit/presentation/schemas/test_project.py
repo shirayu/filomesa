@@ -1,7 +1,5 @@
 """Tests for project information schemas."""
 
-import re
-
 from filomesa.infrastructure.project_info import ProjectInfo
 
 
@@ -34,4 +32,8 @@ class TestProjectInfo:
         assert project_info.title == "filomesa"
         assert project_info.description == "FiloMesa"
         # The version changes every release; assert only the CalVer shape (YYYY.M.D.N).
-        assert re.fullmatch(r"\d{4}\.\d{1,2}\.\d{1,2}\.\d+", project_info.version)
+        version_parts = project_info.version.split(".")
+        assert len(version_parts) == 4
+        assert len(version_parts[0]) == 4 and version_parts[0].isdigit()
+        assert all(part.isdigit() and 1 <= len(part) <= 2 for part in version_parts[1:3])
+        assert version_parts[3].isdigit()

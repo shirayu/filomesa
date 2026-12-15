@@ -97,11 +97,9 @@ The separate `lint:repo:typescript-never-casts` check is a zero-tolerance rule f
 TypeScript assertions to `never`, including both `as never` and
 `<never>value`. It rejects all such assertions without a baseline exemption.
 
-`lint:repo:regex-usage:non-production` reports unmarked regex candidates in
-scripts and tests with error severity. The Task uses `ignore_error: true`, so
-the diagnostics are non-blocking and do not fail the task or aggregate build.
-It is intentionally separate from the production architecture checks and from
-the bounded TypeScript repo aggregate.
+`lint:repo:regex-usage:non-production` rejects unmarked regex candidates in
+scripts and tests. It is intentionally separate from the production
+architecture checks and from the bounded TypeScript repo aggregate.
 
 ## lint:deadcode
 

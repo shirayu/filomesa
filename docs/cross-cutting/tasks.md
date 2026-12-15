@@ -132,8 +132,7 @@ what each one protects, and how to add a new custom lint check.
 The regex policy has focused backend and frontend architecture tasks plus the
 `lint:repo:regex-usage:non-production` task. Its production checks use the
 reviewed policy baseline. The non-production check reports unmarked script and
-test findings with error severity, but its Task has `ignore_error: true`; those
-diagnostics do not fail that task or the aggregate build.
+test findings with error severity and fails on unmarked candidates.
 See [Regex Usage Policy](regex-usage.md).
 
 ## Adding Tasks
