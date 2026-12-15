@@ -28,19 +28,13 @@ tasks:
   # ---------------------------------------------------------------------------
   # tests:*
   # ---------------------------------------------------------------------------
-  # Test-quality rules begin in warn mode with `ignore_error: true` so
-  # `lint:all` observes and reports failures without blocking the build (see
-  # docs/cross-cutting/lint-strategy/README.md#lint-tests).
-  # Production test-quality rules own independent fixtures and a per-rule
-  # warn/error policy; each `*-error-promotion` task removes `ignore_error: true`
-  # from its rule task once the underlying meaningless-test instances are
-  # resolved. Each production rule adds its own tests:<rule> task below this
-  # group and adds it to the `tests` aggregate's deps.
+  # Test-quality rules own independent fixtures and reviewed findings. Each
+  # production rule adds its own tests:<rule> task below this group and adds it
+  # to the `tests` aggregate's deps.
   # The assertion and time-dependence inventory closure tasks run in error
   # mode: they fail any bidirectional drift between rule findings and the
-  # closed inventory. The three assertion-quality, call-index, and time-dependence
-  # rules below are already promoted to error mode; other rules remain warn
-  # until their own promotion.
+  # closed inventory. Assertion-quality, call-index, soft-locator, and
+  # time-dependence rules are blocking checks.
 
   tests:
     desc: "Check test-quality rules (per-rule warning or error mode; see docs/cross-cutting/lint-strategy/test-quality.md)"

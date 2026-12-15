@@ -64,10 +64,9 @@ is pure and is used both standalone and by `run-ts-lints.ts`.
 - `lint:architecture:ts-custom` runs the frontend check once through the bounded
   TypeScript aggregate. The standalone frontend task is the public focused gate.
 - `lint:repo:regex-usage:non-production` reports script and test candidates as
-  errors. Its Task sets `ignore_error: true`, so these diagnostics are
-  non-blocking: the task and aggregate build continue successfully. The check
-  remains separate from the TypeScript aggregate because it scans both
-  languages through dedicated entrypoints.
+  errors and fails on unmarked candidates. The check remains separate from
+  the TypeScript aggregate because it scans both languages through dedicated
+  entrypoints.
 
 The guide TOML files and `config/lint/guides.gen.json` are generated metadata.
 Run `task build:setup:generate:lint-guides` after changing guide metadata, then

@@ -37,9 +37,8 @@ recognition and a non-empty reason.
 
 ## Promotion And Inventories
 
-Rules begin in warn mode with Taskfile `ignore_error: true` while reviewed
-instances are resolved, then promote independently to error mode. A green
-warning-mode task does not establish that the class is absent.
+Rules should become blocking once their reviewed findings are resolved. A
+non-blocking diagnostic does not establish that the class is absent.
 
 `lint:tests:assertion-inventory`,
 `lint:tests:assertion-inventory:ts`, and `lint:tests:time-inventory` compare

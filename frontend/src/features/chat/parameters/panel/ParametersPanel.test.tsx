@@ -19,7 +19,7 @@ vi.mock("../sidebar/ParametersSidebarContent", () => ({
     isPinned?: boolean;
     onPinToggle?: () => void;
     onCollapse?: () => void;
-    onOverlayOpenChange?: (open: boolean) => void;
+    onOverlayOpenChange?: (overlayKey: string, open: boolean) => void;
   }) => {
     sidebarContentMock(props);
     return (
@@ -40,7 +40,7 @@ vi.mock("../sidebar/ParametersSidebarContent", () => ({
           onImport={vi.fn().mockResolvedValue(undefined)}
           onNew={vi.fn()}
           onOpenPresets={vi.fn()}
-          onOverlayOpenChange={props.onOverlayOpenChange}
+          onOverlayOpenChange={(open) => props.onOverlayOpenChange?.("workflow-manager", open)}
         />
       </div>
     );
@@ -118,7 +118,7 @@ describe("ParametersPanel", () => {
     expect(onPeekOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("keeps a peek open when the workflow menu moves pointer targeting to the document", async () => {
+  it("closes the peek after a workflow menu closes when its pointer leave was suppressed", async () => {
     const user = userEvent.setup();
     render(<PeekPanelHarness />);
 
@@ -128,13 +128,22 @@ describe("ParametersPanel", () => {
     expect(screen.getByRole("menu")).toBeInTheDocument();
 
     fireEvent.pointerLeave(panel, { relatedTarget: document.documentElement });
-
     expect(panel).toHaveAttribute("data-parameters-panel-state", "peek");
     await user.click(screen.getByRole("menuitem", { name: "chat.parameters.workflows.dialog.exportWorkflow" }));
-    expect(panel).toHaveAttribute("data-parameters-panel-state", "peek");
-
-    fireEvent.pointerLeave(panel, { relatedTarget: document.documentElement });
     expect(panel).toHaveAttribute("data-parameters-panel-state", "rail");
+  });
+
+  it("keeps the peek open when the pointer returns before the workflow menu closes", async () => {
+    const user = userEvent.setup();
+    render(<PeekPanelHarness />);
+
+    const panel = screen.getByTestId("chat-parameters-panel");
+    await user.click(await screen.findByRole("button", { name: "chat.parameters.workflows.moreActions" }));
+    fireEvent.pointerLeave(panel, { relatedTarget: document.documentElement });
+    fireEvent.pointerEnter(panel, { relatedTarget: document.documentElement });
+    await user.click(screen.getByRole("menuitem", { name: "chat.parameters.workflows.dialog.exportWorkflow" }));
+
+    expect(panel).toHaveAttribute("data-parameters-panel-state", "peek");
   });
 
   it("clears the overlay hold after an explicit collapse and the next peek", async () => {
