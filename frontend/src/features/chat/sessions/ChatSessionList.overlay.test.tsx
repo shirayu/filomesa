@@ -74,8 +74,13 @@ describe("ChatSessionList overlay notifications", () => {
 
     await user.click(screen.getByRole("button", { name: "Actions" }));
     expect(mocks.onOverlayOpenChange).toHaveBeenLastCalledWith("chat-session-actions", true);
+    const callsBeforeTransition = mocks.onOverlayOpenChange.mock.calls.length;
     await user.click(screen.getByRole("menuitem", { name: "Delete session" }));
     expect(screen.getByTestId("delete-session-dialog")).toBeInTheDocument();
+    expect(mocks.onOverlayOpenChange.mock.calls.slice(callsBeforeTransition)).not.toContainEqual([
+      "chat-session-actions",
+      false,
+    ]);
     expect(mocks.onOverlayOpenChange).toHaveBeenLastCalledWith("chat-session-actions", true);
     await user.click(screen.getByText("Confirm Delete"));
     expect(mocks.onOverlayOpenChange).toHaveBeenLastCalledWith("chat-session-actions", false);
