@@ -19,6 +19,7 @@ import {
   buildBeforeStreamStartDebugEntry,
   type WorkflowActivityLogEntry,
 } from "../hooks/useChatStreaming.workflowDebugEntry";
+import { isReasoningEffortSupported } from "../parameters/reasoningEffortCapabilities";
 import { buildRequestMessages, resolveContextSelection } from "./requestMessages";
 
 export type { RequestMessagesMode } from "@/features/chat/automation/runtime";
@@ -55,7 +56,12 @@ export interface ResolvedStreamPayload {
 }
 
 const applyReasoningCapabilityGate = (params: ChatParams, capabilities: ModelCapabilities | undefined): ChatParams => {
-  if (capabilities?.reasoning === "supported") return params;
+  if (
+    capabilities?.reasoning === "supported" &&
+    isReasoningEffortSupported(params.reasoning_effort, capabilities.reasoning_efforts)
+  ) {
+    return params;
+  }
   const { reasoning_effort: _reasoningEffort, ...paramsWithoutReasoning } = params;
   return paramsWithoutReasoning;
 };

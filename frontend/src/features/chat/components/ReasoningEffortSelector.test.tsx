@@ -51,4 +51,57 @@ describe("ReasoningEffortSelector", () => {
 
     expect(onSetDefault).toHaveBeenCalledWith("high");
   });
+
+  it("shows only user efforts declared by the selected model", async () => {
+    const user = userEvent.setup();
+    render(<ReasoningEffortSelector {...defaultProps} reasoningEfforts={["low", "minimal", "xhigh"]} />);
+
+    await user.click(screen.getByRole("combobox"));
+
+    expect(screen.getByRole("option", { name: "chat.models.reasoningEffort.low" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "chat.models.reasoningEffort.medium" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "chat.models.reasoningEffort.max" })).not.toBeInTheDocument();
+  });
+
+  it("keeps only the provider default option for an explicitly empty effort list", async () => {
+    const user = userEvent.setup();
+    render(<ReasoningEffortSelector {...defaultProps} value={null} reasoningEfforts={[]} />);
+
+    await user.click(screen.getByRole("combobox"));
+
+    expect(screen.getAllByRole("option")).toHaveLength(1);
+    expect(screen.getByRole("option")).toHaveTextContent("chat.models.reasoningEffort.defaultOption");
+  });
+
+  it("marks an unsupported override and lets the user return to provider default", async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<ReasoningEffortSelector {...defaultProps} reasoningEfforts={["low"]} onChange={onChange} />);
+
+    await user.click(screen.getByRole("combobox"));
+
+    expect(
+      screen.getByRole("option", {
+        name: "chat.models.reasoningEffort.unsupportedOption:chat.models.reasoningEffort.high",
+      }),
+    ).toHaveAttribute("aria-disabled", "true");
+    await user.click(screen.getByRole("option", { name: /chat.models.reasoningEffort.defaultOption/ }));
+
+    expect(onChange).toHaveBeenCalledWith(null);
+  });
+
+  it("explains an unsupported saved default without replacing it", async () => {
+    const user = userEvent.setup();
+    render(<ReasoningEffortSelector {...defaultProps} value={null} defaultValue="high" reasoningEfforts={["low"]} />);
+
+    await user.hover(screen.getByTestId("reasoning-effort-hover-target"));
+
+    expect(
+      await screen.findByText(
+        "chat.models.reasoningEffort.tooltip.defaultUnsupported:chat.models.reasoningEffort.high",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveAttribute("aria-describedby", "reasoning-effort-help");
+    expect(document.getElementById("reasoning-effort-help")).toHaveClass("sr-only");
+  });
 });

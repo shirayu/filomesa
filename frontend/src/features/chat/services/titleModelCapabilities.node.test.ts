@@ -38,6 +38,39 @@ describe("resolveTitleModelCapabilities", () => {
     expect(resolveTitleModelCapabilities(model)).toEqual({ reasoning: "unsupported" });
   });
 
+  it("adds the title-only none effort to direct llama.cpp capabilities", () => {
+    const model = buildModel({
+      provider_type: PROVIDER_TYPE.LLAMA_CPP,
+      capabilities: { reasoning: "supported", reasoning_efforts: ["low", "high"] },
+    });
+
+    expect(resolveTitleModelCapabilities(model)).toEqual({
+      reasoning: "supported",
+      reasoning_efforts: ["low", "high", "none"],
+    });
+  });
+
+  it("keeps direct llama.cpp title reasoning enabled when effort data is unknown", () => {
+    const model = buildModel({
+      provider_type: PROVIDER_TYPE.LLAMA_CPP,
+      capabilities: { reasoning: "unknown" },
+    });
+
+    expect(resolveTitleModelCapabilities(model)).toEqual({ reasoning: "supported" });
+  });
+
+  it("keeps the title-only none effort when llama-swap reports a different list", () => {
+    const model = buildModel({
+      provider_type: PROVIDER_TYPE.LLAMA_SWAP,
+      capabilities: { reasoning: "supported", reasoning_efforts: ["low"] },
+    });
+
+    expect(resolveTitleModelCapabilities(model)).toEqual({
+      reasoning: "supported",
+      reasoning_efforts: ["low", "none"],
+    });
+  });
+
   it("does not change capabilities of other providers", () => {
     const model = buildModel({
       provider_type: PROVIDER_TYPE.OPENAI_COMPATIBLE,

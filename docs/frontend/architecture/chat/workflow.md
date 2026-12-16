@@ -65,13 +65,20 @@ request.
 
 The chat page owns the user setting default and a session-scoped
 reasoning-effort override. The composer always renders the selector, but it is
-enabled only when the selected model explicitly reports supported reasoning;
-unsupported, unknown, and unselected models clear the selected override and
-explain the disabled state to assistive technology.
+enabled only when the selected model explicitly reports supported reasoning.
+When `reasoning_efforts` is declared, the selector shows its intersection with
+the closed user-setting vocabulary; an empty list leaves only provider default,
+while an unknown list keeps the existing fixed options. Unsupported, unknown,
+and unselected reasoning still clear the selected override and explain the
+disabled state to assistive technology. A value excluded by a known effort list
+stays visible as unsupported so the user can return to Default; the final request
+gate omits it. An incompatible common default is shown as unavailable for that
+model and remains unchanged in user settings.
 
 Before a stream is admitted, the frontend applies the `before_stream_start`
 workflow patch and then removes `reasoning_effort` unless the same model
-capability snapshot says `supported`. The effective parameters are passed to
+capability snapshot says `supported` and, when declared, includes that effort.
+The effective parameters are passed to
 the durable or direct stream boundary, so the generation record and provider
 request use the same value or the same field omission. The selected override
 remains active for later generations until the user chooses `Default` or the

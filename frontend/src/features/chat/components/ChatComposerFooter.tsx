@@ -139,6 +139,7 @@ const ChatComposerChatBody = ({ textareaRef, workflow, slots }: ChatComposerBody
         value: workflow.authoring.reasoningEffort ?? null,
         defaultValue: workflow.authoring.reasoningEffortDefault ?? null,
         support: workflow.authoring.reasoningSupport,
+        reasoningEfforts: workflow.authoring.reasoningEfforts,
         selectedModel: workflow.authoring.selectedModel ?? null,
         onChange: workflow.authoring.onReasoningEffortChange ?? (() => undefined),
         onSetDefault: workflow.authoring.onReasoningEffortDefaultChange,

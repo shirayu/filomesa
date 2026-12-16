@@ -73,6 +73,8 @@
     "defaultOption": "Default ({{effort}})",
     "defaultProvider": "provider",
     "defaultSaved": "{{effort}}",
+    "defaultUnsupported": "{{effort}} unavailable; provider default will be used",
+    "unsupportedOption": "{{effort}} (not supported by this model)",
     "none": "None",
     "low": "Low",
     "medium": "Medium",
@@ -80,7 +82,9 @@
     "max": "Max",
     "tooltip": {
       "override": "Reasoning effort: {{effort}}",
-      "default": "Reasoning effort: Default ({{effort}})"
+      "default": "Reasoning effort: Default ({{effort}})",
+      "defaultUnsupported": "Saved default {{effort}} is not supported by this model; this request will use the provider default.",
+      "overrideUnsupported": "Selected effort {{effort}} is not supported by this model. Select Default to use the provider default."
     },
     "setDefault": "Set {{effort}} as default",
     "setProviderDefault": "Set provider default",

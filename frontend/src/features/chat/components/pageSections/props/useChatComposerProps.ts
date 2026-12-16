@@ -115,6 +115,7 @@ export const useChatComposerProps = ({
         reasoningEffort: reasoningEffortSelection.override,
         reasoningEffortDefault: setting.settings.chat.reasoning_effort_default ?? null,
         reasoningSupport: currentModel?.capabilities?.reasoning,
+        reasoningEfforts: currentModel?.capabilities?.reasoning_efforts,
         selectedModel,
         onReasoningEffortChange: reasoningEffortSelection.setOverride,
         onReasoningEffortDefaultChange: setReasoningEffortDefault,
