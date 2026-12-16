@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "route_count": 120,
-  "ordered_manifest_digest": "f80da77b9707814c27834a251cababa3a0790c0ba706a7187f76f1e50beee4aa",
+  "route_count": 121,
+  "ordered_manifest_digest": "f7e64908da0cca6d82961d2d7cae24c33662cd9806008103a0e3591d31876295",
   "registration_route_counts": {
     "admin-api-key": 1,
     "admin-media": 8,
@@ -15,7 +15,7 @@
     "chat-models": 7,
     "chat-session-export-temp": 1,
     "chat-session-export-zip": 2,
-    "chat-session-import-zip": 1,
+    "chat-session-import-zip": 2,
     "chat-session-mutations": 3,
     "chat-sessions-detail": 5,
     "chat-sessions-list": 2,
@@ -141,6 +141,12 @@
       "consumer_module": "filomesa.presentation.dependencies.workflow_execution_usecase_dependencies",
       "consumer_name": "get_append_workflow_execution_usecase",
       "consumer_parameter": "uow"
+    },
+    "session-import-zip-temporary": {
+      "handler_parameter": "usecase",
+      "consumer_module": "filomesa.presentation.dependencies.export_dependencies",
+      "consumer_name": "get_import_temporary_chat_with_media_usecase",
+      "consumer_parameter": "uow"
     }
   },
   "version_info_route": {
@@ -152,5 +158,11 @@
     "registration_id": "workflow-preset",
     "path": "/api/workflows/presets/update",
     "methods": ["POST"]
+  },
+  "temporary_zip_import_route": {
+    "registration_id": "chat-session-import-zip",
+    "path": "/api/sessions/import/zip/temporary",
+    "methods": ["POST"],
+    "runtime_endpoint_id": "session-import-zip-temporary"
   }
 }

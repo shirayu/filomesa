@@ -229,7 +229,7 @@ def test_representative_literal_mutation_fails_independently() -> None:
 
 def test_endpoint_inventory_has_no_duplicate_identity() -> None:
     values = [item.value for item in RuntimeEndpointId]
-    assert len(values) == 20
+    assert len(values) == 21
     assert len(values) == len(set(values))
 
 

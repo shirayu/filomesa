@@ -858,6 +858,16 @@ export type BodyImportChatSessionZipApiSessionsImportZipPost = {
 };
 
 /**
+ * Body_import_chat_session_zip_temporary_api_sessions_import_zip_temporary_post
+ */
+export type BodyImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPost = {
+  /**
+   * File
+   */
+  file: Blob | File;
+};
+
+/**
  * Body_login_auth_login_post
  */
 export type BodyLoginAuthLoginPost = {
@@ -7744,6 +7754,22 @@ export type SystemSettingsResponse = {
 };
 
 /**
+ * TemporaryChatImportResponse
+ *
+ * ZIP import result for temporary chat state, without session identity.
+ */
+export type TemporaryChatImportResponse = {
+  /**
+   * Title
+   */
+  title: string | null;
+  /**
+   * Messages
+   */
+  messages: Array<ChatMessageResponse>;
+};
+
+/**
  * TerminalActionSettlement
  */
 export type TerminalActionSettlement = {
@@ -13807,6 +13833,43 @@ export type ImportChatSessionZipApiSessionsImportZipPostResponses = {
 };
 
 export type ImportChatSessionZipApiSessionsImportZipPostResponse = ImportChatSessionZipApiSessionsImportZipPostResponses[keyof ImportChatSessionZipApiSessionsImportZipPostResponses];
+
+export type ImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPostData = {
+  body: BodyImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPost;
+  path?: never;
+  query?: never;
+  url: '/api/sessions/import/zip/temporary';
+};
+
+export type ImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPostErrors = {
+  /**
+   * Unauthorized
+   */
+  401: ErrorResponse;
+  /**
+   * Forbidden
+   */
+  403: ErrorResponse;
+  /**
+   * Content Too Large
+   */
+  413: ErrorResponse;
+  /**
+   * Unprocessable Content
+   */
+  422: ErrorResponse;
+};
+
+export type ImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPostError = ImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPostErrors[keyof ImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPostErrors];
+
+export type ImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPostResponses = {
+  /**
+   * Successful Response
+   */
+  200: TemporaryChatImportResponse;
+};
+
+export type ImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPostResponse = ImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPostResponses[keyof ImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPostResponses];
 
 export type ImportChatSessionApiSessionsImportPostData = {
   body: ChatPortableImportRequest;

@@ -344,6 +344,13 @@ export const zBodyImportChatSessionZipApiSessionsImportZipPost = z.object({
 });
 
 /**
+ * Body_import_chat_session_zip_temporary_api_sessions_import_zip_temporary_post
+ */
+export const zBodyImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPost = z.object({
+  file: z.string()
+});
+
+/**
  * Body_login_auth_login_post
  */
 export const zBodyLoginAuthLoginPost = z.object({
@@ -5818,6 +5825,16 @@ export const zSystemOneRequest = z.strictObject({
 });
 
 /**
+ * TemporaryChatImportResponse
+ *
+ * ZIP import result for temporary chat state, without session identity.
+ */
+export const zTemporaryChatImportResponse = z.object({
+  title: z.string().nullable(),
+  messages: z.array(zChatMessageResponse)
+});
+
+/**
  * TerminalActionSettlement
  */
 export const zTerminalActionSettlement = z.strictObject({
@@ -6841,6 +6858,13 @@ export const zImportChatSessionZipApiSessionsImportZipPostBody = zBodyImportChat
  * Successful Response
  */
 export const zImportChatSessionZipApiSessionsImportZipPostResponse = zSaveChatSessionResponse;
+
+export const zImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPostBody = zBodyImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPost;
+
+/**
+ * Successful Response
+ */
+export const zImportChatSessionZipTemporaryApiSessionsImportZipTemporaryPostResponse = zTemporaryChatImportResponse;
 
 export const zImportChatSessionApiSessionsImportPostBody = zChatPortableImportRequest;
 

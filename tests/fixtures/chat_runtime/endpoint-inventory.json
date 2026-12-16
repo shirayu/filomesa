@@ -34,6 +34,14 @@
       "db_effect": true
     },
     {
+      "inventory_id": "session-import-zip-temporary",
+      "method": "POST",
+      "path": "/api/sessions/import/zip/temporary",
+      "discriminator": "import",
+      "provider_effect": false,
+      "db_effect": true
+    },
+    {
       "inventory_id": "session-replace",
       "method": "PUT",
       "path": "/api/sessions/{session_id}",

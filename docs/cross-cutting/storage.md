@@ -164,6 +164,11 @@ Reference state is derived from explicit media-reference records, not from
 scanning message JSON. Deletion is safe only when domain reference rules say the
 asset is not needed. Cleanup jobs should be idempotent and observable.
 
+Temporary ZIP import returns a message snapshot without creating a chat session
+or message rows. Its imported media uses the temporary asset lifecycle and the
+same expiry window as uploads; the existing expired-temporary-asset cleanup owns
+removal after that window.
+
 When the final message link is removed, the deletion transaction records the
 database orphaning time on the persistent asset row. This DB asset state is
 separate from a raw S3 orphan: the scheduled asset cleanup path uses persisted

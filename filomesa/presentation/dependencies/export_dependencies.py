@@ -28,6 +28,7 @@ from filomesa.usecase.export.export_job_state import (
 from filomesa.usecase.export.export_temporary_chat import ExportTemporaryChatUseCase
 from filomesa.usecase.export.import_chat_archive import ArchiveLimits
 from filomesa.usecase.export.import_chat_with_media import ImportChatWithMediaUseCase
+from filomesa.usecase.export.import_temporary_chat_with_media import ImportTemporaryChatWithMediaUseCase
 
 
 def get_export_chat_with_media_usecase(
@@ -137,6 +138,29 @@ def get_import_chat_with_media_usecase(
         uow,
         image_transformer,
         media_settings,
+        archive_limits,
+        audio_sanitizer=request.app.state.audio_sanitizer,
+    )
+
+
+def get_import_temporary_chat_with_media_usecase(
+    request: Request,
+    storage: MediaStorageInterface = Depends(get_storage_service),
+    uow: UnitOfWorkInterface = Depends(get_public_runtime_write_unit_of_work),
+    image_transformer: ImageTransformerInterface = Depends(get_image_transformer),
+    settings: Settings = Depends(get_settings),
+) -> ImportTemporaryChatWithMediaUseCase:
+    """Dependency provider for temporary ZIP import."""
+    archive_limits = ArchiveLimits(
+        max_archive_bytes=settings.export.zip_import_max_archive_bytes,
+        max_uncompressed_bytes=settings.export.zip_import_max_uncompressed_bytes,
+        max_members=settings.export.zip_import_max_members,
+    )
+    return ImportTemporaryChatWithMediaUseCase(
+        storage,
+        uow,
+        image_transformer,
+        settings.media,
         archive_limits,
         audio_sanitizer=request.app.state.audio_sanitizer,
     )

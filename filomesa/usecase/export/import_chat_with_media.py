@@ -33,6 +33,7 @@ from filomesa.domain.value_objects.identifiers import (
     generate_message_id,
     generate_session_id,
 )
+from filomesa.domain.value_objects.media_asset import MediaAssetState
 from filomesa.domain.value_objects.media_constraints import audio_provider_format
 from filomesa.domain.value_objects.media_object_key import MediaObjectKey
 from filomesa.domain.value_objects.message_role import MessageRole
@@ -240,6 +241,8 @@ class ImportChatWithMediaUseCase:
                     media_asset_id, content_type, keys = await self._media_persister.persist(
                         spec,
                         request.user_id,
+                        state=MediaAssetState.PERSISTENT,
+                        expires_at=None,
                     )
                     stored_keys.extend(keys)
                     media_asset_ids[spec.source_media_asset_id] = media_asset_id

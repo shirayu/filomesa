@@ -22,6 +22,7 @@ from filomesa.presentation.dependencies.export_dependencies import (
     get_export_job_state_usecase,
     get_export_job_status_usecase,
     get_import_chat_with_media_usecase,
+    get_import_temporary_chat_with_media_usecase,
 )
 from tests.fakes.media_storage import FakeMediaStorage
 from tests.settings_factory import make_test_settings
@@ -49,6 +50,11 @@ def test_export_and_import_dependencies_build_use_cases_from_runtime_values() ->
     use_case = get_import_chat_with_media_usecase(request, storage, uow, image_transformer, settings)
     assert use_case.__class__.__name__ == "ImportChatWithMediaUseCase"
     assert use_case._media_persister._audio_sanitizer is app.state.audio_sanitizer
+    temporary_use_case = get_import_temporary_chat_with_media_usecase(
+        request, storage, uow, image_transformer, settings
+    )
+    assert temporary_use_case.__class__.__name__ == "ImportTemporaryChatWithMediaUseCase"
+    assert temporary_use_case._media_persister._audio_sanitizer is app.state.audio_sanitizer
 
 
 def test_export_job_usecase_dependencies_preserve_their_transaction_owners() -> None:

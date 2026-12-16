@@ -12,7 +12,11 @@ from filomesa.presentation.router_registry import register_all_routers
 
 
 def test_declared_file_body_paths_are_the_reviewed_literals() -> None:
-    assert FILE_BODY_PATHS == {"/api/media/uploads", "/api/sessions/import/zip"}
+    assert FILE_BODY_PATHS == {
+        "/api/media/uploads",
+        "/api/sessions/import/zip",
+        "/api/sessions/import/zip/temporary",
+    }
     assert create_api_routing_config().file_body_paths == FILE_BODY_PATHS
 
 
