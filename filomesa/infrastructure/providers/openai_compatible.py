@@ -34,7 +34,9 @@ from filomesa.domain.value_objects.system_one_provider import SystemOneProviderR
 from filomesa.infrastructure.logging import get_logger
 from filomesa.infrastructure.providers.chat_completion_normalizer import normalize_chat_completion
 from filomesa.infrastructure.providers.error_handler import OpenAIErrorHandler
+from filomesa.infrastructure.providers.llama_cpp_props import LlamaCppPropsClient
 from filomesa.infrastructure.providers.model_manager import ModelManager
+from filomesa.infrastructure.providers.openai_model_discovery import discover_provider_models
 from filomesa.infrastructure.providers.request_builder import RequestPayloadBuilder
 from filomesa.infrastructure.providers.streaming_handler import StreamingChatHandler
 from filomesa.infrastructure.providers.system_one import build_system_one_payload, decode_system_one_response
@@ -54,6 +56,7 @@ class OpenAICompatibleProvider(LLMProviderInterface):
         openai_client: AsyncOpenAI,
         storage: MediaStorageInterface | None,
         model_management_url: str | None = None,
+        llama_cpp_props_url: str | None = None,
         httpx_client: httpx2.AsyncClient | None = None,
         stream_first_token_timeout_seconds: DurationSeconds = (
             SystemConfigDefaults.LLM_PROVIDER_STREAM_FIRST_TOKEN_TIMEOUT
@@ -71,6 +74,8 @@ class OpenAICompatibleProvider(LLMProviderInterface):
         provider_type: ProviderType = ProviderType.OPENAI_COMPATIBLE,
     ) -> None:
         self._openai_client = openai_client
+        props_url = llama_cpp_props_url if provider_type is ProviderType.LLAMA_CPP else None
+        self._llama_cpp_props_client = LlamaCppPropsClient(props_url, httpx_client, api_key)
         self._model_manager = ModelManager(
             model_management_url,
             httpx_client,
@@ -104,15 +109,10 @@ class OpenAICompatibleProvider(LLMProviderInterface):
         """
         try:
             logger.debug("Fetching available models from OpenAI-compatible API")
-            # Model discovery is best-effort and the caller already exposes a
-            # provider-specific partial error. Retrying a dead provider here
-            # delays every other provider's model list and competes with live
-            # chat streams on the shared event loop. Chat completion retries
-            # remain owned by the primary client.
-            models_client = self._openai_client.with_options(max_retries=0)
-            models_list = await models_client.models.list()
-            logger.debug(f"Retrieved {len(models_list.data)} models")
-            return [ProviderModel.model_validate(model.model_dump()) for model in models_list.data]
+            # Discovery does not retry and optional template metadata cannot fail the model list.
+            models = await discover_provider_models(self._openai_client, self._llama_cpp_props_client)
+            logger.debug("Retrieved %s models", len(models))
+            return models
         except Exception as e:
             self._error_handler.handle_api_error(e, "list models")
 

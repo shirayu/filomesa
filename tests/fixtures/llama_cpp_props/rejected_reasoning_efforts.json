@@ -1,0 +1,6 @@
+{
+  "chat_template_caps": {
+    "reasoning_effort_levels": ["low"],
+    "reasoning_effort_rejected": "low"
+  }
+}
