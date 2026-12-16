@@ -42,6 +42,13 @@ documents may carry a nullable ID because they represent pre-save data. The
 temporary import adapter materializes missing IDs before loading ChatTree, while
 the save adapter preserves nullable IDs for backend allocation.
 
+An import command captures its temporary or saved destination when the user starts
+the import, independent of whether the source is JSON, TOML, or ZIP. Temporary
+imports replace the current temporary chat's messages and title without creating
+a saved session or navigating. Temporary ZIP imports use the generated
+session-free response, preserving its message IDs, relationships, and media
+metadata in ChatTree.
+
 Portable import documents also tolerate missing `session.created_at`,
 `session.last_activity`, `messages[].created_at`, and
 `workflow_execution_history`. Exported documents require these fields, while
