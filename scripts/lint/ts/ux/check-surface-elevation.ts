@@ -24,11 +24,7 @@ const BORDER_STYLE_UTILITIES = new Set([
 const NON_VISIBLE_BORDER_PATTERN = /^border-(?:x|y|s|e|t|r|b|l)-0$|^border-0$/;
 
 type StringLikeNode =
-  | ts.StringLiteral
-  | ts.NoSubstitutionTemplateLiteral
-  | ts.TemplateHead
-  | ts.TemplateMiddle
-  | ts.TemplateTail;
+  ts.StringLiteral | ts.NoSubstitutionTemplateLiteral | ts.TemplateHead | ts.TemplateMiddle | ts.TemplateTail;
 
 type BorderToken = {
   token: string;

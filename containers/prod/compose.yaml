@@ -46,7 +46,7 @@ services:
       start_period: 5s
 
   seaweedfs-master:
-    image: chrislusf/seaweedfs:4.57
+    image: chrislusf/seaweedfs:4.58
     restart: unless-stopped
     command: master -ip.bind=0.0.0.0 -mdir=/data -volumeSizeLimitMB=128
     volumes:
@@ -62,7 +62,7 @@ services:
       start_period: 2s
 
   seaweedfs-volume:
-    image: chrislusf/seaweedfs:4.57
+    image: chrislusf/seaweedfs:4.58
     restart: unless-stopped
     command: volume -ip.bind=0.0.0.0 -mserver=seaweedfs-master:9333 -dir=/data -port=8080
     volumes:
@@ -78,7 +78,7 @@ services:
       start_period: 2s
 
   seaweedfs-filer:
-    image: chrislusf/seaweedfs:4.57
+    image: chrislusf/seaweedfs:4.58
     restart: unless-stopped
     command: filer -ip.bind=0.0.0.0 -master=seaweedfs-master:9333
     volumes:
@@ -96,7 +96,7 @@ services:
       start_period: 2s
 
   seaweedfs-s3:
-    image: chrislusf/seaweedfs:4.57
+    image: chrislusf/seaweedfs:4.58
     restart: unless-stopped
     entrypoint: ["/bin/sh", "-c"]
     command:

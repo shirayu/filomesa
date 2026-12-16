@@ -11,10 +11,7 @@ export interface ModelState {
 }
 
 export type ModelLeaseOwnershipState =
-  | "unlocked"
-  | "owned-by-current-tab"
-  | "owned-by-other-tabs"
-  | "owned-by-current-and-other-tabs";
+  "unlocked" | "owned-by-current-tab" | "owned-by-other-tabs" | "owned-by-current-and-other-tabs";
 
 export interface ModelStates {
   [modelId: WireModelId]: ModelState;

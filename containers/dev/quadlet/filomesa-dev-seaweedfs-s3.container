@@ -5,7 +5,7 @@ Requires=filomesa-dev-secret-bootstrap.service filomesa-dev-runtime-state-volume
 After=filomesa-dev-secret-bootstrap.service filomesa-dev-runtime-state-volume.service filomesa-dev-seaweedfs-filer.service filomesa-dev-network-network.service
 
 [Container]
-Image=docker.io/chrislusf/seaweedfs:4.57
+Image=docker.io/chrislusf/seaweedfs:4.58
 Pull=missing
 Network=filomesa-dev-network.network
 NetworkAlias=seaweedfs-s3

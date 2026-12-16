@@ -70,8 +70,7 @@ export type SettingsNoDefaultReason =
  * `shown` carries a default-value hint rendered beside the control; `none` records why there is none.
  */
 export type SettingsDefaultHint =
-  | { kind: "shown"; hint: ReactNode }
-  | { kind: "none"; reason: SettingsNoDefaultReason };
+  { kind: "shown"; hint: ReactNode } | { kind: "none"; reason: SettingsNoDefaultReason };
 
 export const settingsDefaultShown = (hint: ReactNode): SettingsDefaultHint => ({ kind: "shown", hint });
 

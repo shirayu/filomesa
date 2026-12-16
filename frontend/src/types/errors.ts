@@ -108,14 +108,7 @@ export const CLIENT_ERROR_CODE = {
 export type ClientErrorCode = (typeof CLIENT_ERROR_CODE)[keyof typeof CLIENT_ERROR_CODE];
 
 export type ClientErrorContextValue =
-  | boolean
-  | number
-  | "export"
-  | "media"
-  | "maintenance"
-  | "chat-streaming"
-  | "model-selector"
-  | "llm-catalog";
+  boolean | number | "export" | "media" | "maintenance" | "chat-streaming" | "model-selector" | "llm-catalog";
 export type ClientErrorContext = Readonly<Record<string, ClientErrorContextValue>>;
 
 const CLIENT_ERROR_CODE_VALUES = Object.values(CLIENT_ERROR_CODE);

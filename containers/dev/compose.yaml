@@ -94,7 +94,7 @@ services:
       retries: 5
 
   seaweedfs-master:
-    image: chrislusf/seaweedfs:4.57
+    image: chrislusf/seaweedfs:4.58
     command: master -ip.bind=0.0.0.0 -mdir=/data -volumeSizeLimitMB=128
     volumes:
       - filomesa-seaweedfs-master:/data
@@ -106,7 +106,7 @@ services:
       start_period: 2s
 
   seaweedfs-volume:
-    image: chrislusf/seaweedfs:4.57
+    image: chrislusf/seaweedfs:4.58
     command: volume -ip.bind=0.0.0.0 -mserver=seaweedfs-master:9333 -dir=/data -port=8080
     depends_on:
       seaweedfs-master:
@@ -115,7 +115,7 @@ services:
       - filomesa-seaweedfs-volume:/data
 
   seaweedfs-filer:
-    image: chrislusf/seaweedfs:4.57
+    image: chrislusf/seaweedfs:4.58
     command: filer -ip.bind=0.0.0.0 -master=seaweedfs-master:9333
     depends_on:
       seaweedfs-master:
@@ -124,7 +124,7 @@ services:
       - filomesa-seaweedfs-filer:/data
 
   seaweedfs-s3:
-    image: chrislusf/seaweedfs:4.57
+    image: chrislusf/seaweedfs:4.58
     entrypoint: >
       sh -c '
         mkdir -p /etc/seaweedfs &&

@@ -34,8 +34,7 @@ export const toCopyableActivityLogEntry = (entry: ActivityLogEntry): ActivityLog
 const toPrettyJson = (value: unknown): string => JSON.stringify(value, null, 2);
 
 type TraceActivityLogEntry =
-  | Pick<WorkflowActivityLogEntry, "trace">
-  | Pick<WorkflowInteractionActivityLogEntry, "trace">;
+  Pick<WorkflowActivityLogEntry, "trace"> | Pick<WorkflowInteractionActivityLogEntry, "trace">;
 
 export const getDebugEntryOutcome = (log: TraceActivityLogEntry): DebugEntryOutcome => {
   const hasFail = log.trace.some((t) => t.status === WORKFLOW_STEP_TRACE_STATUS.ERROR_FAIL);

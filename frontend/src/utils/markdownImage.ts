@@ -1,5 +1,41 @@
 export type MarkdownImageTarget = { kind: "image"; src: string } | { kind: "link"; href: string } | { kind: "text" };
 
+/** Make protocol-relative image destinations valid for Streamdown's parser. */
+export const normalizeProtocolRelativeImageSources = (markdown: string, protocol: string): string => {
+  let normalized = "";
+  let cursor = 0;
+  while (cursor < markdown.length) {
+    if (markdown[cursor] === "`") {
+      let delimiterEnd = cursor + 1;
+      while (markdown[delimiterEnd] === "`") {
+        delimiterEnd += 1;
+      }
+      const delimiter = markdown.slice(cursor, delimiterEnd);
+      const closingDelimiter = markdown.indexOf(delimiter, delimiterEnd);
+      if (closingDelimiter !== -1) {
+        const codeEnd = closingDelimiter + delimiter.length;
+        normalized += markdown.slice(cursor, codeEnd);
+        cursor = codeEnd;
+        continue;
+      }
+    }
+
+    if (markdown.startsWith("![", cursor)) {
+      const labelEnd = markdown.indexOf("](", cursor + 2);
+      const destinationStart = labelEnd + 2;
+      if (labelEnd >= 0 && markdown.startsWith("//", destinationStart)) {
+        normalized += markdown.slice(cursor, destinationStart) + protocol;
+        cursor = destinationStart;
+        continue;
+      }
+    }
+
+    normalized += markdown[cursor];
+    cursor += 1;
+  }
+  return normalized;
+};
+
 /**
  * Decide how a Markdown image URL may be rendered. Only URLs that the browser resolves to the
  * application origin (or inline data images) may become an img element, so rendering never

@@ -18,8 +18,7 @@ const settingImportErrorMessage = (code: SettingImportError["code"], t: (key: st
 };
 
 export type SettingImportOutcome =
-  | { kind: "validationError"; message: string }
-  | { kind: "applied"; summary: SettingImportSummary };
+  { kind: "validationError"; message: string } | { kind: "applied"; summary: SettingImportSummary };
 
 export const useSettingImport = () => {
   const { t } = useTranslation();

@@ -5,7 +5,7 @@ Requires=filomesa-dev-seaweedfs-master.service filomesa-dev-network-network.serv
 After=filomesa-dev-seaweedfs-master.service filomesa-dev-network-network.service
 
 [Container]
-Image=docker.io/chrislusf/seaweedfs:4.57
+Image=docker.io/chrislusf/seaweedfs:4.58
 Pull=missing
 Network=filomesa-dev-network.network
 NetworkAlias=seaweedfs-filer

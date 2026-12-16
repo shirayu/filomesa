@@ -20,7 +20,6 @@ export type NewGroupDraft = {
 };
 
 export type PendingLabelAction =
-  | { kind: "delete"; label: ModelLabelDefinition }
-  | { kind: "merge"; source: ModelLabelId; target: ModelLabelId };
+  { kind: "delete"; label: ModelLabelDefinition } | { kind: "merge"; source: ModelLabelId; target: ModelLabelId };
 
 export type PendingLabelGroupAction = { kind: "deleteGroup"; group: ModelLabelGroupDefinition };

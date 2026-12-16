@@ -86,11 +86,7 @@ const rejectionReason = (item: AttachmentInputItem): AttachmentFileRejectionReas
  * plus "empty_filename" for the same rule applied to the filename field.
  */
 export type TextAttachmentEditRejectionReason =
-  | "empty_text"
-  | "empty_filename"
-  | "invalid_filename"
-  | "total_size_limit"
-  | "attachment_not_found";
+  "empty_text" | "empty_filename" | "invalid_filename" | "total_size_limit" | "attachment_not_found";
 
 /**
  * On success, callers receive the identity (see getTextAttachmentPartIdentity)

@@ -8,8 +8,7 @@ import type { RemotePresentationGraphShapeKind } from "./remotePresentationContr
 import { preservesRetainedPartialContent } from "./retainedPartialContent";
 
 export type RemotePresentationDisplayHint =
-  | { readonly kind: "sibling-added"; readonly targetMessageId: MessageId }
-  | { readonly kind: "generic" };
+  { readonly kind: "sibling-added"; readonly targetMessageId: MessageId } | { readonly kind: "generic" };
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);

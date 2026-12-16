@@ -2,11 +2,7 @@ import type { BoundaryRegistryMatch } from "./widening-boundary";
 import type { WideningFactsResult } from "./widening-facts";
 
 export type WideningDecisionNoIssueReason =
-  | "no_facts"
-  | "already_contains_source"
-  | "registered_boundary"
-  | "metadata_unavailable"
-  | "exemption";
+  "no_facts" | "already_contains_source" | "registered_boundary" | "metadata_unavailable" | "exemption";
 
 export type WideningDecisionResult =
   | { readonly kind: "issue"; readonly code: "CCW000" }

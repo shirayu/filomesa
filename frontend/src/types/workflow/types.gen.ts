@@ -1653,9 +1653,7 @@ export type ServerErrorCode =
  * Setup security boundary error codes.
  */
 export type SetupErrorCode =
-  | "error.setup.claimRejected"
-  | "error.setup.installationAlreadyComplete"
-  | "error.setup.requestOriginRejected";
+  "error.setup.claimRejected" | "error.setup.installationAlreadyComplete" | "error.setup.requestOriginRejected";
 
 /**
  * ValidationErrorCode

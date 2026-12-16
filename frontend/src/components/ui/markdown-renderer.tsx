@@ -8,7 +8,7 @@ import { MARKDOWN_COPY_FEEDBACK_DURATION_MS } from "@/constants/ui";
 import { useTimeoutScheduler } from "@/hooks/useTimeoutScheduler";
 import { copyToClipboard } from "@/utils/clipboard";
 import { getMarkdownNodeStart, highlightMarkdownChildren } from "@/utils/highlightMarkdown";
-import { withMarkdownImagePolicy } from "@/utils/markdownImage";
+import { normalizeProtocolRelativeImageSources, withMarkdownImagePolicy } from "@/utils/markdownImage";
 import { sanitizeMathDelimiters } from "@/utils/sanitizeMath";
 import { splitOnWhitespace } from "@/utils/whitespace";
 
@@ -245,7 +245,7 @@ const MarkdownRenderer = ({ children, isStreaming, highlightQuery, highlightActi
       components={components}
       rehypePlugins={rehypePlugins}
     >
-      {sanitizeMathDelimiters(children)}
+      {normalizeProtocolRelativeImageSources(sanitizeMathDelimiters(children), window.location.protocol)}
     </Streamdown>
   );
 };

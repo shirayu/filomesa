@@ -87,7 +87,7 @@ describe("Markdown", () => {
     const origin = window.location.origin;
     const renderImage = async (url: string, alt = "pic") => {
       const view = render(<Markdown>{`before ![${alt}](${url}) after`}</Markdown>);
-      await screen.findByText(/before/);
+      await waitFor(() => expect(view.container.querySelector(".whitespace-pre-wrap")).toBeNull());
       return view;
     };
 

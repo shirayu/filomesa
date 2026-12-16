@@ -15,14 +15,7 @@ export const EXPORT_ALL_SESSIONS_POLL_INTERVAL_MS = 2000;
 const EXPORT_ALL_SESSIONS_POLL_RETRY_COUNT = 3;
 
 export type ExportAllSessionsJobPhase =
-  | "idle"
-  | "starting"
-  | "pending"
-  | "running"
-  | "done"
-  | "partial"
-  | "failed"
-  | "polling-error";
+  "idle" | "starting" | "pending" | "running" | "done" | "partial" | "failed" | "polling-error";
 
 const getExportAllSessionsJobPhase = ({
   isStarting,

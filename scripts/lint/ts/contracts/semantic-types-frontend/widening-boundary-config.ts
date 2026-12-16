@@ -30,9 +30,7 @@ export interface JsxPropBoundarySelector extends BoundarySelectorBase {
 }
 
 export type RuntimeBoundarySelector =
-  | FunctionParameterBoundarySelector
-  | ObjectPropertyBoundarySelector
-  | JsxPropBoundarySelector;
+  FunctionParameterBoundarySelector | ObjectPropertyBoundarySelector | JsxPropBoundarySelector;
 
 export interface ClosedContractWideningConfig {
   readonly schema_version: 1;

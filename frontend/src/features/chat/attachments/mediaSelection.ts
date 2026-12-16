@@ -48,8 +48,7 @@ type ExistingMediaAttachmentBase = {
 };
 
 export type ExistingMediaAttachment =
-  | (ExistingMediaAttachmentBase & { kind: "image" })
-  | (ExistingMediaAttachmentBase & { kind: "audio"; format: string });
+  (ExistingMediaAttachmentBase & { kind: "image" }) | (ExistingMediaAttachmentBase & { kind: "audio"; format: string });
 
 const IMAGE_MIME_VALUES = new Set<string>(Object.values(IMAGE_MIME_TYPE));
 

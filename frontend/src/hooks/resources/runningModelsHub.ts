@@ -8,9 +8,7 @@ import type { RunningModelsFrame } from "./runningModelsFrame";
 
 // Worker to tab. `ready` is sent on attach so a tab can tell a live worker from one that failed to load.
 export type RunningModelsPortMessage =
-  | { type: "ready" }
-  | { type: "frame"; frame: RunningModelsFrame }
-  | { type: "unsupported" };
+  { type: "ready" } | { type: "frame"; frame: RunningModelsFrame } | { type: "unsupported" };
 
 // Tab to worker: `close` means this tab is gone; `reconnect` asks for a fresh stream.
 export const RUNNING_MODELS_PORT_CLOSE = "close";

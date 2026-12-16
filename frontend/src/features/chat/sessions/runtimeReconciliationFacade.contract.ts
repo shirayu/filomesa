@@ -5,24 +5,11 @@ import type { ReconciliationOutcome } from "./runtimeReconciliationAttempt";
 import type { ReconciliationAckResult } from "./runtimeReconciliationFacade.ack";
 
 export type ReconciliationTriggerReason =
-  | "route"
-  | "reconnect"
-  | "visible"
-  | "event"
-  | "mutation-completion"
-  | "probe"
-  | "stop-complete"
-  | "local-stream";
+  "route" | "reconnect" | "visible" | "event" | "mutation-completion" | "probe" | "stop-complete" | "local-stream";
 
 /** Closed lifecycle vocabulary spanning transport and visible apply owners. */
 export type ReconciliationEpisodeState =
-  | "idle"
-  | "fetching"
-  | "settled-observed"
-  | "applying"
-  | "pending-presentation"
-  | "applied"
-  | "terminal-handoff";
+  "idle" | "fetching" | "settled-observed" | "applying" | "pending-presentation" | "applied" | "terminal-handoff";
 
 export interface RuntimeReconciliationFacadeOptions {
   apply: (

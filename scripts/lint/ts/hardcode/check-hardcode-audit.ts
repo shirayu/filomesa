@@ -4,12 +4,7 @@ import { isCli, runReportCli, runTextReportCli } from "../../../lib/lint-runner"
 import { collectRepositoryFiles } from "../../../lib/repository-files";
 
 type Category =
-  | "sentinel_literal"
-  | "localhost_port"
-  | "tmp_path"
-  | "secret_like_value"
-  | "provider_url"
-  | "numeric_default";
+  "sentinel_literal" | "localhost_port" | "tmp_path" | "secret_like_value" | "provider_url" | "numeric_default";
 
 type Scope = "source" | "test" | "docs" | "config" | "script";
 

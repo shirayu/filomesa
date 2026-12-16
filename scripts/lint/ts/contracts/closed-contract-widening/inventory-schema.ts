@@ -71,10 +71,7 @@ export const CANDIDATE_FIELD_KEYS = [
 export type CandidateFieldKey = (typeof CANDIDATE_FIELD_KEYS)[number];
 
 export type ResolverInventoryScenarioSource =
-  | "required_acceptance"
-  | "review_finding"
-  | "schema_contract"
-  | "reference_findings";
+  "required_acceptance" | "review_finding" | "schema_contract" | "reference_findings";
 
 export type ResolverScenarioKind =
   | "direct_variable_initializer"

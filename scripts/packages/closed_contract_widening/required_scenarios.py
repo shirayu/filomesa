@@ -92,6 +92,11 @@ def _render_type_alias(name: str, values: list[str]) -> str:
     one_line = f"export type {name} = {rendered_values};\n"
     if len(one_line.rstrip("\n")) <= _LINE_WIDTH:
         return one_line
+    # Biome breaks after `=` when the union fits on its own line, then keeps
+    # that union together. Mirror the formatter so a generated artifact stays
+    # byte-for-byte stable after `biome check --write`.
+    if len(rendered_values) + 1 <= _LINE_WIDTH:
+        return f"export type {name} =\n  {rendered_values};\n"
     rendered_multiline_values = "\n".join(f"  | {json.dumps(value)}" for value in values)
     return f"export type {name} =\n{rendered_multiline_values};\n"
 

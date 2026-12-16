@@ -7,10 +7,7 @@ export type RequiredAuditScenarioId = string & {
 export const requiredAuditScenarioId = (value: string): RequiredAuditScenarioId => value as RequiredAuditScenarioId;
 
 export type RequiredScenarioSource =
-  | "required_acceptance"
-  | "review_finding"
-  | "schema_contract"
-  | "reference_findings";
+  "required_acceptance" | "review_finding" | "schema_contract" | "reference_findings";
 export type RequiredScenarioCaseKind =
   | "direct_variable_initializer"
   | "direct_assignment_rhs"
@@ -74,10 +71,7 @@ export type RequiredScenarioTargetGraph =
   | "unresolved"
   | "unsupported";
 export type RequiredScenarioExpectationKind =
-  | "supported_candidate"
-  | "metadata_unavailable"
-  | "rejected"
-  | "out_of_scope";
+  "supported_candidate" | "metadata_unavailable" | "rejected" | "out_of_scope";
 export type RequiredScenarioClassification =
   | "supported_positive"
   | "metadata_unavailable"
@@ -129,18 +123,9 @@ export type RequiredScenarioContractDestination =
   | "jsx_prop"
   | "spread_to_rest_argument";
 export type RequiredScenarioContractBoundary =
-  | ""
-  | "none"
-  | "exact_call_parameter"
-  | "exact_object_property"
-  | "exact_jsx_prop"
-  | "unavailable";
+  "" | "none" | "exact_call_parameter" | "exact_object_property" | "exact_jsx_prop" | "unavailable";
 export type RequiredScenarioPayloadSource =
-  | ""
-  | "target_type_node"
-  | "target_declaration"
-  | "owner_leaf_evidence"
-  | "target_type";
+  "" | "target_type_node" | "target_declaration" | "owner_leaf_evidence" | "target_type";
 export type RequiredScenarioCandidateFieldKey =
   | "expression"
   | "label"

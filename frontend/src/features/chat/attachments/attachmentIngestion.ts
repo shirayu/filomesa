@@ -21,10 +21,7 @@ export type AttachmentInputItem = { kind: "file"; file: File } | { kind: "direct
  * (or no) pipeline.
  */
 export type AttachmentClassification =
-  | { kind: "image" }
-  | { kind: "audio" }
-  | { kind: "text"; text: string }
-  | { kind: "unsupported" };
+  { kind: "image" } | { kind: "audio" } | { kind: "text"; text: string } | { kind: "unsupported" };
 
 export type AttachmentFileRejectionReason =
   | "directory"

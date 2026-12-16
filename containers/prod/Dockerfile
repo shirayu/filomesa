@@ -2,12 +2,12 @@
 
 # These versions are checked against mise.lock by
 # scripts/lint/py/repo/check_container_toolchain.py.
-FROM ghcr.io/astral-sh/uv:0.13.14 AS uv
+FROM ghcr.io/astral-sh/uv:0.13.15 AS uv
 
 # ============================================
 # Stage 1: Python Wheel Build
 # ============================================
-FROM python:3.14.10-slim-trixie AS python-builder
+FROM python:3.14.11-slim-trixie AS python-builder
 
 ENV UV_NO_CONFIG=1
 
@@ -84,7 +84,7 @@ RUN pnpm install --offline --frozen-lockfile && \
 # ============================================
 # Stage 3: Python Runtime Installer
 # ============================================
-FROM python:3.14.10-slim-trixie AS python-runtime-installer
+FROM python:3.14.11-slim-trixie AS python-runtime-installer
 
 # Install the wheel and its runtime dependencies in a disposable stage. The
 # final image receives only Python packages and the two console entrypoints,
@@ -104,7 +104,7 @@ RUN uv pip install --system --no-cache /tmp/*.whl && \
 # ============================================
 # Shared by runtime-base and runtime-light so both carry the same user,
 # installed application, and console commands.
-FROM python:3.14.10-slim-trixie AS runtime-python
+FROM python:3.14.11-slim-trixie AS runtime-python
 
 ARG FILOMESA_BUILD_REVISION=unknown
 LABEL org.opencontainers.image.revision=${FILOMESA_BUILD_REVISION}
