@@ -78,6 +78,9 @@ def _tag_name(raw_string_literal_node: Node, source: bytes, tag_re: re.Pattern[s
 
 
 def _type_node_to_schema(node: Node, source: bytes, known_structs: frozenset[str]) -> dict[str, Any]:
+    if node.type == "pointer_type":
+        element_node = next(child for child in node.children if child.type not in ("*",))
+        return _type_node_to_schema(element_node, source, known_structs)
     if node.type == "slice_type":
         element_node = node.children[-1]
         return {"type": "array", "items": _type_node_to_schema(element_node, source, known_structs)}
@@ -124,7 +127,11 @@ def _struct_type_declarations(root_node: Node, source: bytes) -> list[tuple[str,
 
 def _field_type_node(field_decl: Node) -> Node | None:
     return next(
-        (c for c in field_decl.children if c.type in ("type_identifier", "qualified_type", "slice_type", "map_type")),
+        (
+            c
+            for c in field_decl.children
+            if c.type in ("type_identifier", "qualified_type", "slice_type", "map_type", "pointer_type")
+        ),
         None,
     )
 
@@ -284,7 +291,9 @@ def build_schema(
     api_go_source = (source_dir / api_go_relpath).read_bytes()
     model_config_go_source = (source_dir / model_config_go_relpath).read_bytes()
 
-    response_structs = parse_go_structs(api_go_source, _JSON_TAG_RE, frozenset({"modelRecord"}))
+    response_structs = parse_go_structs(
+        api_go_source, _JSON_TAG_RE, frozenset({"modelRecord", "modelReasoning", "modelReasoningOption"})
+    )
     config_structs = parse_go_structs(model_config_go_source, _YAML_TAG_RE, frozenset({"ModelCapConfig"}))
     renderer_output = parse_renderer_output_contract(api_go_source, "renderCapabilities", ("arch", "capsMap"))
 
@@ -305,6 +314,8 @@ def build_schema(
         },
         "$defs": {
             "modelRecord": response_structs["modelRecord"],
+            "modelReasoning": response_structs["modelReasoning"],
+            "modelReasoningOption": response_structs["modelReasoningOption"],
             "ModelCapConfig": config_structs["ModelCapConfig"],
         },
         "rendererOutput": {

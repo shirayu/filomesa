@@ -1,7 +1,7 @@
 import { AudioLines, Brain, Image, ListChecks, type LucideIcon, Network } from "lucide-react";
 import type { ModelCapabilities, ModelResponse } from "@/types/api/types.gen";
 
-export type ModelCapabilityKey = keyof ModelCapabilities;
+export type ModelCapabilityKey = Exclude<keyof ModelCapabilities, "reasoning_efforts">;
 export type ModelCapabilityDirection = "in" | "out" | "none";
 export type ModelCapabilityFilterKey = ModelCapabilityKey | "reasoning_enabled";
 

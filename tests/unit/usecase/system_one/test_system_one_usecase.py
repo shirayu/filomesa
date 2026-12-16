@@ -77,7 +77,7 @@ class _Storage(MediaStorageTestDouble):
 
 def _model(model_id: str, **capabilities: CapabilitySupport) -> Model:
     model = Model(id=model_id, created=0, object="model", owned_by="llama")
-    return model.model_copy(update={"capabilities": ModelCapabilities(**capabilities)})
+    return model.model_copy(update={"capabilities": ModelCapabilities.model_validate(capabilities)})
 
 
 def _asset(owner: UserId, purpose: MediaPurpose = MediaPurpose.VISION, size_bytes: int = 4) -> MediaAsset:

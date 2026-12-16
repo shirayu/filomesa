@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "JSON Schema snapshot of llama-swap's /v1/models contract, generated from the Go source via scripts/generate/schemas/generate_llama_swap_models_schema.py. Manually maintained: re-run after upgrading the reference llama-swap checkout and diff against list_models.py / model_metadata.py.",
-    "source_repo_commit": "8c8589e415363db3d203a85fba43710e1cd78658",
+    "source_repo_commit": "982669004b4e2e789d066bbcadfd26acab7c6cec",
     "source_files": {
       "response": "internal/server/api.go",
       "config_input": "internal/config/model_config.go",
@@ -48,6 +48,21 @@
         "context_window": {
           "type": "integer"
         },
+        "reasoning": {
+          "$ref": "#/$defs/modelReasoning"
+        },
+        "reasoning_options": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/modelReasoningOption"
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "meta": {
           "type": "object"
         },
@@ -67,9 +82,42 @@
         "supported_parameters",
         "context_length",
         "context_window",
+        "reasoning",
+        "reasoning_options",
+        "tags",
         "meta",
         "status"
       ]
+    },
+    "modelReasoning": {
+      "type": "object",
+      "properties": {
+        "mandatory": {
+          "type": "boolean"
+        },
+        "supported_efforts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["mandatory", "supported_efforts"]
+    },
+    "modelReasoningOption": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "values": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": ["type", "values"]
     },
     "ModelCapConfig": {
       "type": "object",
@@ -98,6 +146,15 @@
         "context": {
           "type": "integer"
         },
+        "reasoning": {
+          "type": "boolean"
+        },
+        "reasoning_efforts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "voices": {
           "type": "array",
           "items": {
@@ -108,7 +165,18 @@
           "type": "boolean"
         }
       },
-      "required": ["in", "out", "tools", "reranker", "embeddings", "context", "voices", "disableAuto"]
+      "required": [
+        "in",
+        "out",
+        "tools",
+        "reranker",
+        "embeddings",
+        "context",
+        "reasoning",
+        "reasoning_efforts",
+        "voices",
+        "disableAuto"
+      ]
     }
   },
   "rendererOutput": {

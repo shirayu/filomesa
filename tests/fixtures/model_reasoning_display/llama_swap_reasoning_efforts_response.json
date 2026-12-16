@@ -1,0 +1,20 @@
+{
+  "id": "reasoning-model",
+  "object": "model",
+  "created": 0,
+  "owned_by": "llama-swap",
+  "reasoning": {
+    "mandatory": false,
+    "supported_efforts": ["low", "medium", "high"]
+  },
+  "reasoning_options": [{ "type": "effort", "values": ["low", "medium", "high"] }],
+  "tags": ["reasoning"],
+  "meta": {
+    "llamaswap": {
+      "reasoning": {
+        "supported": true,
+        "efforts": ["low", "medium", "high"]
+      }
+    }
+  }
+}

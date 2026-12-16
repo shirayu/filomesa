@@ -11,6 +11,7 @@ from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.value_objects.model_availability import ModelAvailability
 from filomesa.domain.value_objects.model_metadata import CapabilitySupport, ModelCapabilities
 from filomesa.domain.value_objects.provider_model import ProviderModel as Model
+from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
 from filomesa.infrastructure.server.exceptions import add_exception_handlers
 from filomesa.presentation.api.auth import get_current_user
 from filomesa.presentation.api.chat_models import (
@@ -164,6 +165,7 @@ class TestListModelsEndpoint:
                 "audio_input": "unknown",
                 "audio_output": "unknown",
                 "reasoning": "unknown",
+                "reasoning_efforts": None,
                 "decision_output": "unknown",
                 "embeddings": "unknown",
             }
@@ -337,6 +339,22 @@ class TestListModelsEndpoint:
         assert "meta" not in payload
         assert "architecture" not in payload
         assert "capability_resolution" not in payload
+
+    def test_convert_model_response_publishes_typed_reasoning_efforts(self) -> None:
+        source = Model(id="local/gpt-4", created=0, object="model", owned_by="test")
+        source_with_capabilities = source.model_copy(
+            update={
+                "capabilities": ModelCapabilities(
+                    reasoning=CapabilitySupport.SUPPORTED,
+                    reasoning_efforts=(ReasoningEffort.MINIMAL, ReasoningEffort.XHIGH),
+                )
+            }
+        )
+
+        response = _convert_model_response(source_with_capabilities)
+
+        assert response.capabilities.reasoning_efforts == ("minimal", "xhigh")
+        assert response.model_dump(mode="json")["capabilities"]["reasoning_efforts"] == ["minimal", "xhigh"]
 
     def test_convert_model_response_drops_raw_supported_parameters_extension(self) -> None:
         """The raw llama-swap `supported_parameters` extension must not leak into the public response."""

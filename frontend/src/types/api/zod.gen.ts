@@ -2210,21 +2210,6 @@ export const zModelAvailability = z.enum([
 ]);
 
 /**
- * ModelCapabilities
- *
- * Capability contract exposed by model list APIs.
- */
-export const zModelCapabilities = z.object({
-  image_input: zCapabilitySupport.optional().default('unknown'),
-  image_output: zCapabilitySupport.optional().default('unknown'),
-  audio_input: zCapabilitySupport.optional().default('unknown'),
-  audio_output: zCapabilitySupport.optional().default('unknown'),
-  reasoning: zCapabilitySupport.optional().default('unknown'),
-  decision_output: zCapabilitySupport.optional().default('unknown'),
-  embeddings: zCapabilitySupport.optional().default('unknown')
-});
-
-/**
  * ModelCapabilityFilter
  *
  * Capability filters for the chat model selector.
@@ -2899,6 +2884,27 @@ export const zReasoningEffort = z.enum([
   'xhigh',
   'max'
 ]);
+
+/**
+ * ModelCapabilities
+ *
+ * Capability contract exposed by model list APIs.
+ *
+ * A null ``reasoning_efforts`` value means the provider has no usable
+ * declaration, while an empty array means reasoning is supported but no
+ * effort value is accepted. Values are restricted to the public
+ * ``ReasoningEffort`` vocabulary; unknown upstream strings are discarded.
+ */
+export const zModelCapabilities = z.object({
+  image_input: zCapabilitySupport.optional().default('unknown'),
+  image_output: zCapabilitySupport.optional().default('unknown'),
+  audio_input: zCapabilitySupport.optional().default('unknown'),
+  audio_output: zCapabilitySupport.optional().default('unknown'),
+  reasoning: zCapabilitySupport.optional().default('unknown'),
+  reasoning_efforts: z.array(zReasoningEffort).nullish(),
+  decision_output: zCapabilitySupport.optional().default('unknown'),
+  embeddings: zCapabilitySupport.optional().default('unknown')
+});
 
 /**
  * ReasoningPart
