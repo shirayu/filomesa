@@ -147,12 +147,15 @@ export const useChatPageState = () => {
   });
   registerClearChat(chatFeature.clearChat);
   const { handleImportFromFile, handleImportFromData, isImporting } = useChatImport(handleSuccess, handleError, {
-    onTempImport: isTempMode
-      ? (msgs, title) => {
+    destination: isTempMode
+      ? {
+          kind: "temporary",
+          load: (msgs, title) => {
           chatFeature.loadMessages(msgs);
           setTempChatTitle(title);
+          },
         }
-      : undefined,
+      : { kind: "saved" },
   });
   const allMessages = chatFeature.allMessages ?? chatFeature.messages;
   const activeBranchMessages = chatFeature.messages;
