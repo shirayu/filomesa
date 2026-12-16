@@ -35,24 +35,87 @@ const parseComments = (comment: string): readonly (Exemption | undefined)[] => {
   return lintParts.map(parseCommentBody);
 };
 
+// The scanner has no parser context, so the caller must tell it where a template
+// substitution ends and where a `/` starts a regex literal. Without that, the rest
+// of the file is tokenized from the wrong state and later comments are lost.
+const TOKENS_BEFORE_DIVISION: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.Identifier,
+  ts.SyntaxKind.PrivateIdentifier,
+  ts.SyntaxKind.NumericLiteral,
+  ts.SyntaxKind.BigIntLiteral,
+  ts.SyntaxKind.StringLiteral,
+  ts.SyntaxKind.RegularExpressionLiteral,
+  ts.SyntaxKind.NoSubstitutionTemplateLiteral,
+  ts.SyntaxKind.TemplateTail,
+  ts.SyntaxKind.CloseParenToken,
+  ts.SyntaxKind.CloseBracketToken,
+  ts.SyntaxKind.CloseBraceToken,
+  ts.SyntaxKind.PlusPlusToken,
+  ts.SyntaxKind.MinusMinusToken,
+  ts.SyntaxKind.ThisKeyword,
+  ts.SyntaxKind.SuperKeyword,
+  ts.SyntaxKind.TrueKeyword,
+  ts.SyntaxKind.FalseKeyword,
+  ts.SyntaxKind.NullKeyword,
+  // `</div>`: the slash closes a JSX tag, it never starts a regex literal.
+  ts.SyntaxKind.LessThanToken,
+]);
+
+type ScanContext = {
+  // One entry per open template substitution: the count of unclosed `{` inside it.
+  substitutionBraces: number[];
+  previous: ts.SyntaxKind | undefined;
+};
+
+const isComment = (token: ts.SyntaxKind, options: TypeScriptCommentExemptionOptions): boolean =>
+  token === ts.SyntaxKind.SingleLineCommentTrivia ||
+  (options.includeBlockComments === true && token === ts.SyntaxKind.MultiLineCommentTrivia);
+
+const isTrivia = (token: ts.SyntaxKind): boolean =>
+  token === ts.SyntaxKind.WhitespaceTrivia || token === ts.SyntaxKind.NewLineTrivia;
+
+const rescanCloseBrace = (scanner: ts.Scanner, context: ScanContext): ts.SyntaxKind => {
+  const depth = context.substitutionBraces.length - 1;
+  if (context.substitutionBraces[depth] > 0) {
+    context.substitutionBraces[depth] -= 1;
+    return ts.SyntaxKind.CloseBraceToken;
+  }
+  const token = scanner.reScanTemplateToken(false);
+  if (token === ts.SyntaxKind.TemplateTail) context.substitutionBraces.pop();
+  return token;
+};
+
+const resolveToken = (scanner: ts.Scanner, token: ts.SyntaxKind, context: ScanContext): ts.SyntaxKind => {
+  const inSubstitution = context.substitutionBraces.length > 0;
+  if (token === ts.SyntaxKind.TemplateHead) {
+    context.substitutionBraces.push(0);
+  } else if (token === ts.SyntaxKind.OpenBraceToken && inSubstitution) {
+    context.substitutionBraces[context.substitutionBraces.length - 1] += 1;
+  } else if (token === ts.SyntaxKind.CloseBraceToken && inSubstitution) {
+    return rescanCloseBrace(scanner, context);
+  } else if (
+    (token === ts.SyntaxKind.SlashToken || token === ts.SyntaxKind.SlashEqualsToken) &&
+    (context.previous === undefined || !TOKENS_BEFORE_DIVISION.has(context.previous))
+  ) {
+    return scanner.reScanSlashToken();
+  }
+  return token;
+};
+
 export const typescript_comment_exemptions = (
   source: string,
   options: TypeScriptCommentExemptionOptions = {},
 ): readonly CommentExemption[] => {
   const scanner = ts.createScanner(ts.ScriptTarget.Latest, false, ts.LanguageVariant.Standard, source);
   const comments: CommentExemption[] = [];
+  const context: ScanContext = { substitutionBraces: [], previous: undefined };
   for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
-    if (
-      token === ts.SyntaxKind.SingleLineCommentTrivia ||
-      (options.includeBlockComments === true && token === ts.SyntaxKind.MultiLineCommentTrivia)
-    ) {
+    if (isComment(token, options)) {
       for (const exemption of parseComments(scanner.getTokenText())) {
-        comments.push({
-          start: scanner.getTokenPos(),
-          end: scanner.getTextPos(),
-          exemption,
-        });
+        comments.push({ start: scanner.getTokenPos(), end: scanner.getTextPos(), exemption });
       }
+    } else if (!isTrivia(token)) {
+      context.previous = resolveToken(scanner, token, context);
     }
   }
   return comments;

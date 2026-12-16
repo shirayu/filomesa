@@ -22,14 +22,11 @@ const isLifecycleOwnerFile = (name: string): boolean => name.endsWith(".tsx") ||
 
 const relativePath = (filePath: string): string => path.relative(currentRootDir, filePath).replaceAll(path.sep, "/");
 
-// The shared exemption scanner misreads comments that follow a template
-// literal with substitutions, so each line is scanned in isolation.
 const hasExemption = (sourceFile: ts.SourceFile, node: ts.Node): boolean => {
   const { line } = sourceFile.getLineAndCharacterOfPosition(node.getStart());
-  const lines = sourceFile.text.split("\n");
-  return [lines[line - 1], lines[line]].some(
-    (text) => text !== undefined && has_typescript_exemption(text, 0, text.length, EXEMPTION_RULE),
-  );
+  const windowStart = sourceFile.getPositionOfLineAndCharacter(Math.max(line - 1, 0), 0);
+  const windowEnd = sourceFile.getLineEndOfPosition(node.getStart());
+  return has_typescript_exemption(sourceFile.text, windowStart, windowEnd, EXEMPTION_RULE);
 };
 
 const timerName = (call: ts.CallExpression): string | undefined => {
