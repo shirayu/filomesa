@@ -83,9 +83,7 @@ describe("useChatImport ZIP support", () => {
     const { result, rerender } = renderHook(
       ({ temporary }: { temporary: boolean }) =>
         useChatImport(undefined, undefined, {
-          destination: temporary
-            ? { kind: "temporary", load: loadTemporary }
-            : { kind: "saved" },
+          destination: temporary ? { kind: "temporary", load: loadTemporary } : { kind: "saved" },
         }),
       { initialProps: { temporary: true }, wrapper },
     );

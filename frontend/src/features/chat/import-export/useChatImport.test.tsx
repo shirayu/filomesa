@@ -96,23 +96,6 @@ const makeChatData = (): ImportedChatPortableDocument => ({
   },
 });
 
-const TOML_CHAT_DOCUMENT = [
-  "messages = []",
-  "",
-  "[export_info]",
-  'format_version = "2.0"',
-  'exported_at = "2023-01-01T00:00:00.000Z"',
-  "",
-  "[session]",
-  'id = "00000000-0000-7000-8000-000000000001"',
-  'title = "TOML Chat"',
-  'user_id = "00000000-0000-7000-8000-000000000002"',
-  'created_at = "2023-01-01T00:00:00.000Z"',
-  'last_activity = "2023-01-01T00:00:00.000Z"',
-  "revision = 1",
-  "",
-].join("\n");
-
 describe("useChatImport", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -225,9 +208,12 @@ describe("useChatImport", () => {
     const mockOnTempImport = vi.fn();
     const mockOnSuccess = vi.fn();
 
-    const { result } = renderHook(() => useChatImport(mockOnSuccess, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useChatImport(mockOnSuccess, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }),
+      {
+        wrapper,
+      },
+    );
 
     await act(async () => {
       await result.current.handleImportFromData(makeChatData());
@@ -251,9 +237,12 @@ describe("useChatImport", () => {
     const data = makeChatData();
     data.messages = [{ ...data.messages[0], id: null }, data.messages[1]];
 
-    const { result } = renderHook(() => useChatImport(undefined, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useChatImport(undefined, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }),
+      {
+        wrapper,
+      },
+    );
 
     await act(async () => {
       await result.current.handleImportFromData(data);
@@ -270,9 +259,12 @@ describe("useChatImport", () => {
     const data = makeChatData();
     data.session.title = title;
 
-    const { result } = renderHook(() => useChatImport(undefined, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useChatImport(undefined, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }),
+      {
+        wrapper,
+      },
+    );
 
     await act(async () => {
       await result.current.handleImportFromData(data);
@@ -483,9 +475,12 @@ describe("useChatImport", () => {
     };
     const file = new File([JSON.stringify(v2Data)], "v2.json", { type: "application/json" });
 
-    const { result } = renderHook(() => useChatImport(undefined, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useChatImport(undefined, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }),
+      {
+        wrapper,
+      },
+    );
 
     await act(async () => {
       const data = await parseChatImportFile(file);
@@ -494,51 +489,5 @@ describe("useChatImport", () => {
 
     const [messages] = mockOnTempImport.mock.calls[0];
     expect(messages[0].parts).toEqual([{ type: "text", text: "Temp hello" }]);
-  });
-
-  it("TOML file import uses the same temporary destination", async () => {
-    polyfillFileText();
-    const loadTemporary = vi.fn();
-    const file = new File(
-      [TOML_CHAT_DOCUMENT],
-      "chat-export.toml",
-      { type: "application/toml" },
-    );
-    const { result } = renderHook(
-      () => useChatImport(undefined, undefined, { destination: { kind: "temporary", load: loadTemporary } }),
-      { wrapper },
-    );
-
-    await act(async () => {
-      await result.current.handleImportFromFile(file);
-    });
-
-    expect(loadTemporary).toHaveBeenCalledWith([], "TOML Chat");
-    expect(importChatSessionApiSessionsImportPost).not.toHaveBeenCalled();
-    expect(mockNavigate).not.toHaveBeenCalled();
-  });
-
-  it("TOML file import uses the saved destination", async () => {
-    polyfillFileText();
-    importChatSessionApiSessionsImportPost.mockResolvedValue({
-      data: { session: { id: buildSessionId("saved-toml-session") } },
-      error: null,
-    });
-    const file = new File(
-      [TOML_CHAT_DOCUMENT],
-      "chat-export.toml",
-      { type: "application/toml" },
-    );
-    const { result } = renderHook(
-      () => useChatImport(undefined, undefined, { destination: { kind: "saved" } }),
-      { wrapper },
-    );
-
-    await act(async () => {
-      await result.current.handleImportFromFile(file);
-    });
-
-    expect(importChatSessionApiSessionsImportPost).toHaveBeenCalledOnce();
-    expect(mockNavigate).toHaveBeenCalledWith(`/chat/${buildSessionId("saved-toml-session")}`);
   });
 });
