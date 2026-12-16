@@ -5,7 +5,7 @@ import { useNavigate, useParams } from "react-router";
 import { useAutomationContext } from "@/features/chat/automation/hooks/useAutomationContext";
 import { useWorkflowSessionState } from "@/features/chat/automation/useWorkflowSessionState";
 import { useChatFacade as useChatFeatureFacade } from "@/features/chat/hooks";
-import { useChatImport } from "@/features/chat/import-export/useChatImport";
+import { createTemporaryChatImportDestination, useChatImport } from "@/features/chat/import-export/useChatImport";
 import { useReasoningEffortChatParams } from "@/features/chat/parameters/hooks/useReasoningEffortChatParams";
 import { useReasoningEffortDefault } from "@/features/chat/parameters/hooks/useReasoningEffortDefault";
 import { SESSION_MUTATION_AVAILABILITY } from "@/features/chat/sessions/chatSaveCoordinator";
@@ -147,12 +147,9 @@ export const useChatPageState = () => {
   });
   registerClearChat(chatFeature.clearChat);
   const { handleImportFromFile, handleImportFromData, isImporting } = useChatImport(handleSuccess, handleError, {
-    onTempImport: isTempMode
-      ? (msgs, title) => {
-          chatFeature.loadMessages(msgs);
-          setTempChatTitle(title);
-        }
-      : undefined,
+    destination: isTempMode
+      ? createTemporaryChatImportDestination(chatFeature.loadMessages, setTempChatTitle)
+      : { kind: "saved" },
   });
   const allMessages = chatFeature.allMessages ?? chatFeature.messages;
   const activeBranchMessages = chatFeature.messages;

@@ -204,13 +204,16 @@ describe("useChatImport", () => {
     expect(getExpectedSessionRevision(buildSessionId("new-session"))).toBe(7);
   });
 
-  it("in temp mode: calls onTempImport with messages and title, skips save and navigate", async () => {
+  it("temporary destination loads messages and title without saving or navigating", async () => {
     const mockOnTempImport = vi.fn();
     const mockOnSuccess = vi.fn();
 
-    const { result } = renderHook(() => useChatImport(mockOnSuccess, undefined, { onTempImport: mockOnTempImport }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useChatImport(mockOnSuccess, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }),
+      {
+        wrapper,
+      },
+    );
 
     await act(async () => {
       await result.current.handleImportFromData(makeChatData());
@@ -234,9 +237,12 @@ describe("useChatImport", () => {
     const data = makeChatData();
     data.messages = [{ ...data.messages[0], id: null }, data.messages[1]];
 
-    const { result } = renderHook(() => useChatImport(undefined, undefined, { onTempImport: mockOnTempImport }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useChatImport(undefined, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }),
+      {
+        wrapper,
+      },
+    );
 
     await act(async () => {
       await result.current.handleImportFromData(data);
@@ -253,9 +259,12 @@ describe("useChatImport", () => {
     const data = makeChatData();
     data.session.title = title;
 
-    const { result } = renderHook(() => useChatImport(undefined, undefined, { onTempImport: mockOnTempImport }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useChatImport(undefined, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }),
+      {
+        wrapper,
+      },
+    );
 
     await act(async () => {
       await result.current.handleImportFromData(data);
@@ -437,7 +446,7 @@ describe("useChatImport", () => {
     expect(mockHandleError).toHaveBeenCalledWith(expect.anything(), "Failed to import chat");
   });
 
-  it("v2 JSON file import in temp mode: onTempImport receives normalized messages with parts", async () => {
+  it("v2 JSON file import loads normalized messages into the temporary destination", async () => {
     polyfillFileText();
 
     const mockOnTempImport = vi.fn();
@@ -466,9 +475,12 @@ describe("useChatImport", () => {
     };
     const file = new File([JSON.stringify(v2Data)], "v2.json", { type: "application/json" });
 
-    const { result } = renderHook(() => useChatImport(undefined, undefined, { onTempImport: mockOnTempImport }), {
-      wrapper,
-    });
+    const { result } = renderHook(
+      () => useChatImport(undefined, undefined, { destination: { kind: "temporary", load: mockOnTempImport } }),
+      {
+        wrapper,
+      },
+    );
 
     await act(async () => {
       const data = await parseChatImportFile(file);

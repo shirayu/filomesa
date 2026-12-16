@@ -32,6 +32,11 @@ unsupported versions. This portable-document version is independent of media
 filename and size compatibility and of the runtime workflow schema version;
 version vocabularies are owned by the generated API contract.
 
+Temporary ZIP import uses the generated session-free import response and keeps
+the returned media references in the current temporary chat. Those assets follow
+the existing temporary media expiry behavior; the frontend does not re-upload
+them or persist a session.
+
 Chat ZIP exports use the generated `CHAT_EXPORT_FILENAME_CONTRACT` for the
 stable `chat-export-YYYY-MM-DDTHH-mm-ss.zip` grammar. Backend response headers
 and frontend browser downloads generate their UTC timestamp independently, so
