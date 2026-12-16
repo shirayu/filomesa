@@ -79,13 +79,18 @@ describe("useChatImport ZIP support", () => {
       }),
     );
     const loadTemporary = vi.fn();
+    const queryClient = new QueryClient();
+    const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries");
+    const testWrapper = ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    );
     const file = new File(["archive"], "chat-export.zip", { type: "application/zip" });
     const { result, rerender } = renderHook(
       ({ temporary }: { temporary: boolean }) =>
         useChatImport(undefined, undefined, {
           destination: temporary ? { kind: "temporary", load: loadTemporary } : { kind: "saved" },
         }),
-      { initialProps: { temporary: true }, wrapper },
+      { initialProps: { temporary: true }, wrapper: testWrapper },
     );
 
     let importPromise: Promise<void> | undefined;
@@ -143,6 +148,7 @@ describe("useChatImport ZIP support", () => {
       temporaryResponse.messages.map((message) => ({ ...message, isStreaming: false })),
       "Imported temporary ZIP",
     );
+    expect(invalidateQueries).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 
