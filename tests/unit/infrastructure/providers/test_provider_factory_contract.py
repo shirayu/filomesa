@@ -147,6 +147,31 @@ async def test_llama_swap_provider_resolves_model_management_url(
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
+    ("base_url", "expected_url"),
+    [
+        ("https://llama.example/v1", "https://llama.example/props"),
+        ("https://llama.example/proxy/v1/", "https://llama.example/proxy/props"),
+        ("https://llama.example", "https://llama.example/props"),
+    ],
+)
+async def test_llama_cpp_provider_resolves_props_url(base_url: str, expected_url: str) -> None:
+    httpx_client = httpx2.AsyncClient()
+    try:
+        with patch("filomesa.infrastructure.providers.factory.AsyncOpenAI"):
+            provider = create_llm_provider_from_config(
+                _config(provider_type="llama_cpp", base_url=base_url),
+                api_key=None,
+                httpx_client=httpx_client,
+            )
+
+        assert isinstance(provider, OpenAICompatibleProvider)
+        assert provider._llama_cpp_props_client.url == expected_url
+    finally:
+        await httpx_client.aclose()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
     ("provider_type", "expected_performance_stats", "expected_readback", "expected_catalog"),
     [
         ("openai_compatible", False, False, True),

@@ -31,6 +31,16 @@ def _resolve_model_management_url(
     return None
 
 
+def _resolve_llama_cpp_props_url(provider_type: ProviderType, base_url: str) -> str | None:
+    if provider_type is not ProviderType.LLAMA_CPP:
+        return None
+    parsed = urlsplit(base_url)
+    path = parsed.path.rstrip("/")
+    if path.endswith("/v1"):
+        path = path[:-3]
+    return urlunsplit((parsed.scheme, parsed.netloc, f"{path}/props", "", ""))
+
+
 def create_llm_provider_from_config(
     config: ProviderConfig,
     *,
@@ -63,10 +73,12 @@ def create_llm_provider_from_config(
         config.base_url,
         config.model_management_url,
     )
+    llama_cpp_props_url = _resolve_llama_cpp_props_url(provider_type, config.base_url)
     return OpenAICompatibleProvider(
         openai_client=openai_client,
         api_key=api_key,
         model_management_url=resolved_model_management_url,
+        llama_cpp_props_url=llama_cpp_props_url,
         httpx_client=httpx_client,
         stream_first_token_timeout_seconds=config.stream_first_token_timeout_seconds,
         stream_inter_chunk_timeout_seconds=config.stream_inter_chunk_timeout_seconds,

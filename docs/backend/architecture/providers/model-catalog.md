@@ -38,6 +38,12 @@ when its architecture block is absent. If provider reasoning is undeclared,
 `supports_reasoning` is used only when architecture metadata is invalid. Model
 list and catalog responses share the same resolved result, and catalog summaries
 use the first appearance after wire-model-ID sorting.
+
+Direct llama.cpp obtains its template effort declaration from the server-level
+`/props` response and projects it into the same provider-neutral model-list
+reasoning shape. The props request is optional and bounded; unavailable or
+malformed props leave the model list usable and retain any model-list declaration.
+Values the template rejects are excluded from the published effort list.
 Chat admission rejects images only for explicit
 `image_input`/`unsupported`; generated API types and runtime schemas own the
 frontend vocabulary, while `unknown` remains optimistic.
