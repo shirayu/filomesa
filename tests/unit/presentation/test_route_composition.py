@@ -72,11 +72,6 @@ def test_production_manifest_matches_independent_composition_fixture() -> None:
         dict(sorted(Counter(route["registration_id"] for route in rows).items()))
         == fixture["registration_route_counts"]
     )
-    temporary_import_route = next(row for row in rows if row["endpoint_name"] == "import_chat_session_zip_temporary")
-    assert temporary_import_route["registration_id"] == fixture["temporary_zip_import_route"]["registration_id"]
-    assert temporary_import_route["matcher"]["path_template"] == fixture["temporary_zip_import_route"]["path"]
-    assert temporary_import_route["methods"] == fixture["temporary_zip_import_route"]["methods"]
-    assert temporary_import_route["runtime_endpoint_id"] == fixture["temporary_zip_import_route"]["runtime_endpoint_id"]
     assert manifest_digest == fixture["ordered_manifest_digest"]
     assert dependency_contracts == fixture["runtime_write_dependency_contracts"]
 

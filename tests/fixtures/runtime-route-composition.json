@@ -145,30 +145,24 @@
     "session-import-zip-temporary": {
       "handler_parameter": "usecase",
       "consumer_module": "filomesa.presentation.dependencies.export_dependencies",
-      "consumer_name": "get_import_chat_with_media_usecase",
+      "consumer_name": "get_import_temporary_chat_with_media_usecase",
       "consumer_parameter": "uow"
     }
   },
   "version_info_route": {
     "registration_id": "admin-version-info",
     "path": "/api/admin/version-info",
-    "methods": [
-      "GET"
-    ]
+    "methods": ["GET"]
   },
   "workflow_preset_update_route": {
     "registration_id": "workflow-preset",
     "path": "/api/workflows/presets/update",
-    "methods": [
-      "POST"
-    ]
+    "methods": ["POST"]
   },
   "temporary_zip_import_route": {
     "registration_id": "chat-session-import-zip",
     "path": "/api/sessions/import/zip/temporary",
-    "methods": [
-      "POST"
-    ],
+    "methods": ["POST"],
     "runtime_endpoint_id": "session-import-zip-temporary"
   }
 }

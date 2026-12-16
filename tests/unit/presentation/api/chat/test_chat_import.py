@@ -17,10 +17,13 @@ from filomesa.domain.value_objects.content_part import ContentPartType, ImagePar
 from filomesa.domain.value_objects.media_asset import MediaAssetPartMetadata
 from filomesa.domain.value_objects.message_role import MessageRole
 from filomesa.presentation.api.chat_import import import_chat_session_zip, import_chat_session_zip_temporary
-from filomesa.presentation.schemas.responses.chat import TemporaryChatImportResponse
+from filomesa.presentation.schemas.responses.chat import ImagePartResponse, TemporaryChatImportResponse
 from filomesa.usecase.export.import_chat_with_media import (
     ImportChatWithMediaUseCase,
     ImportChatWithMediaUseCaseResponse,
+)
+from filomesa.usecase.export.import_temporary_chat_with_media import (
+    ImportTemporaryChatWithMediaUseCase,
     TemporaryImportChatWithMediaUseCaseResponse,
 )
 from tests.settings_factory import make_test_settings
@@ -117,8 +120,8 @@ async def test_temporary_zip_import_maps_title_and_messages_without_session(samp
         ],
         created_at=now,
     )
-    usecase = AsyncMock(spec=ImportChatWithMediaUseCase)
-    usecase.execute_temporary.return_value = TemporaryImportChatWithMediaUseCaseResponse(
+    usecase = AsyncMock(spec=ImportTemporaryChatWithMediaUseCase)
+    usecase.execute.return_value = TemporaryImportChatWithMediaUseCaseResponse(
         title="Imported temporary",
         messages=[message],
         media_part_metadata={asset_id: MediaAssetPartMetadata(filename="photo.png", original_size_bytes=7)},
@@ -138,10 +141,10 @@ async def test_temporary_zip_import_maps_title_and_messages_without_session(samp
     assert len(response.messages) == 1
     assert response.messages[0].id == message.id
     image = response.messages[0].parts[0]
-    assert image.type is ContentPartType.IMAGE
+    assert isinstance(image, ImagePartResponse)
     assert image.filename == "photo.png"
     assert image.original_size_bytes == 7
     assert not hasattr(response, "session")
-    request = usecase.execute_temporary.await_args.args[0]
+    request = usecase.execute.await_args.args[0]
     assert request.user_id == sample_user.id
     assert request.zip_data == archive_data

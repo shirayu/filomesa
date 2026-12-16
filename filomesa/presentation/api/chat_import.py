@@ -10,7 +10,10 @@ from filomesa.domain.errors.exceptions import AppException
 from filomesa.infrastructure.config.models import Settings
 from filomesa.presentation.api.auth import get_current_user
 from filomesa.presentation.constants import APIPrefix, APITag
-from filomesa.presentation.dependencies.export_dependencies import get_import_chat_with_media_usecase
+from filomesa.presentation.dependencies.export_dependencies import (
+    get_import_chat_with_media_usecase,
+    get_import_temporary_chat_with_media_usecase,
+)
 from filomesa.presentation.dependencies.infrastructure_dependencies import get_settings
 from filomesa.presentation.mappers import build_chat_message_response_list, build_chat_session_response
 from filomesa.presentation.runtime_contract import RuntimeEndpointId
@@ -20,6 +23,10 @@ from filomesa.presentation.schemas.responses.chat import SaveChatSessionResponse
 from filomesa.usecase.export.import_chat_with_media import (
     ImportChatWithMediaUseCase,
     ImportChatWithMediaUseCaseRequest,
+)
+from filomesa.usecase.export.import_temporary_chat_with_media import (
+    ImportTemporaryChatWithMediaUseCase,
+    TemporaryImportChatWithMediaUseCaseRequest,
 )
 
 router = RuntimeAPIRouter(prefix=APIPrefix.API, tags=[APITag.SESSION])
@@ -74,7 +81,7 @@ async def import_chat_session_zip(
 async def import_chat_session_zip_temporary(
     file: UploadFile = File(...),
     current_user: User = Depends(get_current_user),
-    usecase: ImportChatWithMediaUseCase = Depends(get_import_chat_with_media_usecase),
+    usecase: ImportTemporaryChatWithMediaUseCase = Depends(get_import_temporary_chat_with_media_usecase),
     settings: Settings = Depends(get_settings),
 ) -> TemporaryChatImportResponse:
     """Import a ZIP archive into temporary chat state without creating a session."""
@@ -82,8 +89,8 @@ async def import_chat_session_zip_temporary(
     zip_data = await file.read(settings.export.zip_import_max_archive_bytes + 1)
     if len(zip_data) > settings.export.zip_import_max_archive_bytes:
         raise AppException(ChatErrorCode.IMPORT_FILE_TOO_LARGE, "The uploaded ZIP archive exceeds the size limit")
-    result = await usecase.execute_temporary(
-        ImportChatWithMediaUseCaseRequest(
+    result = await usecase.execute(
+        TemporaryImportChatWithMediaUseCaseRequest(
             user_id=current_user.id,
             zip_data=zip_data,
         )

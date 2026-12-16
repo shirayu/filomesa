@@ -20,7 +20,10 @@ from filomesa.infrastructure.database.chat_models import ChatMessage as ChatMess
 from filomesa.infrastructure.database.chat_models import ChatSession as ChatSessionModel
 from filomesa.infrastructure.database.media_models import MediaAssetModel
 from filomesa.infrastructure.database.models import User
-from filomesa.usecase.export.import_chat_with_media import ImportChatWithMediaUseCase, ImportChatWithMediaUseCaseRequest
+from filomesa.usecase.export.import_temporary_chat_with_media import (
+    ImportTemporaryChatWithMediaUseCase,
+    TemporaryImportChatWithMediaUseCaseRequest,
+)
 from tests.fakes.media_storage import FakeMediaStorage
 from tests.integration.runtime_write_test_utils import create_runtime_write_uow
 
@@ -93,24 +96,20 @@ async def test_temporary_zip_import_reads_back_temporary_asset_without_session_o
     archive, source_media_id, source_message_id = _archive(db_user.id)
     now = datetime.now(UTC)
 
-    response = await ImportChatWithMediaUseCase(
+    response = await ImportTemporaryChatWithMediaUseCase(
         storage,
         uow,
         _ImageTransformer(),
         MediaSettings(),
         audio_sanitizer=MagicMock(spec=AudioSanitizerInterface),
-    ).execute_temporary(ImportChatWithMediaUseCaseRequest(user_id=db_user.id, zip_data=archive))
+    ).execute(TemporaryImportChatWithMediaUseCaseRequest(user_id=db_user.id, zip_data=archive))
 
-    assets = (
-        (await db_session.execute(select(MediaAssetModel).where(MediaAssetModel.owner_user_id == db_user.id)))
-        .scalars()
-        .all()
-    )
+    assets = (await db_session.execute(select(MediaAssetModel).filter_by(owner_user_id=db_user.id))).scalars().all()
     session_count = await db_session.scalar(
-        select(func.count()).select_from(ChatSessionModel).where(ChatSessionModel.user_id == db_user.id)
+        select(func.count()).select_from(ChatSessionModel).filter_by(user_id=db_user.id)
     )
     message_count = await db_session.scalar(
-        select(func.count()).select_from(ChatMessageModel).where(ChatMessageModel.user_id == db_user.id)
+        select(func.count()).select_from(ChatMessageModel).filter_by(user_id=db_user.id)
     )
 
     assert response.title == "Temporary import"
