@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { apiClient } from "@/lib/api-client";
 import { buildSessionId } from "@/test/utils/semantic-type-builders";
 import { useChatImport } from "./useChatImport";
@@ -33,6 +33,10 @@ vi.mock("@/lib/api-client", () => ({ apiClient: mockApiClient }));
 vi.mock("@/types/api/sdk.gen", () => sdkMocks);
 
 describe("useChatImport ZIP support", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
   const wrapper = ({ children }: { children: ReactNode }) => (
     <QueryClientProvider client={new QueryClient()}>{children}</QueryClientProvider>
   );
@@ -141,6 +145,58 @@ describe("useChatImport ZIP support", () => {
       temporaryResponse.messages.map((message) => ({ ...message, isStreaming: false })),
       "Imported temporary ZIP",
     );
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["HTTP 401", { data: null, error: { status: 401 } }],
+    ["API error", { data: null, error: { status: 500 } }],
+  ])("keeps temporary chat unchanged after a temporary ZIP %s", async (_label, response) => {
+    importChatSessionZipTemporaryApiSessionsImportZipTemporaryPost.mockResolvedValue(response);
+    const loadTemporary = vi.fn();
+    const onError = vi.fn();
+    const file = new File(["archive"], "chat-export.zip", { type: "application/zip" });
+    const { result } = renderHook(
+      () =>
+        useChatImport(undefined, onError, {
+          destination: { kind: "temporary", load: loadTemporary },
+        }),
+      { wrapper },
+    );
+
+    await expect(
+      act(async () => {
+        await result.current.handleImportFromFile(file);
+      }),
+    ).rejects.toThrow();
+
+    expect(loadTemporary).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledOnce();
+    expect(importChatSessionZipApiSessionsImportZipPost).not.toHaveBeenCalled();
+    expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it("keeps temporary chat unchanged after a temporary ZIP network failure", async () => {
+    importChatSessionZipTemporaryApiSessionsImportZipTemporaryPost.mockRejectedValue(new Error("network down"));
+    const loadTemporary = vi.fn();
+    const onError = vi.fn();
+    const file = new File(["archive"], "chat-export.zip", { type: "application/zip" });
+    const { result } = renderHook(
+      () =>
+        useChatImport(undefined, onError, {
+          destination: { kind: "temporary", load: loadTemporary },
+        }),
+      { wrapper },
+    );
+
+    await expect(
+      act(async () => {
+        await result.current.handleImportFromFile(file);
+      }),
+    ).rejects.toThrow("network down");
+
+    expect(loadTemporary).not.toHaveBeenCalled();
+    expect(onError).toHaveBeenCalledOnce();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 });
