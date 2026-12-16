@@ -96,6 +96,23 @@ const makeChatData = (): ImportedChatPortableDocument => ({
   },
 });
 
+const TOML_CHAT_DOCUMENT = [
+  "messages = []",
+  "",
+  "[export_info]",
+  'format_version = "2.0"',
+  'exported_at = "2023-01-01T00:00:00.000Z"',
+  "",
+  "[session]",
+  'id = "00000000-0000-7000-8000-000000000001"',
+  'title = "TOML Chat"',
+  'user_id = "00000000-0000-7000-8000-000000000002"',
+  'created_at = "2023-01-01T00:00:00.000Z"',
+  'last_activity = "2023-01-01T00:00:00.000Z"',
+  "revision = 1",
+  "",
+].join("\n");
+
 describe("useChatImport", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -483,9 +500,7 @@ describe("useChatImport", () => {
     polyfillFileText();
     const loadTemporary = vi.fn();
     const file = new File(
-      [
-        'messages = []\n\n[export_info]\nformat_version = "2.0"\nexported_at = "2023-01-01T00:00:00.000Z"\n\n[session]\nid = "00000000-0000-7000-8000-000000000001"\ntitle = "TOML Chat"\nuser_id = "00000000-0000-7000-8000-000000000002"\ncreated_at = "2023-01-01T00:00:00.000Z"\nlast_activity = "2023-01-01T00:00:00.000Z"\nrevision = 1\n',
-      ],
+      [TOML_CHAT_DOCUMENT],
       "chat-export.toml",
       { type: "application/toml" },
     );
@@ -501,5 +516,29 @@ describe("useChatImport", () => {
     expect(loadTemporary).toHaveBeenCalledWith([], "TOML Chat");
     expect(importChatSessionApiSessionsImportPost).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
+  });
+
+  it("TOML file import uses the saved destination", async () => {
+    polyfillFileText();
+    importChatSessionApiSessionsImportPost.mockResolvedValue({
+      data: { session: { id: buildSessionId("saved-toml-session") } },
+      error: null,
+    });
+    const file = new File(
+      [TOML_CHAT_DOCUMENT],
+      "chat-export.toml",
+      { type: "application/toml" },
+    );
+    const { result } = renderHook(
+      () => useChatImport(undefined, undefined, { destination: { kind: "saved" } }),
+      { wrapper },
+    );
+
+    await act(async () => {
+      await result.current.handleImportFromFile(file);
+    });
+
+    expect(importChatSessionApiSessionsImportPost).toHaveBeenCalledOnce();
+    expect(mockNavigate).toHaveBeenCalledWith(`/chat/${buildSessionId("saved-toml-session")}`);
   });
 });
