@@ -11,6 +11,7 @@ from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.value_objects.model_availability import ModelAvailability
 from filomesa.domain.value_objects.model_metadata import CapabilitySupport, ModelCapabilities
 from filomesa.domain.value_objects.provider_model import ProviderModel as Model
+from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
 from filomesa.infrastructure.server.exceptions import add_exception_handlers
 from filomesa.presentation.api.auth import get_current_user
 from filomesa.presentation.api.chat_models import (
@@ -345,7 +346,7 @@ class TestListModelsEndpoint:
             update={
                 "capabilities": ModelCapabilities(
                     reasoning=CapabilitySupport.SUPPORTED,
-                    reasoning_efforts=("minimal", "xhigh"),
+                    reasoning_efforts=(ReasoningEffort.MINIMAL, ReasoningEffort.XHIGH),
                 )
             }
         )

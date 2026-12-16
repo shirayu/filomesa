@@ -28,6 +28,16 @@ type modelRecord struct {
 \tID            string         `json:"id"`
 \tArchitecture  map[string]any `json:"architecture,omitempty"`
 \tContextLength int            `json:"context_length,omitempty"`
+\tReasoning     *modelReasoning `json:"reasoning,omitempty"`
+\tReasoningOptions []modelReasoningOption `json:"reasoning_options,omitempty"`
+}
+
+type modelReasoning struct {
+\tMandatory bool `json:"mandatory"`
+}
+
+type modelReasoningOption struct {
+\tType string `json:"type"`
 }
 """
 
@@ -94,7 +104,13 @@ class TestParseGoStructsJsonTags:
         assert structs["modelRecord"]["properties"]["id"] == {"type": "string"}
         assert structs["modelRecord"]["properties"]["architecture"] == {"type": "object"}
         assert structs["modelRecord"]["properties"]["context_length"] == {"type": "integer"}
-        assert structs["modelRecord"]["required"] == ["id", "architecture", "context_length"]
+        assert structs["modelRecord"]["required"] == [
+            "id",
+            "architecture",
+            "context_length",
+            "reasoning",
+            "reasoning_options",
+        ]
 
     def test_extracts_pointer_struct_references(self) -> None:
         source = b"""
@@ -178,6 +194,8 @@ class TestBuildSchema:
         assert schema["_meta"]["source_files"]["response"] == "internal/server/api.go"
         assert schema["_meta"]["source_files"]["config_input"] == "internal/config/model_config.go"
         assert "modelRecord" in schema["$defs"]
+        assert "modelReasoning" in schema["$defs"]
+        assert "modelReasoningOption" in schema["$defs"]
         assert "ModelCapConfig" in schema["$defs"]
         assert schema["rendererOutput"]["function"] == "renderCapabilities"
         assert schema["rendererOutput"]["architecture"] == [{"key": "input_modalities", "condition": "hasIn"}]

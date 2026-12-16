@@ -22,8 +22,8 @@ class CapabilitySupport(StrEnum):
 class ModelCapabilities(BaseModel):
     """Capability contract exposed by model list APIs.
 
-    ``reasoning_efforts`` is ``None`` when the provider has no usable
-    declaration, while an empty tuple means reasoning is supported but no
+    A null ``reasoning_efforts`` value means the provider has no usable
+    declaration, while an empty array means reasoning is supported but no
     effort value is accepted. Values are restricted to the public
     ``ReasoningEffort`` vocabulary; unknown upstream strings are discarded.
     """

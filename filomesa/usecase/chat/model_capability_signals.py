@@ -28,10 +28,12 @@ from filomesa.domain.value_objects.model_metadata import (
     ProviderCapabilitySignals,
     resolve_model_capability_resolution,
 )
-from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
 from filomesa.domain.value_objects.provider_model import ProviderModel
+from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
 
 _RAW_METADATA_ADAPTER: TypeAdapter[dict[str, object]] = TypeAdapter(dict[str, object])
+_RAW_REASONING_EFFORTS_ADAPTER: TypeAdapter[list[StrictStr]] = TypeAdapter(list[StrictStr])
+_RAW_OBJECT_LIST_ADAPTER: TypeAdapter[list[object]] = TypeAdapter(list[object])
 
 
 class _RawArchitectureExtension(BaseModel):
@@ -118,47 +120,68 @@ def _reasoning_declaration(
     model: ProviderModel, llama_swap: dict[str, object] | None
 ) -> tuple[bool | None, tuple[ReasoningEffort, ...] | None]:
     """Normalize llama-swap's canonical metadata and standard model-list shapes."""
-    metadata_supported: bool | None = None
-    metadata_efforts: tuple[ReasoningEffort, ...] | None = None
-    metadata_efforts_declared = False
-    if llama_swap is not None:
-        raw_reasoning = llama_swap.get("reasoning")
-        if isinstance(raw_reasoning, dict):
-            raw_supported = raw_reasoning.get("supported")
-            metadata_supported = raw_supported if type(raw_supported) is bool else None
-            raw_efforts = raw_reasoning.get("efforts")
-            if isinstance(raw_efforts, list) and all(isinstance(value, str) for value in raw_efforts):
-                metadata_efforts_declared = True
-                metadata_efforts = _normalize_reasoning_efforts(raw_efforts)
-        legacy_supported = llama_swap.get("reasoning_supported")
-        if metadata_supported is None and type(legacy_supported) is bool:
-            metadata_supported = legacy_supported
-
+    metadata_supported, metadata_efforts, efforts_declared = _llama_swap_reasoning_declaration(llama_swap)
     if metadata_supported is False:
         return False, None
-    if metadata_efforts_declared:
+    if efforts_declared:
         return True if metadata_supported is None else metadata_supported, metadata_efforts
-    if metadata_efforts is not None:
-        return True if metadata_supported is None else metadata_supported, metadata_efforts
-
-    raw_reasoning = getattr(model, "reasoning", None)
-    reasoning = _validate(_RawReasoningBlock, raw_reasoning)
-    standard_efforts = _normalize_reasoning_efforts(reasoning.supported_efforts if reasoning else None)
-    if standard_efforts is None:
-        raw_options = getattr(model, "reasoning_options", None)
-        if isinstance(raw_options, list):
-            for raw_option in raw_options:
-                option = _validate(_RawReasoningOption, raw_option)
-                if option is not None and option.type == "effort":
-                    standard_efforts = _normalize_reasoning_efforts(option.values)
-                    if standard_efforts is not None:
-                        break
-
+    has_standard_reasoning, standard_efforts = _standard_reasoning_declaration(model)
     if standard_efforts is not None:
         return True if metadata_supported is None else metadata_supported, standard_efforts
-    if reasoning is not None:
+    if has_standard_reasoning:
         return True if metadata_supported is None else metadata_supported, None
     return metadata_supported, None
+
+
+def _llama_swap_reasoning_declaration(
+    llama_swap: dict[str, object] | None,
+) -> tuple[bool | None, tuple[ReasoningEffort, ...] | None, bool]:
+    """Read canonical llama-swap reasoning fields and the legacy support flag."""
+    if llama_swap is None:
+        return None, None, False
+    metadata_supported: bool | None = None
+    metadata_efforts: tuple[ReasoningEffort, ...] | None = None
+    efforts_declared = False
+    raw_reasoning = llama_swap.get("reasoning")
+    if isinstance(raw_reasoning, dict):
+        try:
+            reasoning = _RAW_METADATA_ADAPTER.validate_python(raw_reasoning)
+        except ValidationError:
+            reasoning = {}
+        raw_supported = reasoning.get("supported")
+        metadata_supported = raw_supported if type(raw_supported) is bool else None
+        try:
+            raw_efforts = _RAW_REASONING_EFFORTS_ADAPTER.validate_python(reasoning.get("efforts"))
+        except ValidationError:
+            raw_efforts = None
+        if raw_efforts is not None:
+            efforts_declared = True
+            metadata_efforts = _normalize_reasoning_efforts(raw_efforts)
+    legacy_supported = llama_swap.get("reasoning_supported")
+    if metadata_supported is None and type(legacy_supported) is bool:
+        metadata_supported = legacy_supported
+    return metadata_supported, metadata_efforts, efforts_declared
+
+
+def _standard_reasoning_declaration(model: ProviderModel) -> tuple[bool, tuple[ReasoningEffort, ...] | None]:
+    """Read standard reasoning blocks and effort options from `/v1/models`."""
+    reasoning = _validate(_RawReasoningBlock, getattr(model, "reasoning", None))
+    efforts = _normalize_reasoning_efforts(reasoning.supported_efforts if reasoning else None)
+    if efforts is not None:
+        return True, efforts
+    try:
+        raw_options = _RAW_OBJECT_LIST_ADAPTER.validate_python(getattr(model, "reasoning_options", None))
+    except ValidationError:
+        return reasoning is not None, None
+    found_effort_option = False
+    for raw_option in raw_options:
+        option = _validate(_RawReasoningOption, raw_option)
+        if option is not None and option.type == "effort":
+            found_effort_option = True
+            efforts = _normalize_reasoning_efforts(option.values)
+            if efforts is not None:
+                return True, efforts
+    return reasoning is not None or found_effort_option, None
 
 
 def _normalize_reasoning_efforts(raw_efforts: list[str] | None) -> tuple[ReasoningEffort, ...] | None:

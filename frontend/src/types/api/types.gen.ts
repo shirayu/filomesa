@@ -5029,6 +5029,11 @@ export type ModelAvailability = 'available' | 'no-active-provider' | 'no-models'
  * ModelCapabilities
  *
  * Capability contract exposed by model list APIs.
+ *
+ * A null ``reasoning_efforts`` value means the provider has no usable
+ * declaration, while an empty array means reasoning is supported but no
+ * effort value is accepted. Values are restricted to the public
+ * ``ReasoningEffort`` vocabulary; unknown upstream strings are discarded.
  */
 export type ModelCapabilities = {
   image_input?: CapabilitySupport;
@@ -5036,6 +5041,9 @@ export type ModelCapabilities = {
   audio_input?: CapabilitySupport;
   audio_output?: CapabilitySupport;
   reasoning?: CapabilitySupport;
+  /**
+   * Reasoning Efforts
+   */
   reasoning_efforts?: Array<ReasoningEffort> | null;
   decision_output?: CapabilitySupport;
   embeddings?: CapabilitySupport;
