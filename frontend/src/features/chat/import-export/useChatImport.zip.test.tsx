@@ -11,8 +11,13 @@ const mockHandleError = vi.fn();
 const sdkMocks = vi.hoisted(() => ({
   importChatSessionApiSessionsImportPost: vi.fn(),
   importChatSessionZipApiSessionsImportZipPost: vi.fn(),
+  importChatSessionZipTemporaryApiSessionsImportZipTemporaryPost: vi.fn(),
 }));
-const { importChatSessionApiSessionsImportPost, importChatSessionZipApiSessionsImportZipPost } = sdkMocks;
+const {
+  importChatSessionApiSessionsImportPost,
+  importChatSessionZipApiSessionsImportZipPost,
+  importChatSessionZipTemporaryApiSessionsImportZipTemporaryPost,
+} = sdkMocks;
 const mockApiClient = vi.hoisted(() => ({ mock: true }));
 
 vi.mock("react-router", async () => {
@@ -60,5 +65,82 @@ describe("useChatImport ZIP support", () => {
     expect(importChatSessionApiSessionsImportPost).not.toHaveBeenCalled();
     expect(result.current.isImporting).toBe(false);
     expect(mockNavigate).toHaveBeenCalledWith(`/chat/${buildSessionId("zip-session")}`);
+  });
+
+  it("loads the temporary ZIP response into the destination captured when import starts", async () => {
+    let resolveImport: ((value: unknown) => void) | undefined;
+    importChatSessionZipTemporaryApiSessionsImportZipTemporaryPost.mockReturnValue(
+      new Promise((resolve) => {
+        resolveImport = resolve;
+      }),
+    );
+    const loadTemporary = vi.fn();
+    const file = new File(["archive"], "chat-export.zip", { type: "application/zip" });
+    const { result, rerender } = renderHook(
+      ({ temporary }: { temporary: boolean }) =>
+        useChatImport(undefined, undefined, {
+          destination: temporary
+            ? { kind: "temporary", load: loadTemporary }
+            : { kind: "saved" },
+        }),
+      { initialProps: { temporary: true }, wrapper },
+    );
+
+    let importPromise: Promise<void> | undefined;
+    act(() => {
+      importPromise = result.current.handleImportFromFile(file);
+    });
+    rerender({ temporary: false });
+
+    const temporaryResponse = {
+      title: "Imported temporary ZIP",
+      messages: [
+        {
+          id: "00000000-0000-7000-8000-000000000101",
+          role: "user",
+          parts: [
+            { type: "text", text: "Attached image" },
+            {
+              type: "image",
+              media_type: "image/png",
+              media_asset_id: "00000000-0000-7000-8000-000000000201",
+              filename: "diagram.png",
+              original_size_bytes: 731,
+            },
+          ],
+          session_id: null,
+          user_id: null,
+          parent_chat_message_id: null,
+          created_at: "2026-12-16T10:00:00Z",
+        },
+        {
+          id: "00000000-0000-7000-8000-000000000102",
+          role: "assistant",
+          parts: [{ type: "text", text: "Imported reply" }],
+          session_id: null,
+          user_id: null,
+          parent_chat_message_id: "00000000-0000-7000-8000-000000000101",
+          continuation_source_message_id: "00000000-0000-7000-8000-000000000101",
+          edited_source_message_id: null,
+          created_at: "2026-12-16T10:01:00Z",
+        },
+      ],
+    };
+    await act(async () => {
+      resolveImport?.({ data: temporaryResponse, error: null });
+      await importPromise;
+    });
+
+    expect(importChatSessionZipTemporaryApiSessionsImportZipTemporaryPost).toHaveBeenCalledWith({
+      client: apiClient,
+      body: { file },
+    });
+    expect(importChatSessionZipApiSessionsImportZipPost).not.toHaveBeenCalled();
+    expect(importChatSessionApiSessionsImportPost).not.toHaveBeenCalled();
+    expect(loadTemporary).toHaveBeenCalledWith(
+      temporaryResponse.messages.map((message) => ({ ...message, isStreaming: false })),
+      "Imported temporary ZIP",
+    );
+    expect(mockNavigate).not.toHaveBeenCalled();
   });
 });
