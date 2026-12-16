@@ -22,6 +22,7 @@ class RuntimeEndpointId(StrEnum):
     SESSION_CREATE = "session-create"
     SESSION_IMPORT = "session-import"
     SESSION_IMPORT_ZIP = "session-import-zip"
+    SESSION_IMPORT_ZIP_TEMPORARY = "session-import-zip-temporary"
     SESSION_REPLACE = "session-replace"
     SESSION_TITLE = "session-title"
     SESSION_DELETE = "session-delete"

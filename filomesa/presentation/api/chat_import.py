@@ -16,7 +16,7 @@ from filomesa.presentation.mappers import build_chat_message_response_list, buil
 from filomesa.presentation.runtime_contract import RuntimeEndpointId
 from filomesa.presentation.runtime_route_registration import RuntimeAPIRouter
 from filomesa.presentation.schemas.error import ErrorResponse
-from filomesa.presentation.schemas.responses.chat import SaveChatSessionResponse
+from filomesa.presentation.schemas.responses.chat import SaveChatSessionResponse, TemporaryChatImportResponse
 from filomesa.usecase.export.import_chat_with_media import (
     ImportChatWithMediaUseCase,
     ImportChatWithMediaUseCaseRequest,
@@ -59,3 +59,36 @@ async def import_chat_session_zip(
         saved_messages=await build_chat_message_response_list(result.saved_messages, result.media_part_metadata),
     )
     return response
+
+
+@router.runtime_endpoint(
+    RuntimeEndpointId.SESSION_IMPORT_ZIP_TEMPORARY,
+    response_model=TemporaryChatImportResponse,
+    responses={
+        401: {"model": ErrorResponse},
+        403: {"model": ErrorResponse},
+        413: {"model": ErrorResponse},
+        422: {"model": ErrorResponse},
+    },
+)
+async def import_chat_session_zip_temporary(
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user),
+    usecase: ImportChatWithMediaUseCase = Depends(get_import_chat_with_media_usecase),
+    settings: Settings = Depends(get_settings),
+) -> TemporaryChatImportResponse:
+    """Import a ZIP archive into temporary chat state without creating a session."""
+    assert current_user.id is not None
+    zip_data = await file.read(settings.export.zip_import_max_archive_bytes + 1)
+    if len(zip_data) > settings.export.zip_import_max_archive_bytes:
+        raise AppException(ChatErrorCode.IMPORT_FILE_TOO_LARGE, "The uploaded ZIP archive exceeds the size limit")
+    result = await usecase.execute_temporary(
+        ImportChatWithMediaUseCaseRequest(
+            user_id=current_user.id,
+            zip_data=zip_data,
+        )
+    )
+    return TemporaryChatImportResponse(
+        title=result.title,
+        messages=await build_chat_message_response_list(result.messages, result.media_part_metadata),
+    )

@@ -98,6 +98,12 @@ RUNTIME_WRITE_DEPENDENCY_CONTRACTS: Mapping[RuntimeEndpointId, RuntimeWriteDepen
             consumer_name="get_import_chat_with_media_usecase",
             consumer_parameter="uow",
         ),
+        RuntimeEndpointId.SESSION_IMPORT_ZIP_TEMPORARY: RuntimeWriteDependencyContract(
+            handler_parameter="usecase",
+            consumer_module="filomesa.presentation.dependencies.export_dependencies",
+            consumer_name="get_import_chat_with_media_usecase",
+            consumer_parameter="uow",
+        ),
         RuntimeEndpointId.SESSION_REPLACE: RuntimeWriteDependencyContract(
             handler_parameter="usecase",
             consumer_module=_CHAT_DEPENDENCIES_MODULE,

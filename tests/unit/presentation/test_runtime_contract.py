@@ -179,8 +179,8 @@ def test_every_inventory_row_rejects_old_or_malformed_request_without_downstream
         assert effects == {"dependency": 0, "handler": 0}
         observed.append((row["inventory_id"], row["method"], row["path"]))
 
-    assert len(observed) == 23
-    assert len(set(observed)) == 23
+    assert len(observed) == 24
+    assert len(set(observed)) == 24
 
 
 def test_matching_version_continues_request_pipeline() -> None:
@@ -227,7 +227,7 @@ def test_inventory_matches_independent_fixture() -> None:
         for row in RUNTIME_ENDPOINT_INVENTORY
     }
     assert actual == expected
-    assert len(RUNTIME_ENDPOINT_INVENTORY) == 23
+    assert len(RUNTIME_ENDPOINT_INVENTORY) == 24
 
 
 def test_registered_runtime_routes_match_inventory_bidirectionally() -> None:
@@ -251,7 +251,7 @@ def test_registered_runtime_routes_match_inventory_bidirectionally() -> None:
     assert {row.model_dump_json() for row in registered} == {
         row.model_dump_json() for row in RUNTIME_ENDPOINT_INVENTORY
     }
-    assert len(registered) == len(RUNTIME_ENDPOINT_INVENTORY) == 23
+    assert len(registered) == len(RUNTIME_ENDPOINT_INVENTORY) == 24
 
 
 def test_dependency_edge_extractor_ignores_non_callable_parent_and_collects_callable_children() -> None:

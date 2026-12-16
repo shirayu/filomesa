@@ -179,6 +179,13 @@ class SaveChatSessionResponse(BaseModel):
     saved_messages: list[ChatMessageResponse]
 
 
+class TemporaryChatImportResponse(BaseModel):
+    """ZIP import result for temporary chat state, without session identity."""
+
+    title: str | None
+    messages: list[ChatMessageResponse]
+
+
 class UpdateChatSessionTitleResponse(BaseModel):
     """Update chat session title response schema."""
 

@@ -146,6 +146,13 @@ RUNTIME_ENDPOINT_INVENTORY = (
         RuntimeCapability.WRITE,
     ),
     _endpoint(
+        RuntimeEndpointId.SESSION_IMPORT_ZIP_TEMPORARY,
+        RuntimeMethod.POST,
+        "/api/sessions/import/zip/temporary",
+        RuntimeOperation.IMPORT,
+        RuntimeCapability.WRITE,
+    ),
+    _endpoint(
         RuntimeEndpointId.SESSION_REPLACE,
         RuntimeMethod.PUT,
         "/api/sessions/{session_id}",
