@@ -1,7 +1,7 @@
 {
   "_meta": {
     "description": "Snapshot of llama-swap's /api/performance response structs (JSON Schema) and the metric and unit names it can carry, generated from the Go source via scripts/generate/schemas/generate_llama_swap_performance_schema.py. Manually maintained: re-run after upgrading the reference llama-swap checkout and diff against performance_stats.py's parser models.",
-    "source_repo_commit": "8c8589e415363db3d203a85fba43710e1cd78658",
+    "source_repo_commit": "982669004b4e2e789d066bbcadfd26acab7c6cec",
     "source_files": {
       "response": "internal/server/perf.go",
       "metrics": "internal/perf/perf.go"

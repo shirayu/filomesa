@@ -70,6 +70,7 @@ class TestQualifyModelUsesLiteLLMCapabilityFallback:
             "audio_input": CapabilitySupport.UNSUPPORTED,
             "audio_output": CapabilitySupport.SUPPORTED,
             "reasoning": CapabilitySupport.UNKNOWN,
+            "reasoning_efforts": None,
             "decision_output": CapabilitySupport.UNKNOWN,
             "embeddings": CapabilitySupport.UNKNOWN,
         }
@@ -109,6 +110,7 @@ class TestQualifyModelUsesLiteLLMCapabilityFallback:
             "audio_input": CapabilitySupport.SUPPORTED,
             "audio_output": CapabilitySupport.UNSUPPORTED,
             "reasoning": CapabilitySupport.UNKNOWN,
+            "reasoning_efforts": None,
             "decision_output": CapabilitySupport.UNKNOWN,
             "embeddings": CapabilitySupport.UNKNOWN,
         }
@@ -132,6 +134,7 @@ class TestQualifyModelUsesLiteLLMCapabilityFallback:
             "audio_input": CapabilitySupport.UNKNOWN,
             "audio_output": CapabilitySupport.UNKNOWN,
             "reasoning": CapabilitySupport.UNKNOWN,
+            "reasoning_efforts": None,
             "decision_output": CapabilitySupport.UNKNOWN,
             "embeddings": CapabilitySupport.UNKNOWN,
         }

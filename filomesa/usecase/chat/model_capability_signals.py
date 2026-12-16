@@ -28,6 +28,7 @@ from filomesa.domain.value_objects.model_metadata import (
     ProviderCapabilitySignals,
     resolve_model_capability_resolution,
 )
+from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
 from filomesa.domain.value_objects.provider_model import ProviderModel
 
 _RAW_METADATA_ADAPTER: TypeAdapter[dict[str, object]] = TypeAdapter(dict[str, object])
@@ -66,6 +67,23 @@ class _RawLlamaSwapByteSize(BaseModel):
     value: StrictInt | StrictFloat = Field(gt=0, allow_inf_nan=False)
 
 
+class _RawReasoningBlock(BaseModel):
+    """OpenRouter-compatible reasoning declaration in `/v1/models`."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    supported_efforts: list[StrictStr] | None = None
+
+
+class _RawReasoningOption(BaseModel):
+    """Vercel-compatible effort option in `/v1/models`."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    type: StrictStr
+    values: list[StrictStr] | None = None
+
+
 class ProviderModelAttributes(BaseModel):
     """Provider-neutral model attributes normalized from upstream metadata."""
 
@@ -77,7 +95,7 @@ class ProviderModelAttributes(BaseModel):
 
 
 def extract_provider_capability_signals(model: ProviderModel) -> ProviderCapabilitySignals:
-    """Normalize a provider model's raw ``architecture``/``capabilities`` extensions.
+    """Normalize a provider model's raw capability and reasoning extensions.
 
     The architecture extension is the single provider-direct source for all
     four directions. A missing or malformed extension is left invalid so the
@@ -85,14 +103,79 @@ def extract_provider_capability_signals(model: ProviderModel) -> ProviderCapabil
     """
     architecture = _validate(_RawArchitectureExtension, getattr(model, "architecture", None))
     llama_swap = extract_llama_swap_metadata(model)
-    reasoning_supported = llama_swap.get("reasoning_supported") if llama_swap is not None else None
+    reasoning_supported, reasoning_efforts = _reasoning_declaration(model, llama_swap)
     return ProviderCapabilitySignals(
         provider_metadata_valid=architecture is not None,
         input_modalities=frozenset(architecture.input_modalities or []) if architecture else frozenset(),
         output_modalities=frozenset(architecture.output_modalities or []) if architecture else frozenset(),
         reasoning_supported=reasoning_supported if type(reasoning_supported) is bool else None,
+        reasoning_efforts=reasoning_efforts,
         embeddings_supported=_declared_embeddings(getattr(model, "capabilities", None)),
     )
+
+
+def _reasoning_declaration(
+    model: ProviderModel, llama_swap: dict[str, object] | None
+) -> tuple[bool | None, tuple[ReasoningEffort, ...] | None]:
+    """Normalize llama-swap's canonical metadata and standard model-list shapes."""
+    metadata_supported: bool | None = None
+    metadata_efforts: tuple[ReasoningEffort, ...] | None = None
+    metadata_efforts_declared = False
+    if llama_swap is not None:
+        raw_reasoning = llama_swap.get("reasoning")
+        if isinstance(raw_reasoning, dict):
+            raw_supported = raw_reasoning.get("supported")
+            metadata_supported = raw_supported if type(raw_supported) is bool else None
+            raw_efforts = raw_reasoning.get("efforts")
+            if isinstance(raw_efforts, list) and all(isinstance(value, str) for value in raw_efforts):
+                metadata_efforts_declared = True
+                metadata_efforts = _normalize_reasoning_efforts(raw_efforts)
+        legacy_supported = llama_swap.get("reasoning_supported")
+        if metadata_supported is None and type(legacy_supported) is bool:
+            metadata_supported = legacy_supported
+
+    if metadata_supported is False:
+        return False, None
+    if metadata_efforts_declared:
+        return True if metadata_supported is None else metadata_supported, metadata_efforts
+    if metadata_efforts is not None:
+        return True if metadata_supported is None else metadata_supported, metadata_efforts
+
+    raw_reasoning = getattr(model, "reasoning", None)
+    reasoning = _validate(_RawReasoningBlock, raw_reasoning)
+    standard_efforts = _normalize_reasoning_efforts(reasoning.supported_efforts if reasoning else None)
+    if standard_efforts is None:
+        raw_options = getattr(model, "reasoning_options", None)
+        if isinstance(raw_options, list):
+            for raw_option in raw_options:
+                option = _validate(_RawReasoningOption, raw_option)
+                if option is not None and option.type == "effort":
+                    standard_efforts = _normalize_reasoning_efforts(option.values)
+                    if standard_efforts is not None:
+                        break
+
+    if standard_efforts is not None:
+        return True if metadata_supported is None else metadata_supported, standard_efforts
+    if reasoning is not None:
+        return True if metadata_supported is None else metadata_supported, None
+    return metadata_supported, None
+
+
+def _normalize_reasoning_efforts(raw_efforts: list[str] | None) -> tuple[ReasoningEffort, ...] | None:
+    """Return known values, preserving a declared empty list and dropping unknown names."""
+    if raw_efforts is None:
+        return None
+    if not raw_efforts:
+        return ()
+    normalized: list[ReasoningEffort] = []
+    for value in raw_efforts:
+        try:
+            effort = ReasoningEffort(value)
+        except ValueError:
+            continue
+        if effort not in normalized:
+            normalized.append(effort)
+    return tuple(normalized) or None
 
 
 def _declared_embeddings(raw_capabilities: object) -> bool | None:

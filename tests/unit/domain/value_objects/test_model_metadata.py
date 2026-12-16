@@ -23,6 +23,7 @@ def test_model_capabilities_default_to_unknown() -> None:
     assert capabilities.audio_input == CapabilitySupport.UNKNOWN
     assert capabilities.audio_output == CapabilitySupport.UNKNOWN
     assert capabilities.reasoning == CapabilitySupport.UNKNOWN
+    assert capabilities.reasoning_efforts is None
     assert capabilities.decision_output == CapabilitySupport.UNKNOWN
 
 
@@ -222,6 +223,18 @@ class TestResolveModelCapabilitiesFromSignals:
         resolution = resolve_model_capability_resolution(provider_signals=signals)
 
         assert resolution.capabilities.reasoning == expected_support
+
+    def test_provider_reasoning_declaration_overrides_litellm_reasoning_fallback(self) -> None:
+        resolution = resolve_model_capability_resolution(
+            provider_signals=ProviderCapabilitySignals(
+                reasoning_supported=True,
+                reasoning_efforts=(),
+            ),
+            litellm_signals=LiteLLMCapabilitySignals(supports_reasoning=False),
+        )
+
+        assert resolution.capabilities.reasoning is CapabilitySupport.SUPPORTED
+        assert resolution.capabilities.reasoning_efforts == ()
 
 
 class TestResolveCapabilitiesWithLiteLLMFallback:

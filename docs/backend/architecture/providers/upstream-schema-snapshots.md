@@ -53,7 +53,9 @@ undocumented assumption about that shape.
 The response, config-input, and renderer-output contracts are kept as
 separate sections rather than merged, since they come from different Go
 constructs (struct tags vs. a function's map assignments) and describe
-different boundaries (wire response vs. admin config input). Regeneration and
+different boundaries (wire response vs. admin config input). The response
+snapshot includes the reasoning blocks and effort-option fields because they
+are stable upstream inputs to the model-capability adapter. Regeneration and
 freshness tracking follow the same manual, `_meta.source_repo_commit`-based
 process as the performance snapshot above, via
 `task build:generate:schema:llama-swap-models SOURCE=<llama-swap checkout>`.
@@ -65,9 +67,11 @@ fields (including `status`, which llama-swap omits for peer models) are
 `required` presence semantics would change every field and is a generator
 change, not a snapshot refresh.
 
-The llama-swap snapshots (models and performance) are regenerated from the same
-reference checkout so their `_meta.source_repo_commit` agree; the LiteLLM
-snapshot comes from a different upstream and has its own commit.
+The llama-swap snapshots (models and performance) record the same reference
+checkout commit. When a checkout changes, regenerate the model snapshot and
+check whether the performance source files changed; if they did not, advance
+only the performance snapshot's source commit metadata. The LiteLLM snapshot
+comes from a different upstream and has its own commit.
 
 The snapshot records `supported_parameters` only as an untyped array of
 strings; it carries no enum of llama-swap's actual parameter-name vocabulary.

@@ -64,6 +64,50 @@ def test_llama_swap_reasoning_fixture_uses_only_supported_signal() -> None:
     assert not hasattr(signals, "reasoning_mode")
 
 
+def test_llama_swap_upstream_effort_fixture_reaches_provider_signals() -> None:
+    fixture_path = (
+        Path(__file__).parents[3]
+        / "fixtures"
+        / "model_reasoning_display"
+        / "llama_swap_reasoning_efforts_response.json"
+    )
+    model = Model.model_validate(json.loads(fixture_path.read_text(encoding="utf-8")))
+
+    signals = extract_provider_capability_signals(model)
+
+    assert signals.reasoning_supported is True
+    assert signals.reasoning_efforts == ("low", "medium", "high")
+
+
+@pytest.mark.parametrize(
+    ("reasoning_metadata", "expected_supported", "expected_efforts"),
+    [
+        ({"supported": True}, True, None),
+        ({"supported": True, "efforts": []}, True, ()),
+        ({"supported": True, "efforts": ["low", "medium", "high"]}, True, ("low", "medium", "high")),
+        ({"supported": True, "efforts": ["minimal", "xhigh"]}, True, ("minimal", "xhigh")),
+        ({"supported": True, "efforts": ["low", "future"]}, True, ("low",)),
+        ({"supported": True, "efforts": ["future"]}, True, None),
+        ({"supported": False, "efforts": ["low"]}, False, None),
+        ({"supported": True, "efforts": "low"}, True, None),
+    ],
+)
+def test_llama_swap_reasoning_efforts_normalize_unknown_and_closed_values(
+    reasoning_metadata: object,
+    expected_supported: bool,
+    expected_efforts: tuple[str, ...] | None,
+) -> None:
+    signals = extract_provider_capability_signals(
+        _model(
+            architecture={"input_modalities": ["text"]},
+            meta={"llamaswap": {"reasoning": reasoning_metadata}},
+        )
+    )
+
+    assert signals.reasoning_supported is expected_supported
+    assert signals.reasoning_efforts == expected_efforts
+
+
 @pytest.mark.parametrize(
     ("reasoning_supported", "reasoning", "expected_supported"),
     [
@@ -260,6 +304,39 @@ async def test_valid_provider_metadata_keeps_reasoning_unknown_without_litellm_l
 
     assert resolution.capabilities.reasoning is CapabilitySupport.UNKNOWN
     assert catalog.lookups == []
+
+
+@pytest.mark.asyncio
+async def test_provider_reasoning_metadata_wins_over_litellm_fallback() -> None:
+    catalog = _CapabilityLookupStub()
+
+    async def get_capabilities(provider_local_id: ProviderModelId) -> LiteLLMCapabilitySignals:
+        catalog.lookups.append(provider_local_id)
+        return LiteLLMCapabilitySignals(supports_reasoning=False)
+
+    catalog.get_capabilities = get_capabilities
+    resolved = await resolve_model_capability_resolution_for_model(
+        _model(meta={"llamaswap": {"reasoning": {"supported": True, "efforts": ["low", "high"]}}}),
+        provider_local_id="model-a",
+        catalog_eligible=True,
+        litellm_catalog=catalog,
+    )
+
+    assert resolved.capabilities.reasoning is CapabilitySupport.SUPPORTED
+    assert resolved.capabilities.reasoning_efforts == ("low", "high")
+    assert catalog.lookups == ["model-a"]
+
+
+def test_standard_llama_swap_reasoning_response_fields_are_normalized() -> None:
+    signals = extract_provider_capability_signals(
+        _model(
+            reasoning={"supported_efforts": ["medium", "xhigh"]},
+            reasoning_options=[{"type": "effort", "values": ["low"]}],
+        )
+    )
+
+    assert signals.reasoning_supported is True
+    assert signals.reasoning_efforts == ("medium", "xhigh")
 
 
 @pytest.mark.asyncio

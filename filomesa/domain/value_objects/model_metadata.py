@@ -6,6 +6,7 @@ from typing import Final
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from filomesa.domain.value_objects.identifiers import TokenCount, WireModelId
+from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
 
 DECISION_OUTPUT_MODALITY: Final = "decisions"
 
@@ -19,7 +20,13 @@ class CapabilitySupport(StrEnum):
 
 
 class ModelCapabilities(BaseModel):
-    """Capability contract exposed by model list APIs."""
+    """Capability contract exposed by model list APIs.
+
+    ``reasoning_efforts`` is ``None`` when the provider has no usable
+    declaration, while an empty tuple means reasoning is supported but no
+    effort value is accepted. Values are restricted to the public
+    ``ReasoningEffort`` vocabulary; unknown upstream strings are discarded.
+    """
 
     model_config = ConfigDict(frozen=True)
 
@@ -28,6 +35,7 @@ class ModelCapabilities(BaseModel):
     audio_input: CapabilitySupport = CapabilitySupport.UNKNOWN
     audio_output: CapabilitySupport = CapabilitySupport.UNKNOWN
     reasoning: CapabilitySupport = CapabilitySupport.UNKNOWN
+    reasoning_efforts: tuple[ReasoningEffort, ...] | None = None
     decision_output: CapabilitySupport = CapabilitySupport.UNKNOWN
     embeddings: CapabilitySupport = CapabilitySupport.UNKNOWN
 
@@ -36,8 +44,8 @@ class ProviderCapabilitySignals(BaseModel):
     """Provider-neutral capability signals normalized from raw upstream extensions.
 
     Callers outside the domain layer are responsible for translating
-    provider-specific payload shapes (for example llama-swap's
-    ``architecture``/``capabilities`` extension fields) into this contract.
+    provider-specific payload shapes (for example llama-swap's architecture,
+    capabilities, and reasoning metadata) into this contract.
     The domain resolver only ever sees these normalized signals, never
     provider-specific dict keys.
     """
@@ -48,6 +56,7 @@ class ProviderCapabilitySignals(BaseModel):
     input_modalities: frozenset[str] = frozenset()
     output_modalities: frozenset[str] = frozenset()
     reasoning_supported: bool | None = None
+    reasoning_efforts: tuple[ReasoningEffort, ...] | None = None
     embeddings_supported: bool | None = None
 
 
@@ -100,6 +109,7 @@ def resolve_model_capabilities(signals: ProviderCapabilitySignals | None = None)
         audio_input=_resolve_modality(signals.input_modalities, "audio"),
         audio_output=_resolve_modality(signals.output_modalities, "audio"),
         reasoning=_resolve_boolean_signal(signals.reasoning_supported),
+        reasoning_efforts=signals.reasoning_efforts,
         decision_output=_resolve_modality(signals.output_modalities, DECISION_OUTPUT_MODALITY),
         embeddings=_resolve_boolean_signal(signals.embeddings_supported),
     )
@@ -120,8 +130,16 @@ def resolve_model_capability_resolution(
     # `embeddings` is a distinct upstream declaration, not part of the architecture-or-LiteLLM
     # whole-source choice, so it survives invalid architecture metadata.
     embeddings = _resolve_boolean_signal(provider_signals.embeddings_supported if provider_signals else None)
+    fallback_capabilities = resolve_capabilities_from_litellm(litellm_signals)
+    reasoning = _resolve_boolean_signal(provider_signals.reasoning_supported if provider_signals else None)
     return ModelCapabilityResolution(
-        capabilities=resolve_capabilities_from_litellm(litellm_signals).model_copy(update={"embeddings": embeddings}),
+        capabilities=fallback_capabilities.model_copy(
+            update={
+                "reasoning": reasoning if reasoning != CapabilitySupport.UNKNOWN else fallback_capabilities.reasoning,
+                "reasoning_efforts": provider_signals.reasoning_efforts if provider_signals else None,
+                "embeddings": embeddings,
+            }
+        ),
         provider_metadata_valid=False,
     )
 

@@ -27,22 +27,26 @@ The llama-swap `architecture.input_modalities` and
 four directions. When that metadata is valid, a missing or empty list means
 `unsupported`; provider-derived audio helper flags are not a second source.
 
-When provider metadata is absent or malformed, LiteLLM is the whole-source fallback:
-`supports_vision` maps to `image_input`, audio flags to matching directions, and
-`reasoning_supported` to `capabilities.reasoning`; unrelated `reasoning` is ignored.
-Invalid fields do not invalidate valid architecture; `supports_reasoning` is used
-only for invalid architecture, and missing declarations remain `unknown`/`null`.
+Image and audio source selection happens once per provider appearance. Valid
+architecture metadata owns those directions; otherwise LiteLLM is the whole-source
+fallback (`supports_vision` maps to `image_input`, and audio flags map to matching
+directions). Invalid optional fields do not invalidate valid architecture.
 
-Source selection happens once per provider appearance. A valid provider source
-therefore owns image, audio, and reasoning as a whole; model list and catalog
-responses share that result, and catalog summaries use the first appearance after wire-model-ID sorting.
+Provider-reported reasoning support takes precedence over the LiteLLM reasoning
+fallback independently, because llama-swap reports it in model-list metadata even
+when its architecture block is absent. If provider reasoning is undeclared,
+`supports_reasoning` is used only when architecture metadata is invalid. Model
+list and catalog responses share the same resolved result, and catalog summaries
+use the first appearance after wire-model-ID sorting.
 Chat admission rejects images only for explicit
 `image_input`/`unsupported`; generated API types and runtime schemas own the
 frontend vocabulary, while `unknown` remains optimistic.
 
-Reasoning effort is a request-time setting, not a model capability mode; the chat
-use case owns typed `ChatParams.reasoning_effort`, applies the capability gate,
-and emits top-level `reasoning_effort`; provider options cannot override it, and unset values are omitted so defaults apply.
+Reasoning effort selection is a request-time setting; the model's optional
+`reasoning_efforts` list is descriptive capability metadata. The chat use case
+owns typed `ChatParams.reasoning_effort`, applies the reasoning-support gate,
+and emits top-level `reasoning_effort`; provider options cannot override it,
+and unset values are omitted so defaults apply.
 
 ## Composer Generation Parameter Vocabulary
 

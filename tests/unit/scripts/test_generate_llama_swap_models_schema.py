@@ -96,6 +96,23 @@ class TestParseGoStructsJsonTags:
         assert structs["modelRecord"]["properties"]["context_length"] == {"type": "integer"}
         assert structs["modelRecord"]["required"] == ["id", "architecture", "context_length"]
 
+    def test_extracts_pointer_struct_references(self) -> None:
+        source = b"""
+package server
+
+type modelRecord struct {
+\tReasoning *modelReasoning `json:\"reasoning,omitempty\"`
+}
+
+type modelReasoning struct {
+\tMandatory bool `json:\"mandatory\"`
+}
+"""
+
+        structs = parse_go_structs(source, struct_names=frozenset({"modelRecord", "modelReasoning"}))
+
+        assert structs["modelRecord"]["properties"]["reasoning"] == {"$ref": "#/$defs/modelReasoning"}
+
 
 class TestParseGoStructsYamlTags:
     def test_extracts_yaml_tagged_fields_not_json_tags(self) -> None:

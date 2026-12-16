@@ -2210,6 +2210,21 @@ export const zModelAvailability = z.enum([
 ]);
 
 /**
+ * ReasoningEffort
+ *
+ * Provider/API reasoning effort vocabulary.
+ */
+export const zReasoningEffort = z.enum([
+  'none',
+  'minimal',
+  'low',
+  'medium',
+  'high',
+  'xhigh',
+  'max'
+]);
+
+/**
  * ModelCapabilities
  *
  * Capability contract exposed by model list APIs.
@@ -2220,6 +2235,7 @@ export const zModelCapabilities = z.object({
   audio_input: zCapabilitySupport.optional().default('unknown'),
   audio_output: zCapabilitySupport.optional().default('unknown'),
   reasoning: zCapabilitySupport.optional().default('unknown'),
+  reasoning_efforts: z.array(zReasoningEffort).nullish(),
   decision_output: zCapabilitySupport.optional().default('unknown'),
   embeddings: zCapabilitySupport.optional().default('unknown')
 });
@@ -2884,21 +2900,6 @@ export const zReadyStatus = z.enum(['ready']);
 export const zReadyResponse = z.object({
   status: zReadyStatus.optional().default('ready')
 });
-
-/**
- * ReasoningEffort
- *
- * Provider/API reasoning effort vocabulary.
- */
-export const zReasoningEffort = z.enum([
-  'none',
-  'minimal',
-  'low',
-  'medium',
-  'high',
-  'xhigh',
-  'max'
-]);
 
 /**
  * ReasoningPart

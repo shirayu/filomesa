@@ -5036,6 +5036,7 @@ export type ModelCapabilities = {
   audio_input?: CapabilitySupport;
   audio_output?: CapabilitySupport;
   reasoning?: CapabilitySupport;
+  reasoning_efforts?: Array<ReasoningEffort> | null;
   decision_output?: CapabilitySupport;
   embeddings?: CapabilitySupport;
 };

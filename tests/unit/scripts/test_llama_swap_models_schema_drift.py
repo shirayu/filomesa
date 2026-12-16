@@ -31,6 +31,9 @@ _EXPECTED_MODEL_RECORD_FIELDS: dict[str, dict[str, Any]] = {
     "supported_parameters": {"type": "array", "items": {"type": "string"}},
     "context_length": {"type": "integer"},
     "context_window": {"type": "integer"},
+    "reasoning": {"$ref": "#/$defs/modelReasoning"},
+    "reasoning_options": {"type": "array", "items": {"$ref": "#/$defs/modelReasoningOption"}},
+    "tags": {"type": "array", "items": {"type": "string"}},
     "meta": {"type": "object"},
     "status": {"type": "object"},
 }
@@ -42,6 +45,8 @@ _EXPECTED_MODEL_CAP_CONFIG_FIELDS: dict[str, dict[str, Any]] = {
     "reranker": {"type": "boolean"},
     "embeddings": {"type": "boolean"},
     "context": {"type": "integer"},
+    "reasoning": {"type": "boolean"},
+    "reasoning_efforts": {"type": "array", "items": {"type": "string"}},
     "voices": {"type": "array", "items": {"type": "string"}},
     "disableAuto": {"type": "boolean"},
 }
@@ -75,7 +80,7 @@ def test_snapshot_records_source_commit_metadata() -> None:
     meta = snapshot["_meta"]
     assert isinstance(meta["source_repo_commit"], str)
     assert len(meta["source_repo_commit"]) == 40
-    assert meta["source_repo_commit"].startswith("8c8589e")
+    assert meta["source_repo_commit"] == "982669004b4e2e789d066bbcadfd26acab7c6cec"
     assert meta["source_files"]["response"] == "internal/server/api.go"
     assert meta["source_files"]["config_input"] == "internal/config/model_config.go"
     assert meta["source_files"]["renderer"] == "internal/server/api.go"
@@ -99,6 +104,27 @@ def test_model_cap_config_input_fields_match_expected_table() -> None:
     assert set(upstream_def["required"]) == set(_EXPECTED_MODEL_CAP_CONFIG_FIELDS)
     for field_name, expected_schema in _EXPECTED_MODEL_CAP_CONFIG_FIELDS.items():
         assert upstream_def["properties"][field_name] == expected_schema
+
+
+def test_reasoning_response_shapes_match_the_upstream_contract() -> None:
+    snapshot = _load_snapshot()
+
+    assert snapshot["$defs"]["modelReasoning"] == {
+        "type": "object",
+        "properties": {
+            "mandatory": {"type": "boolean"},
+            "supported_efforts": {"type": "array", "items": {"type": "string"}},
+        },
+        "required": ["mandatory", "supported_efforts"],
+    }
+    assert snapshot["$defs"]["modelReasoningOption"] == {
+        "type": "object",
+        "properties": {
+            "type": {"type": "string"},
+            "values": {"type": "array", "items": {"type": "string"}},
+        },
+        "required": ["type", "values"],
+    }
 
 
 def test_renderer_output_keys_match_expected_condition_table() -> None:
