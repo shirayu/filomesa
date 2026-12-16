@@ -31,11 +31,12 @@ default and per-conversation override are not inherited, so a high chat effort
 does not slow titles. A before-stream-start workflow can explicitly override the
 title request's reasoning effort through its chat-parameter patch. The existing
 reasoning capability gate still applies: the parameter is sent only when the
-title model's reasoning capability is `supported`. llama-swap does not report
-reasoning support and llama.cpp accepts `none` on any model, so for llama-swap
-models anything other than an explicit `unsupported` counts as `supported` for
-title requests only. The chat composer's effort control and the shared
-capability contract are unchanged.
+title model's reasoning capability is `supported` and any declared effort list
+includes it. llama.cpp accepts `none` on any model, so title-only capabilities
+include `none` for direct llama.cpp. llama-swap keeps its existing title policy:
+anything other than an explicit `unsupported` counts as `supported`, and the
+title-only effort list includes `none`. These projections do not change the
+chat composer's selected-model capabilities or effort choices.
 
 For automatic title generation, a selected workflow containing
 `step.set.title_override` is resolved before title-model availability and lease

@@ -5,7 +5,7 @@ import type { ImportedChatPortableDocument } from "@/features/chat/import-export
 import type { ChatGenerationParametersState } from "@/features/chat/parameters/generation/useChatGenerationParameters";
 import type { RecoveryPresentationSnapshot } from "@/features/chat/sessions/runtimeReconciliationFacade";
 import type { ChatAuthoringMode } from "@/features/chat/shared/roles";
-import type { UserReasoningEffort } from "@/types/api/contracts.gen";
+import type { ReasoningEffort, UserReasoningEffort } from "@/types/api/contracts.gen";
 import type { CapabilitySupport, ChatParameterKey } from "@/types/api/types.gen";
 import type { Message, RenderableAttachmentPart } from "@/types/chat";
 import type { ChatBoundaryKey, UserId, WorkflowId } from "@/types/semantic-types.gen";
@@ -33,6 +33,7 @@ type ChatComposerAuthoring = {
   reasoningEffort?: UserReasoningEffort | null;
   reasoningEffortDefault?: UserReasoningEffort | null;
   reasoningSupport?: CapabilitySupport;
+  reasoningEfforts?: ReasoningEffort[] | null;
   selectedModel?: string | null;
   onReasoningEffortChange?: (value: UserReasoningEffort | null) => void;
   onReasoningEffortDefaultChange?: (value: UserReasoningEffort | null) => Promise<void>;
