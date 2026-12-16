@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from typing import Protocol
 
+from filomesa.domain.constants import MediaSettingsDefaults
 from filomesa.domain.entities.chat_message import ChatMessage
 from filomesa.domain.errors.codes import ChatErrorCode, DatabaseErrorCode
 from filomesa.domain.errors.exceptions import AppException
@@ -33,6 +34,7 @@ from filomesa.domain.value_objects.identifiers import (
     generate_message_id,
     generate_session_id,
 )
+from filomesa.domain.value_objects.media_asset import MediaAssetState
 from filomesa.domain.value_objects.media_constraints import audio_provider_format
 from filomesa.domain.value_objects.media_object_key import MediaObjectKey
 from filomesa.domain.value_objects.message_role import MessageRole
@@ -79,6 +81,14 @@ class ImportChatWithMediaUseCaseResponse(UseCaseResponse):
     saved_messages: list[ChatMessage]
     media_part_metadata: MediaPartMetadataMap
     skipped_media_asset_ids: list[MediaAssetId]
+
+
+class TemporaryImportChatWithMediaUseCaseResponse(UseCaseResponse):
+    """Result of importing a ZIP archive into temporary chat state."""
+
+    title: str | None
+    messages: list[ChatMessage]
+    media_part_metadata: MediaPartMetadataMap
 
 
 class PortableMessageLike(Protocol):
@@ -240,6 +250,8 @@ class ImportChatWithMediaUseCase:
                     media_asset_id, content_type, keys = await self._media_persister.persist(
                         spec,
                         request.user_id,
+                        state=MediaAssetState.PERSISTENT,
+                        expires_at=None,
                     )
                     stored_keys.extend(keys)
                     media_asset_ids[spec.source_media_asset_id] = media_asset_id
@@ -295,6 +307,53 @@ class ImportChatWithMediaUseCase:
             saved_messages=saved_messages,
             media_part_metadata=media_part_metadata,
             skipped_media_asset_ids=skipped_media_asset_ids,
+        )
+
+    async def execute_temporary(
+        self, request: ImportChatWithMediaUseCaseRequest
+    ) -> TemporaryImportChatWithMediaUseCaseResponse:
+        """Import archive media as temporary assets without creating session or message rows."""
+        archive = read_archive(request.zip_data, self._archive_limits)
+        validate_ownership(archive.document, request.user_id)
+        validate_document_decision_series(archive.document)
+        specs, _skipped_media_asset_ids = media_specs(archive)
+        stored_keys: list[MediaObjectKey] = []
+        expires_at = datetime.now(UTC) + timedelta(hours=MediaSettingsDefaults.DEFAULT_UPLOAD_EXPIRATION_HOURS)
+        try:
+            async with self._uow:
+                media_asset_ids: dict[MediaAssetId, MediaAssetId] = {}
+                media_content_types: dict[MediaAssetId, str] = {}
+                for spec in specs:
+                    media_asset_id, content_type, keys = await self._media_persister.persist(
+                        spec,
+                        request.user_id,
+                        state=MediaAssetState.TEMPORARY,
+                        expires_at=expires_at,
+                    )
+                    stored_keys.extend(keys)
+                    media_asset_ids[spec.source_media_asset_id] = media_asset_id
+                    media_content_types[media_asset_id] = content_type
+
+                messages = build_imported_domain_messages(
+                    archive.document.messages,
+                    media_asset_ids,
+                    media_content_types,
+                )
+                for message in messages:
+                    validate_text_attachment_limits(message, self._media_settings)
+                await self._uow.commit()
+        except BaseException as exc:
+            await self._delete_stored_keys(stored_keys, cause=exc)
+            raise
+
+        # Temporary media metadata is read after commit; expiry cleanup owns committed assets on failure.
+        async with self._uow:
+            media_part_metadata = await load_media_part_metadata(self._uow, request.user_id, messages)
+
+        return TemporaryImportChatWithMediaUseCaseResponse(
+            title=archive.document.session.title,
+            messages=messages,
+            media_part_metadata=media_part_metadata,
         )
 
     async def _delete_stored_keys(self, keys: list[MediaObjectKey], *, cause: BaseException) -> None:

@@ -51,6 +51,9 @@ class ImportMediaPersister:
         self,
         spec: MediaImportSpec,
         user_id: UserId,
+        *,
+        state: MediaAssetState,
+        expires_at: datetime | None,
     ) -> tuple[MediaAssetId, str, list[MediaObjectKey]]:
         media_asset_id = generate_media_asset_id()
         stored_keys: list[MediaObjectKey] = []
@@ -66,11 +69,11 @@ class ImportMediaPersister:
                 source=MediaSource.UPLOAD,
                 purpose=spec.purpose,
                 processing_source=MediaProcessingSource.RAW,
-                state=MediaAssetState.PERSISTENT,
+                state=state,
                 original_filename=spec.original_filename,
                 source_size_bytes=len(spec.data),
                 created_at=datetime.now(UTC),
-                expires_at=None,
+                expires_at=expires_at,
                 variants=variants,
             )
             await self._uow.media_asset_command.create(asset)

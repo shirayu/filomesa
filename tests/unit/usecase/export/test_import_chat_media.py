@@ -13,7 +13,7 @@ from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.services.audio_sanitizer import AudioSanitizerInterface
 from filomesa.domain.services.image_transformer import ImageTransformerInterface
 from filomesa.domain.services.media_storage import AudioProperties, MediaStorageInterface
-from filomesa.domain.value_objects.media_asset import MediaPurpose
+from filomesa.domain.value_objects.media_asset import MediaAssetState, MediaPurpose
 from filomesa.domain.value_objects.media_object_key import MediaObjectKey
 from filomesa.usecase.export.import_chat_archive import MediaImportSpec
 from filomesa.usecase.export.import_chat_media import ImportMediaPersister
@@ -50,7 +50,7 @@ async def test_persist_audio_sanitizes_and_records_audio_variant(monkeypatch: py
         uow,
         MagicMock(spec=ImageTransformerInterface),
         MagicMock(spec=AudioSanitizerInterface, sanitize=_sanitize_audio_with_duration),
-    ).persist(_audio_spec(), uuid4())
+    ).persist(_audio_spec(), uuid4(), state=MediaAssetState.PERSISTENT, expires_at=None)
 
     assert content_type == "audio/mpeg"
     assert len(keys) == 1
@@ -74,7 +74,7 @@ async def test_persist_audio_records_member_length_and_document_filename_not_san
         uow,
         MagicMock(spec=ImageTransformerInterface),
         MagicMock(spec=AudioSanitizerInterface, sanitize=_sanitize_audio_with_duration),
-    ).persist(spec, uuid4())
+    ).persist(spec, uuid4(), state=MediaAssetState.PERSISTENT, expires_at=None)
 
     (asset,) = uow.media_asset.assets.values()
     # The archive member has 16 bytes; the sanitized stored audio ("clean-audio") has 11.
@@ -92,7 +92,7 @@ async def test_persist_audio_rejects_size_and_missing_duration(monkeypatch: pyte
             StubUnitOfWork(),
             MagicMock(spec=ImageTransformerInterface),
             MagicMock(spec=AudioSanitizerInterface),
-        ).persist(_audio_spec(b"12"), uuid4())
+        ).persist(_audio_spec(b"12"), uuid4(), state=MediaAssetState.PERSISTENT, expires_at=None)
     assert too_large.value.error_code is MediaErrorCode.FILE_TOO_LARGE
 
     monkeypatch.setattr(media_module, "AUDIO_MAX_BYTES", 100)
@@ -103,7 +103,7 @@ async def test_persist_audio_rejects_size_and_missing_duration(monkeypatch: pyte
             StubUnitOfWork(),
             MagicMock(spec=ImageTransformerInterface),
             MagicMock(spec=AudioSanitizerInterface, sanitize=_sanitize_audio_without_duration),
-        ).persist(_audio_spec(), uuid4())
+        ).persist(_audio_spec(), uuid4(), state=MediaAssetState.PERSISTENT, expires_at=None)
     assert no_duration.value.error_code is MediaErrorCode.MEDIA_INTEGRITY_ERROR
 
 
@@ -139,7 +139,7 @@ async def test_persist_image_rejects_oversized_import_before_transform(monkeypat
     with pytest.raises(AppException) as exc_info:
         await ImportMediaPersister(
             FakeMediaStorage(), StubUnitOfWork(), transformer, MagicMock(spec=AudioSanitizerInterface)
-        ).persist(spec, uuid4())
+        ).persist(spec, uuid4(), state=MediaAssetState.PERSISTENT, expires_at=None)
 
     assert exc_info.value.error_code is MediaErrorCode.FILE_TOO_LARGE
     transformer.transform.assert_not_awaited()
