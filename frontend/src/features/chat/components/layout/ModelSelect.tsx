@@ -3,8 +3,8 @@ import { VList } from "virtua";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import type { LoadingModels } from "@/hooks/resources/runningModelsFrame";
 import { cn } from "@/lib/utils";
-import type { ModelLabelDefinition } from "@/types/api/types.gen";
-import type { ModelSelectProps } from "@/types/modelSelector";
+import type { ModelLabelDefinition, ModelResponse } from "@/types/api/types.gen";
+import type { ModelSelectAnnotationsProps, ModelSelectProps } from "@/types/modelSelector";
 import type { ModelAnnotationKey, ModelLabelId, WireModelId } from "@/types/semantic-types.gen";
 import { MODEL_CAPABILITY_KEYS } from "@/utils/modelCapabilityPresentation";
 import type { ModelGroup } from "@/utils/modelGrouping";
@@ -43,6 +43,11 @@ const ActiveStickyGroupHeader = ({
   if (!activeGroup) return null;
   return <ModelSelectStickyGroupHeader row={activeGroup} onToggleGroup={onToggleGroup} />;
 };
+
+const createSelectedFavoriteToggle = (
+  model: ModelResponse | undefined,
+  save: ModelSelectAnnotationsProps["onSaveModelAnnotation"],
+) => (model && save ? (favorite: boolean) => save(model.canonical_model_key, { favorite }) : undefined);
 
 export const ModelSelect = ({
   modelData,
@@ -93,6 +98,7 @@ export const ModelSelect = ({
   const showGroupHeaders = groupingMode !== undefined && groupingMode !== "none";
   const selectedModelObj = sortedModels.find((model) => model.id === selectedModel);
   const selectedModelPref = selectedModelObj ? getModelPreference(selectedModelObj.canonical_model_key) : null;
+  const selectedFavoriteToggle = createSelectedFavoriteToggle(selectedModelObj, onSaveModelAnnotation);
   const selectedModelDisplay = getModelDisplay(selectedModelObj, selectedModel, selectedModelPref);
   const selectedStatusState = resolveModelStatusState({
     isStarting: selectedModel !== null && loadingModels.has(selectedModel),
@@ -140,6 +146,7 @@ export const ModelSelect = ({
         selectedStatusState={selectedStatusState}
         selectedModelDisplay={selectedModelDisplay}
         isLoadingModels={isLoadingModels}
+        onToggleFavorite={selectedFavoriteToggle}
         t={t}
       />
       {openState ? (

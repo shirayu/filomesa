@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { ModelResponse, ModelSetting, ModelSettingUpdate } from "@/types/api/types.gen";
 import {
@@ -384,12 +384,56 @@ describe("ModelSelect", () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "chat.models.favoriteAdd" }));
+    const rowFavorite = within(screen.getByTestId("model-select-favorite-slot")).getByRole("button", {
+      name: "chat.models.favoriteAdd",
+    });
+    fireEvent.click(rowFavorite);
 
     expect(onSaveModelAnnotation).toHaveBeenCalledWith(model.canonical_model_key, { favorite: true });
     expect(handleModelValueChange).not.toHaveBeenCalled();
     expect(handleSelectOpenChange).not.toHaveBeenCalled();
     expect(screen.getByTestId("popover-content")).toBeInTheDocument();
+  });
+
+  it.each([
+    { favorite: false, label: "chat.models.favoriteAdd", expected: true },
+    { favorite: true, label: "chat.models.favoriteRemove", expected: false },
+  ])(
+    "toggles the selected model favorite from the closed trigger when favorite=$favorite",
+    ({ favorite, label, expected }) => {
+      const onSaveModelAnnotation = vi.fn();
+      const handleSelectOpenChange = vi.fn();
+
+      render(
+        <ModelSelect
+          {...baseProps}
+          modelData={{
+            ...baseModelData,
+            selectedModel: trustedWireModelId("gpt-4"),
+            sortedModels: [model],
+            visibleModels: [model],
+          }}
+          selectionControl={{ ...baseSelectionControl, handleSelectOpenChange }}
+          annotations={{
+            ...baseAnnotations,
+            getModelPreference: () => ({ alias: "", notes: "", label_ids: [], favorite }),
+            onSaveModelAnnotation,
+          }}
+        />,
+      );
+
+      const slot = screen.getByTestId("model-select-trigger-favorite-slot");
+      fireEvent.click(within(slot).getByRole("button", { name: label }));
+
+      expect(onSaveModelAnnotation).toHaveBeenCalledWith(model.canonical_model_key, { favorite: expected });
+      expect(handleSelectOpenChange).not.toHaveBeenCalled();
+    },
+  );
+
+  it("hides the trigger favorite button when no model is selected", () => {
+    render(<ModelSelect {...baseProps} />);
+
+    expect(screen.queryByTestId("model-select-trigger-favorite-slot")).not.toBeInTheDocument();
   });
 
   it("keeps favorite-pinned rows visible until the selector closes", () => {
