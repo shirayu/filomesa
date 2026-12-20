@@ -18,6 +18,7 @@ import roles from "./roles.json";
 import save from "./save.json";
 import sessions from "./sessions.json";
 import shortcuts from "./shortcuts.json";
+import structuredOutput from "./structuredOutput.json";
 import workflow from "./workflow.json";
 import workflowComposer from "./workflowComposer.json";
 import workflowPresets from "./workflowPresets.json";
@@ -34,6 +35,7 @@ export default {
   attachment,
   edit,
   finishNotice,
+  structuredOutput,
   decision,
   delete: deleteMsg,
   save,

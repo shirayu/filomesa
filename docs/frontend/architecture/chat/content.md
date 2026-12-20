@@ -33,6 +33,27 @@ through the generated `FINISH_REASON` constants only. The `length` notice
 offers the existing continue command and is disabled whenever generation starters
 are; no new action exists. The metadata details table stays the full record.
 
+## Structured Output Display
+
+An assistant message whose persisted generation record (`generation_request.chat_params.response_format`)
+is `json_object` or `json_schema` is shown as formatted JSON once it has finished and its whole text
+parses as JSON. The decision comes from one pure function over persisted data only, so a message that
+just finished streaming and the same message reloaded resolve identically; message appearance is never
+used to guess that output is JSON. A `length`, `aborted`, or `content_filter` finish, or text that is empty or does
+not parse, keeps the raw text and adds a subdued "could not be read as complete JSON" notice; nothing is
+repaired or completed.
+
+The raw text is canonical. The formatted text is display-only: it is rendered through the existing code
+block as a fenced `json` block whose fence outgrows any backtick run in the content, so string values are
+never interpreted as Markdown or HTML. Message copy, editing, and search keep using the raw text; an
+active search shows the raw text. The code block's own copy action copies the formatted view, and the
+view toggle (per message, local state) is labelled so the two are distinguishable. Bodies above a fixed
+size limit are shown raw.
+
+Only "parses as JSON" is shown. Schema conformance is not validated or implied, and streaming output is
+not parsed incrementally; an incremental parser would be a separate consumer, not a change to this
+function.
+
 ## Message Identity Across Boundaries
 
 The canonical response and streaming persisted-message payloads require a

@@ -1,10 +1,8 @@
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
 import { lazy, memo, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { Markdown } from "@/components/ui/markdown";
 import { useAttachmentIngestionFeedback } from "@/features/chat/attachments/useAttachmentIngestionFeedback";
 import { MessageDecisionCards } from "@/features/chat/decision/DecisionResultCards";
-import { isDecisionMessage } from "@/features/chat/decision/decisionMessagePolicy";
 import { getTextAttachmentPartIdentity } from "@/features/chat/messages/editing";
 import { cn } from "@/lib/utils";
 import { MESSAGE_ROLE } from "@/types/api/contracts.gen";
@@ -22,6 +20,7 @@ import {
 import { ReasoningBlock } from "./MessageBodyReasoningBlock";
 import { MessageContextSelectionBadge } from "./MessageContextSelectionBadge";
 import { MessageFinishNotice } from "./MessageFinishNotice";
+import { MessageTextBody } from "./MessageTextBody";
 import { resolveMessageFinishNotice } from "./messageFinishNotice";
 import {
   extractDisplayText,
@@ -42,32 +41,6 @@ const renderMessageDisplayText = (displayText: string, search: MessageBodyProps[
         activeMatchStart: search.activeMatchStart ?? undefined,
       })
     : displayText;
-
-const MessageTextBody = ({
-  message,
-  displayText,
-  renderedDisplayText,
-  search,
-}: {
-  message: MessageBodyProps["message"];
-  displayText: string;
-  renderedDisplayText: ReactNode;
-  search: MessageBodyProps["interaction"]["search"];
-}) => {
-  if (displayText.length === 0 && isDecisionMessage(message)) return null;
-  if (message.role !== MESSAGE_ROLE.ASSISTANT) {
-    return <div className="whitespace-pre-wrap break-words overflow-wrap-anywhere">{renderedDisplayText}</div>;
-  }
-  return (
-    <Markdown
-      isStreaming={message.isStreaming}
-      highlightQuery={search?.query}
-      highlightActiveMatchStart={search?.activeMatchStart ?? undefined}
-    >
-      {displayText}
-    </Markdown>
-  );
-};
 
 function MessageBodyImpl(props: MessageBodyProps) {
   const { message, isEditing, interaction } = props;
