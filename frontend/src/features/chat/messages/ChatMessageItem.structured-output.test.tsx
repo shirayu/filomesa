@@ -95,6 +95,12 @@ describe("ChatMessageItem structured output", () => {
     expect(screen.queryByTestId("structured-output-toggle")).not.toBeInTheDocument();
   });
 
+  it("shows the unparseable notice for an empty finished structured output", () => {
+    renderItem(structuredMessage(""));
+
+    expect(screen.getByTestId("structured-output-unparseable")).toBeInTheDocument();
+  });
+
   it("leaves messages without a structured generation record unchanged", () => {
     renderItem(
       structuredMessage('{"a":1}', { generation_request: { chat_params: { response_format: { type: "text" } } } }),

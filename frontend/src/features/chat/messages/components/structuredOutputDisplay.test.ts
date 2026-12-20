@@ -85,8 +85,11 @@ describe("resolveStructuredOutputDisplay", () => {
     ).toBeNull();
   });
 
-  it("does not apply to empty text or text over the size limit", () => {
-    expect(resolveStructuredOutputDisplay(build({ responseFormat: JSON_OBJECT }), "  ")).toBeNull();
+  it.each(["", "  \n"])("reports empty or whitespace-only finished text %j as unparseable", (text) => {
+    expect(resolveStructuredOutputDisplay(build({ responseFormat: JSON_OBJECT }), text)).toEqual(unparseable);
+  });
+
+  it("does not apply to text over the size limit", () => {
     const huge = `"${"x".repeat(STRUCTURED_OUTPUT_FORMAT_MAX_CHARS)}"`;
     expect(resolveStructuredOutputDisplay(build({ responseFormat: JSON_OBJECT }), huge)).toBeNull();
   });

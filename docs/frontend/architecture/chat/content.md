@@ -39,7 +39,7 @@ An assistant message whose persisted generation record (`generation_request.chat
 is `json_object` or `json_schema` is shown as formatted JSON once it has finished and its whole text
 parses as JSON. The decision comes from one pure function over persisted data only, so a message that
 just finished streaming and the same message reloaded resolve identically; message appearance is never
-used to guess that output is JSON. A `length`, `aborted`, or `content_filter` finish, or text that does
+used to guess that output is JSON. A `length`, `aborted`, or `content_filter` finish, or text that is empty or does
 not parse, keeps the raw text and adds a subdued "could not be read as complete JSON" notice; nothing is
 repaired or completed.
 
