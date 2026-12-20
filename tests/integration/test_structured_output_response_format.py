@@ -63,19 +63,19 @@ def _provider_with_stub_openai_client() -> tuple[MagicMock, MagicMock]:
     """Real provider and streaming handler; only the OpenAI client is stubbed."""
     client = MagicMock(spec=AsyncOpenAI)
     client.chat = MagicMock()
-    client.chat.completions.create = AsyncMock(
-        side_effect=lambda **_: StubAsyncStream(
-            [
-                ChatCompletionChunk(
-                    id="chunk-1",
-                    object="chat.completion.chunk",
-                    created=int(datetime.now(UTC).timestamp()),
-                    model="gpt-4",
-                    choices=[ChunkChoice(index=0, delta=ChoiceDelta(content='{"answer": "hi"}'), finish_reason="stop")],
-                )
-            ]
-        )
+    chunk = ChatCompletionChunk(
+        id="chunk-1",
+        object="chat.completion.chunk",
+        created=int(datetime.now(UTC).timestamp()),
+        model="gpt-4",
+        choices=[ChunkChoice(index=0, delta=ChoiceDelta(content='{"answer": "hi"}'), finish_reason="stop")],
     )
+
+    async def create(**kwargs: object) -> StubAsyncStream:
+        del kwargs
+        return StubAsyncStream([chunk])
+
+    client.chat.completions.create = AsyncMock(side_effect=create)
     provider = OpenAICompatibleProvider(openai_client=client, storage=FakeMediaStorage())
     registry = MagicMock()
     registry.resolve_identifier_async = AsyncMock(return_value=None)
