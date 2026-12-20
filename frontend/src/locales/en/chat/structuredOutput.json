@@ -1,0 +1,7 @@
+{
+  "formattedHint": "Formatted JSON. Copying the message copies the raw text.",
+  "rawHint": "Raw text.",
+  "showRaw": "Show raw text",
+  "showFormatted": "Show formatted JSON",
+  "unparseable": "This structured output could not be read as complete JSON, so the raw text is shown."
+}
