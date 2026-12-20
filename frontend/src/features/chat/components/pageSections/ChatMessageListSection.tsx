@@ -1,6 +1,7 @@
 import { type ComponentProps, memo } from "react";
 import { PageState } from "@/components/layout/body";
 import { MessageList } from "@/features/chat/messages";
+import { ComposerStructuredOutputProvider } from "@/features/chat/messages/continueAvailability";
 import { cn } from "@/lib/utils";
 
 export interface ChatMessageListSwitchIndicator {
@@ -14,6 +15,8 @@ export interface ChatMessageListSwitchIndicator {
 
 export interface ChatMessageListSectionProps extends ComponentProps<typeof MessageList> {
   isTempMode: boolean;
+  /** The composer asks for JSON output, so continue is unavailable on every message. */
+  structuredOutputActive: boolean;
   className?: string;
   /**
    * Set while a session switch's history has not yet applied to the visible tree. Renders an
@@ -25,10 +28,12 @@ export interface ChatMessageListSectionProps extends ComponentProps<typeof Messa
 }
 
 export const ChatMessageListSection = memo(
-  ({ isTempMode, className, switchIndicator, ...rest }: ChatMessageListSectionProps) => {
+  ({ isTempMode, structuredOutputActive, className, switchIndicator, ...rest }: ChatMessageListSectionProps) => {
     return (
       <div className={cn("relative flex min-h-0 flex-1 flex-col", isTempMode ? "bg-gray-200" : undefined, className)}>
-        <MessageList {...rest} view={{ ...rest.view, className: "flex-1" }} />
+        <ComposerStructuredOutputProvider active={structuredOutputActive}>
+          <MessageList {...rest} view={{ ...rest.view, className: "flex-1" }} />
+        </ComposerStructuredOutputProvider>
         {rest.presentation?.providerFailure ? (
           <div
             role="alert"

@@ -12,5 +12,25 @@
   "unpin": "Unpin from quick access",
   "pinFor": "Pin {{name}} for quick access",
   "unpinFor": "Unpin {{name}} from quick access",
-  "pinSaveFailed": "Failed to save pinned parameters"
+  "pinSaveFailed": "Failed to save pinned parameters",
+  "structuredOutput": {
+    "title": "Output format",
+    "mode": {
+      "default": "Default",
+      "jsonObject": "JSON Object",
+      "jsonSchema": "JSON Schema"
+    },
+    "schemaLabel": "JSON Schema",
+    "schemaPlaceholder": "{\"type\": \"object\", \"properties\": {}}",
+    "invalid": {
+      "schemaEmpty": "Enter a JSON Schema to use JSON Schema output.",
+      "schemaNotJson": "The JSON Schema is not valid JSON.",
+      "schemaNotObject": "The JSON Schema must be a JSON object."
+    },
+    "continueNote": "Continue generating is unavailable while a JSON output format is selected, and for messages generated with one.",
+    "continueUnavailable": {
+      "composer": "Continue is unavailable while a JSON output format is selected. Set the output format to Default, or regenerate the message or raise the token limit instead.",
+      "message": "This message was generated with a JSON output format and cannot be continued. Regenerate it, or raise the token limit instead."
+    }
+  }
 }

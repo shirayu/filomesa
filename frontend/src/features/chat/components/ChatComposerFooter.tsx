@@ -148,6 +148,7 @@ const ChatComposerChatBody = ({ textareaRef, workflow, slots }: ChatComposerBody
         workflow.authoring.generationParameters
           ? {
               parameters: workflow.authoring.generationParameters.parameters,
+              structuredOutput: workflow.authoring.structuredOutput,
               historyRange: {
                 historyMessageCount: workflow.authoring.generationParameters.historyMessageCount,
                 onHistoryMessageCountChange: workflow.authoring.generationParameters.setHistoryMessageCount,

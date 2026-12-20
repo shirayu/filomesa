@@ -90,6 +90,7 @@ export const useChatMessageListProps = ({
     },
     meta: { setting, pendingRemotePresentation },
     models: { availableModels, selectedModel },
+    params: { structuredOutput },
     helpers: { mergeChatParams },
   } = state;
   const {
@@ -185,6 +186,7 @@ export const useChatMessageListProps = ({
       },
       presentation,
       isTempMode,
+      structuredOutputActive: structuredOutput.isActive,
     }),
     [
       messages,
@@ -228,6 +230,7 @@ export const useChatMessageListProps = ({
       onMessageEditDraftStateChange,
       onVisibleMessageRangeChange,
       presentation,
+      structuredOutput.isActive,
     ],
   );
 };

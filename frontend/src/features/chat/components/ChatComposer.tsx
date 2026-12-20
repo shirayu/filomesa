@@ -25,6 +25,7 @@ import type { ChatComposerHandle, ChatComposerProps } from "./ChatComposer.types
 import { getComposerMessageStatus } from "./composerMessageTextLimit";
 import { useChatComposerDropTarget } from "./useChatComposerDropTarget";
 import { useComposerTextDraftPersistence } from "./useComposerTextDraftPersistence";
+import { useStructuredOutputInvalidMessage } from "./useStructuredOutputInvalidMessage";
 
 export type { ChatComposerHandle, ChatComposerProps } from "./ChatComposer.types";
 
@@ -82,6 +83,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
     });
     const messageStatus = getComposerMessageStatus(inputValue, orderedAttachments, setting, t);
     const { isUploading, hasFailedImages, hasFailedAudios, exceedsLimit, validationMessage } = messageStatus;
+    const structuredOutputInvalidMessage = useStructuredOutputInvalidMessage(authoring.structuredOutput);
     const onFilesSelected = useCallback((files: FileList) => handleItems(filesToAttachmentItems(files)), [handleItems]);
     const decisionBinding = useComposerDecisionBinding({
       decision,
@@ -115,6 +117,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
       exceedsLimit,
       isModalActive,
       mutationUnavailable,
+      structuredOutputInvalid: structuredOutputInvalidMessage !== undefined,
     });
     const handleSendMessage = useCallback(() => {
       if (!canSendMessage) return;
@@ -225,6 +228,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
             isSendDisabled: !canSendMessage,
             sendDisabledTitle:
               authoring.persistedMutationUnavailableReason ??
+              structuredOutputInvalidMessage ??
               (hasFailedImages || hasFailedAudios ? t("chat.attachment.failedSendBlocked") : undefined),
             isAttachButtonDisabled: attachDisabled || isAtImageLimit,
             isSettingLoading,
@@ -270,7 +274,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
               className:
                 "border-none bg-transparent px-1 shadow-none ring-offset-0 focus-visible:ring-0 focus-visible:ring-offset-0",
             },
-            validationMessage,
+            validationMessage: validationMessage ?? structuredOutputInvalidMessage,
             mediaLibrary: {
               open: isMediaLibraryOpen,
               onOpenChange: setIsMediaLibraryOpen,

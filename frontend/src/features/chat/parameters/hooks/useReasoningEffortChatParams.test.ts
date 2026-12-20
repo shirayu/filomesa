@@ -54,3 +54,51 @@ describe("useReasoningEffortChatParams", () => {
     expect(result.current.workingPromptConfig).toBeNull();
   });
 });
+
+describe("useReasoningEffortChatParams structured output", () => {
+  it("adds no response_format by default", () => {
+    const { result } = renderHook(() => useReasoningEffortChatParams([], null, CHAT_BOUNDARY_KEYS.new));
+    expect("response_format" in result.current.chatParams).toBe(false);
+  });
+
+  it("composes json_object and json_schema into chatParams", () => {
+    const { result } = renderHook(() => useReasoningEffortChatParams([], null, CHAT_BOUNDARY_KEYS.new));
+
+    act(() => result.current.structuredOutput.setMode("json_object"));
+    expect(result.current.chatParams.response_format).toEqual({ type: "json_object" });
+
+    act(() => result.current.structuredOutput.setMode("json_schema"));
+    act(() => result.current.structuredOutput.setSchemaText('{"type":"object"}'));
+    expect(result.current.chatParams.response_format).toEqual({
+      type: "json_schema",
+      json_schema: { name: "response", schema: { type: "object" } },
+    });
+  });
+
+  it("omits response_format while the schema is invalid instead of degrading silently", () => {
+    const { result } = renderHook(() => useReasoningEffortChatParams([], null, CHAT_BOUNDARY_KEYS.new));
+    act(() => result.current.structuredOutput.setMode("json_schema"));
+    act(() => result.current.structuredOutput.setSchemaText("{oops"));
+
+    expect(result.current.structuredOutput.resolution.status).toBe("invalid");
+    expect(result.current.structuredOutput.isActive).toBe(true);
+    expect("response_format" in result.current.chatParams).toBe(false);
+  });
+
+  it("keeps the selection across model switches and resets on a chat boundary change", () => {
+    const modelA = buildModel();
+    const modelB = buildModel({ id: buildWireModelId("model-b") });
+    const { result, rerender } = renderHook(
+      ({ model, key }) => useReasoningEffortChatParams([modelA, modelB], model, key),
+      { initialProps: { model: modelA.id as string, key: CHAT_BOUNDARY_KEYS.new } },
+    );
+    act(() => result.current.structuredOutput.setMode("json_object"));
+
+    rerender({ model: modelB.id, key: CHAT_BOUNDARY_KEYS.new });
+    expect(result.current.chatParams.response_format).toEqual({ type: "json_object" });
+
+    rerender({ model: modelB.id, key: CHAT_BOUNDARY_KEYS.temp });
+    expect(result.current.structuredOutput.draft.mode).toBe("default");
+    expect("response_format" in result.current.chatParams).toBe(false);
+  });
+});

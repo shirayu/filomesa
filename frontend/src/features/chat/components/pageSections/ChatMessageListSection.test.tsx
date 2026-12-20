@@ -12,6 +12,7 @@ vi.mock("@/features/chat/messages", () => ({
 type ChatMessageListSectionProps = ComponentProps<typeof ChatMessageListSection>;
 
 const createProps = (overrides: Partial<ChatMessageListSectionProps> = {}): ChatMessageListSectionProps => ({
+  structuredOutputActive: false,
   conversation: { messages: [], chatTree: { roots: [], nodeMap: new Map() }, activeMessageId: null },
   activity: { streamingMessageId: null, regeneratingMessageId: null, resendingMessageId: null },
   capabilities: {

@@ -193,6 +193,13 @@ export const createChatPageStateFixture = (): ChatPageStateFixture => ({
       historyMessageCount: null,
       setHistoryMessageCount: vi.fn(),
     },
+    structuredOutput: {
+      draft: { mode: "default", schemaText: "" },
+      resolution: { status: "ok", responseFormat: null },
+      isActive: false,
+      setMode: vi.fn(),
+      setSchemaText: vi.fn(),
+    },
     workingPromptConfig: null,
     workflowManager: {
       workflows: [],

@@ -6,6 +6,10 @@ import {
   type ChatGenerationParametersState,
   useChatGenerationParameters,
 } from "../generation/useChatGenerationParameters";
+import {
+  type StructuredOutputSelection,
+  useStructuredOutputSelection,
+} from "../structuredOutput/useStructuredOutputSelection";
 import { useChatParams } from "./useChatParams";
 import { type ReasoningEffortSelection, useReasoningEffortSelection } from "./useReasoningEffortSelection";
 
@@ -20,6 +24,7 @@ export const useReasoningEffortChatParams = (
   reasoningEffortSelection: ReasoningEffortSelection;
   setting: ReturnType<typeof useUserSetting>["setting"];
   generationParameters: ChatGenerationParametersState;
+  structuredOutput: StructuredOutputSelection;
 } => {
   const { setting } = useUserSetting();
   const currentModel = availableModels.find((model) => model.id === selectedModel);
@@ -29,6 +34,9 @@ export const useReasoningEffortChatParams = (
     setting.settings.chat.reasoning_effort_default,
   );
   const generationParameters = useChatGenerationParameters(availableModels, selectedModel, sessionScopeKey);
+  const structuredOutput = useStructuredOutputSelection(sessionScopeKey);
+  const structuredResponseFormat =
+    structuredOutput.resolution.status === "ok" ? structuredOutput.resolution.responseFormat : null;
   const workingPromptConfig = useMemo(() => {
     const config = { ...(baseWorkingPromptConfig ?? {}) };
     if (generationParameters.historyMessageCount === null) delete config.history_message_count;
@@ -40,8 +48,9 @@ export const useReasoningEffortChatParams = (
       ...baseChatParams,
       ...generationParameters.effectiveBase,
       ...(reasoningEffortSelection.override === null ? {} : { reasoning_effort: reasoningEffortSelection.override }),
+      ...(structuredResponseFormat === null ? {} : { response_format: structuredResponseFormat }),
     }),
-    [baseChatParams, generationParameters.effectiveBase, reasoningEffortSelection.override],
+    [baseChatParams, generationParameters.effectiveBase, reasoningEffortSelection.override, structuredResponseFormat],
   );
 
   return {
@@ -51,5 +60,6 @@ export const useReasoningEffortChatParams = (
     reasoningEffortSelection,
     setting,
     generationParameters,
+    structuredOutput,
   };
 };

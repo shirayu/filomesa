@@ -8,6 +8,7 @@ import type { FinishReason } from "@/types/api/types.gen";
 import type { ChatTree } from "@/types/chat";
 import { type ChatMessageItemFixtureProps, toChatMessageItemProps } from "./__tests__/fixtures/chatMessageItemProps";
 import { ChatMessageItem } from "./ChatMessageItem";
+import { ComposerStructuredOutputProvider } from "./continueAvailability";
 
 vi.mock("react-i18next", async (importOriginal) => ({
   ...(await importOriginal<typeof import("react-i18next")>()),
@@ -134,5 +135,52 @@ describe("ChatMessageItem finish notice", () => {
     renderItem(assistantMessage(finishReason, text));
 
     expect(screen.queryByTestId("message-finish-notice")).not.toBeInTheDocument();
+  });
+});
+
+describe("ChatMessageItem finish notice with structured output", () => {
+  const continueName = "chat.finishNotice.continue";
+  const reasonPrefix = "chat.parameters.generation.structuredOutput.continueUnavailable";
+
+  it("disables continue with a reason for a message generated with a JSON response_format", () => {
+    const message = createTestMessage({
+      id: "msg-structured",
+      role: "assistant",
+      text: "{",
+      generation_result: { finish_reason: FINISH_REASON.LENGTH },
+      generation_request: { chat_params: { response_format: { type: "json_object" } } },
+    });
+    renderItem(message);
+
+    const button = screen.getByRole("button", { name: continueName });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("title", `${reasonPrefix}.message`);
+  });
+
+  it("keeps continue enabled for a message generated with a text response_format", () => {
+    const message = createTestMessage({
+      id: "msg-text",
+      role: "assistant",
+      text: "partial",
+      generation_result: { finish_reason: FINISH_REASON.LENGTH },
+      generation_request: { chat_params: { response_format: { type: "text" } } },
+    });
+    renderItem(message);
+
+    expect(screen.getByRole("button", { name: continueName })).toBeEnabled();
+  });
+
+  it("disables continue on a normal message while the composer selects a JSON format", () => {
+    const message = assistantMessage(FINISH_REASON.LENGTH, "partial");
+    const defaults = baseProps(message);
+    render(
+      <ComposerStructuredOutputProvider active>
+        <ChatMessageItem {...toChatMessageItemProps(defaults, {})} />
+      </ComposerStructuredOutputProvider>,
+    );
+
+    const button = screen.getByRole("button", { name: continueName });
+    expect(button).toBeDisabled();
+    expect(button).toHaveAttribute("title", `${reasonPrefix}.composer`);
   });
 });

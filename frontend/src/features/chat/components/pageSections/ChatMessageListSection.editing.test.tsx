@@ -113,6 +113,7 @@ describe("ChatMessageListSection editing", () => {
           <ChatMessageListSection
             {...createProps(messages)}
             isTempMode={false}
+            structuredOutputActive={false}
             switchIndicator={
               presentationStatus === CHAT_SESSION_PRESENTATION_STATUS.loading
                 ? { label: "Loading session..." }

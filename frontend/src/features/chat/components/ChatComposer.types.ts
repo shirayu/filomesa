@@ -3,6 +3,7 @@ import type { ContextUsageDisplay } from "@/features/chat/components/contextUsag
 import type { DecisionAction } from "@/features/chat/decision/useDecisionAction";
 import type { ImportedChatPortableDocument } from "@/features/chat/import-export/chatImportParser";
 import type { ChatGenerationParametersState } from "@/features/chat/parameters/generation/useChatGenerationParameters";
+import type { StructuredOutputSelection } from "@/features/chat/parameters/structuredOutput/useStructuredOutputSelection";
 import type { RecoveryPresentationSnapshot } from "@/features/chat/sessions/runtimeReconciliationFacade";
 import type { ChatAuthoringMode } from "@/features/chat/shared/roles";
 import type { ReasoningEffort, UserReasoningEffort } from "@/types/api/contracts.gen";
@@ -38,6 +39,7 @@ type ChatComposerAuthoring = {
   onReasoningEffortChange?: (value: UserReasoningEffort | null) => void;
   onReasoningEffortDefaultChange?: (value: UserReasoningEffort | null) => Promise<void>;
   generationParameters?: ChatGenerationParametersState;
+  structuredOutput?: StructuredOutputSelection;
   pinnedParameterKeys?: readonly ChatParameterKey[];
   historyRangePinned?: boolean;
   isPinSaving?: boolean;

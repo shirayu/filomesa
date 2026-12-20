@@ -93,4 +93,44 @@ describe("GenerationParameterPopoverContent", () => {
       screen.getByRole("button", { name: "chat.parameters.generation.unpinFor:chat.parameters.temperature" }),
     ).toBeDisabled();
   });
+
+  it("shows the schema input with an alert only for an invalid JSON Schema selection", () => {
+    const setMode = vi.fn();
+    renderContent({
+      ...defaultProps,
+      structuredOutput: {
+        draft: { mode: "json_schema", schemaText: "{oops" },
+        resolution: { status: "invalid", reason: "schemaNotJson" },
+        isActive: true,
+        setMode,
+        setSchemaText: vi.fn(),
+      },
+    });
+
+    expect(screen.getByLabelText("chat.parameters.generation.structuredOutput.schemaLabel")).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "chat.parameters.generation.structuredOutput.invalid.schemaNotJson",
+    );
+
+    fireEvent.click(screen.getByLabelText("chat.parameters.generation.structuredOutput.mode.jsonObject"));
+    expect(setMode).toHaveBeenCalledWith("json_object");
+  });
+
+  it("hides the schema input for Default", () => {
+    renderContent({
+      ...defaultProps,
+      structuredOutput: {
+        draft: { mode: "default", schemaText: "" },
+        resolution: { status: "ok", responseFormat: null },
+        isActive: false,
+        setMode: vi.fn(),
+        setSchemaText: vi.fn(),
+      },
+    });
+
+    expect(screen.queryByLabelText("chat.parameters.generation.structuredOutput.schemaLabel")).not.toBeInTheDocument();
+  });
 });
