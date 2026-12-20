@@ -21,6 +21,7 @@ from filomesa.usecase.chat.continuation_streaming import (
     build_replay_response_generator,
     build_response_generator,
 )
+from filomesa.usecase.chat.continuation_validation import validate_not_structured_output
 from filomesa.usecase.chat.continue_assistant_message_contract import (
     ContinueAssistantMessageUseCaseRequest,
     ContinueAssistantMessageUseCaseResponse,
@@ -87,6 +88,7 @@ class ContinueAssistantMessageUseCase(_UseCaseBase):
             request=request,
             chat_prompt_config=chat_prompt_config,
         )
+        validate_not_structured_output(params, prepared.source_message)
         durable_action = None
         if request.action_id is not None and request.request_correlation_id is not None and request.target is not None:
             durable_action = await admit_tree_stable_action(

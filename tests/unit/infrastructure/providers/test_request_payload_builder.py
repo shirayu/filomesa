@@ -258,3 +258,46 @@ def test_repetition_penalty_without_chat_params_reaches_wire_payload() -> None:
     payload = RequestPayloadBuilder.build_api_payload(request, ProviderType.LLAMA_CPP)
 
     assert payload["extra_body"] == {"repeat_penalty": 1.1}
+
+
+def test_build_api_payload_includes_response_format_from_chat_params() -> None:
+    request = ChatCompletionRequest(
+        messages=_base_messages(),
+        model="structured-model",
+        chat_params=ChatParams.model_validate(
+            {
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {"name": "response", "schema": {"type": "object"}},
+                }
+            }
+        ),
+    )
+
+    payload = RequestPayloadBuilder.build_api_payload(request)
+
+    assert payload["response_format"] == {
+        "type": "json_schema",
+        "json_schema": {"name": "response", "schema": {"type": "object"}},
+    }
+
+
+def test_build_api_payload_omits_unset_response_format() -> None:
+    request = ChatCompletionRequest(messages=_base_messages(), model="plain-model", chat_params=ChatParams(seed=1))
+
+    payload = RequestPayloadBuilder.build_api_payload(request)
+
+    assert "response_format" not in payload
+
+
+def test_build_api_payload_prefers_chat_params_response_format_over_options() -> None:
+    request = ChatCompletionRequest(
+        messages=_base_messages(),
+        model="structured-model",
+        chat_params=ChatParams.model_validate({"response_format": {"type": "json_object"}}),
+        options={"response_format": {"type": "text"}},
+    )
+
+    payload = RequestPayloadBuilder.build_api_payload(request)
+
+    assert payload["response_format"] == {"type": "json_object"}

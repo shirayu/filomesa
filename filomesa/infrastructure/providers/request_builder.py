@@ -22,8 +22,12 @@ class RequestPayloadBuilder:
     def _add_request_options(payload: dict[str, Any], request: ChatCompletionRequest) -> None:
         if request.options:
             payload.update({key: value for key, value in request.options.items() if key != "reasoning_effort"})
-        if request.chat_params is not None and request.chat_params.reasoning_effort is not None:
+        if request.chat_params is None:
+            return
+        if request.chat_params.reasoning_effort is not None:
             payload["reasoning_effort"] = request.chat_params.reasoning_effort
+        if request.chat_params.response_format is not None:
+            payload["response_format"] = request.chat_params.response_format
 
     @staticmethod
     def _add_stream_fields(payload: dict[str, Any], request: ChatCompletionRequest) -> None:

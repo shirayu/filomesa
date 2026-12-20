@@ -54,6 +54,7 @@ should explain the intended design, not serve as a generated mirror.
 - [Providers](backend/architecture/providers.md): provider adapter contract, streaming expectations, cleanup, and error mapping.
 - [Provider Model Catalog](backend/architecture/providers/model-catalog.md): provider metadata normalization, model capabilities, recommendations, and input/context limits.
 - [Chat Sampling Parameters](backend/architecture/providers/sampling-parameters.md): typed sampling values, llama.cpp wire keys, and SDK request-body handling.
+- [Structured Output](backend/architecture/providers/structured-output.md): `response_format` wire contract, validation, and continuation rejection.
 - [Provider Streaming Contract](backend/architecture/providers/streaming-contract.md): typed internal chat events, adapter boundaries, and streaming behavior.
 - [Provider Streaming Failure and Cleanup](backend/architecture/providers/streaming-failures.md): SDK failure classification and cleanup precedence.
 - [Provider Stream Wire Contract](backend/architecture/providers/stream-wire-contract.md): SSE delta shape and reasoning/content normalization at the adapter boundary.
