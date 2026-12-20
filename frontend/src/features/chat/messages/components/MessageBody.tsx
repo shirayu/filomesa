@@ -1,10 +1,8 @@
 import type { KeyboardEvent, MouseEvent, ReactNode } from "react";
-import { lazy, memo, Suspense, useState } from "react";
+import { lazy, memo, Suspense } from "react";
 import { useTranslation } from "react-i18next";
-import { Markdown } from "@/components/ui/markdown";
 import { useAttachmentIngestionFeedback } from "@/features/chat/attachments/useAttachmentIngestionFeedback";
 import { MessageDecisionCards } from "@/features/chat/decision/DecisionResultCards";
-import { isDecisionMessage } from "@/features/chat/decision/decisionMessagePolicy";
 import { getTextAttachmentPartIdentity } from "@/features/chat/messages/editing";
 import { cn } from "@/lib/utils";
 import { MESSAGE_ROLE } from "@/types/api/contracts.gen";
@@ -22,12 +20,7 @@ import {
 import { ReasoningBlock } from "./MessageBodyReasoningBlock";
 import { MessageContextSelectionBadge } from "./MessageContextSelectionBadge";
 import { MessageFinishNotice } from "./MessageFinishNotice";
-import {
-  STRUCTURED_OUTPUT_VIEW,
-  StructuredOutputUnparseableNotice,
-  type StructuredOutputView,
-  StructuredOutputViewToggle,
-} from "./MessageStructuredOutputNotice";
+import { MessageTextBody } from "./MessageTextBody";
 import { resolveMessageFinishNotice } from "./messageFinishNotice";
 import {
   extractDisplayText,
@@ -36,11 +29,6 @@ import {
   hasTextSelectionWithin,
   isWithinInteractiveElement,
 } from "./messageItemUtils";
-import {
-  resolveStructuredOutputDisplay,
-  STRUCTURED_OUTPUT_DISPLAY_KIND,
-  toJsonCodeFence,
-} from "./structuredOutputDisplay";
 
 const InlineMessageEditor = lazy(() =>
   import("../editors").then((module) => ({ default: module.InlineMessageEditor })),
@@ -53,49 +41,6 @@ const renderMessageDisplayText = (displayText: string, search: MessageBodyProps[
         activeMatchStart: search.activeMatchStart ?? undefined,
       })
     : displayText;
-
-const MessageTextBody = ({
-  message,
-  displayText,
-  renderedDisplayText,
-  search,
-}: {
-  message: MessageBodyProps["message"];
-  displayText: string;
-  renderedDisplayText: ReactNode;
-  search: MessageBodyProps["interaction"]["search"];
-}) => {
-  const [structuredView, setStructuredView] = useState<StructuredOutputView>(STRUCTURED_OUTPUT_VIEW.FORMATTED);
-  if (displayText.length === 0 && isDecisionMessage(message)) return null;
-  if (message.role !== MESSAGE_ROLE.ASSISTANT) {
-    return <div className="whitespace-pre-wrap break-words overflow-wrap-anywhere">{renderedDisplayText}</div>;
-  }
-  // Search indexes the raw text, so an active search always shows the raw text.
-  const structured = search?.query ? null : resolveStructuredOutputDisplay(message, displayText);
-  if (structured?.kind === STRUCTURED_OUTPUT_DISPLAY_KIND.FORMATTED) {
-    const showFormatted = structuredView === STRUCTURED_OUTPUT_VIEW.FORMATTED;
-    return (
-      <>
-        <StructuredOutputViewToggle view={structuredView} onViewChange={setStructuredView} />
-        <Markdown isStreaming={false}>
-          {showFormatted ? toJsonCodeFence(structured.formattedText) : displayText}
-        </Markdown>
-      </>
-    );
-  }
-  return (
-    <>
-      <Markdown
-        isStreaming={message.isStreaming}
-        highlightQuery={search?.query}
-        highlightActiveMatchStart={search?.activeMatchStart ?? undefined}
-      >
-        {displayText}
-      </Markdown>
-      {structured?.kind === STRUCTURED_OUTPUT_DISPLAY_KIND.UNPARSEABLE && <StructuredOutputUnparseableNotice />}
-    </>
-  );
-};
 
 function MessageBodyImpl(props: MessageBodyProps) {
   const { message, isEditing, interaction } = props;

@@ -72,9 +72,9 @@ describe("resolveStructuredOutputDisplay", () => {
 
   it.each([
     ["no generation record", undefined],
-    ["text format", { type: "text" } as ChatParams["response_format"]],
+    ["text format", { type: "text" }],
     ["null format", null],
-  ])("does not apply with %s", (_name, responseFormat) => {
+  ] satisfies [string, ChatParams["response_format"]][])("does not apply with %s", (_name, responseFormat) => {
     expect(resolveStructuredOutputDisplay(build({ responseFormat }), '{"a":1}')).toBeNull();
   });
 

@@ -49,7 +49,12 @@ export const resolveStructuredOutputDisplay = (message: Message, rawText: string
  * close it, so the content always renders as a code block and never as Markdown.
  */
 export const toJsonCodeFence = (text: string): string => {
-  const longestRun = (text.match(/`+/g) ?? []).reduce((max, run) => Math.max(max, run.length), 0);
+  let longestRun = 0;
+  let currentRun = 0;
+  for (const char of text) {
+    currentRun = char === "`" ? currentRun + 1 : 0;
+    longestRun = Math.max(longestRun, currentRun);
+  }
   const fence = "`".repeat(Math.max(3, longestRun + 1));
   return `${fence}json\n${text}\n${fence}`;
 };
