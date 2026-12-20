@@ -229,4 +229,15 @@ describe("chat generation parameter propagation", () => {
       expect(streamArgs?.chatPromptConfig).toEqual({ history_message_count: 3 });
     },
   );
+
+  it("passes JSON Schema through a user-message resend", async () => {
+    const responseFormat = {
+      type: "json_schema",
+      json_schema: { name: "response", schema: { type: "object", properties: { ok: { type: "boolean" } } } },
+    } as const;
+
+    await runOperation("resend", { response_format: responseFormat });
+
+    expect(vi.mocked(createChatStream).mock.calls.at(-1)?.[0].chatParams.response_format).toEqual(responseFormat);
+  });
 });

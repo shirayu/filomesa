@@ -178,6 +178,38 @@ describe("createChatStream - Persisted session and provider-only patch requests"
     );
   });
 
+  it("sends JSON Schema under params through the durable request", async () => {
+    const mockResponse = {
+      data: createDoneStream(),
+      request: new Request("https://example.test"),
+      response: new Response(),
+    };
+    vi.mocked(sendChatMessageApiSessionsSessionIdMessagesPost).mockResolvedValue(mockResponse);
+    const responseFormat = {
+      type: "json_schema",
+      json_schema: {
+        name: "response",
+        schema: { type: "object", properties: { event_name: { type: "string" } }, required: ["event_name"] },
+      },
+    } as const;
+
+    await createChatStream({
+      selectedModel: "gpt-4",
+      chatParams: { response_format: responseFormat },
+      messages: mockMessages,
+      abortSignal: new AbortController().signal,
+      sessionId: buildSessionId("session-json-schema"),
+      assistantMessageId: buildMessageId("assistant-json-schema"),
+      expectedRevision: trustedSessionRevision(4),
+    });
+
+    expect(sendChatMessageApiSessionsSessionIdMessagesPost).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({ params: { response_format: responseFormat } }),
+      }),
+    );
+  });
+
   it("calls the saved-session assistant continuation API with provider-only patch data", async () => {
     const mockResponse = {
       data: createDoneStream(),
