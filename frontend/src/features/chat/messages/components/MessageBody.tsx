@@ -9,6 +9,7 @@ import { getTextAttachmentPartIdentity } from "@/features/chat/messages/editing"
 import { cn } from "@/lib/utils";
 import { MESSAGE_ROLE } from "@/types/api/contracts.gen";
 import { highlightText } from "@/utils/highlight";
+import { useContinueUnavailableReason } from "../continueAvailability";
 import type { OrderedMessageAttachmentPart } from "./MessageAttachmentSections";
 import { type MessageBodyProps, resolveMessageBodyContracts } from "./MessageBody.contracts";
 import {
@@ -78,6 +79,7 @@ function MessageBodyImpl(props: MessageBodyProps) {
     pairedDecisionInput,
   } = interaction;
   const { t } = useTranslation();
+  const continueUnavailableReason = useContinueUnavailableReason(message);
   const { resolvedActions, resolvedReasoning, resolvedEditing, resolvedEditingActions } =
     resolveMessageBodyContracts(props);
   const { onContinue: resolvedOnContinue, onCopyMessage: resolvedOnCopyMessage } = resolvedActions;
@@ -257,8 +259,10 @@ function MessageBodyImpl(props: MessageBodyProps) {
               notice={finishNotice}
               messageId={message.id}
               onContinue={resolvedOnContinue}
-              continueDisabled={isGenerationBusy || Boolean(persistedMutationUnavailableReason)}
-              continueDisabledReason={persistedMutationUnavailableReason}
+              continueDisabled={
+                isGenerationBusy || Boolean(persistedMutationUnavailableReason) || Boolean(continueUnavailableReason)
+              }
+              continueDisabledReason={persistedMutationUnavailableReason ?? continueUnavailableReason}
             />
           )}
           <MessageContextSelectionBadge message={message} isVisible={!isEditing} />

@@ -4,6 +4,7 @@ import { MESSAGE_ROLE } from "@/types/api/contracts.gen";
 import type { Message } from "@/types/chat";
 import type { MessageId } from "@/types/semantic-types.gen";
 import { extractCopyText } from "../components/messageItemUtils";
+import { useContinueUnavailableReason } from "../continueAvailability";
 import { CopyButton, CopyLinkButton } from "./CopyActionButtons";
 import { ContinueButton, RegenerateButton, ResendButton } from "./GenerationActionButtons";
 import type { MessageActionCommands, MessageActivityIds } from "./MessageActionCommands.types";
@@ -50,6 +51,8 @@ export const MessageActionButtons = ({
   // than a signal scoped to just the editor being open.
   const isGenerationBlocked = isPersistedMutationDisabled || isModalActive;
 
+  const continueUnavailableReason = useContinueUnavailableReason(message);
+
   const handleAction = (handler?: (messageId: MessageId) => void | Promise<void>) => {
     if (!handler || !message.id) {
       return;
@@ -75,7 +78,10 @@ export const MessageActionButtons = ({
           />
           {onContinue && (
             <ContinueButton
-              availability={{ disabled: isGenerationBlocked, reason: persistedMutationUnavailableReason }}
+              availability={{
+                disabled: isGenerationBlocked || Boolean(continueUnavailableReason),
+                reason: persistedMutationUnavailableReason ?? continueUnavailableReason,
+              }}
               hasMessageId={Boolean(message.id)}
               onContinue={onContinue}
               t={t}

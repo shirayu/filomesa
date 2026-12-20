@@ -79,6 +79,19 @@ describe("titleGenerationService.generateTitle", () => {
     });
   });
 
+  it("never sends response_format, so composer structured output cannot leak into title generation", async () => {
+    vi.mocked(chatCompletionsApiChatCompletionsPost).mockResolvedValueOnce(completionResponse("Plain title"));
+
+    await titleGenerationService.generateTitle(createMockMessages(), "Generate a title", testModel, {
+      ...titleGenerationOptions,
+    });
+
+    expect(chatCompletionsApiChatCompletionsPost).toHaveBeenCalledWith({
+      client: apiClient,
+      body: expect.not.objectContaining({ response_format: expect.anything() }),
+    });
+  });
+
   it("does not send sampling parameters that reasoning models may reject", async () => {
     const messages = createMockMessages();
 

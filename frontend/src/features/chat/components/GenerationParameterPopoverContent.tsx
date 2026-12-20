@@ -11,8 +11,10 @@ import {
   getComposerParameterConstraint,
   parseComposerParameterInput,
 } from "../parameters/generation/generationParameterTypes";
+import type { StructuredOutputSelection } from "../parameters/structuredOutput/useStructuredOutputSelection";
 import { ComposerControlRow } from "./ComposerControlRow";
 import { ConversationHistoryCountInput, type ConversationHistoryRange } from "./ConversationHistoryCountInput";
+import { StructuredOutputSection } from "./StructuredOutputSection";
 
 const getParameterLabel = (key: ChatParameterKey, t: (key: string) => string): string => {
   switch (key) {
@@ -42,6 +44,8 @@ export type GenerationParameterPinning = {
 export type GenerationParameterPopoverContentProps = {
   parameters: ComposerParameterValue[];
   historyRange: ConversationHistoryRange;
+  /** Absent when the surrounding surface cannot start a chat generation. */
+  structuredOutput?: StructuredOutputSelection;
   onSetCustomValue: (key: ChatParameterKey, value: number) => void;
   onResetToRecommended: (key: ChatParameterKey) => void;
   pinning: GenerationParameterPinning;
@@ -139,6 +143,7 @@ const ParameterRow = ({
 export const GenerationParameterPopoverContent = ({
   parameters,
   historyRange,
+  structuredOutput,
   onSetCustomValue,
   onResetToRecommended,
   pinning: { historyRangePinned = false, pinnedKeys, onTogglePin, onToggleHistoryRangePin, isPinSaving },
@@ -210,6 +215,11 @@ export const GenerationParameterPopoverContent = ({
           }
         />
       </div>
+      {structuredOutput ? (
+        <div className="border-t border-border">
+          <StructuredOutputSection selection={structuredOutput} />
+        </div>
+      ) : null}
     </PopoverContent>
   );
 };

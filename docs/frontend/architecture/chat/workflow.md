@@ -99,6 +99,23 @@ to a chat boundary key (new chat, temp chat, or a specific saved session) and
 reset on session change or temp-chat departure, but survive a plain model
 switch within the same chat.
 
+Structured output (`response_format`: Default, JSON Object, or JSON Schema) is
+also a session-scoped composer setting in that popover, but it sits outside the
+closed `ChatParameterKey` vocabulary: that vocabulary is numeric and carries
+model recommendations, which `response_format` does not have. Like reasoning
+effort it is composed into the effective parameters, resets when the chat
+boundary changes, survives a model switch, and is never persisted. Default
+sends no `response_format`. The user supplies only the schema body; the
+frontend wraps it with `type: json_schema` and the fixed schema name
+`response`, and sets no `strict`. Input that is not a JSON object blocks send
+with a visible reason and never falls back to plain generation. The frontend
+does not infer provider support and does not store schemas or presets.
+Continue is unavailable, with a reason exposed to assistive technology, while
+the composer selects a JSON format and for any message whose generation record
+carries a JSON `response_format`, including the token-limit notice's continue
+action; the backend rejects the same cases and remains the authority. Automatic
+title generation builds its own parameters and never carries the setting.
+
 The `before_stream_start` workflow patch is applied after the composer values
 and overrides matching keys for that request. This ordering applies uniformly
 across send, resend, regenerate, edit-submit, and continue, since all five

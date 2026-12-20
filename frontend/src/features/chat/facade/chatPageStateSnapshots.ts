@@ -162,6 +162,7 @@ interface BuildChatWorkflowParamsSnapshotParams {
   reasoningEffortSelection: ReasoningEffortChatParams["reasoningEffortSelection"];
   setReasoningEffortDefault: ReturnType<typeof useReasoningEffortDefault>;
   generationParameters: ReasoningEffortChatParams["generationParameters"];
+  structuredOutput: ReasoningEffortChatParams["structuredOutput"];
   workingPromptConfig: ReasoningEffortChatParams["workingPromptConfig"];
   workflowManager: ReturnType<typeof useAutomationContext>["workflowManager"];
   workflowSession: ReturnType<typeof useWorkflowSessionState>;
@@ -186,6 +187,7 @@ export const buildChatWorkflowParamsSnapshot = ({
   reasoningEffortSelection,
   setReasoningEffortDefault,
   generationParameters,
+  structuredOutput,
   workingPromptConfig,
   workflowManager,
   workflowSession,
@@ -197,6 +199,7 @@ export const buildChatWorkflowParamsSnapshot = ({
   reasoningEffortSelection,
   setReasoningEffortDefault,
   generationParameters,
+  structuredOutput,
   workingPromptConfig,
   workflowManager,
   runtimeWorkflows: workflowSession.runtimeWorkflows,

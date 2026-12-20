@@ -19,7 +19,8 @@ export const GenerationParameterPopover = (props: GenerationParameterPopoverProp
   const { t } = useTranslation();
   const activeOverrideCount =
     props.parameters.filter((p) => p.origin !== "recommended").length +
-    (props.historyRange.historyMessageCount === null ? 0 : 1);
+    (props.historyRange.historyMessageCount === null ? 0 : 1) +
+    (props.structuredOutput?.isActive ? 1 : 0);
   const contentProps: GenerationParameterPopoverContentProps = props;
 
   return (

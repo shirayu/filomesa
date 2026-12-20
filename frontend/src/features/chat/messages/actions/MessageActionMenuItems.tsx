@@ -11,6 +11,7 @@ import { MESSAGE_ROLE } from "@/types/api/contracts.gen";
 import type { ChatTree, Message } from "@/types/chat";
 import { copyToClipboard } from "@/utils/clipboard";
 import { extractCopyText } from "../components/messageItemUtils";
+import { useContinueUnavailableReason } from "../continueAvailability";
 import type { MessageActionCommands } from "./MessageActionCommands.types";
 
 type MessageGenerationState = {
@@ -43,6 +44,31 @@ export const hasMessageMenuActions = (
         actions.onResendUserMessage ||
         actions.onReuseDecisionInput),
   );
+
+const ContinueMenuItem = ({
+  message,
+  disabled,
+  persistedMutationUnavailableReason,
+  onContinue,
+}: {
+  message: Message;
+  disabled: boolean;
+  persistedMutationUnavailableReason?: string;
+  onContinue: () => void;
+}) => {
+  const { t } = useTranslation();
+  const continueUnavailableReason = useContinueUnavailableReason(message);
+  return (
+    <DropdownMenuItem
+      disabled={disabled || Boolean(continueUnavailableReason)}
+      title={persistedMutationUnavailableReason ?? continueUnavailableReason}
+      onSelect={onContinue}
+    >
+      <ArrowRightFromLine />
+      {t("chat.actions.continue")}
+    </DropdownMenuItem>
+  );
+};
 
 export const MessageGenerationItems = ({
   message,
@@ -79,10 +105,12 @@ export const MessageGenerationItems = ({
         </DropdownMenuItem>
       ) : null}
       {message.role === MESSAGE_ROLE.ASSISTANT && actions.onContinue ? (
-        <DropdownMenuItem disabled={generation.disabled} onSelect={generation.onContinue}>
-          <ArrowRightFromLine />
-          {t("chat.actions.continue")}
-        </DropdownMenuItem>
+        <ContinueMenuItem
+          message={message}
+          disabled={generation.disabled}
+          persistedMutationUnavailableReason={persistedMutationUnavailableReason}
+          onContinue={generation.onContinue}
+        />
       ) : null}
       {message.role === MESSAGE_ROLE.USER && actions.onResendUserMessage ? (
         <DropdownMenuItem

@@ -89,6 +89,7 @@ export const useChatPageState = () => {
     reasoningEffortSelection,
     setting,
     generationParameters,
+    structuredOutput,
   } = useReasoningEffortChatParams(availableModels, selectedModel, workflowSession.sessionKey);
   const setReasoningEffortDefault = useReasoningEffortDefault();
   const workflowState = useChatWorkflowState();
@@ -269,6 +270,7 @@ export const useChatPageState = () => {
       reasoningEffortSelection,
       setReasoningEffortDefault,
       generationParameters,
+      structuredOutput,
       workingPromptConfig,
       workflowManager,
       workflowSession,
