@@ -6,6 +6,7 @@ from filomesa.domain.entities.chat_message import ChatMessage
 from filomesa.domain.errors.codes import ChatErrorCode, ValidationErrorCode
 from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.repositories.unit_of_work import UnitOfWorkInterface
+from filomesa.domain.value_objects.chat_params import ChatParams
 from filomesa.domain.value_objects.content_part import ImagePart, InputAudioPart
 from filomesa.domain.value_objects.identifiers import WireModelId
 from filomesa.domain.value_objects.media_constraints import audio_provider_format
@@ -25,6 +26,17 @@ def validate_source_message(
         raise AppException(ChatErrorCode.MESSAGE_NOT_FOUND, "Source assistant message not found")
     if source_message.role != MessageRole.ASSISTANT:
         raise AppException(ValidationErrorCode.FIELD_INVALID, "Only assistant messages can be continued")
+
+
+def validate_not_structured_output(params: ChatParams, source_message: ChatMessage | None) -> None:
+    """Reject continuation under or of structured output; grammar constraints cannot resume mid-document."""
+    source_request = source_message.generation_request if source_message is not None else None
+    source_params = source_request.chat_params if source_request is not None else None
+    if params.has_structured_output or (source_params is not None and source_params.has_structured_output):
+        raise AppException(
+            ValidationErrorCode.FIELD_INVALID,
+            "Continuation is not supported with structured output (response_format json_object or json_schema)",
+        )
 
 
 async def validate_assistant_message_id_available(

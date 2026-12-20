@@ -11,7 +11,7 @@ from openai.types.chat import (
     completion_create_params,
 )
 from openai.types.shared_params.metadata import Metadata
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from filomesa.domain.value_objects.model_metadata import CapabilitySupport, ModelCapabilities
 from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
@@ -78,6 +78,9 @@ class RecommendedChatParams(BaseModel):
     seed: int | None = None
 
 
+STRUCTURED_RESPONSE_FORMAT_TYPES = frozenset({"json_object", "json_schema"})
+
+
 class ChatParams(BaseModel):
     """Type-safe chat completion parameter configuration."""
 
@@ -116,6 +119,21 @@ class ChatParams(BaseModel):
     user: str | None = None
     verbosity: ChatVerbosity | None = None
     web_search_options: completion_create_params.WebSearchOptions | None = None
+
+    @field_validator("response_format")
+    @classmethod
+    def validate_response_format(
+        cls, value: completion_create_params.ResponseFormat | None
+    ) -> completion_create_params.ResponseFormat | None:
+        """Reject ``json_schema`` without a schema instead of silently generating unconstrained output."""
+        if value is not None and value["type"] == "json_schema" and "schema" not in value["json_schema"]:
+            raise ValueError("response_format json_schema requires a schema")
+        return value
+
+    @property
+    def has_structured_output(self) -> bool:
+        """Whether ``response_format`` constrains output to JSON (``json_object`` or ``json_schema``)."""
+        return self.response_format is not None and self.response_format["type"] in STRUCTURED_RESPONSE_FORMAT_TYPES
 
 
 def apply_reasoning_capability_gate(params: ChatParams, capabilities: ModelCapabilities) -> ChatParams:
