@@ -108,12 +108,11 @@ describe("MessageActionBar - Continue with structured output", () => {
     );
 
   it("disables continue for a message generated with a JSON response_format and explains why", () => {
-    const message = {
-      ...createMockMessage({ role: "assistant" }),
-      generation_request: { chat_params: { response_format: { type: "json_schema" as const } } },
-    };
-    // biome-ignore lint/suspicious/noExplicitAny: partial schema payload is irrelevant to the predicate
-    renderBar(message as any);
+    const message = createMockMessage({
+      role: "assistant",
+      generation_request: { chat_params: { response_format: { type: "json_object" } } },
+    });
+    renderBar(message);
 
     const button = screen.getByLabelText("chat.actions.continue");
     expect(button).toBeDisabled();

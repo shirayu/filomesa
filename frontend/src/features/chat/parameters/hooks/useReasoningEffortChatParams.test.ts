@@ -90,7 +90,7 @@ describe("useReasoningEffortChatParams structured output", () => {
     const modelB = buildModel({ id: buildWireModelId("model-b") });
     const { result, rerender } = renderHook(
       ({ model, key }) => useReasoningEffortChatParams([modelA, modelB], model, key),
-      { initialProps: { model: modelA.id as string, key: CHAT_BOUNDARY_KEYS.new } },
+      { initialProps: { model: modelA.id, key: CHAT_BOUNDARY_KEYS.new } },
     );
     act(() => result.current.structuredOutput.setMode("json_object"));
 

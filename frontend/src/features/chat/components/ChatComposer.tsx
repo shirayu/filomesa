@@ -34,7 +34,6 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
     const { t } = useTranslation();
     const [isMediaLibraryOpen, setIsMediaLibraryOpen] = useState(false);
     const { isModalActive } = useModalActivity();
-    const mutationUnavailable = Boolean(authoring.persistedMutationUnavailableReason);
     const { setting, isLoading: isSettingLoading } = useUserSetting();
     const draftPersistenceEnabled =
       setting.settings.chat.composer_text_draft_persistence_enabled ??
@@ -42,10 +41,9 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
     const { inputValue, updateComposerText, updateComposerTextFromCurrent } = useComposerTextDraftPersistence({
       identity,
       isTempMode: authoring.isTempMode,
-      isSettingLoading: isSettingLoading,
+      isSettingLoading,
       enabled: draftPersistenceEnabled,
     });
-    const attachDisabled = isSettingLoading;
     const imageAttachDisabled = Boolean(authoring.imageAttachDisabled);
     const audioAttachDisabled = Boolean(authoring.audioAttachDisabled);
     const clientImageResizeStrategy = useClientImageResizeStrategy(setting);
@@ -77,7 +75,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
       clientImageResizeStrategy,
       messageTextMaxBytes: setting.message_text_max_bytes,
       messageText: inputValue,
-      attachDisabled,
+      attachDisabled: isSettingLoading,
       imageAttachDisabled,
       audioAttachDisabled,
     });
@@ -93,7 +91,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
       onFilesSelected,
       onOpenMediaLibrary: () => setIsMediaLibraryOpen(true),
       isLoading: authoring.isLoading,
-      isAttachDisabled: attachDisabled || isAtImageLimit,
+      isAttachDisabled: isSettingLoading || isAtImageLimit,
       imageAttachDisabled,
       isSettingLoading,
     });
@@ -107,7 +105,6 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
       }),
       [updateComposerText],
     );
-
     const canSendMessage = isComposerSendable({
       inputValue,
       attachmentCount: orderedAttachments.length,
@@ -116,7 +113,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
       hasFailedAudios,
       exceedsLimit,
       isModalActive,
-      mutationUnavailable,
+      mutationUnavailable: Boolean(authoring.persistedMutationUnavailableReason),
       structuredOutputInvalid: structuredOutputInvalidMessage !== undefined,
     });
     const handleSendMessage = useCallback(() => {
@@ -129,7 +126,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
     }, [canSendMessage, inputValue, commands, prepareSend, clearAll, updateComposerText]);
 
     const { handlePasteText, handleRestoreTextFile } = useComposerTextHandlers({
-      attachDisabled,
+      attachDisabled: isSettingLoading,
       longTextPasteAutoAttachThresholdBytes: setting.settings.attachments.long_text_paste_auto_attach_threshold_bytes,
       attachPastedText,
       restoreTextFile,
@@ -230,7 +227,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
               authoring.persistedMutationUnavailableReason ??
               structuredOutputInvalidMessage ??
               (hasFailedImages || hasFailedAudios ? t("chat.attachment.failedSendBlocked") : undefined),
-            isAttachButtonDisabled: attachDisabled || isAtImageLimit,
+            isAttachButtonDisabled: isSettingLoading || isAtImageLimit,
             isSettingLoading,
             onFilesSelected,
             onOpenMediaLibrary: () => setIsMediaLibraryOpen(true),

@@ -15,7 +15,7 @@ export const STRUCTURED_OUTPUT_MODE = {
 export type StructuredOutputMode = (typeof STRUCTURED_OUTPUT_MODE)[keyof typeof STRUCTURED_OUTPUT_MODE];
 
 /** Fixed schema name sent with every json_schema request (contract owned by the backend task). */
-export const STRUCTURED_OUTPUT_SCHEMA_NAME = "response";
+const STRUCTURED_OUTPUT_SCHEMA_NAME = "response";
 
 export type StructuredOutputDraft = {
   mode: StructuredOutputMode;

@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { isStructuredResponseFormat } from "@/features/chat/parameters/structuredOutput/structuredOutput";
+import { getContinueUnavailableText } from "@/features/chat/parameters/structuredOutput/structuredOutputText";
 import type { Message } from "@/types/chat";
 
 export type ContinueUnavailableKind = "composer" | "message";
@@ -10,7 +11,7 @@ export type ContinueUnavailableKind = "composer" | "message";
  * output selection or from the target message's generation record only; the backend remains the
  * authority and rejects the same cases.
  */
-export const getContinueUnavailableKind = (
+const getContinueUnavailableKind = (
   message: Message,
   composerStructuredOutputActive: boolean,
 ): ContinueUnavailableKind | null => {
@@ -30,5 +31,5 @@ export const useContinueUnavailableReason = (message: Message): string | undefin
   const { t } = useTranslation();
   const composerActive = useContext(ComposerStructuredOutputContext);
   const kind = getContinueUnavailableKind(message, composerActive);
-  return kind === null ? undefined : t(`chat.parameters.generation.structuredOutput.continueUnavailable.${kind}`);
+  return kind === null ? undefined : getContinueUnavailableText(kind, t);
 };
