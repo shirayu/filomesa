@@ -190,7 +190,7 @@ export const InlineTitleEditor = ({
 
   if (isEditing) {
     return (
-      <div className="flex items-center gap-2 flex-1" ref={containerRef}>
+      <div className="flex min-w-0 items-center gap-2 flex-1" ref={containerRef}>
         <InlineTitleEditControls
           state={{ title: editedTitle, isUpdating, persistedMutationUnavailableReason }}
           actions={{ onTitleChange: setEditedTitle, onSave: handleSave, onCancel: handleCancel }}
@@ -200,7 +200,7 @@ export const InlineTitleEditor = ({
   }
 
   return (
-    <div className="flex items-center justify-end gap-1 flex-1 group md:justify-start" ref={containerRef}>
+    <div className="flex min-w-0 items-center justify-end gap-1 flex-1 group md:justify-start" ref={containerRef}>
       {/* The mobile shell header already shows the title; avoid showing it twice. */}
       <div className="hidden flex-1 truncate text-left md:block">{currentTitle || fallbackTitle}</div>
       {autoTitle?.isGenerating && <AutoTitleProgress onStop={autoTitle.stop} />}

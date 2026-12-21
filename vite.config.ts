@@ -194,6 +194,9 @@ export default defineConfig(() => {
             if (isAutomationModule(id)) {
               return "automation";
             }
+            if (id.endsWith("/features/chat/sessions/InlineTitleEditor.tsx")) {
+              return "chat-title-editor";
+            }
             if (!id.includes("node_modules")) {
               return undefined;
             }
