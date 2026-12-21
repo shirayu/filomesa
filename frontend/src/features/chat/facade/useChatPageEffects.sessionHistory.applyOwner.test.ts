@@ -12,13 +12,15 @@ import {
   resetRuntimeHistoryApplyOwnerForTests,
 } from "@/features/chat/sessions/runtimeHistoryApplyOwner";
 import {
+  buildActionId,
   buildMessageId,
   buildReconciliationEpisodeGeneration,
   buildSessionId,
   buildSessionRevision,
   buildSettlementGeneration,
 } from "@/test/utils/semantic-type-builders";
-import type { RuntimeHistorySettledResponse } from "@/types/api/types.gen";
+import { DURABLE_ACTION_KIND } from "@/types/api/contracts.gen";
+import type { RuntimeHistoryActionSettlement, RuntimeHistorySettledResponse } from "@/types/api/types.gen";
 import { createRemotePresentationIdentity, REMOTE_PRESENTATION_PROVENANCE } from "./remotePresentationContract";
 import { useChatPageEffects } from "./useChatPageEffects";
 import {
@@ -206,6 +208,36 @@ describe("commitSettledHistoryForApplyOwner via the registered apply owner", () 
     commitSettledHistoryForApplyOwner(sessionId, settledPayload, params, contextForPayload(settledPayload));
 
     expect(params.loadChatHistory).not.toHaveBeenCalled();
+  });
+
+  it("clears the just-finished guard when a local-stream recovery applies a provider-failed terminal snapshot", () => {
+    const params = buildApplyOwnerParams(sessionId);
+    params.justFinishedAwaitingReconciliationRef = { current: true };
+    const failedAction = {
+      action_id: buildActionId("failed-action"),
+      action_kind: DURABLE_ACTION_KIND.SEND,
+      revision: buildSessionRevision(2),
+      settlement_generation: buildSettlementGeneration(2),
+      selected_message_id: buildMessageId("child2"),
+      terminal_result: { ok: false },
+    } satisfies RuntimeHistoryActionSettlement;
+    const settledPayload = buildChatHistoryResponse(
+      buildSessionResponse(sessionId, { revision: buildSessionRevision(2) }),
+      messages,
+      {
+        settlement_generation: buildSettlementGeneration(2),
+        selection: { kind: "selected-leaf", message_id: buildMessageId("child2") },
+        action_settlement: failedAction,
+      },
+    ).runtime_history;
+
+    const ack = commitSettledHistoryForApplyOwner(sessionId, settledPayload, params, {
+      ...contextForPayload(settledPayload),
+      reconciliationTriggerReason: "local-stream",
+    });
+
+    expect(ack).toMatchObject({ accepted: true, disposition: "applied" });
+    expect(params.justFinishedAwaitingReconciliationRef?.current).toBe(false);
   });
 
   it("returns an accepted pending acknowledgment with the exact handed-off snapshot identity", () => {

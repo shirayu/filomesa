@@ -1,5 +1,6 @@
 import { useEffect, useRef } from "react";
 import { CACHE_KEYS } from "@/constants/cache";
+import { triggerVisibleChatHistoryReconciliation } from "@/features/chat/sessions/chatHistoryReconciliationTrigger";
 import { closeSessionMutationGate } from "@/features/chat/sessions/chatSaveCoordinator";
 import { chatSessionService } from "@/features/chat/sessions/chatSessionService";
 import type { LocalStreamLifecycle } from "@/features/chat/sessions/localStreamLifecycle";
@@ -16,7 +17,6 @@ import {
   PROBE_TIMEOUT_MS,
   settleVisibleHistoryProbe,
 } from "./useChatPageEffects.visibleRecovery.probe";
-import { triggerVisibleHistoryRecovery } from "./useChatPageEffects.visibleRecovery.trigger";
 import type { UseVisibleHistoryRecoveryEffectParams } from "./useChatPageEffects.visibleRecovery.types";
 
 export const useVisibleHistoryRecoveryEffect = ({
@@ -218,7 +218,7 @@ export const useVisibleHistoryRecoveryEffect = ({
       const generation = ++workGeneration;
       const reason = scheduledRecoveryReason;
       scheduledRecoveryReason = "visible";
-      const recovery = triggerVisibleHistoryRecovery(queryClient, activePersistedSessionId, reason);
+      const recovery = triggerVisibleChatHistoryReconciliation(queryClient, activePersistedSessionId, reason);
       void recovery.then(
         () => finishWork(generation, { resetDeadline: true }),
         () => finishWork(generation, { resetDeadline: true }),
