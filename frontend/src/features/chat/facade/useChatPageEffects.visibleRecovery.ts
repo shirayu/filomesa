@@ -51,6 +51,7 @@ export const useVisibleHistoryRecoveryEffect = ({
     let cancelProbeWait: (() => void) | null = null;
     let workKind: "probe" | "recovery" | null = null;
     let workGeneration = 0;
+    let scheduledRecoveryReason: "visible" | "local-stream" = "visible";
     let nextDeadline = Date.now() + nextProbeInterval();
 
     const canRun = (): boolean => !stopped && !authPauseState.isPaused() && document.visibilityState === "visible";
@@ -96,6 +97,7 @@ export const useVisibleHistoryRecoveryEffect = ({
 
     let scheduleProbe: () => void = () => undefined;
     let startRecovery: () => void = () => undefined;
+    let scheduleRecovery: (reason?: "visible" | "local-stream") => void = () => undefined;
 
     const finishWork = (generation: number, options: { resetDeadline?: boolean } = {}) => {
       if (generation !== workGeneration) {
@@ -114,7 +116,7 @@ export const useVisibleHistoryRecoveryEffect = ({
       closeSessionMutationGate(activePersistedSessionId, {
         reconciliationTriggerReason: "local-stream",
       });
-      scheduleRecovery();
+      scheduleRecovery("local-stream");
     };
 
     const scheduleLocalRecoveryWhenIdle = () => {
@@ -214,17 +216,20 @@ export const useVisibleHistoryRecoveryEffect = ({
       }
       workKind = "recovery";
       const generation = ++workGeneration;
-      const recovery = triggerVisibleChatHistoryReconciliation(queryClient, activePersistedSessionId);
+      const reason = scheduledRecoveryReason;
+      scheduledRecoveryReason = "visible";
+      const recovery = triggerVisibleChatHistoryReconciliation(queryClient, activePersistedSessionId, reason);
       void recovery.then(
         () => finishWork(generation, { resetDeadline: true }),
         () => finishWork(generation, { resetDeadline: true }),
       );
     };
 
-    const scheduleRecovery = () => {
+    scheduleRecovery = (reason = "visible") => {
       if (!canRun() || recoveryFrame !== null || workKind === "recovery") {
         return;
       }
+      scheduledRecoveryReason = reason;
       clearTimer();
       if (workKind === "probe") {
         cancelCurrentWork();
@@ -254,7 +259,8 @@ export const useVisibleHistoryRecoveryEffect = ({
     };
 
     // lint: singleton-effect-owner - chat page effects own the auth pause subscription for visible recovery
-    const unsubscribeAuthPause = authPauseState.subscribe({ pause, resume: scheduleRecovery });
+    const unsubscribeAuthPause = authPauseState.subscribe({ pause, resume: () => scheduleRecovery() });
+    const handleFocus = () => scheduleRecovery();
 
     localRecoveryWhenIdleRef.current = () => {
       scheduleLocalRecoveryWhenIdle();
@@ -262,14 +268,14 @@ export const useVisibleHistoryRecoveryEffect = ({
 
     // lint: singleton-effect-owner - chat page effects own visible recovery for the active persisted session
     document.addEventListener("visibilitychange", handleVisibilityChange);
-    window.addEventListener("focus", scheduleRecovery);
+    window.addEventListener("focus", handleFocus);
     scheduleProbe();
 
     return () => {
       stopped = true;
       unsubscribeAuthPause();
       document.removeEventListener("visibilitychange", handleVisibilityChange);
-      window.removeEventListener("focus", scheduleRecovery);
+      window.removeEventListener("focus", handleFocus);
       clearTimer();
       clearRecoveryFrame();
       localStreamRecoveryDeferral.clear();

@@ -109,11 +109,16 @@ export const triggerChatHistoryReconciliation = (
   options?: Pick<PendingReconciliationTrigger, "onPersistedActionOutcome">,
 ): Promise<void> => triggerChatHistoryReconciliationWithOptions(queryClient, sessionId, reason, options);
 
+/**
+ * Visible recovery surfaces history query failures to its caller. `reason` lets a recovery that was
+ * deferred behind a local stream keep its `local-stream` provenance without losing that contract.
+ */
 export const triggerVisibleChatHistoryReconciliation = (
   queryClient: QueryClient,
   sessionId: SessionId,
+  reason: Extract<ReconciliationTriggerReason, "visible" | "local-stream"> = "visible",
 ): Promise<void> =>
-  triggerChatHistoryReconciliationWithOptions(queryClient, sessionId, "visible", undefined, { throwOnError: true });
+  triggerChatHistoryReconciliationWithOptions(queryClient, sessionId, reason, undefined, { throwOnError: true });
 
 export const removeChatHistoryCache = (queryClient: QueryClient, sessionId: SessionId): void => {
   const pending = pendingTriggers.get(sessionId);

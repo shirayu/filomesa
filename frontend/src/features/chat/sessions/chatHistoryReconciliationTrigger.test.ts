@@ -118,4 +118,29 @@ describe("chat history reconciliation trigger episodes", () => {
     unsubscribe();
     removeChatHistoryCache(queryClient, sessionId);
   });
+
+  it("keeps the local-stream reason while propagating a failed history query", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const reasons: string[] = [];
+    const queryFn = vi.fn().mockImplementation(() => {
+      reasons.push(consumePendingReconciliationTrigger(sessionId).reason);
+      return Promise.reject(new Error("provider failed"));
+    });
+    const observer = new QueryObserver(queryClient, {
+      queryKey: CACHE_KEYS.CHAT_HISTORY(sessionId),
+      queryFn,
+      retry: false,
+    });
+    const unsubscribe = observer.subscribe(() => undefined);
+    await vi.waitFor(() => expect(observer.getCurrentResult().status).toBe("error"));
+    reasons.length = 0;
+
+    await expect(triggerVisibleChatHistoryReconciliation(queryClient, sessionId, "local-stream")).rejects.toThrow(
+      "provider failed",
+    );
+    expect(reasons).toEqual(["local-stream"]);
+
+    unsubscribe();
+    removeChatHistoryCache(queryClient, sessionId);
+  });
 });

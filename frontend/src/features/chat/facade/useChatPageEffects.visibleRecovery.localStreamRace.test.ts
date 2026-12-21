@@ -8,6 +8,7 @@ import {
   buildSessionRevision,
   buildSettlementGeneration,
 } from "@/test/utils/semantic-type-builders";
+import { consumePendingReconciliationTrigger } from "../sessions/chatHistoryReconciliationTrigger";
 import {
   commitAcceptedApplyRevision,
   isSessionMutationGateClosed,
@@ -113,6 +114,7 @@ describe("visible recovery and local stream race", () => {
     expect(isSessionMutationGateClosed(sessionId)).toBe(true);
     await advance(16);
     expect(queryClient.refetchQueries).toHaveBeenCalledOnce();
+    expect(consumePendingReconciliationTrigger(sessionId).reason).toBe("local-stream");
 
     commitAcceptedApplyRevision(sessionId, buildSessionRevision(8));
     expect(isSessionMutationGateClosed(sessionId)).toBe(false);
