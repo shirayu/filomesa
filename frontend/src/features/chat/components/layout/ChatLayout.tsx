@@ -60,7 +60,7 @@ export const ChatLayout = ({
 
   return (
     <div className={cn("relative flex h-full flex-col lg:flex-row", parametersPanelPinned && "lg:gap-4")}>
-      <div className="flex min-h-0 flex-1 flex-col">
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <Card className="flex flex-1 flex-col min-h-0 overflow-hidden border-none shadow-none">
           <CardHeader className="flex-shrink-0 space-y-2 p-2 lg:space-y-3 lg:p-3" data-testid="chat-layout-header">
             {header}

@@ -202,7 +202,7 @@ export const InlineTitleEditor = ({
   return (
     <div className="flex min-w-0 items-center justify-end gap-1 flex-1 group md:justify-start" ref={containerRef}>
       {/* The mobile shell header already shows the title; avoid showing it twice. */}
-      <div className="hidden flex-1 truncate text-left md:block">{currentTitle || fallbackTitle}</div>
+      <div className="hidden min-w-0 flex-1 truncate text-left md:block">{currentTitle || fallbackTitle}</div>
       {autoTitle?.isGenerating && <AutoTitleProgress onStop={autoTitle.stop} />}
       <Button
         variant="ghost"

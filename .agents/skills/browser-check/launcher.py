@@ -426,6 +426,7 @@ def _start_fake_services(
                     "--port",
                     str(frontend_port),
                     "--strictPort",
+                    "--bypass-lock",
                 ],
                 frontend_env,
                 run_directory / "frontend.log",
