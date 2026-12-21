@@ -13,6 +13,12 @@ trigger reconciliation. They pass a closed trigger reason to the facade. They
 do not directly invalidate, refetch, apply a message tree, or commit revision
 state.
 
+When an unsettled probe overlaps a local stream, recovery waits for that stream
+to terminate and then preserves the `local-stream` trigger through the
+runtime-history query. The page apply owner uses this provenance to apply the
+settled terminal snapshot and clear the just-finished guard, including when the
+terminal action failed at the provider.
+
 The facade owns at most one in-flight read, one deferred latest trigger, and one
 next-deadline timer for a session. Session departure, unmount, a newer local
 generation, owner cancellation, or an upgrade handoff cancels the episode before
