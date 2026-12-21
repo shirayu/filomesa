@@ -10,11 +10,13 @@ import { useSavedSessionCacheSync } from "./useSavedSessionCacheSync";
 export const useChatSessionSavedHandler = ({
   currentSessionId,
   navigate,
+  onSessionPromoted,
   queryClient,
   setCurrentSessionId,
 }: {
   currentSessionId: SessionId | undefined;
   navigate: ReturnType<typeof useNavigate>;
+  onSessionPromoted?: (id: SessionId) => void;
   queryClient: QueryClient;
   setCurrentSessionId: (id: SessionId | undefined) => void;
 }) => {
@@ -25,10 +27,11 @@ export const useChatSessionSavedHandler = ({
       queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_SESSIONS });
       const savedSessionId = result?.session?.id;
       if (!currentSessionId && savedSessionId) {
+        onSessionPromoted?.(savedSessionId);
         setCurrentSessionId(savedSessionId);
         navigate(`${ROUTES.CHAT}/${savedSessionId}`, { replace: false });
       }
     },
-    [currentSessionId, navigate, queryClient, setCurrentSessionId, syncSavedSession],
+    [currentSessionId, navigate, onSessionPromoted, queryClient, setCurrentSessionId, syncSavedSession],
   );
 };

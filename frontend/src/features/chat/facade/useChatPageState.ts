@@ -116,7 +116,13 @@ export const useChatPageState = () => {
   const { data: sessionMeta } = useChatSessionMeta(isTempMode ? undefined : sessionId, onSessionGone);
   const { getModelPreference, modelLabelDefinitions, updateModelPreference, reloadModelLabelDefinitions } =
     useModelPreferences();
-  const onSessionSaved = useChatSessionSavedHandler({ currentSessionId, navigate, queryClient, setCurrentSessionId });
+  const onSessionSaved = useChatSessionSavedHandler({
+    currentSessionId,
+    navigate,
+    onSessionPromoted: composerScope.markSessionPromoted,
+    queryClient,
+    setCurrentSessionId,
+  });
   const handleWorkflowDebug = useChatWorkflowDebugHandler({
     appendActivityLog,
     isTempMode,
