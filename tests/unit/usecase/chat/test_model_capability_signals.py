@@ -85,6 +85,7 @@ def test_llama_swap_upstream_effort_fixture_reaches_provider_signals() -> None:
         ({"supported": True}, True, None),
         ({"supported": True, "efforts": []}, True, ()),
         ({"supported": True, "efforts": ["low", "medium", "high"]}, True, ("low", "medium", "high")),
+        ({"supported": True, "efforts": ["low", "low"]}, True, ("low",)),
         ({"supported": True, "efforts": ["minimal", "xhigh"]}, True, ("minimal", "xhigh")),
         ({"supported": True, "efforts": ["low", "future"]}, True, ("low",)),
         ({"supported": True, "efforts": ["future"]}, True, None),
@@ -337,6 +338,29 @@ def test_standard_llama_swap_reasoning_response_fields_are_normalized() -> None:
 
     assert signals.reasoning_supported is True
     assert signals.reasoning_efforts == ("medium", "xhigh")
+
+
+@pytest.mark.parametrize(
+    ("reasoning_options", "expected_supported", "expected_efforts"),
+    [
+        ([{"type": "effort", "values": ["low", "high"]}], True, ("low", "high")),
+        ([{"type": "other", "values": ["low"]}], None, None),
+        ([{"type": "effort", "values": ["future"]}], True, None),
+        ([{"type": 1}, {"type": "effort"}], True, None),
+        ([], None, None),
+    ],
+)
+def test_reasoning_effort_options_are_normalized(
+    reasoning_options: object,
+    expected_supported: bool | None,
+    expected_efforts: tuple[str, ...] | None,
+) -> None:
+    signals = extract_provider_capability_signals(
+        _model(architecture={"input_modalities": ["text"]}, reasoning_options=reasoning_options)
+    )
+
+    assert signals.reasoning_supported is expected_supported
+    assert signals.reasoning_efforts == expected_efforts
 
 
 @pytest.mark.asyncio

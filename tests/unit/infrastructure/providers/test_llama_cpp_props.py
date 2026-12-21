@@ -15,7 +15,7 @@ from filomesa.domain.value_objects.provider_model import ProviderModel
 from filomesa.domain.value_objects.provider_type import ProviderType
 from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
 from filomesa.infrastructure.config.provider_defaults import LLAMA_CPP_PROPS_TIMEOUT_SECONDS
-from filomesa.infrastructure.providers.llama_cpp_props import reasoning_efforts_from_props
+from filomesa.infrastructure.providers.llama_cpp_props import LlamaCppPropsClient, reasoning_efforts_from_props
 from filomesa.infrastructure.providers.openai_compatible import OpenAICompatibleProvider
 from filomesa.usecase.chat.model_capability_signals import extract_provider_capability_signals
 
@@ -73,6 +73,16 @@ def test_props_explicit_empty_levels_remain_an_empty_declaration() -> None:
 
 def test_props_rejected_levels_leave_an_empty_supported_declaration() -> None:
     assert reasoning_efforts_from_props(_fixture("all_rejected_reasoning_efforts.json")) == []
+
+
+@pytest.mark.asyncio
+async def test_props_request_propagates_cancellation() -> None:
+    httpx_client = MagicMock(spec=httpx2.AsyncClient)
+    httpx_client.get = AsyncMock(side_effect=asyncio.CancelledError)
+    client = LlamaCppPropsClient("https://llama.test/props", httpx_client, api_key=None)
+
+    with pytest.raises(asyncio.CancelledError):
+        await client.get_reasoning_efforts()
 
 
 def test_props_unknown_levels_are_dropped_by_shared_capability_normalizer() -> None:

@@ -148,3 +148,21 @@ async def test_temporary_zip_import_maps_title_and_messages_without_session(samp
     request = usecase.execute.await_args.args[0]
     assert request.user_id == sample_user.id
     assert request.zip_data == archive_data
+
+
+@pytest.mark.asyncio
+async def test_temporary_zip_import_rejects_archive_above_configured_upload_limit(sample_user: User) -> None:
+    usecase = AsyncMock(spec=ImportTemporaryChatWithMediaUseCase)
+    settings = make_test_settings()
+    settings.export = settings.export.model_copy(update={"zip_import_max_archive_bytes": 3})
+
+    with pytest.raises(AppException) as exc_info:
+        await import_chat_session_zip_temporary(
+            file=UploadFile(file=io.BytesIO(b"1234"), filename="large.zip"),
+            current_user=sample_user,
+            usecase=usecase,
+            settings=settings,
+        )
+
+    assert exc_info.value.error_code == ChatErrorCode.IMPORT_FILE_TOO_LARGE
+    usecase.execute.assert_not_awaited()

@@ -146,7 +146,7 @@ def _llama_swap_reasoning_declaration(
     if isinstance(raw_reasoning, dict):
         try:
             reasoning = _RAW_METADATA_ADAPTER.validate_python(raw_reasoning)
-        except ValidationError:
+        except ValidationError:  # pragma: no cover - JSON object keys are strings
             reasoning = {}
         raw_supported = reasoning.get("supported")
         metadata_supported = raw_supported if type(raw_supported) is bool else None
