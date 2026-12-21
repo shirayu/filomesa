@@ -26,7 +26,7 @@
           "path": "tests/e2e/chat/test_chat_persistence.py",
           "policy": "production_e2e",
           "proof_layers": ["production_ui_wiring", "request_payload", "saved_proof"],
-          "reason": "The structured-output promotion browser journey verifies the initial direct request, autosave to a saved session, and the exact response_format on a later persisted request.",
+          "reason": "The structured-output promotion browser journey verifies the initial direct request, autosave to a saved session, exact response_format on a later persisted request, and reset after starting a new chat.",
           "test_name": "test_structured_output_selection_survives_initial_chat_save"
         },
         {

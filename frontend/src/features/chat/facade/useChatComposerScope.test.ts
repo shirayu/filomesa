@@ -51,6 +51,33 @@ describe("useChatComposerScope", () => {
     expect(result.current.sessionScopeKey).toBe(createSessionChatBoundaryKey(otherSessionId));
   });
 
+  it("resets after leaving a promoted session and does not reuse its promotion marker", () => {
+    const promotedSessionId = buildSessionId("10000000-0000-4000-8000-000000000006");
+    const { result, rerender } = renderHook(
+      ({ routeSessionId }: { routeSessionId: SessionId | undefined }) => useChatComposerScope(routeSessionId, false),
+      { initialProps: { routeSessionId: noRouteSessionId() } },
+    );
+
+    act(() => result.current.markSessionPromoted(promotedSessionId));
+    rerender({ routeSessionId: promotedSessionId });
+    expect(result.current.sessionScopeKey).toBe(CHAT_BOUNDARY_KEYS.new);
+
+    rerender({ routeSessionId: noRouteSessionId() });
+    expect(result.current.sessionScopeKey).toBe(CHAT_BOUNDARY_KEYS.empty);
+
+    rerender({ routeSessionId: promotedSessionId });
+    expect(result.current.sessionScopeKey).toBe(createSessionChatBoundaryKey(promotedSessionId));
+
+    rerender({ routeSessionId: noRouteSessionId() });
+    const nextSessionId = buildSessionId("10000000-0000-4000-8000-000000000007");
+    act(() => result.current.markSessionPromoted(nextSessionId));
+    rerender({ routeSessionId: nextSessionId });
+    expect(result.current.sessionScopeKey).toBe(CHAT_BOUNDARY_KEYS.new);
+
+    rerender({ routeSessionId: noRouteSessionId() });
+    expect(result.current.sessionScopeKey).toBe(CHAT_BOUNDARY_KEYS.empty);
+  });
+
   it("changes scope when leaving temporary chat mode", () => {
     const { result, rerender } = renderHook(
       ({ isTempMode }: { isTempMode: boolean }) => useChatComposerScope(undefined, isTempMode),

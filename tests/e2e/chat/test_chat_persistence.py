@@ -146,7 +146,6 @@ def test_structured_output_selection_survives_initial_chat_save(
             "schema": {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]},
         },
     }
-
     login_as_user(page, frontend_url, worker_test_user_credentials)
     _goto_chat(page, frontend_url, provider)
     page.get_by_test_id("generation-parameter-popover-trigger").click()
@@ -155,7 +154,6 @@ def test_structured_output_selection_survives_initial_chat_save(
     structured_output.get_by_role("textbox", name="JSON Schema").fill(
         '{"type":"object","properties":{"ok":{"type":"boolean"}},"required":["ok"]}'
     )
-
     page.get_by_test_id("chat-input").fill(first_prompt)
     with page.expect_response(
         lambda response: response.request.method == "POST" and "/api/chat/completions" in response.url,
@@ -166,14 +164,12 @@ def test_structured_output_selection_survives_initial_chat_save(
     assert first_response.status == 200, first_response.text()
     first_body = validate_json_object(first_response.request.post_data_json)
     assert first_body.get("response_format") == response_format
-
     session_id = _wait_for_saved_session(page)
     _wait_for_saved_indicator(page)
-
     page.get_by_test_id("chat-input").fill(second_prompt)
     with page.expect_response(
         lambda response: (
-            response.request.method == "POST" and bool(re.search(r"/api/sessions/.+/messages", response.url))
+            response.request.method == "POST" and response.url.endswith(f"/api/sessions/{session_id}/messages")
         ),
         timeout=20_000,
     ) as second_response_info:
@@ -186,6 +182,12 @@ def test_structured_output_selection_survives_initial_chat_save(
     assert params.get("response_format") == response_format
     expect(_message_list(page).get_by_text(second_prompt, exact=True)).to_be_visible(timeout=20_000)
     _wait_for_saved_indicator(page)
+    page.get_by_role("link", name="New Chat", exact=True).click()
+    expect(page).to_have_url(re.compile(r".*/chat(?:\?.*)?$"))
+    page.get_by_test_id("generation-parameter-popover-trigger").click()
+    expect(
+        page.get_by_test_id("structured-output-section").get_by_role("radio", name="JSON Schema")
+    ).not_to_be_checked()
 
 
 def _is_persisted_stream_response(response: Response) -> bool:
