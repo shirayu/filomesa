@@ -114,9 +114,14 @@ export const useChatPageState = () => {
     error: historyError,
   } = useChatHistory(isTempMode ? null : sessionId || null, onSessionGone);
   const { data: sessionMeta } = useChatSessionMeta(isTempMode ? undefined : sessionId, onSessionGone);
-  const { getModelPreference, modelLabelDefinitions, updateModelPreference, reloadModelLabelDefinitions } =
-    useModelPreferences();
-  const onSessionSaved = useChatSessionSavedHandler({ currentSessionId, navigate, queryClient, setCurrentSessionId });
+  const modelPreferences = useModelPreferences();
+  const onSessionSaved = useChatSessionSavedHandler({
+    currentSessionId,
+    navigate,
+    queryClient,
+    setCurrentSessionId,
+    onSessionPromoted: composerScope.markSessionPromoted,
+  });
   const handleWorkflowDebug = useChatWorkflowDebugHandler({
     appendActivityLog,
     isTempMode,
@@ -254,12 +259,7 @@ export const useChatPageState = () => {
     },
   });
   const { chatData, chatActions } = buildChatDataAndActionsSnapshot(chatFeature, allMessages);
-  const modelStateSnapshot = buildChatModelStateSnapshot(modelsState, {
-    getModelPreference,
-    modelLabelDefinitions,
-    updateModelPreference,
-    reloadModelLabelDefinitions,
-  });
+  const modelStateSnapshot = buildChatModelStateSnapshot(modelsState, modelPreferences);
   return {
     ui: uiStateSnapshot,
     session: sessionState,
