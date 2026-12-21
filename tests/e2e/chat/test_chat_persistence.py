@@ -124,6 +124,70 @@ def test_split_thought_tag_stream_is_displayed_and_persisted(
     expect(message_list.get_by_text(reasoning, exact=True)).to_be_visible(timeout=20_000)
 
 
+@pytest.mark.e2e
+def test_structured_output_selection_survives_initial_chat_save(
+    page: Page,
+    frontend_url: str,
+    worker_test_user_credentials: dict[str, str],
+    configured_e2e_openai_provider: E2EOpenAIProvider,
+) -> None:
+    """A new chat keeps its structured output selection after autosave promotes it to a session."""
+    "normal-send-terminal-saved-visible"
+    "structured-output-session-promotion"
+    provider = configured_e2e_openai_provider
+    first_prompt = "structured output initial chat send"
+    second_prompt = "structured output send after autosave"
+    provider.set_script(first_prompt, ['{"ok": true}'])
+    provider.set_script(second_prompt, ['{"ok": true}'])
+    response_format = {
+        "type": "json_schema",
+        "json_schema": {
+            "name": "response",
+            "schema": {"type": "object", "properties": {"ok": {"type": "boolean"}}, "required": ["ok"]},
+        },
+    }
+
+    login_as_user(page, frontend_url, worker_test_user_credentials)
+    _goto_chat(page, frontend_url, provider)
+    page.get_by_test_id("generation-parameter-popover-trigger").click()
+    structured_output = page.get_by_test_id("structured-output-section")
+    structured_output.get_by_role("radio", name="JSON Schema").click()
+    structured_output.get_by_role("textbox", name="JSON Schema").fill(
+        '{"type":"object","properties":{"ok":{"type":"boolean"}},"required":["ok"]}'
+    )
+
+    page.get_by_test_id("chat-input").fill(first_prompt)
+    with page.expect_response(
+        lambda response: response.request.method == "POST" and "/api/chat/completions" in response.url,
+        timeout=20_000,
+    ) as first_response_info:
+        page.get_by_test_id("chat-send-button").click()
+    first_response = first_response_info.value
+    assert first_response.status == 200, first_response.text()
+    first_body = validate_json_object(first_response.request.post_data_json)
+    assert first_body.get("response_format") == response_format
+
+    session_id = _wait_for_saved_session(page)
+    _wait_for_saved_indicator(page)
+
+    page.get_by_test_id("chat-input").fill(second_prompt)
+    with page.expect_response(
+        lambda response: (
+            response.request.method == "POST" and bool(re.search(r"/api/sessions/.+/messages", response.url))
+        ),
+        timeout=20_000,
+    ) as second_response_info:
+        page.get_by_test_id("chat-send-button").click()
+    second_response = second_response_info.value
+    assert second_response.status == 200, second_response.text()
+    assert second_response.request.url.endswith(f"/api/sessions/{session_id}/messages")
+    second_body = validate_json_object(second_response.request.post_data_json)
+    params = validate_json_object(second_body.get("params"))
+    assert params.get("response_format") == response_format
+    expect(_message_list(page).get_by_text(second_prompt, exact=True)).to_be_visible(timeout=20_000)
+    _wait_for_saved_indicator(page)
+
+
 def _is_persisted_stream_response(response: Response) -> bool:
     if response.request.method != "POST":
         return False

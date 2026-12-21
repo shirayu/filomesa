@@ -23,6 +23,14 @@
         },
         {
           "case_id": "normal-send-terminal-saved-visible",
+          "path": "tests/e2e/chat/test_chat_persistence.py",
+          "policy": "production_e2e",
+          "proof_layers": ["production_ui_wiring", "request_payload", "saved_proof"],
+          "reason": "The structured-output promotion browser journey verifies the initial direct request, autosave to a saved session, and the exact response_format on a later persisted request.",
+          "test_name": "test_structured_output_selection_survives_initial_chat_save"
+        },
+        {
+          "case_id": "normal-send-terminal-saved-visible",
           "path": "tests/e2e/multi_tab/test_multi_tab_stream_convergence.py",
           "policy": "production_e2e",
           "proof_layers": ["multi_tab_convergence", "canonical_persistence"],

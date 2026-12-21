@@ -59,6 +59,7 @@ interface UseChatSessionLifecycleParams {
   setTempChatTitle: (title: string | null) => void;
   currentSessionId: SessionId | undefined;
   setCurrentSessionId: (id: SessionId | undefined) => void;
+  onSessionPromoted?: (id: SessionId) => void;
   saveStatusController: ChatSaveStatusController;
   appendActivityLog: (entry: ActivityLogEntry) => void;
   clearActivityLogs: () => void;
@@ -104,6 +105,7 @@ export const useChatSessionLifecycle = (params: UseChatSessionLifecycleParams): 
     setTempChatTitle,
     currentSessionId,
     setCurrentSessionId,
+    onSessionPromoted,
     saveStatusController,
     appendActivityLog,
     clearActivityLogs,
@@ -180,6 +182,7 @@ export const useChatSessionLifecycle = (params: UseChatSessionLifecycleParams): 
     historyData,
     clearChat,
     setCurrentSessionId,
+    onSessionPromoted,
     setTempChatTitle,
     applySessionOpenedInteractions,
     clearWorkflowInteractions,

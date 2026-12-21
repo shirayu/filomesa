@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { removeLegacyWorkflowPinnedPreference } from "@/services/storage";
-import type { SessionId, WorkflowId } from "@/types/semantic-types.gen";
-import { createChatBoundaryKeyForSessionState } from "../shared/chatBoundaryKey";
+import type { ChatBoundaryKey, WorkflowId } from "@/types/semantic-types.gen";
 import { normalizeRowsValue } from "./inputValidation";
 import { resolveWorkflowInputValues } from "./inputValues";
 import type { JsonObject, JsonValue, WorkflowDefinition } from "./types";
@@ -45,12 +44,7 @@ const resolveInputDefinitions = (
   return result;
 };
 
-export const useWorkflowSessionState = (
-  currentSessionId: SessionId | undefined,
-  isTempMode: boolean,
-  workflows: readonly WorkflowDefinition[],
-) => {
-  const sessionKey = createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId });
+export const useWorkflowSessionState = (sessionKey: ChatBoundaryKey, workflows: readonly WorkflowDefinition[]) => {
   const [stored, setStored] = useState<StoredOverrides>({ sessionKey, values: {} });
   const overrides = stored.sessionKey === sessionKey ? stored.values : {};
 
@@ -119,7 +113,6 @@ export const useWorkflowSessionState = (
   );
 
   return {
-    sessionKey,
     overrides,
     runtimeWorkflows,
     setEnabled,

@@ -38,6 +38,7 @@ export interface UseChatPageEffectsParams {
   historyData: ChatHistoryResponse | undefined;
   clearChat: () => void;
   setCurrentSessionId: (id: SessionId | undefined) => void;
+  onSessionPromoted?: (id: SessionId) => void;
   setTempChatTitle: (title: string | null) => void;
   applySessionOpenedInteractions: (result: SessionOpenedAutomationResult) => void;
   clearWorkflowInteractions: () => void;
@@ -90,6 +91,7 @@ export const useChatPageEffects = (params: UseChatPageEffectsParams) => {
     historyData,
     clearChat,
     setCurrentSessionId,
+    onSessionPromoted,
     setTempChatTitle,
     applySessionOpenedInteractions,
     appendActivityLog,
@@ -232,6 +234,7 @@ export const useChatPageEffects = (params: UseChatPageEffectsParams) => {
     preservedActiveMessageId,
     saveStatusController,
     setCurrentSessionId,
+    onSessionPromoted,
     applyCanonicalMessage,
     navigate,
     queryClient,
