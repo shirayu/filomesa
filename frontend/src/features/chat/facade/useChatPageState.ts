@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate } from "react-router";
 import { useAutomationContext } from "@/features/chat/automation/hooks/useAutomationContext";
 import { useWorkflowSessionState } from "@/features/chat/automation/useWorkflowSessionState";
 import { useChatFacade as useChatFeatureFacade } from "@/features/chat/hooks";
@@ -19,7 +19,7 @@ import { useSessionMutationAvailability } from "@/features/chat/sessions/useSess
 import { useSessionMutationRecoveryStatus } from "@/features/chat/sessions/useSessionMutationRecoveryStatus";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
 import { useModelPreferences } from "@/hooks/useModelPreferences";
-import { parseMessageId, parseSessionId } from "@/types/semantic-types.gen";
+import { parseMessageId } from "@/types/semantic-types.gen";
 import {
   buildChatDataAndActionsSnapshot,
   buildChatModelStateSnapshot,
@@ -29,6 +29,7 @@ import {
 } from "./chatPageStateSnapshots";
 import { useChatSaveStatusController } from "./chatSaveStatus";
 import { useChatAutoSaveError } from "./useChatAutoSaveError";
+import { useChatComposerScope, useChatRouteSessionId } from "./useChatComposerScope";
 import { useChatModelsState } from "./useChatModelsState";
 import { useChatOperationFailureReporter } from "./useChatOperationFailureReporter";
 import { useChatPageExportState } from "./useChatPageExportState";
@@ -40,15 +41,14 @@ import { useChatWorkflowDebugHandler } from "./useChatWorkflowDebugHandler";
 import { useChatWorkflowState } from "./useChatWorkflowState";
 import { useStopSaveStatus } from "./useStopPersistedActionSaveStatus";
 export const useChatPageState = () => {
-  // lint: primitive-type-exempt - route param boundary, parsed immediately below
-  const { id: rawSessionId } = useParams<{ id: string }>();
-  const sessionId = useMemo(() => (rawSessionId ? parseSessionId(rawSessionId) : undefined), [rawSessionId]);
+  const sessionId = useChatRouteSessionId();
   const navigate = useNavigate();
   const { params: chatUrlParams, mergeChatParams, clearChatParams } = useChatUrlParams();
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const localStreamLifecycle = useMemo(() => createLocalStreamLifecycle(), []);
   const isTempMode = chatUrlParams.temp === true && !sessionId;
+  const composerScope = useChatComposerScope(sessionId, isTempMode);
   const mutationAvailability = useSessionMutationAvailability(isTempMode ? undefined : sessionId);
   const recoveryStatus = useSessionMutationRecoveryStatus(isTempMode ? undefined : sessionId);
   const mutationUnavailableReason =
@@ -81,7 +81,7 @@ export const useChatPageState = () => {
   const { availableModels, selectedModel, isLoadingModels, selectModel, runningModels, syncWithRunningModels } =
     modelsState;
   const { workflowManager } = useAutomationContext();
-  const workflowSession = useWorkflowSessionState(currentSessionId, isTempMode, workflowManager.workflows);
+  const workflowSession = useWorkflowSessionState(composerScope.sessionScopeKey, workflowManager.workflows);
   const {
     chatParams,
     workingPromptConfig,
@@ -90,7 +90,7 @@ export const useChatPageState = () => {
     setting,
     generationParameters,
     structuredOutput,
-  } = useReasoningEffortChatParams(availableModels, selectedModel, workflowSession.sessionKey);
+  } = useReasoningEffortChatParams(availableModels, selectedModel, composerScope.sessionScopeKey);
   const setReasoningEffortDefault = useReasoningEffortDefault();
   const workflowState = useChatWorkflowState();
   const {
@@ -207,6 +207,7 @@ export const useChatPageState = () => {
     setTempChatTitle,
     currentSessionId,
     setCurrentSessionId,
+    onSessionPromoted: composerScope.markSessionPromoted,
     saveStatusController,
     appendActivityLog,
     clearActivityLogs,

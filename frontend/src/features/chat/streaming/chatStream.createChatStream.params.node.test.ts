@@ -207,6 +207,40 @@ describe("createChatStream - Parameters", () => {
     );
   });
 
+  it("sends JSON Schema as a top-level direct completion parameter", async () => {
+    const mockResponse = {
+      data: new ReadableStream({
+        start(controller) {
+          controller.enqueue(new TextEncoder().encode("data: [DONE]\n\n"));
+          controller.close();
+        },
+      }),
+      request: new Request("https://example.test"),
+      response: new Response(),
+    };
+    vi.mocked(chatCompletionsApiChatCompletionsPost).mockResolvedValue(mockResponse);
+    const responseFormat = {
+      type: "json_schema",
+      json_schema: {
+        name: "response",
+        schema: { type: "object", properties: { event_name: { type: "string" } }, required: ["event_name"] },
+      },
+    } as const;
+
+    await createChatStream({
+      selectedModel: "gpt-4",
+      chatParams: { response_format: responseFormat },
+      messages: mockMessages,
+      abortSignal: new AbortController().signal,
+    });
+
+    expect(chatCompletionsApiChatCompletionsPost).toHaveBeenCalledWith(
+      expect.objectContaining({
+        body: expect.objectContaining({ response_format: responseFormat }),
+      }),
+    );
+  });
+
   it("includes seed parameter in request", async () => {
     const mockStream = new ReadableStream({
       start(controller) {

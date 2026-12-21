@@ -32,8 +32,8 @@ export type ChatGenerationParametersState = {
  * (see COMPOSER_PARAMETER_KEYS). Recommendations and omitted fields are derived from the
  * selected model on every render; only the user's explicit custom value is retained as state, so
  * switching models never copies a recommendation into override state. Overrides persist across
- * model switches and are cleared only when
- * sessionScopeKey changes (new session, temp-chat departure, or transition to a saved chat).
+ * model switches and initial chat save promotion; they are cleared when the chat composer scope
+ * changes for a new conversation, another session, or a temp-chat transition.
  */
 export const useChatGenerationParameters = (
   availableModels: ModelResponse[],

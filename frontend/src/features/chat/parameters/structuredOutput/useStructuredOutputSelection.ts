@@ -18,8 +18,8 @@ export type StructuredOutputSelection = {
 };
 
 /**
- * Session-scoped structured output override. Cleared when the chat boundary key changes and kept
- * across model switches; never persisted.
+ * Session-scoped structured output override. Kept through initial chat save promotion and model
+ * switches, cleared when the chat composer scope changes; never persisted.
  */
 export const useStructuredOutputSelection = (sessionScopeKey: ChatBoundaryKey): StructuredOutputSelection => {
   const [draft, setDraft] = useState<StructuredOutputDraft>(INITIAL_STRUCTURED_OUTPUT_DRAFT);

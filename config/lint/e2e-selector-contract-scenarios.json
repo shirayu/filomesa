@@ -99,6 +99,38 @@
       "outcome_source_fragments": ["not_to_be_attached"]
     },
     {
+      "scenario_id": "chat-structured-output-session-promotion",
+      "path": "tests/e2e/chat/test_chat_persistence.py",
+      "test_function": "test_structured_output_selection_survives_initial_chat_save",
+      "selector_bindings": [
+        {
+          "selector": "chat-input",
+          "production_source": "frontend/src/features/chat/components/ChatInput.tsx"
+        },
+        {
+          "selector": "chat-send-button",
+          "production_source": "frontend/src/features/chat/components/ChatActions.tsx"
+        },
+        {
+          "selector": "generation-parameter-popover-trigger",
+          "production_source": "frontend/src/features/chat/components/GenerationParameterPopover.tsx"
+        },
+        {
+          "selector": "structured-output-section",
+          "production_source": "frontend/src/features/chat/components/StructuredOutputSection.tsx"
+        }
+      ],
+      "browser_evidence": "The browser selects JSON Schema through the production generation parameter popover, sends once in a new chat, then sends again after autosave promotes the chat to a saved session.",
+      "browser_evidence_source_fragments": [
+        "generation-parameter-popover-trigger",
+        "structured-output-section",
+        "expect_response",
+        "post_data_json"
+      ],
+      "outcome": "The first direct request and later persisted request carry the exact JSON Schema response_format; a new chat clears that selection.",
+      "outcome_source_fragments": ["first_body.get", "params.get", "not_to_be_checked"]
+    },
+    {
       "scenario_id": "virtua-media-table-contract",
       "path": "tests/e2e/frontend/test_virtua_media.py",
       "test_function": "test_media_table_contract",

@@ -36,6 +36,7 @@ interface UseAutoSaveEffectParams {
   preservedActiveMessageId: React.RefObject<MessageId | null | undefined>;
   saveStatusController: ChatSaveStatusController;
   setCurrentSessionId: (id: SessionId | undefined) => void;
+  onSessionPromoted?: (id: SessionId) => void;
   applyCanonicalMessage: (
     optimisticId: MessageId,
     message: NonNullable<SaveSessionResult>["saved_messages"][number],
@@ -61,6 +62,7 @@ export const useAutoSaveEffect = ({
   preservedActiveMessageId,
   saveStatusController,
   setCurrentSessionId,
+  onSessionPromoted,
   applyCanonicalMessage,
   navigate,
   queryClient,
@@ -121,20 +123,18 @@ export const useAutoSaveEffect = ({
       if (!isRouteStillEligibleForJob(job)) {
         return;
       }
-
       if (result?.session?.id && !job.sessionId) {
+        if (!isTempMode) onSessionPromoted?.(result.session.id);
         setCurrentSessionId(result.session.id);
         navigate(`${ROUTES.CHAT}/${result.session.id}`, { replace: false });
       }
       queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_SESSIONS });
-
       synchronizeCanonicalMessages(result?.saved_messages, job.messages, applyCanonicalMessage);
       syncCanonicalHistoryCache(queryClient, result, job.sessionId);
       invalidateWorkflowExecutionHistoryCache(queryClient, result, job.sessionId);
       markSaved();
       lastSavedGenerationVersionRef.current = Math.max(lastSavedGenerationVersionRef.current, job.generationVersion);
       clearDirtySaveJob(job);
-
       const autoTitleGenerationEnabled = setting.settings?.chat?.title_generation?.auto_title_generation_enabled;
       if (autoTitleGenerationEnabled && result?.session?.id && !result?.session?.title) {
         void triggerSavedSession(result.session.id, job.messages);
@@ -146,6 +146,8 @@ export const useAutoSaveEffect = ({
       isRouteStillEligibleForJob,
       navigate,
       markSaved,
+      isTempMode,
+      onSessionPromoted,
       setting.settings?.chat?.title_generation?.auto_title_generation_enabled,
       queryClient,
       setCurrentSessionId,

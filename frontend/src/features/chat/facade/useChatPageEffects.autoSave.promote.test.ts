@@ -86,9 +86,11 @@ describe("useChatPageEffects - auto-save: workflow interactions after first save
     };
     const lastSyncedSessionKeyRef: React.RefObject<SessionHistorySyncMark | null> = { current: null };
     const newSessionId = buildSessionId("session-new");
+    const onSessionPromoted = vi.fn();
     const params = createParams({
       sessionId: undefined,
       currentSessionId: undefined,
+      onSessionPromoted,
       allMessages: [buildMessage("root", null, "user", "hello"), buildMessage("child1", "root", "assistant", "reply")],
       activeMessageId: buildMessageId("child1"),
       setting: createTestUserSetting({
@@ -121,6 +123,7 @@ describe("useChatPageEffects - auto-save: workflow interactions after first save
       historyData: newSessionHistoryData,
     });
     await Promise.resolve();
+    expect(onSessionPromoted).toHaveBeenCalledExactlyOnceWith(newSessionId);
 
     // The promote episode is open: this is the exact window where, without the fix, the switch
     // overlay would flash because lastSyncedSessionKeyRef was just reset to null for the new id.
