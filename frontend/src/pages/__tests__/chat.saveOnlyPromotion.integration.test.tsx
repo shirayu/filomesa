@@ -1,13 +1,13 @@
 import { QueryClient } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { buildSessionId, buildUserId } from "@/test/utils/semantic-type-builders";
-import { USER_SETTING_DEFAULTS } from "@/types/api/contracts.gen";
-import { trustedSessionRevision } from "@/types/semantic-types.gen";
-import type { SessionId } from "@/types/semantic-types.gen";
 import { useChatComposerScope } from "@/features/chat/facade/useChatComposerScope";
 import { useChatSessionSavedHandler } from "@/features/chat/facade/useChatSessionSavedHandler";
 import { useReasoningEffortChatParams } from "@/features/chat/parameters/hooks/useReasoningEffortChatParams";
+import { buildSessionId, buildUserId } from "@/test/utils/semantic-type-builders";
+import { USER_SETTING_DEFAULTS } from "@/types/api/contracts.gen";
+import type { SessionId } from "@/types/semantic-types.gen";
+import { trustedSessionRevision } from "@/types/semantic-types.gen";
 
 vi.mock("@/hooks/useUserSetting", () => ({
   useUserSetting: () => ({
@@ -22,6 +22,7 @@ describe("save-only session promotion and composer scope", () => {
     const queryClient = new QueryClient();
     const navigate = vi.fn();
     const setCurrentSessionId = vi.fn();
+    const initialProps: { routeSessionId: SessionId | undefined } = { routeSessionId: undefined };
     const { result, rerender } = renderHook(
       ({ routeSessionId }: { routeSessionId: SessionId | undefined }) => {
         const composerScope = useChatComposerScope(routeSessionId, false);
@@ -33,9 +34,14 @@ describe("save-only session promotion and composer scope", () => {
           queryClient,
           setCurrentSessionId,
         });
-        return { composerScope, onSessionSaved, structuredOutput: params.structuredOutput, chatParams: params.chatParams };
+        return {
+          composerScope,
+          onSessionSaved,
+          structuredOutput: params.structuredOutput,
+          chatParams: params.chatParams,
+        };
       },
-      { initialProps: { routeSessionId: undefined } },
+      { initialProps },
     );
 
     act(() => {
