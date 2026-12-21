@@ -19,7 +19,13 @@ from filomesa.domain.constants import SystemConfigDefaults
 from filomesa.domain.value_objects.identifiers import DurationSeconds, ProviderId, ProviderModelId, WireModelId
 from filomesa.presentation.constants import AuthCookieName, AuthHeaderName
 from tests.e2e.login_admission_helpers import post_login_with_retry
-from tests.e2e.openai_mock_provider_scripts import CompletionGateRegistry, ScriptDisconnect, ScriptGate, ScriptStep
+from tests.e2e.openai_mock_provider_scripts import (
+    CompletionGateRegistry,
+    ScriptDisconnect,
+    ScriptGate,
+    ScriptRegistry,
+    ScriptStep,
+)
 
 PROVIDER_READINESS_TIMEOUT_SECONDS: DurationSeconds = 5
 PROVIDER_READINESS_REQUEST_TIMEOUT_SECONDS: DurationSeconds = 1
@@ -41,10 +47,6 @@ def _is_two_part_tuple(value: object) -> TypeGuard[tuple[object, object]]:
     return isinstance(value, tuple) and len(value) == 2  # pyright: ignore[reportUnknownArgumentType] - socket address API is untyped
 
 
-def _is_message_list(value: object) -> TypeGuard[list[Any]]:
-    return isinstance(value, list)
-
-
 class E2EOpenAIProvider:
     """Small OpenAI-compatible provider used by chat persistence E2E tests."""
 
@@ -55,7 +57,7 @@ class E2EOpenAIProvider:
         self._model_management = model_management
         self._server = ThreadingHTTPServer(("127.0.0.1", 0), self._make_handler())
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
-        self._scripts: dict[str, list[ScriptStep]] = {}
+        self._scripts = ScriptRegistry()
         self._completion_gates = CompletionGateRegistry()
         self._started = False
         self._stopped = False
@@ -142,12 +144,16 @@ class E2EOpenAIProvider:
         entries block until the test releases them, and ``delay_seconds`` (when
         positive) is inserted after every chunk.
         """
-        steps: list[ScriptStep] = []
-        for chunk in chunks:
-            steps.append(chunk)
-            if isinstance(chunk, str) and delay_seconds > 0:
-                steps.append(delay_seconds)
-        self._scripts[key] = steps
+        self._scripts.set_for_message(key, chunks, delay_seconds)
+
+    def set_response_format_script(
+        self,
+        response_format: dict[str, Any],
+        chunks: list[str | float | ScriptGate | ScriptDisconnect],
+        delay_seconds: float = 0.0,
+    ) -> None:
+        """Serve a stream script only when the upstream request has this exact response format."""
+        self._scripts.set_for_response_format(response_format, chunks, delay_seconds)
 
     def set_completion_gate(self, key: str, gate: ScriptGate) -> None:
         """Pause a non-streaming completion whose request contains ``key``."""
@@ -161,22 +167,7 @@ class E2EOpenAIProvider:
         return self._completion_gates.take(body)
 
     def _select_script(self, body: dict[str, Any]) -> list[ScriptStep]:
-        messages_value = body.get("messages", [])
-        if not _is_message_list(messages_value):
-            return ["E2E mock response."]
-        messages = messages_value
-        registered_scripts = list(self._scripts.items())
-        for message in reversed(messages):
-            message_text = json.dumps(message, ensure_ascii=False, sort_keys=True)
-            matching_scripts = [
-                (len(key), registration_index, steps)
-                for registration_index, (key, steps) in enumerate(registered_scripts)
-                if key in message_text
-            ]
-            if matching_scripts:
-                _, _, steps = max(matching_scripts, key=lambda match: (match[0], match[1]))
-                return steps
-        return ["E2E mock response."]
+        return self._scripts.select(body)
 
     def _make_handler(self) -> type[BaseHTTPRequestHandler]:
         provider = self

@@ -77,5 +77,71 @@ class CompletionGateRegistry:
 ScriptStep = str | float | ScriptGate | ScriptDisconnect
 
 
+class ScriptRegistry:
+    """Select deterministic stream responses by request content or response format."""
+
+    def __init__(self) -> None:
+        self._message_scripts: dict[str, list[ScriptStep]] = {}
+        self._response_format_scripts: dict[str, list[ScriptStep]] = {}
+
+    def clear(self) -> None:
+        self._message_scripts.clear()
+        self._response_format_scripts.clear()
+
+    def __len__(self) -> int:
+        return len(self._message_scripts) + len(self._response_format_scripts)
+
+    def set_for_message(
+        self,
+        key: str,
+        chunks: list[str | float | ScriptGate | ScriptDisconnect],
+        delay_seconds: float = 0.0,
+    ) -> None:
+        self._message_scripts[key] = self._with_delays(chunks, delay_seconds)
+
+    def set_for_response_format(
+        self,
+        response_format: dict[str, Any],
+        chunks: list[str | float | ScriptGate | ScriptDisconnect],
+        delay_seconds: float = 0.0,
+    ) -> None:
+        self._response_format_scripts[json.dumps(response_format, sort_keys=True)] = self._with_delays(
+            chunks, delay_seconds
+        )
+
+    def select(self, body: dict[str, Any]) -> list[ScriptStep]:
+        response_format = body.get("response_format")
+        if isinstance(response_format, dict):
+            scripted = self._response_format_scripts.get(json.dumps(response_format, sort_keys=True))
+            if scripted is not None:
+                return scripted
+        messages = body.get("messages", [])
+        if not _is_message_list(messages):
+            return ["E2E mock response."]
+        registered_scripts = list(self._message_scripts.items())
+        for message in reversed(messages):
+            message_text = json.dumps(message, ensure_ascii=False, sort_keys=True)
+            matching_scripts = [
+                (len(key), registration_index, steps)
+                for registration_index, (key, steps) in enumerate(registered_scripts)
+                if key in message_text
+            ]
+            if matching_scripts:
+                _, _, steps = max(matching_scripts, key=lambda match: (match[0], match[1]))
+                return steps
+        return ["E2E mock response."]
+
+    @staticmethod
+    def _with_delays(
+        chunks: list[str | float | ScriptGate | ScriptDisconnect], delay_seconds: float
+    ) -> list[ScriptStep]:
+        steps: list[ScriptStep] = []
+        for chunk in chunks:
+            steps.append(chunk)
+            if isinstance(chunk, str) and delay_seconds > 0:
+                steps.append(delay_seconds)
+        return steps
+
+
 def _is_message_list(value: object) -> TypeGuard[list[Any]]:
     return isinstance(value, list)

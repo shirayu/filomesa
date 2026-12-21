@@ -23,11 +23,11 @@
         },
         {
           "case_id": "normal-send-terminal-saved-visible",
-          "path": "tests/e2e/chat/test_chat_persistence.py",
+          "path": "tests/e2e/chat/test_structured_output.py",
           "policy": "production_e2e",
           "proof_layers": ["production_ui_wiring", "request_payload", "saved_proof"],
-          "reason": "The structured-output promotion browser journey verifies the initial direct request, autosave to a saved session, exact response_format on a later persisted request, and reset after starting a new chat.",
-          "test_name": "test_structured_output_selection_survives_initial_chat_save"
+          "reason": "The structured-output promotion browser journey verifies the provider receives the exact schema before and after initial save and only then returns JSON visible in the UI.",
+          "test_name": "test_json_schema_reaches_provider_before_and_after_initial_save"
         },
         {
           "case_id": "normal-send-terminal-saved-visible",

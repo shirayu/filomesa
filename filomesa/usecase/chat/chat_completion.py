@@ -84,7 +84,13 @@ class ChatCompletionUseCase(BaseUseCase[ChatCompletionUseCaseRequest, ChatComple
             stream_options = self._parse_stream_options(raw_params)
             parse_provider_options(raw_params)
             provider_request_options = parse_provider_request_options(raw_params)
-            chat_params = self._build_chat_params(stop_param, tuning_params)
+            try:
+                structured_output_params = ChatParams.model_validate(
+                    {"response_format": raw_params.pop("response_format", None)}
+                )
+            except ValidationError as exc:
+                raise AppException(_FIELD_INVALID, str(exc), context=validation_context(exc)) from exc
+            chat_params = self._build_chat_params(stop_param, tuning_params, structured_output_params)
             provider_specific_options = self._build_provider_options(raw_params)
             resolved_provider = await self._resolve_provider(model_identifier)
             if provider_request_options is not None and not getattr(
@@ -227,7 +233,12 @@ class ChatCompletionUseCase(BaseUseCase[ChatCompletionUseCaseRequest, ChatComple
             f"Unsupported stream_options payload type: {type(stream_options_input).__name__}",
         )
 
-    def _build_chat_params(self, stop_param: str | list[str] | None, tuning_params: dict[str, Any]) -> ChatParams:
+    def _build_chat_params(
+        self,
+        stop_param: str | list[str] | None,
+        tuning_params: dict[str, Any],
+        structured_output_params: ChatParams,
+    ) -> ChatParams:
         return ChatParams(
             temperature=tuning_params["temperature"],
             max_completion_tokens=tuning_params["max_completion_tokens"],
@@ -239,6 +250,7 @@ class ChatCompletionUseCase(BaseUseCase[ChatCompletionUseCaseRequest, ChatComple
             presence_penalty=tuning_params["presence_penalty"],
             seed=tuning_params["seed"],
             reasoning_effort=tuning_params["reasoning_effort"],
+            response_format=structured_output_params.response_format,
             stop=stop_param,
         )
 
