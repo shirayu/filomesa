@@ -1,12 +1,17 @@
 import { ArrowLeft, ArrowRight, GitBranch } from "lucide-react";
-import { lazy, memo, Suspense } from "react";
+import { lazy, memo, Suspense, useLayoutEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
-import type { ChatTree, Message } from "@/types/chat";
+import type { ChatTree, ChatTreeNode, Message } from "@/types/chat";
 import type { MessageId } from "@/types/semantic-types.gen";
 import { formatNumber } from "@/utils/formatNumber";
 import { MessageActionBar, type MessageActionBarProps } from "../actions";
 import { BranchToggle } from "../branch";
+import {
+  type BranchNavigationDirection,
+  claimBranchNavigationFocusHandoff,
+  requestBranchNavigationFocusHandoff,
+} from "../branch/branchNavigationFocusHandoff";
 import type { MessageRemoteUpdateAffordance } from "../ChatMessageItem.types";
 import type { MessageBranchNavigation } from "../hooks";
 import { getRoleHeaderStyle, normalizeId } from "./messageItemUtils";
@@ -49,6 +54,31 @@ export const MessageHeader = memo(
           total: siblingPosition.total,
         })
       : null;
+    const previousButtonRef = useRef<HTMLButtonElement>(null);
+    const nextButtonRef = useRef<HTMLButtonElement>(null);
+
+    // A branch switch remounts this header; reclaim focus so the header stays
+    // revealed (focus-within) and the same button can be pressed repeatedly.
+    // biome-ignore lint/correctness/useExhaustiveDependencies: claim once per mount, keyed by position
+    useLayoutEffect(() => {
+      const direction = claimBranchNavigationFocusHandoff(position);
+      if (direction === null) {
+        return;
+      }
+      const preferred = direction === "next" ? nextButtonRef.current : previousButtonRef.current;
+      const fallback = direction === "next" ? previousButtonRef.current : nextButtonRef.current;
+      const target = preferred && !preferred.disabled ? preferred : fallback;
+      if (target && !target.disabled) {
+        target.focus({ preventScroll: true });
+      }
+    }, []);
+
+    const selectSibling = (direction: BranchNavigationDirection, node: ChatTreeNode | null) => {
+      if (node) {
+        requestBranchNavigationFocusHandoff(position, direction);
+      }
+      onSelectNode(node);
+    };
     const hasPendingRemoteUpdate = messageId !== null && pendingRemoteUpdate?.targetMessageId === messageId;
 
     return (
@@ -83,9 +113,10 @@ export const MessageHeader = memo(
             </span>
             <div className="flex h-8 items-center bg-violet-100 dark:bg-violet-950/40">
               <Button
+                ref={previousButtonRef}
                 variant="ghost"
                 size="icon-sm"
-                onClick={() => onSelectNode(previousSiblingNode)}
+                onClick={() => selectSibling("previous", previousSiblingNode)}
                 className="touch-target rounded-none hover:bg-violet-200 dark:hover:bg-violet-900/60"
                 disabled={!previousSiblingNode}
                 aria-label={t("chat.messageNavigation.previous")}
@@ -103,9 +134,10 @@ export const MessageHeader = memo(
                 </span>
               ) : null}
               <Button
+                ref={nextButtonRef}
                 variant="ghost"
                 size="icon-sm"
-                onClick={() => onSelectNode(nextSiblingNode)}
+                onClick={() => selectSibling("next", nextSiblingNode)}
                 className="touch-target rounded-none hover:bg-violet-200 dark:hover:bg-violet-900/60"
                 disabled={!nextSiblingNode}
                 aria-label={t("chat.messageNavigation.next")}

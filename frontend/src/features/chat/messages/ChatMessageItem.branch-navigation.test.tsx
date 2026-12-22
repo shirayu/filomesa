@@ -6,6 +6,7 @@ import { buildMessageId } from "@/test/utils/semantic-type-builders";
 import type { ChatTree, Message } from "@/types/chat";
 import { mockChatMessageItemDependencies } from "./__tests__/fixtures/chatMessageItemMocks";
 import { type ChatMessageItemFixtureProps, toChatMessageItemProps } from "./__tests__/fixtures/chatMessageItemProps";
+import { resetBranchNavigationFocusHandoff } from "./branch/branchNavigationFocusHandoff";
 import { ChatMessageItem } from "./ChatMessageItem";
 
 mockChatMessageItemDependencies();
@@ -75,6 +76,36 @@ const TestChatMessageItem = (props: Partial<ChatMessageItemFixtureProps>) => (
 describe("ChatMessageItem branch navigation", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    resetBranchNavigationFocusHandoff();
+  });
+
+  it("keeps focus on the next button after the branch switch remounts the message", () => {
+    const first = createMockMessage({ id: buildMessageId("msg1") });
+    const second = createMockMessage({ id: buildMessageId("msg2") });
+    const { rerender } = render(<TestChatMessageItem {...defaultProps} key="msg1" message={first} />);
+
+    fireEvent.click(screen.getByLabelText("chat.messageNavigation.next"));
+    // The viewport remounts on a branch switch, so the pressed button is replaced.
+    rerender(<TestChatMessageItem {...defaultProps} key="msg2" message={second} />);
+
+    expect(screen.getByLabelText("chat.messageNavigation.next")).toHaveFocus();
+  });
+
+  it("falls back to the other direction when the target button is disabled after the switch", () => {
+    const second = createMockMessage({ id: buildMessageId("msg2") });
+    const last = createMockMessage({ id: buildMessageId("msg3") });
+    const { rerender } = render(<TestChatMessageItem {...defaultProps} key="msg2" message={second} />);
+
+    fireEvent.click(screen.getByLabelText("chat.messageNavigation.next"));
+    rerender(<TestChatMessageItem {...defaultProps} key="msg3" message={last} />);
+
+    expect(screen.getByLabelText("chat.messageNavigation.previous")).toHaveFocus();
+  });
+
+  it("does not steal focus when no branch navigation was requested", () => {
+    render(<TestChatMessageItem {...defaultProps} />);
+
+    expect(screen.getByLabelText("chat.messageNavigation.next")).not.toHaveFocus();
   });
 
   it("renders the current sibling position between navigation buttons", () => {
