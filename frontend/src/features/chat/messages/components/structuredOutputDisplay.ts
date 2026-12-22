@@ -1,3 +1,8 @@
+import {
+  createStructuredOutputParser,
+  STRUCTURED_OUTPUT_PARSE_STATUS,
+  type StructuredOutputParser,
+} from "@/features/chat/structuredOutput/incrementalJsonParser";
 import { isStructuredResponseFormat } from "@/features/chat/parameters/structuredOutput/structuredOutput";
 import { FINISH_REASON, MESSAGE_ROLE } from "@/types/api/contracts.gen";
 import type { Message } from "@/types/chat";
@@ -58,4 +63,63 @@ export const toJsonCodeFence = (text: string): string => {
   }
   const fence = "`".repeat(Math.max(3, longestRun + 1));
   return `${fence}json\n${text}\n${fence}`;
+};
+
+/** True while an assistant message with a JSON-constrained generation record is still streaming. */
+export const isStructuredOutputStreaming = (message: Message): boolean =>
+  message.role === MESSAGE_ROLE.ASSISTANT &&
+  message.isStreaming === true &&
+  isStructuredResponseFormat(message.generation_request?.chat_params?.response_format);
+
+/**
+ * Provisional view of a streaming structured generation. It is derived from the raw text
+ * so far and never written back; once streaming ends the finished-message display takes over
+ * (a Stop / EOF / length-cut body is reported as unparseable with its raw text, not as the
+ * provisional structure).
+ */
+export type StructuredOutputStreamProjection =
+  | { kind: "provisional"; formattedText: string }
+  | { kind: "invalid" }
+  | { kind: "none" };
+
+const NO_PROJECTION: StructuredOutputStreamProjection = { kind: "none" };
+
+export type StructuredOutputStreamProjector = {
+  /** Accepts the full raw text so far; only the appended suffix is fed to the parser. */
+  project: (rawText: string) => StructuredOutputStreamProjection;
+};
+
+/**
+ * Stateful projector for one generation. Text that does not extend the previously consumed
+ * text (a regenerated body) restarts the parser, so each delta is parsed once per generation.
+ * Beyond the size limit the projection stops and the raw text alone is shown.
+ */
+export const createStructuredOutputStreamProjector = (): StructuredOutputStreamProjector => {
+  let parser: StructuredOutputParser = createStructuredOutputParser();
+  let consumed = "";
+  let last: StructuredOutputStreamProjection = NO_PROJECTION;
+  return {
+    project: (rawText) => {
+      if (rawText.length > STRUCTURED_OUTPUT_FORMAT_MAX_CHARS) return NO_PROJECTION;
+      if (rawText === consumed) return last;
+      if (!rawText.startsWith(consumed)) {
+        parser = createStructuredOutputParser();
+        consumed = "";
+      }
+      const result = parser.push(rawText.slice(consumed.length));
+      consumed = rawText;
+      if (result.status === STRUCTURED_OUTPUT_PARSE_STATUS.INVALID) {
+        last = { kind: "invalid" };
+      } else if (
+        result.status === STRUCTURED_OUTPUT_PARSE_STATUS.PARTIAL ||
+        result.status === STRUCTURED_OUTPUT_PARSE_STATUS.COMPLETE
+      ) {
+        const value = result.status === STRUCTURED_OUTPUT_PARSE_STATUS.COMPLETE ? result.value : result.snapshot;
+        last = value === undefined ? NO_PROJECTION : { kind: "provisional", formattedText: JSON.stringify(value, null, 2) };
+      } else {
+        last = NO_PROJECTION;
+      }
+      return last;
+    },
+  };
 };

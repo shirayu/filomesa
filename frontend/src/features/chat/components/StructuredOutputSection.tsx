@@ -26,6 +26,11 @@ export const StructuredOutputSection = ({ selection }: { selection: StructuredOu
   const invalidMessage =
     isSchemaMode && resolution.status === "invalid" ? getStructuredOutputInvalidText(resolution.reason, t) : null;
 
+  const schemaPreview =
+    isSchemaMode && resolution.status === "ok" && resolution.responseFormat?.type === STRUCTURED_OUTPUT_MODE.JSON_SCHEMA
+      ? JSON.stringify(resolution.responseFormat.json_schema.schema, null, 2)
+      : null;
+
   return (
     <div className="space-y-2 py-2" data-testid="structured-output-section">
       <span id="structured-output-label" className="text-sm font-medium text-foreground">
@@ -60,6 +65,19 @@ export const StructuredOutputSection = ({ selection }: { selection: StructuredOu
             aria-invalid={invalidMessage !== null}
             aria-describedby={invalidMessage !== null ? "structured-output-schema-error" : undefined}
           />
+          {schemaPreview !== null ? (
+            <div className="space-y-1">
+              <span className="text-xs text-muted-foreground">
+                {t("chat.parameters.generation.structuredOutput.schemaPreview")}
+              </span>
+              <pre
+                data-testid="structured-output-schema-preview"
+                className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded border border-border/40 bg-muted/60 p-2 font-mono text-xs"
+              >
+                {schemaPreview}
+              </pre>
+            </div>
+          ) : null}
           {invalidMessage !== null ? (
             <p id="structured-output-schema-error" role="alert" className="text-sm text-destructive">
               {invalidMessage}

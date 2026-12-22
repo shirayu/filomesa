@@ -120,4 +120,31 @@ describe("ChatMessageItem structured output", () => {
 
     expect(reloaded.container.innerHTML).toBe(firstHtml);
   });
+
+  it("shows a provisional structure while streaming and the raw text on toggle", async () => {
+    const user = userEvent.setup();
+    renderItem(structuredMessage('{"a":"x","b":[1,', { isStreaming: true }));
+
+    expect(screen.getByTestId("structured-output-provisional")).toBeInTheDocument();
+    expect(screen.getByTestId("markdown").textContent).toBe('```json\n{\n  "a": "x",\n  "b": [\n    1\n  ]\n}\n```');
+    expect(screen.queryByTestId("structured-output-unparseable")).not.toBeInTheDocument();
+
+    await user.click(screen.getByTestId("structured-output-toggle"));
+
+    expect(screen.getByTestId("markdown").textContent).toBe('{"a":"x","b":[1,');
+  });
+
+  it("shows raw streaming text when the stream is not JSON", () => {
+    renderItem(structuredMessage("Sure! here", { isStreaming: true }));
+
+    expect(screen.getByTestId("markdown").textContent).toBe("Sure! here");
+    expect(screen.queryByTestId("structured-output-provisional")).not.toBeInTheDocument();
+  });
+
+  it("drops the provisional structure for a stopped generation", () => {
+    renderItem(structuredMessage('{"a":"x', { generation_result: { finish_reason: FINISH_REASON.ABORTED } }));
+
+    expect(screen.getByTestId("markdown").textContent).toBe('{"a":"x');
+    expect(screen.getByTestId("structured-output-unparseable")).toBeInTheDocument();
+  });
 });

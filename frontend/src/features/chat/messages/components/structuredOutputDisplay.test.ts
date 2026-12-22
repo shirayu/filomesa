@@ -3,6 +3,8 @@ import { createTestMessage } from "@/features/chat/test-utils";
 import { FINISH_REASON } from "@/types/api/contracts.gen";
 import type { ChatParams, FinishReason } from "@/types/api/types.gen";
 import {
+  createStructuredOutputStreamProjector,
+  isStructuredOutputStreaming,
   resolveStructuredOutputDisplay,
   STRUCTURED_OUTPUT_DISPLAY_KIND,
   STRUCTURED_OUTPUT_FORMAT_MAX_CHARS,
@@ -102,5 +104,37 @@ describe("toJsonCodeFence", () => {
 
   it("lengthens the fence beyond any backtick run in the content", () => {
     expect(toJsonCodeFence('"a ```` b"')).toBe('`````json\n"a ```` b"\n`````');
+  });
+});
+
+describe("createStructuredOutputStreamProjector", () => {
+  it("projects provisional structure per growing text and keeps the raw text out of it", () => {
+    const projector = createStructuredOutputStreamProjector();
+    expect(projector.project("")).toEqual({ kind: "none" });
+    expect(projector.project('{"a":"x')).toEqual({ kind: "provisional", formattedText: '{\n  "a": "x"\n}' });
+    expect(projector.project('{"a":"xy","b":[1,')).toEqual({
+      kind: "provisional",
+      formattedText: '{\n  "a": "xy",\n  "b": [\n    1\n  ]\n}',
+    });
+  });
+
+  it("reports invalid text and restarts when the text is replaced", () => {
+    const projector = createStructuredOutputStreamProjector();
+    expect(projector.project("Sure!")).toEqual({ kind: "invalid" });
+    expect(projector.project("[1]")).toEqual({ kind: "provisional", formattedText: "[\n  1\n]" });
+  });
+
+  it("stops projecting beyond the size limit", () => {
+    const projector = createStructuredOutputStreamProjector();
+    expect(projector.project(`"${"x".repeat(STRUCTURED_OUTPUT_FORMAT_MAX_CHARS)}`)).toEqual({ kind: "none" });
+  });
+});
+
+describe("isStructuredOutputStreaming", () => {
+  it("applies only to streaming assistant messages with a JSON response format", () => {
+    expect(isStructuredOutputStreaming(build({ responseFormat: JSON_SCHEMA, isStreaming: true }))).toBe(true);
+    expect(isStructuredOutputStreaming(build({ responseFormat: JSON_SCHEMA }))).toBe(false);
+    expect(isStructuredOutputStreaming(build({ responseFormat: undefined, isStreaming: true }))).toBe(false);
+    expect(isStructuredOutputStreaming(build({ responseFormat: { type: "text" }, isStreaming: true }))).toBe(false);
   });
 });

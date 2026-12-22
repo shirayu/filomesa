@@ -50,9 +50,26 @@ active search shows the raw text. The code block's own copy action copies the fo
 view toggle (per message, local state) is labelled so the two are distinguishable. Bodies above a fixed
 size limit are shown raw.
 
-Only "parses as JSON" is shown. Schema conformance is not validated or implied, and streaming output is
-not parsed incrementally; an incremental parser would be a separate consumer, not a change to this
-function.
+Only "parses as JSON" is shown. Schema conformance is not validated or implied.
+
+### Streaming Projection
+
+While a structured generation streams, the body shows a provisional structure labelled as such, with the
+same raw-text toggle. It comes from a shared incremental parser (`features/chat/structuredOutput`) that
+has no React or workflow dependency and receives each stream delta once. The parser keeps three concepts
+apart: a provisional snapshot (open containers closed, open strings kept, unfinished numbers, literals,
+and keys omitted), closed values (syntactically closed, delivered once with their path; a number closes
+only at a following delimiter, or at EOF when it is the whole document), and document completion.
+Invalid input is terminal; EOF or Stop is reported separately from completion. None of this implies schema
+conformance, and none of it is stored.
+
+When streaming ends, the finished-message function above takes over: a stopped, cut-off, or unfinished
+body shows its raw text with the notice rather than keeping the provisional structure. Non-JSON streaming
+text and bodies above the size limit stay raw. The workflow trigger integration is a separate consumer of
+the same parser API.
+
+The generation popover previews a valid JSON Schema pretty-printed; the message details already show the
+recorded `response_format`, including the schema, from the generation record.
 
 ## Message Identity Across Boundaries
 
