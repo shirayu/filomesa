@@ -324,6 +324,8 @@ export const WHEN_FIELD_PATHS_BY_TRIGGER = {
     "event.stream.content",
     "event.stream.reasoning",
     "event.stream.finish_reason",
+    "event.stream.structured_output",
+    "event.stream.structured_output.status",
   ],
   "trigger.chat.stream_finished": [
     "event.chat.selected_model",
@@ -432,6 +434,12 @@ export const WHEN_FIELD_SPECS_BY_TRIGGER = {
       path: "event.stream.finish_reason",
       value_type: "string|null",
       enum_values: ["stop", "length", "content_filter", "tool_calls", "function_call", "aborted", "other"],
+    },
+    { path: "event.stream.structured_output", value_type: "object|null" },
+    {
+      path: "event.stream.structured_output.status",
+      value_type: "string|null",
+      enum_values: ["empty", "partial", "complete", "invalid"],
     },
   ],
   "trigger.chat.stream_finished": [

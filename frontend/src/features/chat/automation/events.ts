@@ -11,6 +11,7 @@ import type {
   WorkflowUiActionEventKind,
 } from "@/types/workflow/contracts.gen";
 import { WORKFLOW_TRIGGER_TYPE } from "@/types/workflow/contracts.gen";
+import type { StreamStructuredOutputProjection } from "@/types/workflow/types.gen";
 import type { BeforeStreamStartEventInput } from "./events.beforeStreamStart.types";
 import { assertBeforeStreamStartModelAllowed } from "./events.beforeStreamStart.validation";
 import {
@@ -74,6 +75,7 @@ export interface StreamChunkEventInput extends StreamChatContextInput {
   accumulatedContent: string;
   accumulatedReasoning: string;
   finishReason?: FinishReason | null;
+  structuredOutput?: StreamStructuredOutputProjection | null;
 }
 
 export interface StreamFinishedEventInput extends StreamChatContextInput {
@@ -214,6 +216,7 @@ export const buildStreamChunkReceivedTriggerEvent = (input: StreamChunkEventInpu
         content: input.accumulatedContent,
         reasoning: input.accumulatedReasoning,
         finish_reason: input.finishReason ?? null,
+        structured_output: input.structuredOutput ?? null,
       },
     },
   };

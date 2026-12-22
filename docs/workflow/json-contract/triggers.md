@@ -30,6 +30,16 @@ Stream chunk triggers may fire frequently and are coalesced by execution
 semantics. Payloads should be safe to process repeatedly and should not require
 every intermediate chunk to be observed.
 
+When the request uses a structured `response_format`, the chunk payload also carries
+`event.stream.structured_output`, a read-only parser view of the cumulative `content`
+(`null` otherwise, or beyond the parser size limit). `status` is `empty`, `partial`,
+`complete`, or `invalid` and describes JSON syntax only; it never claims schema
+conformance. `snapshot` is a provisional value set only while `partial`, `value` is the
+final document set only while `complete`, and `closed` lists the values whose syntax is
+final. Because the view is cumulative, a coalesced or repeated execution still sees the
+latest state; it is not an exactly-once per-element delivery and not durable. Raw `content`
+remains canonical. `stream_finished` does not carry the projection; rebuild it from `content`.
+
 `stream_finished` is the terminal trigger for success, abort, or error and is
 the right place for final-message and telemetry-dependent automation.
 

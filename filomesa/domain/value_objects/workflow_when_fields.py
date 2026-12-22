@@ -12,6 +12,7 @@ from filomesa.domain.value_objects.workflow_chat_event_payloads import (
     StreamChunkReceivedStreamPayload,
     StreamFinishedStatus,
     StreamFinishedStreamPayload,
+    StreamStructuredOutputStatus,
     UserMessageSubmittedSourceKind,
     WorkflowUiActionEventKind,
 )
@@ -56,6 +57,7 @@ INTERACTION_COMPONENT_VALUES = _enum_values(InteractionComponent)
 WORKFLOW_UI_ACTION_EVENT_KIND_VALUES = _enum_values(WorkflowUiActionEventKind)
 USER_MESSAGE_SUBMITTED_SOURCE_KIND_VALUES = _enum_values(UserMessageSubmittedSourceKind)
 USER_MESSAGE_ROLE_VALUES = (MessageRole.USER.value,)
+STREAM_STRUCTURED_OUTPUT_STATUS_VALUES = _enum_values(StreamStructuredOutputStatus)
 
 
 # event.chat.* / event.stream.* specs below are auto-derived from the Pydantic chat/stream
@@ -83,6 +85,13 @@ STREAM_CHUNK_FIELD_SPECS = field_specs_from_model(
         "content",
         "reasoning",
         "finish_reason",
+    ),
+) + (
+    _field_spec("event.stream.structured_output", WhenFieldValueType.OBJECT_OR_NULL),
+    _field_spec(
+        "event.stream.structured_output.status",
+        WhenFieldValueType.STRING_OR_NULL,
+        enum_values=STREAM_STRUCTURED_OUTPUT_STATUS_VALUES,
     ),
 )
 STREAM_FINISHED_FIELD_SPECS = field_specs_from_model(

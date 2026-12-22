@@ -932,7 +932,49 @@ export type StreamChunkReceivedStreamPayload = {
    */
   reasoning: string;
   finish_reason?: FinishReason | null;
+  structured_output?: StreamStructuredOutputProjection | null;
 };
+
+/**
+ * StreamStructuredOutputClosedValue
+ *
+ * A value whose syntax is final (its closing token has been received).
+ */
+export type StreamStructuredOutputClosedValue = {
+  /**
+   * Path
+   */
+  path: Array<string | number>;
+  value: JsonValue;
+};
+
+/**
+ * StreamStructuredOutputProjection
+ *
+ * Read-only parser view of the cumulative content of a stream_chunk_received payload.
+ *
+ * `snapshot` is a provisional best-effort value and is only set while `status` is partial.
+ * `value` is the final document and is only meaningful while `status` is complete (it may
+ * legitimately be JSON null). `closed` lists every syntactically final value so far.
+ */
+export type StreamStructuredOutputProjection = {
+  status: StreamStructuredOutputStatus;
+  snapshot?: JsonValue | null;
+  value?: JsonValue | null;
+  /**
+   * Closed
+   */
+  closed: Array<StreamStructuredOutputClosedValue>;
+};
+
+/**
+ * StreamStructuredOutputStatus
+ *
+ * Syntactic state of the cumulative stream content parsed as one JSON document.
+ *
+ * This reports JSON syntax only; it never claims JSON Schema conformance.
+ */
+export type StreamStructuredOutputStatus = "empty" | "partial" | "complete" | "invalid";
 
 /**
  * StreamFinishedStreamPayload
