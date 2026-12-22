@@ -18,10 +18,10 @@ import {
   copyArray,
   copyObject,
   type Frame,
-  HEX4_PATTERN,
+  isHex4,
+  isJsonNumber,
+  isNumberChar,
   LITERALS,
-  NUMBER_CHAR_PATTERN,
-  NUMBER_PATTERN,
   newStringToken,
   type ObjectFrame,
   SIMPLE_ESCAPES,
@@ -95,7 +95,7 @@ class IncrementalJsonParser implements StructuredOutputParser {
     if (this.token?.type !== "number") return;
     const text = this.token.text;
     this.token = null;
-    if (NUMBER_PATTERN.test(text)) this.attach(Number(text));
+    if (isJsonNumber(text)) this.attach(Number(text));
     else this.invalidate();
   }
 
@@ -104,7 +104,7 @@ class IncrementalJsonParser implements StructuredOutputParser {
     const token = this.token;
     if (token === null) return false;
     if (token.type === "number") {
-      if (NUMBER_CHAR_PATTERN.test(ch)) {
+      if (isNumberChar(ch)) {
         token.text += ch;
         return true;
       }
@@ -140,7 +140,7 @@ class IncrementalJsonParser implements StructuredOutputParser {
     token.escape += ch;
     if (token.escape.length < 5) return;
     const hex = token.escape.slice(1);
-    if (HEX4_PATTERN.test(hex)) {
+    if (isHex4(hex)) {
       token.text += String.fromCharCode(Number.parseInt(hex, 16));
       token.escape = null;
     } else this.invalidate();

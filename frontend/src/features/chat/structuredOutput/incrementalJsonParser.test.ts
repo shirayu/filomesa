@@ -37,7 +37,8 @@ describe("incremental JSON parser: partial states by chunk", () => {
       closed: [{ path: ["tags"], value: ["a", "b"] }],
       snapshot: { tags: ["a", "b"] },
     });
-    expect((results[4] as { snapshot: Record<string, unknown> }).snapshot).not.toHaveProperty("n");
+    expect(results[4]).toMatchObject({ snapshot: { name: "Alice", tags: ["a", "b"] } });
+    expect(results[4]).not.toMatchObject({ snapshot: { n: expect.anything() } });
     expect(results[5]).toMatchObject({
       value: { name: "Alice", tags: ["a", "b"], n: 12 },
       closed: [
@@ -126,8 +127,7 @@ describe("incremental JSON parser: arbitrary chunk boundaries", () => {
     const parser = createStructuredOutputParser();
     for (const ch of text) parser.push(ch);
     const result = parser.finish();
-    expect(result).toMatchObject({ status: S.COMPLETE });
-    expect((result as { value: unknown }).value).toEqual(JSON.parse(text));
+    expect(result).toMatchObject({ status: S.COMPLETE, value: JSON.parse(text) });
   });
 
   it("delivers each closed value exactly once across chunks", () => {

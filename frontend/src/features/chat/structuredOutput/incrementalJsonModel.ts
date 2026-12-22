@@ -29,9 +29,21 @@ export const SIMPLE_ESCAPES: Readonly<Record<string, string>> = {
   r: "\r",
   t: "\t",
 };
-export const NUMBER_PATTERN = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
-export const NUMBER_CHAR_PATTERN = /[0-9eE+\-.]/;
-export const HEX4_PATTERN = /^[0-9a-fA-F]{4}$/;
+const NUMBER_CHARS = "0123456789eE+-.";
+const HEX_DIGITS = "0123456789abcdefABCDEF";
+
+export const isNumberChar = (ch: string): boolean => NUMBER_CHARS.includes(ch);
+
+export const isHex4 = (text: string): boolean => text.length === 4 && [...text].every((ch) => HEX_DIGITS.includes(ch));
+
+/** JSON.parse owns the number grammar, so a closed token is valid exactly when it parses. */
+export const isJsonNumber = (text: string): boolean => {
+  try {
+    return typeof JSON.parse(text) === "number";
+  } catch {
+    return false;
+  }
+};
 export const WHITESPACE = new Set([" ", "\t", "\n", "\r"]);
 
 export const setOwn = (target: Record<string, unknown>, key: string, value: unknown) => {
