@@ -94,29 +94,52 @@ const setOwn = (target: Record<string, unknown>, key: string, value: unknown) =>
   Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
 };
 
-export const createStructuredOutputParser = (): StructuredOutputParser => {
-  const stack: Frame[] = [];
-  let token: Token | null = null;
-  let rootValue: unknown;
-  let done = false;
-  let started = false;
-  let invalidOffset: number | null = null;
-  let offset = 0;
-  let closed: ClosedJsonValue[] = [];
+const newStringToken = (isKey: boolean): Token => ({ type: "string", isKey, text: "", escape: null });
 
-  const invalidate = () => {
-    invalidOffset ??= offset;
-  };
+class IncrementalJsonParser implements StructuredOutputParser {
+  private readonly stack: Frame[] = [];
+  private token: Token | null = null;
+  private rootValue: unknown;
+  private done = false;
+  private started = false;
+  private invalidOffset: number | null = null;
+  private offset = 0;
+  private closed: ClosedJsonValue[] = [];
 
-  const currentPath = (): JsonPathSegment[] =>
-    stack.map((frame) => (frame.type === "object" ? (frame.pendingKey ?? "") : frame.value.length));
+  push(delta: string): StructuredOutputParseResult {
+    for (const ch of delta) {
+      if (this.invalidOffset !== null) break;
+      this.started ||= !WHITESPACE.has(ch);
+      // A number ended by this character is closed but the character is still structure.
+      if (!this.consumeToken(ch)) this.consumeStructural(ch);
+      this.offset += ch.length;
+    }
+    return this.result();
+  }
 
-  const attach = (value: unknown) => {
-    closed.push({ path: currentPath(), value });
-    const top = stack.at(-1);
+  finish(): StructuredOutputParseResult {
+    if (this.invalidOffset === null && this.stack.length === 0 && this.token?.type === "number") this.closeNumber();
+    const base = this.result();
+    if (base.status === STRUCTURED_OUTPUT_PARSE_STATUS.PARTIAL) {
+      return { status: STRUCTURED_OUTPUT_PARSE_STATUS.INCOMPLETE, snapshot: base.snapshot };
+    }
+    return base;
+  }
+
+  private invalidate() {
+    this.invalidOffset ??= this.offset;
+  }
+
+  private currentPath(): JsonPathSegment[] {
+    return this.stack.map((frame) => (frame.type === "object" ? (frame.pendingKey ?? "") : frame.value.length));
+  }
+
+  private attach(value: unknown) {
+    this.closed.push({ path: this.currentPath(), value });
+    const top = this.stack.at(-1);
     if (top === undefined) {
-      rootValue = value;
-      done = true;
+      this.rootValue = value;
+      this.done = true;
     } else if (top.type === "object") {
       if (top.pendingKey !== null) setOwn(top.value, top.pendingKey, value);
       top.pendingKey = null;
@@ -125,201 +148,199 @@ export const createStructuredOutputParser = (): StructuredOutputParser => {
       top.value.push(value);
       top.expect = "commaOrEnd";
     }
-  };
+  }
 
-  const closeNumber = (): boolean => {
-    if (token?.type !== "number") return true;
-    const text = token.text;
-    token = null;
-    if (!NUMBER_PATTERN.test(text)) {
-      invalidate();
-      return false;
-    }
-    attach(Number(text));
-    return true;
-  };
+  private closeNumber() {
+    if (this.token?.type !== "number") return;
+    const text = this.token.text;
+    this.token = null;
+    if (NUMBER_PATTERN.test(text)) this.attach(Number(text));
+    else this.invalidate();
+  }
 
-  const consumeToken = (ch: string): boolean => {
+  /** Returns true when the character belonged to the open token. */
+  private consumeToken(ch: string): boolean {
+    const token = this.token;
     if (token === null) return false;
     if (token.type === "number") {
       if (NUMBER_CHAR_PATTERN.test(ch)) {
         token.text += ch;
         return true;
       }
-      closeNumber();
-      return invalidOffset !== null;
+      this.closeNumber();
+      return this.invalidOffset !== null;
     }
-    if (token.type === "literal") {
-      token.text += ch;
-      const target = LITERALS[token.text[0] ?? ""];
-      if (target === undefined || !target.text.startsWith(token.text)) {
-        invalidate();
-      } else if (target.text === token.text) {
-        token = null;
-        attach(target.value);
-      }
-      return true;
+    if (token.type === "literal") this.consumeLiteral(token, ch);
+    else if (token.escape === null) this.consumeStringChar(token, ch);
+    else this.consumeEscape(token, ch);
+    return true;
+  }
+
+  private consumeLiteral(token: Extract<Token, { type: "literal" }>, ch: string) {
+    token.text += ch;
+    const target = LITERALS[token.text[0] ?? ""];
+    if (target === undefined || !target.text.startsWith(token.text)) {
+      this.invalidate();
+    } else if (target.text === token.text) {
+      this.token = null;
+      this.attach(target.value);
     }
-    // string
-    if (token.escape !== null) {
-      if (token.escape === "") {
-        if (ch === "u") token.escape = "u";
-        else if (ch in SIMPLE_ESCAPES) {
-          token.text += SIMPLE_ESCAPES[ch];
-          token.escape = null;
-        } else invalidate();
-      } else {
-        token.escape += ch;
-        if (token.escape.length === 5) {
-          const hex = token.escape.slice(1);
-          if (HEX4_PATTERN.test(hex)) {
-            token.text += String.fromCharCode(Number.parseInt(hex, 16));
-            token.escape = null;
-          } else invalidate();
-        }
-      }
-      return true;
+  }
+
+  private consumeEscape(token: Extract<Token, { type: "string" }>, ch: string) {
+    if (token.escape === "") {
+      if (ch === "u") token.escape = "u";
+      else if (ch in SIMPLE_ESCAPES) {
+        token.text += SIMPLE_ESCAPES[ch];
+        token.escape = null;
+      } else this.invalidate();
+      return;
     }
+    token.escape += ch;
+    if (token.escape.length < 5) return;
+    const hex = token.escape.slice(1);
+    if (HEX4_PATTERN.test(hex)) {
+      token.text += String.fromCharCode(Number.parseInt(hex, 16));
+      token.escape = null;
+    } else this.invalidate();
+  }
+
+  private consumeStringChar(token: Extract<Token, { type: "string" }>, ch: string) {
     if (ch === "\\") {
       token.escape = "";
     } else if (ch === '"') {
-      const finished = token;
-      token = null;
-      if (finished.isKey) {
-        const top = stack.at(-1);
-        if (top?.type === "object") {
-          top.pendingKey = finished.text;
-          top.expect = "colon";
-        }
-      } else {
-        attach(finished.text);
-      }
+      this.finishString(token);
     } else if (ch.charCodeAt(0) < 0x20) {
-      invalidate();
+      this.invalidate();
     } else {
       token.text += ch;
     }
-    return true;
-  };
+  }
 
-  const beginValue = (ch: string) => {
-    if (ch === "{") stack.push({ type: "object", value: {}, pendingKey: null, expect: "keyOrEnd" });
-    else if (ch === "[") stack.push({ type: "array", value: [], expect: "valueOrEnd" });
-    else if (ch === '"') token = { type: "string", isKey: false, text: "", escape: null };
-    else if (ch === "-" || (ch >= "0" && ch <= "9")) token = { type: "number", text: ch };
-    else if (ch in LITERALS) token = { type: "literal", text: ch };
-    else invalidate();
-  };
-
-  const closeContainer = () => {
-    const frame = stack.pop();
-    if (frame !== undefined) attach(frame.value);
-  };
-
-  const consumeStructural = (ch: string) => {
-    if (WHITESPACE.has(ch)) return;
-    if (done) {
-      invalidate();
+  private finishString(token: Extract<Token, { type: "string" }>) {
+    this.token = null;
+    if (!token.isKey) {
+      this.attach(token.text);
       return;
     }
-    started = true;
-    const top = stack.at(-1);
-    if (top === undefined) {
-      beginValue(ch);
-    } else if (top.type === "object") {
-      switch (top.expect) {
-        case "keyOrEnd":
-          if (ch === "}") closeContainer();
-          else if (ch === '"') token = { type: "string", isKey: true, text: "", escape: null };
-          else invalidate();
-          break;
-        case "key":
-          if (ch === '"') token = { type: "string", isKey: true, text: "", escape: null };
-          else invalidate();
-          break;
-        case "colon":
-          if (ch === ":") top.expect = "value";
-          else invalidate();
-          break;
-        case "value":
-          beginValue(ch);
-          break;
-        case "commaOrEnd":
-          if (ch === ",") top.expect = "key";
-          else if (ch === "}") closeContainer();
-          else invalidate();
-          break;
-      }
-    } else {
-      switch (top.expect) {
-        case "valueOrEnd":
-          if (ch === "]") closeContainer();
-          else beginValue(ch);
-          break;
-        case "value":
-          beginValue(ch);
-          break;
-        case "commaOrEnd":
-          if (ch === ",") top.expect = "value";
-          else if (ch === "]") closeContainer();
-          else invalidate();
-          break;
-      }
+    const top = this.stack.at(-1);
+    if (top?.type === "object") {
+      top.pendingKey = token.text;
+      top.expect = "colon";
     }
-  };
+  }
 
-  const snapshot = (): unknown => {
+  private beginValue(ch: string) {
+    if (ch === "{") this.stack.push({ type: "object", value: {}, pendingKey: null, expect: "keyOrEnd" });
+    else if (ch === "[") this.stack.push({ type: "array", value: [], expect: "valueOrEnd" });
+    else if (ch === '"') this.token = newStringToken(false);
+    else if (ch === "-" || (ch >= "0" && ch <= "9")) this.token = { type: "number", text: ch };
+    else if (ch in LITERALS) this.token = { type: "literal", text: ch };
+    else this.invalidate();
+  }
+
+  private closeContainer() {
+    const frame = this.stack.pop();
+    if (frame !== undefined) this.attach(frame.value);
+  }
+
+  private consumeStructural(ch: string) {
+    if (WHITESPACE.has(ch)) return;
+    if (this.done) {
+      this.invalidate();
+      return;
+    }
+    this.started = true;
+    const top = this.stack.at(-1);
+    if (top === undefined) this.beginValue(ch);
+    else if (top.type === "object") this.consumeInObject(top, ch);
+    else this.consumeInArray(top, ch);
+  }
+
+  private consumeInObject(frame: ObjectFrame, ch: string) {
+    switch (frame.expect) {
+      case "keyOrEnd":
+        if (ch === "}") this.closeContainer();
+        else this.expectKey(ch);
+        break;
+      case "key":
+        this.expectKey(ch);
+        break;
+      case "colon":
+        if (ch === ":") frame.expect = "value";
+        else this.invalidate();
+        break;
+      case "value":
+        this.beginValue(ch);
+        break;
+      case "commaOrEnd":
+        if (ch === ",") frame.expect = "key";
+        else if (ch === "}") this.closeContainer();
+        else this.invalidate();
+        break;
+    }
+  }
+
+  private expectKey(ch: string) {
+    if (ch === '"') this.token = newStringToken(true);
+    else this.invalidate();
+  }
+
+  private consumeInArray(frame: ArrayFrame, ch: string) {
+    switch (frame.expect) {
+      case "valueOrEnd":
+        if (ch === "]") this.closeContainer();
+        else this.beginValue(ch);
+        break;
+      case "value":
+        this.beginValue(ch);
+        break;
+      case "commaOrEnd":
+        if (ch === ",") frame.expect = "value";
+        else if (ch === "]") this.closeContainer();
+        else this.invalidate();
+        break;
+    }
+  }
+
+  /** Display-only value: open containers closed, open string kept, other open tokens omitted. */
+  private snapshot(): unknown {
     let child: unknown;
     let hasChild = false;
-    if (token?.type === "string" && !token.isKey) {
-      child = token.text;
+    if (this.token?.type === "string" && !this.token.isKey) {
+      child = this.token.text;
       hasChild = true;
     }
-    for (let i = stack.length - 1; i >= 0; i -= 1) {
-      const frame = stack[i];
-      if (frame === undefined) continue;
-      if (frame.type === "object") {
-        const copy: Record<string, unknown> = {};
-        for (const [key, value] of Object.entries(frame.value)) setOwn(copy, key, value);
-        if (hasChild && frame.pendingKey !== null) setOwn(copy, frame.pendingKey, child);
-        child = copy;
-      } else {
-        const copy = [...frame.value];
-        if (hasChild) copy.push(child);
-        child = copy;
-      }
+    for (const frame of this.stack.toReversed()) {
+      child = frame.type === "object" ? copyObject(frame, hasChild, child) : copyArray(frame, hasChild, child);
       hasChild = true;
     }
     return hasChild ? child : undefined;
-  };
+  }
 
-  const result = (): StructuredOutputParseResult => {
-    const delta = closed;
-    closed = [];
-    if (invalidOffset !== null) return { status: STRUCTURED_OUTPUT_PARSE_STATUS.INVALID, offset: invalidOffset };
-    if (done) return { status: STRUCTURED_OUTPUT_PARSE_STATUS.COMPLETE, value: rootValue, closed: delta };
-    if (!started) return { status: STRUCTURED_OUTPUT_PARSE_STATUS.EMPTY };
-    return { status: STRUCTURED_OUTPUT_PARSE_STATUS.PARTIAL, snapshot: snapshot(), closed: delta };
-  };
+  private result(): StructuredOutputParseResult {
+    const delta = this.closed;
+    this.closed = [];
+    if (this.invalidOffset !== null) {
+      return { status: STRUCTURED_OUTPUT_PARSE_STATUS.INVALID, offset: this.invalidOffset };
+    }
+    if (this.done) return { status: STRUCTURED_OUTPUT_PARSE_STATUS.COMPLETE, value: this.rootValue, closed: delta };
+    if (!this.started) return { status: STRUCTURED_OUTPUT_PARSE_STATUS.EMPTY };
+    return { status: STRUCTURED_OUTPUT_PARSE_STATUS.PARTIAL, snapshot: this.snapshot(), closed: delta };
+  }
+}
 
-  return {
-    push: (delta) => {
-      for (const ch of delta) {
-        if (invalidOffset !== null) break;
-        started ||= !WHITESPACE.has(ch);
-        // A number ended by this character is closed but the character is still structure.
-        if (!consumeToken(ch)) consumeStructural(ch);
-        offset += ch.length;
-      }
-      return result();
-    },
-    finish: () => {
-      if (invalidOffset === null && stack.length === 0 && token?.type === "number") closeNumber();
-      const base = result();
-      if (base.status === STRUCTURED_OUTPUT_PARSE_STATUS.PARTIAL) {
-        return { status: STRUCTURED_OUTPUT_PARSE_STATUS.INCOMPLETE, snapshot: base.snapshot };
-      }
-      return base;
-    },
-  };
+const copyObject = (frame: ObjectFrame, hasChild: boolean, child: unknown): Record<string, unknown> => {
+  const copy: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(frame.value)) setOwn(copy, key, value);
+  if (hasChild && frame.pendingKey !== null) setOwn(copy, frame.pendingKey, child);
+  return copy;
 };
+
+const copyArray = (frame: ArrayFrame, hasChild: boolean, child: unknown): unknown[] => {
+  const copy = [...frame.value];
+  if (hasChild) copy.push(child);
+  return copy;
+};
+
+export const createStructuredOutputParser = (): StructuredOutputParser => new IncrementalJsonParser();

@@ -1,9 +1,10 @@
+import { isStructuredResponseFormat } from "@/features/chat/parameters/structuredOutput/structuredOutput";
 import {
   createStructuredOutputParser,
   STRUCTURED_OUTPUT_PARSE_STATUS,
+  type StructuredOutputParseResult,
   type StructuredOutputParser,
 } from "@/features/chat/structuredOutput/incrementalJsonParser";
-import { isStructuredResponseFormat } from "@/features/chat/parameters/structuredOutput/structuredOutput";
 import { FINISH_REASON, MESSAGE_ROLE } from "@/types/api/contracts.gen";
 import type { Message } from "@/types/chat";
 
@@ -78,15 +79,28 @@ export const isStructuredOutputStreaming = (message: Message): boolean =>
  * provisional structure).
  */
 export type StructuredOutputStreamProjection =
-  | { kind: "provisional"; formattedText: string }
-  | { kind: "invalid" }
-  | { kind: "none" };
+  { kind: "provisional"; formattedText: string } | { kind: "invalid" } | { kind: "none" };
 
 const NO_PROJECTION: StructuredOutputStreamProjection = { kind: "none" };
 
 export type StructuredOutputStreamProjector = {
   /** Accepts the full raw text so far; only the appended suffix is fed to the parser. */
   project: (rawText: string) => StructuredOutputStreamProjection;
+};
+
+const toStreamProjection = (result: StructuredOutputParseResult): StructuredOutputStreamProjection => {
+  switch (result.status) {
+    case STRUCTURED_OUTPUT_PARSE_STATUS.INVALID:
+      return { kind: "invalid" };
+    case STRUCTURED_OUTPUT_PARSE_STATUS.COMPLETE:
+      return { kind: "provisional", formattedText: JSON.stringify(result.value, null, 2) };
+    case STRUCTURED_OUTPUT_PARSE_STATUS.PARTIAL:
+      return result.snapshot === undefined
+        ? NO_PROJECTION
+        : { kind: "provisional", formattedText: JSON.stringify(result.snapshot, null, 2) };
+    default:
+      return NO_PROJECTION;
+  }
 };
 
 /**
@@ -108,17 +122,7 @@ export const createStructuredOutputStreamProjector = (): StructuredOutputStreamP
       }
       const result = parser.push(rawText.slice(consumed.length));
       consumed = rawText;
-      if (result.status === STRUCTURED_OUTPUT_PARSE_STATUS.INVALID) {
-        last = { kind: "invalid" };
-      } else if (
-        result.status === STRUCTURED_OUTPUT_PARSE_STATUS.PARTIAL ||
-        result.status === STRUCTURED_OUTPUT_PARSE_STATUS.COMPLETE
-      ) {
-        const value = result.status === STRUCTURED_OUTPUT_PARSE_STATUS.COMPLETE ? result.value : result.snapshot;
-        last = value === undefined ? NO_PROJECTION : { kind: "provisional", formattedText: JSON.stringify(value, null, 2) };
-      } else {
-        last = NO_PROJECTION;
-      }
+      last = toStreamProjection(result);
       return last;
     },
   };
