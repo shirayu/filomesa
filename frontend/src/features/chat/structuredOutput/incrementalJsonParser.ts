@@ -12,6 +12,23 @@
  * such as `1.` or `12` is never published as confirmed while it may still grow.
  * It depends on neither React nor the workflow runtime.
  */
+
+import {
+  type ArrayFrame,
+  copyArray,
+  copyObject,
+  type Frame,
+  HEX4_PATTERN,
+  LITERALS,
+  NUMBER_CHAR_PATTERN,
+  NUMBER_PATTERN,
+  newStringToken,
+  type ObjectFrame,
+  SIMPLE_ESCAPES,
+  setOwn,
+  type Token,
+  WHITESPACE,
+} from "./incrementalJsonModel";
 import {
   type ClosedJsonValue,
   type JsonPathSegment,
@@ -19,47 +36,6 @@ import {
   type StructuredOutputParseResult,
   type StructuredOutputParser,
 } from "./incrementalJsonTypes";
-
-type ObjectFrame = {
-  type: "object";
-  value: Record<string, unknown>;
-  pendingKey: string | null;
-  expect: "keyOrEnd" | "key" | "colon" | "value" | "commaOrEnd";
-};
-type ArrayFrame = { type: "array"; value: unknown[]; expect: "valueOrEnd" | "value" | "commaOrEnd" };
-type Frame = ObjectFrame | ArrayFrame;
-
-type Token =
-  | { type: "string"; isKey: boolean; text: string; escape: string | null }
-  | { type: "number"; text: string }
-  | { type: "literal"; text: string };
-
-const LITERALS: Readonly<Record<string, { text: string; value: unknown }>> = {
-  t: { text: "true", value: true },
-  f: { text: "false", value: false },
-  n: { text: "null", value: null },
-};
-const SIMPLE_ESCAPES: Readonly<Record<string, string>> = {
-  '"': '"',
-  "\\": "\\",
-  "/": "/",
-  b: "\b",
-  f: "\f",
-  n: "\n",
-  r: "\r",
-  t: "\t",
-};
-const NUMBER_PATTERN = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
-const NUMBER_CHAR_PATTERN = /[0-9eE+\-.]/;
-const HEX4_PATTERN = /^[0-9a-fA-F]{4}$/;
-const WHITESPACE = new Set([" ", "\t", "\n", "\r"]);
-
-const setOwn = (target: Record<string, unknown>, key: string, value: unknown) => {
-  // defineProperty keeps a `__proto__` key as data, like JSON.parse.
-  Object.defineProperty(target, key, { value, enumerable: true, writable: true, configurable: true });
-};
-
-const newStringToken = (isKey: boolean): Token => ({ type: "string", isKey, text: "", escape: null });
 
 class IncrementalJsonParser implements StructuredOutputParser {
   private readonly stack: Frame[] = [];
@@ -294,18 +270,5 @@ class IncrementalJsonParser implements StructuredOutputParser {
     return { status: STRUCTURED_OUTPUT_PARSE_STATUS.PARTIAL, snapshot: this.snapshot(), closed: delta };
   }
 }
-
-const copyObject = (frame: ObjectFrame, hasChild: boolean, child: unknown): Record<string, unknown> => {
-  const copy: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(frame.value)) setOwn(copy, key, value);
-  if (hasChild && frame.pendingKey !== null) setOwn(copy, frame.pendingKey, child);
-  return copy;
-};
-
-const copyArray = (frame: ArrayFrame, hasChild: boolean, child: unknown): unknown[] => {
-  const copy = [...frame.value];
-  if (hasChild) copy.push(child);
-  return copy;
-};
 
 export const createStructuredOutputParser = (): StructuredOutputParser => new IncrementalJsonParser();
