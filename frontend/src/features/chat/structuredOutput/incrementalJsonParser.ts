@@ -252,7 +252,7 @@ class IncrementalJsonParser implements StructuredOutputParser {
       child = this.token.text;
       hasChild = true;
     }
-    for (const frame of this.stack.toReversed()) {
+    for (const frame of [...this.stack].reverse()) {
       child = frame.type === "object" ? copyObject(frame, hasChild, child) : copyArray(frame, hasChild, child);
       hasChild = true;
     }
