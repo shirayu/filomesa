@@ -1,10 +1,10 @@
 import { isStructuredResponseFormat } from "@/features/chat/parameters/structuredOutput/structuredOutput";
+import { createStructuredOutputParser } from "@/features/chat/structuredOutput/incrementalJsonParser";
 import {
-  createStructuredOutputParser,
   STRUCTURED_OUTPUT_PARSE_STATUS,
   type StructuredOutputParseResult,
   type StructuredOutputParser,
-} from "@/features/chat/structuredOutput/incrementalJsonParser";
+} from "@/features/chat/structuredOutput/incrementalJsonTypes";
 import { FINISH_REASON, MESSAGE_ROLE } from "@/types/api/contracts.gen";
 import type { Message } from "@/types/chat";
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createStructuredOutputParser, STRUCTURED_OUTPUT_PARSE_STATUS as S } from "./incrementalJsonParser";
+import { createStructuredOutputParser } from "./incrementalJsonParser";
+import { STRUCTURED_OUTPUT_PARSE_STATUS as S } from "./incrementalJsonTypes";
 
 const feed = (chunks: readonly string[]) => {
   const parser = createStructuredOutputParser();
@@ -58,7 +59,7 @@ describe("incremental JSON parser: partial states by chunk", () => {
   });
 
   it("does not confirm partial literals", () => {
-    const [result] = feed(['{"a":tru']);
+    const [result] = feed(['{"a":nul']);
     expect(result).toMatchObject({ status: S.PARTIAL, snapshot: {}, closed: [] });
   });
 });
