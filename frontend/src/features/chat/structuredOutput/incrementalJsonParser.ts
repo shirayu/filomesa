@@ -137,9 +137,10 @@ class IncrementalJsonParser implements StructuredOutputParser {
       } else this.invalidate();
       return;
     }
-    token.escape += ch;
-    if (token.escape.length < 5) return;
-    const hex = token.escape.slice(1);
+    const pending = `${token.escape ?? ""}${ch}`;
+    token.escape = pending;
+    if (pending.length < 5) return;
+    const hex = pending.slice(1);
     if (isHex4(hex)) {
       token.text += String.fromCharCode(Number.parseInt(hex, 16));
       token.escape = null;
