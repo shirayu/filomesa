@@ -52,9 +52,30 @@ describe("automation events", () => {
           content: "AB",
           reasoning: "RR",
           finish_reason: null,
+          structured_output: null,
         },
       },
     });
+  });
+
+  it("carries the given structured_output projection in the stream_chunk_received payload", () => {
+    const event = buildStreamChunkReceivedTriggerEvent({
+      selectedModel: trustedWireModelId("gpt-4o-mini"),
+      chatParams: {},
+      assistantMessageId: buildMessageId("assistant-1"),
+      sequence: 1,
+      accumulatedContent: '{"a":1',
+      accumulatedReasoning: "",
+      structuredOutput: { status: "partial", snapshot: { a: 1 }, value: null, closed: [] },
+    });
+
+    expect(event.event.stream.structured_output).toEqual({
+      status: "partial",
+      snapshot: { a: 1 },
+      value: null,
+      closed: [],
+    });
+    expect(event.event.stream.content).toBe('{"a":1');
   });
 
   it("builds stream_finished payload with final status", () => {

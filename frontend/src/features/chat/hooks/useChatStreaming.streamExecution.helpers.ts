@@ -1,12 +1,14 @@
 import { v4 as uuidv4 } from "uuid";
 import { buildStreamChunkReceivedTriggerEvent } from "@/features/chat/automation/events";
 import type { StreamAutomationRuntime } from "@/features/chat/automation/streamRuntime";
+import { isStructuredResponseFormat } from "@/features/chat/parameters/structuredOutput/structuredOutput";
 import {
   assistantStreamPersistedMutationStepKind,
   createStreamMetadataPersistenceEvidence,
   createStreamMetadataPersistenceEvidenceFromMutationEvidence,
   getStreamPersistenceEvidenceForStep,
 } from "@/features/chat/persistence/evidence";
+import { createStreamStructuredOutputProjector } from "@/features/chat/structuredOutput/streamProjection";
 import type { PersistedMutationEvidenceByStep, PersistedMutationExecutionEvidence } from "@/types/api/contracts.gen";
 import type { ChatPromptConfig, PartTelemetryOutput } from "@/types/api/types.gen";
 import type { ChatParams } from "@/types/chat";
@@ -41,6 +43,9 @@ export const createChunkProcessedHandler = (
   if (!flags.hasStreamChunkWorkflows) {
     return undefined;
   }
+  const projector = isStructuredResponseFormat(base.chatParams.response_format)
+    ? createStreamStructuredOutputProjector()
+    : null;
   return async (chunkResult) => {
     if (!runtimeRef.current) {
       return;
@@ -54,6 +59,7 @@ export const createChunkProcessedHandler = (
         accumulatedContent: chunkResult.accumulatedContent,
         accumulatedReasoning: chunkResult.accumulatedReasoning,
         finishReason: chunkResult.finishReason,
+        structuredOutput: projector?.project(chunkResult.accumulatedContent) ?? null,
       }),
     );
   };
