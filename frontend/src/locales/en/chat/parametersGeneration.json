@@ -21,6 +21,7 @@
       "jsonSchema": "JSON Schema"
     },
     "schemaLabel": "JSON Schema",
+    "schemaPreview": "Formatted schema sent with the request",
     "schemaPlaceholder": "{\"type\": \"object\", \"properties\": {}}",
     "invalid": {
       "schemaEmpty": "Enter a JSON Schema to use JSON Schema output.",

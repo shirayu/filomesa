@@ -1,5 +1,6 @@
 {
   "formattedHint": "Formatted JSON. Copying the message copies the raw text.",
+  "provisionalHint": "Provisional structure while generating. It may change and is not the final output.",
   "rawHint": "Raw text.",
   "showRaw": "Show raw text",
   "showFormatted": "Show formatted JSON",

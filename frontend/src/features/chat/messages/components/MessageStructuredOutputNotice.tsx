@@ -46,3 +46,32 @@ export const StructuredOutputUnparseableNotice = () => {
     </div>
   );
 };
+
+/** Marks the streaming structured view as provisional; the raw text stays the canonical output. */
+export const StructuredOutputProvisionalHeader = ({
+  view,
+  onViewChange,
+}: {
+  view: StructuredOutputView;
+  onViewChange: (view: StructuredOutputView) => void;
+}) => {
+  const { t } = useTranslation();
+  const showingFormatted = view === STRUCTURED_OUTPUT_VIEW.FORMATTED;
+  return (
+    <div className="mb-1 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+      <span role="status" data-testid="structured-output-provisional">
+        {showingFormatted ? t("chat.structuredOutput.provisionalHint") : t("chat.structuredOutput.rawHint")}
+      </span>
+      <Button
+        type="button"
+        variant="link"
+        size="sm"
+        className="h-auto p-0 text-xs"
+        data-testid="structured-output-toggle"
+        onClick={() => onViewChange(showingFormatted ? STRUCTURED_OUTPUT_VIEW.RAW : STRUCTURED_OUTPUT_VIEW.FORMATTED)}
+      >
+        {showingFormatted ? t("chat.structuredOutput.showRaw") : t("chat.structuredOutput.showFormatted")}
+      </Button>
+    </div>
+  );
+};
