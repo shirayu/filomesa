@@ -43,6 +43,8 @@ from filomesa.domain.value_objects.workflow_when_fields import (
                 "event.stream.content",
                 "event.stream.reasoning",
                 "event.stream.finish_reason",
+                "event.stream.structured_output",
+                "event.stream.structured_output.status",
             ),
         ),
     ],

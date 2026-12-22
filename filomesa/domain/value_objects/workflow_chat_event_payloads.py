@@ -136,6 +136,43 @@ class StreamChatPayload(BaseModel):
     continuation_source_message_id: MessageId | None = None
 
 
+class StreamStructuredOutputStatus(StrEnum):
+    """Syntactic state of the cumulative stream content parsed as one JSON document.
+
+    This reports JSON syntax only; it never claims JSON Schema conformance.
+    """
+
+    EMPTY = "empty"
+    PARTIAL = "partial"
+    COMPLETE = "complete"
+    INVALID = "invalid"
+
+
+class StreamStructuredOutputClosedValue(BaseModel):
+    """A value whose syntax is final (its closing token has been received)."""
+
+    model_config = ConfigDict(frozen=True)
+
+    path: list[str | int]
+    value: JsonValue
+
+
+class StreamStructuredOutputProjection(BaseModel):
+    """Read-only parser view of the cumulative content of a stream_chunk_received payload.
+
+    `snapshot` is a provisional best-effort value and is only set while `status` is partial.
+    `value` is the final document and is only meaningful while `status` is complete (it may
+    legitimately be JSON null). `closed` lists every syntactically final value so far.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    status: StreamStructuredOutputStatus
+    snapshot: JsonValue | None = None
+    value: JsonValue | None = None
+    closed: list[StreamStructuredOutputClosedValue]
+
+
 class StreamChunkReceivedStreamPayload(BaseModel):
     """stream sub-payload for trigger.chat.stream_chunk_received."""
 
@@ -147,6 +184,7 @@ class StreamChunkReceivedStreamPayload(BaseModel):
     content: str
     reasoning: str
     finish_reason: FinishReason | None = None
+    structured_output: StreamStructuredOutputProjection | None = None
 
 
 class StreamChunkReceivedEventPayload(BaseModel):
