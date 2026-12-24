@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { isPersistedMutationInFlight } from "@/features/chat/sessions/chatSaveCoordinator";
 import type { Message } from "@/types/chat";
 import type { ChatBoundaryKey, MessageId, SessionId } from "@/types/semantic-types.gen";
@@ -207,6 +207,50 @@ export interface ChatPendingRemotePresentationState {
   clearIfConverged: (appliedIdentity: RemotePresentationIdentity) => void;
 }
 
+interface PendingPresentationState {
+  readonly sessionId: SessionId | undefined;
+  readonly pendingSnapshot: PendingRemotePresentationSnapshot | null;
+  readonly lastConvergedIdentity: RemotePresentationIdentity | null;
+}
+
+const advanceToSession = (
+  current: PendingPresentationState,
+  sessionId: SessionId | undefined,
+): PendingPresentationState => {
+  // A promote (undefined -> id, first-save assignment) has no relationship to another session's
+  // pending update to clear from; only a switch between two identities invalidates it.
+  if (classifySessionIdentityTransition(current.sessionId, sessionId) === "switch") {
+    return { sessionId, pendingSnapshot: null, lastConvergedIdentity: null };
+  }
+  return { ...current, sessionId };
+};
+
+const selectPendingSnapshot = (
+  { pendingSnapshot: current, lastConvergedIdentity }: PendingPresentationState,
+  snapshot: PendingRemotePresentationSnapshot | null,
+): PendingRemotePresentationSnapshot | null => {
+  if (snapshot !== null && !isRemotePresentationPendingProvenance(snapshot.provenance)) {
+    return current;
+  }
+  // A transport that completed just after an explicit apply may publish the same canonical
+  // snapshot again. Convergence is authoritative for that identity, so its late duplicate
+  // must not restore an indicator the user already consumed.
+  if (
+    snapshot !== null &&
+    lastConvergedIdentity !== null &&
+    compareAcceptedRemotePresentationIdentity(snapshot.identity, lastConvergedIdentity) === "accepted"
+  ) {
+    return current;
+  }
+  if (snapshot === null || current === null) {
+    return snapshot;
+  }
+  // A stale response must not overwrite a newer pending snapshot that already superseded it.
+  // Generation is the runtime-content clock; revision resolves same-generation metadata-only
+  // updates such as title changes.
+  return isPendingSnapshotNewer(snapshot, current) ? snapshot : current;
+};
+
 /**
  * Owns the tab-local pending remote-change snapshot: session-switch clears it (a new session has
  * no relationship to another session's pending update), and convergence to the same identity via
@@ -216,63 +260,40 @@ export interface ChatPendingRemotePresentationState {
 export const useChatPendingRemotePresentation = ({
   sessionId,
 }: UseChatPendingRemotePresentationParams): ChatPendingRemotePresentationState => {
-  const [pendingSnapshot, setPendingSnapshotState] = useState<PendingRemotePresentationSnapshot | null>(null);
-  const prevSessionIdRef = useRef(sessionId);
-  const lastConvergedIdentityRef = useRef<RemotePresentationIdentity | null>(null);
+  // State, not refs: React drops the updates of a discarded render, but not its ref writes.
+  const [state, setState] = useState<PendingPresentationState>({
+    sessionId,
+    pendingSnapshot: null,
+    lastConvergedIdentity: null,
+  });
+  const { pendingSnapshot } = state;
 
-  if (prevSessionIdRef.current !== sessionId) {
-    const transition = classifySessionIdentityTransition(prevSessionIdRef.current, sessionId);
-    prevSessionIdRef.current = sessionId;
-    // A promote (undefined -> id, first-save assignment) has no relationship to another session's
-    // pending update to clear from; only a switch between two identities invalidates it.
-    if (transition === "switch") {
-      lastConvergedIdentityRef.current = null;
-      if (pendingSnapshot !== null) {
-        setPendingSnapshotState(null);
-      }
-    }
+  if (state.sessionId !== sessionId) {
+    setState(advanceToSession(state, sessionId));
   }
 
   const setPendingSnapshot = useCallback((snapshot: PendingRemotePresentationSnapshot | null) => {
-    setPendingSnapshotState((current) => {
-      if (snapshot !== null && !isRemotePresentationPendingProvenance(snapshot.provenance)) {
-        return current;
-      }
-      // A transport that completed just after an explicit apply may publish the same canonical
-      // snapshot again. Convergence is authoritative for that identity, so its late duplicate
-      // must not restore an indicator the user already consumed.
-      if (
-        snapshot !== null &&
-        lastConvergedIdentityRef.current !== null &&
-        compareAcceptedRemotePresentationIdentity(snapshot.identity, lastConvergedIdentityRef.current) === "accepted"
-      ) {
-        return current;
-      }
-      if (snapshot === null || current === null) {
-        return snapshot;
-      }
-      // A stale response must not overwrite a newer pending snapshot that already superseded it.
-      // Generation is the runtime-content clock; revision resolves same-generation metadata-only
-      // updates such as title changes.
-      if (!isPendingSnapshotNewer(snapshot, current)) {
-        return current;
-      }
-      return snapshot;
+    setState((current) => {
+      const next = selectPendingSnapshot(current, snapshot);
+      return next === current.pendingSnapshot ? current : { ...current, pendingSnapshot: next };
     });
   }, []);
 
   const clearIfConverged = useCallback((appliedIdentity: RemotePresentationIdentity) => {
-    lastConvergedIdentityRef.current = appliedIdentity;
-    setPendingSnapshotState((current) =>
-      current !== null && compareAcceptedRemotePresentationIdentity(current.identity, appliedIdentity) === "accepted"
-        ? null
-        : current,
-    );
+    setState((current) => ({
+      ...current,
+      lastConvergedIdentity: appliedIdentity,
+      pendingSnapshot:
+        current.pendingSnapshot !== null &&
+        compareAcceptedRemotePresentationIdentity(current.pendingSnapshot.identity, appliedIdentity) === "accepted"
+          ? null
+          : current.pendingSnapshot,
+    }));
   }, []);
 
   useEffect(() => {
     if (sessionId === undefined && pendingSnapshot !== null) {
-      setPendingSnapshotState(null);
+      setState((current) => ({ ...current, pendingSnapshot: null }));
     }
   }, [sessionId, pendingSnapshot]);
 

@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { renderDiscardableHook } from "@/test/utils/discarded-render";
 import {
   buildMessageId,
   buildSessionId,
@@ -369,5 +370,31 @@ describe("useChatPendingRemotePresentation - session/self clear matrix", () => {
     });
 
     expect(result.current.pendingSnapshot?.identity.revision).toBe(buildSessionRevision(6));
+  });
+
+  it("clears the pending snapshot when the session switch render is discarded and retried", async () => {
+    const hook = renderDiscardableHook(
+      (id: typeof sessionId) => useChatPendingRemotePresentation({ sessionId: id }),
+      sessionId,
+    );
+    act(() => hook.result.current.setPendingSnapshot(snapshot()));
+
+    await hook.startSuspendedTransition(otherSessionId);
+    await hook.finishTransition();
+
+    expect(hook.result.current.pendingSnapshot).toBeNull();
+  });
+
+  it("keeps the current session's pending snapshot while a session switch is not committed", async () => {
+    const hook = renderDiscardableHook(
+      (id: typeof sessionId) => useChatPendingRemotePresentation({ sessionId: id }),
+      sessionId,
+    );
+    act(() => hook.result.current.setPendingSnapshot(snapshot()));
+
+    await hook.startSuspendedTransition(otherSessionId);
+    await hook.interruptWithUrgentUpdate();
+
+    expect(hook.result.current.pendingSnapshot).toEqual(snapshot());
   });
 });
