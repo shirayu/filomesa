@@ -3,7 +3,7 @@ import type { MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { getSidebarLinkState } from "@/components/layout/sidebar/sidebarLinkState";
-import { getRouteDisplayIcon } from "@/constants/route-meta";
+import { RouteDisplayIcon } from "@/components/RouteDisplayIcon";
 import { ROUTES } from "@/constants/routes.gen";
 import { useGlobalSearch } from "@/hooks/useGlobalSearch";
 import { useNavigationActive } from "@/hooks/useNavigationActive";
@@ -25,9 +25,6 @@ export const ChatSessionQuickActions = ({ onNavigate, collapsed = false }: ChatS
   const historyState = getSidebarLinkState(isActive(ROUTES.CHAT_HISTORY));
   const mediaState = getSidebarLinkState(isActive(ROUTES.MEDIA));
   const modelsState = getSidebarLinkState(isActive(ROUTES.MODELS_ROOT));
-  const HistoryIcon = getRouteDisplayIcon(ROUTES.CHAT_HISTORY);
-  const MediaIcon = getRouteDisplayIcon(ROUTES.MEDIA);
-  const ModelsIcon = getRouteDisplayIcon(ROUTES.MODELS_ROOT);
 
   const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, target: string) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -57,7 +54,7 @@ export const ChatSessionQuickActions = ({ onNavigate, collapsed = false }: ChatS
         aria-label={t("chat.sessions.viewAll")}
         aria-current={historyState.ariaCurrent}
       >
-        <HistoryIcon className="h-4 w-4 shrink-0" />
+        <RouteDisplayIcon route={ROUTES.CHAT_HISTORY} className="h-4 w-4 shrink-0" />
       </Link>
 
       <button
@@ -78,7 +75,7 @@ export const ChatSessionQuickActions = ({ onNavigate, collapsed = false }: ChatS
         aria-label={t("navigation.myMedia")}
         aria-current={mediaState.ariaCurrent}
       >
-        <MediaIcon className="h-4 w-4 shrink-0" />
+        <RouteDisplayIcon route={ROUTES.MEDIA} className="h-4 w-4 shrink-0" />
       </Link>
 
       <Link
@@ -89,7 +86,7 @@ export const ChatSessionQuickActions = ({ onNavigate, collapsed = false }: ChatS
         aria-label={t("navigation.models")}
         aria-current={modelsState.ariaCurrent}
       >
-        <ModelsIcon className="h-4 w-4 shrink-0" />
+        <RouteDisplayIcon route={ROUTES.MODELS_ROOT} className="h-4 w-4 shrink-0" />
       </Link>
     </div>
   );

@@ -36,8 +36,8 @@ export const getTerminalSelectedLeaf = (historyData: SettledSessionHistoryView):
 
 interface ApplyGraphHistoryLoadParams {
   loadChatHistory: (messages: ChatMessageResponse[], activeId?: MessageId | null) => void;
-  pendingActiveMessageIdAfterDelete: React.RefObject<MessageId | null | undefined>;
-  preservedActiveMessageId: React.RefObject<MessageId | null | undefined>;
+  pendingActiveMessageIdAfterDeleteRef: React.RefObject<MessageId | null | undefined>;
+  preservedActiveMessageIdRef: React.RefObject<MessageId | null | undefined>;
   crossTabSessionChangeHints?: React.RefObject<Map<SessionId, ChatSessionChangedMutation>>;
   lastSyncedSessionKeyRef: React.RefObject<SessionHistorySyncMark | null>;
   lastAppliedSettlementGenerationRef?: React.RefObject<SettlementGeneration | null>;
@@ -74,8 +74,8 @@ export const applyGraphHistoryLoad = (
   const selectionResult = loadHistoryWithPreferredActiveId(
     historyData.runtime_history.messages,
     loadChatHistory,
-    params.pendingActiveMessageIdAfterDelete,
-    params.preservedActiveMessageId,
+    params.pendingActiveMessageIdAfterDeleteRef,
+    params.preservedActiveMessageIdRef,
     {
       canonicalActiveMessageId: selection.kind === "empty" ? null : selection.message_id,
       terminalActiveMessageId,

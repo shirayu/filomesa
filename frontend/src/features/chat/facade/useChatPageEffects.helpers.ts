@@ -83,27 +83,27 @@ const hasMessage = (messages: ChatMessageResponse[], messageId: MessageId): bool
 export const loadHistoryWithPreferredActiveId = (
   messages: ChatMessageResponse[],
   loadChatHistory: (messages: ChatMessageResponse[], activeId?: MessageId | null) => void,
-  pendingActiveMessageIdAfterDelete: React.RefObject<MessageId | null | undefined>,
-  preservedActiveMessageId: React.RefObject<MessageId | null | undefined>,
+  pendingActiveMessageIdAfterDeleteRef: React.RefObject<MessageId | null | undefined>,
+  preservedActiveMessageIdRef: React.RefObject<MessageId | null | undefined>,
   options: HistoryActiveSelectionOptions = {},
 ): HistoryActiveSelectionResult => {
   // Deletion intent is highest priority. Once consumed, clear both refs to avoid stale preserved-id replay.
-  const pendingId = pendingActiveMessageIdAfterDelete.current;
+  const pendingId = pendingActiveMessageIdAfterDeleteRef.current;
   if (pendingId !== undefined) {
     loadChatHistory(messages, pendingId);
-    pendingActiveMessageIdAfterDelete.current = undefined;
-    preservedActiveMessageId.current = undefined;
+    pendingActiveMessageIdAfterDeleteRef.current = undefined;
+    preservedActiveMessageIdRef.current = undefined;
     return "pending-delete";
   }
   if (options.canonicalActiveMessageId !== undefined) {
     loadChatHistory(messages, options.canonicalActiveMessageId);
-    preservedActiveMessageId.current = undefined;
+    preservedActiveMessageIdRef.current = undefined;
     return "canonical-selection";
   }
   const terminalActiveMessageId = options.terminalActiveMessageId;
   if (terminalActiveMessageId && hasMessage(messages, terminalActiveMessageId)) {
     loadChatHistory(messages, terminalActiveMessageId);
-    preservedActiveMessageId.current = undefined;
+    preservedActiveMessageIdRef.current = undefined;
     return "terminal-selection";
   }
   // After the presentation owner accepts a cross-tab graph, select its latest leaf instead of
@@ -111,17 +111,17 @@ export const loadHistoryWithPreferredActiveId = (
   // helper is reached unless another same-tab intent owns the load.
   if (options.preferLatestLeaf) {
     loadChatHistory(messages, null);
-    preservedActiveMessageId.current = undefined;
+    preservedActiveMessageIdRef.current = undefined;
     return "latest-leaf";
   }
-  const preservedId = preservedActiveMessageId.current;
+  const preservedId = preservedActiveMessageIdRef.current;
   if (preservedId !== undefined) {
     if (shouldUsePreservedActiveId(messages, preservedId)) {
       loadChatHistory(messages, preservedId);
     } else {
       loadChatHistory(messages);
     }
-    preservedActiveMessageId.current = undefined;
+    preservedActiveMessageIdRef.current = undefined;
     return "preserved-active";
   }
 

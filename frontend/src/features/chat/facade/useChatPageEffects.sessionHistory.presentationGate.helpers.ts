@@ -25,8 +25,8 @@ import { hasUnsafeHistoryForPresentation } from "./useChatPendingRemotePresentat
 const shouldGateThisSync = (
   historyData: SettledSessionHistoryView,
   lastSyncedSessionKeyRef: React.RefObject<SessionHistorySyncMark | null>,
-  pendingActiveMessageIdAfterDelete: React.RefObject<MessageId | null | undefined>,
-  preservedActiveMessageId: React.RefObject<MessageId | null | undefined>,
+  pendingActiveMessageIdAfterDeleteRef: React.RefObject<MessageId | null | undefined>,
+  preservedActiveMessageIdRef: React.RefObject<MessageId | null | undefined>,
   isFollowingRef: React.RefObject<boolean> | undefined,
   pendingRemotePresentation: ChatPendingRemotePresentationState | undefined,
   crossTabSessionChangeHints: React.RefObject<Map<SessionId, ChatSessionChangedMutation>> | undefined,
@@ -52,7 +52,9 @@ const shouldGateThisSync = (
   if (!hasSessionSyncMark && !(hasCrossTabSessionChangeHint && hasVisibleHistory)) {
     return false;
   }
-  return pendingActiveMessageIdAfterDelete.current === undefined && preservedActiveMessageId.current === undefined;
+  return (
+    pendingActiveMessageIdAfterDeleteRef.current === undefined && preservedActiveMessageIdRef.current === undefined
+  );
 };
 
 export const applySafeEquivalentHistory = (
@@ -135,8 +137,8 @@ export const shouldEnablePresentationGate = (
     shouldGateThisSync(
       params.historyData,
       params.lastSyncedSessionKeyRef,
-      params.pendingActiveMessageIdAfterDelete,
-      params.preservedActiveMessageId,
+      params.pendingActiveMessageIdAfterDeleteRef,
+      params.preservedActiveMessageIdRef,
       params.isFollowingRef,
       params.pendingRemotePresentation,
       params.crossTabSessionChangeHints,

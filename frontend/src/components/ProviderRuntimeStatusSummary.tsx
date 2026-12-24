@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { VisualCategory } from "@/constants/visual-categories";
+import { useNowMs } from "@/hooks/useNowMs";
 import type { ProviderRuntimeStatusResponse } from "@/types/api/types.gen";
 import type { TranslationFunction } from "@/types/translation";
 import { ProviderRuntimeStatusDetail } from "./ProviderRuntimeStatusDetail";
@@ -26,6 +27,30 @@ type ProviderRuntimeStatusSummaryProps = {
   category?: VisualCategory;
 };
 
+type SampledTimeProps = {
+  sampledAt: NonNullable<NonNullable<ProviderRuntimeStatusQuery["data"]>["performance"]>["sampled_at"];
+  nowMs: number | undefined;
+  t: TranslationFunction;
+};
+
+/** When the status was sampled, relative to `nowMs` or else to a ticking clock. */
+const SampledTime = ({ sampledAt, nowMs, t }: SampledTimeProps) => {
+  const { i18n } = useTranslation();
+  const tickingNowMs = useNowMs();
+  return (
+    <span className="text-muted-foreground text-xs">
+      {t("providers.runtimeStatus.sampledTime", {
+        time: formatDateTime(sampledAt),
+        relativeTime: formatRelativeTime(
+          sampledAt,
+          nowMs ?? tickingNowMs,
+          i18n.resolvedLanguage ?? i18n.language ?? "en",
+        ),
+      })}
+    </span>
+  );
+};
+
 export const ProviderRuntimeStatusSummary = ({
   status,
   t,
@@ -35,7 +60,6 @@ export const ProviderRuntimeStatusSummary = ({
   nowMs,
   category,
 }: ProviderRuntimeStatusSummaryProps) => {
-  const { i18n } = useTranslation();
   const { data, isLoading, error } = status;
   if (isLoading) {
     return <span className="text-muted-foreground text-sm">{t("providers.runtimeStatus.loading")}</span>;
@@ -81,18 +105,7 @@ export const ProviderRuntimeStatusSummary = ({
           })}
         </span>
       ))}
-      {showSampleTime && (
-        <span className="text-muted-foreground text-xs">
-          {t("providers.runtimeStatus.sampledTime", {
-            time: formatDateTime(sampledAt),
-            relativeTime: formatRelativeTime(
-              sampledAt,
-              nowMs ?? Date.now(),
-              i18n.resolvedLanguage ?? i18n.language ?? "en",
-            ),
-          })}
-        </span>
-      )}
+      {showSampleTime && <SampledTime sampledAt={sampledAt} nowMs={nowMs} t={t} />}
     </span>
   );
 };

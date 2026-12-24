@@ -107,7 +107,7 @@ describe("chatSessionService runtime-history selection proof", () => {
       reconciliationTriggerReason: "mutation-completion",
     });
     const loadChatHistory = vi.fn();
-    const preservedActiveMessageId: RefObject<MessageId | null | undefined> = { current: preservedMessageId };
+    const preservedActiveMessageIdRef: RefObject<MessageId | null | undefined> = { current: preservedMessageId };
 
     expect(historyData?.runtime_reconciliation_reason).toBe("mutation-completion");
     expect(historyData?.runtime_history.selection).toEqual({ kind: "selected-leaf", message_id: selectedMessageId });
@@ -120,14 +120,14 @@ describe("chatSessionService runtime-history selection proof", () => {
       clearChat: vi.fn(),
       setCurrentSessionId: vi.fn(),
       loadChatHistory,
-      pendingActiveMessageIdAfterDelete: { current: undefined },
-      preservedActiveMessageId,
+      pendingActiveMessageIdAfterDeleteRef: { current: undefined },
+      preservedActiveMessageIdRef,
       historyLoadFrameRef: { current: null },
       lastSyncedSessionKeyRef: { current: null },
       crossTabSessionChangeHints: { current: new Map() },
     });
 
     expect(loadChatHistory).toHaveBeenCalledWith(historyData?.runtime_history.messages, selectedMessageId);
-    expect(preservedActiveMessageId.current).toBeUndefined();
+    expect(preservedActiveMessageIdRef.current).toBeUndefined();
   });
 });

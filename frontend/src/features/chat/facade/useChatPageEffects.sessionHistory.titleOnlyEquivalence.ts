@@ -74,7 +74,7 @@ export interface TitleOnlyEquivalenceParams {
   sessionId: SessionId;
   historyData: SettledSessionHistoryView;
   crossTabSessionChangeHints: React.RefObject<Map<SessionId, ChatSessionChangedMutation>> | undefined;
-  pendingActiveMessageIdAfterDelete: React.RefObject<MessageId | null | undefined>;
+  pendingActiveMessageIdAfterDeleteRef: React.RefObject<MessageId | null | undefined>;
   visibleMessages: Message[] | undefined;
   activeMessageId: MessageId | null;
   previousSettlementGeneration: SettlementGeneration | null | undefined;
@@ -104,11 +104,11 @@ export const isSettledHistoryEquivalent = ({
  * its unsafe-state precedence before committing the shortcut.
  */
 const isTitleOnlyEquivalence = (params: TitleOnlyEquivalenceParams): boolean => {
-  const { sessionId, crossTabSessionChangeHints, pendingActiveMessageIdAfterDelete } = params;
+  const { sessionId, crossTabSessionChangeHints, pendingActiveMessageIdAfterDeleteRef } = params;
   const changedMutation = crossTabSessionChangeHints?.current.get(sessionId);
   const isTitleOnlyHint = changedMutation !== undefined && !isGraphMutation(changedMutation);
   return (
-    isTitleOnlyHint && pendingActiveMessageIdAfterDelete.current === undefined && isSettledHistoryEquivalent(params)
+    isTitleOnlyHint && pendingActiveMessageIdAfterDeleteRef.current === undefined && isSettledHistoryEquivalent(params)
   );
 };
 

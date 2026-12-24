@@ -169,7 +169,7 @@ export const useChatPageState = () => {
     controls,
     saveTempChat,
     isSavingTempChat,
-    pendingActiveMessageIdAfterDelete,
+    pendingActiveMessageIdAfterDeleteRef,
     retryDirtySave,
     pendingRemotePresentation,
     applyPendingRemoteChange,
@@ -252,7 +252,7 @@ export const useChatPageState = () => {
         applyPendingRemoteChange,
       },
     }),
-    pendingActiveMessageIdAfterDelete,
+    pendingActiveMessageIdAfterDeleteRef,
     onMessageEditDraftStateChange,
   };
   const { chatData, chatActions } = buildChatDataAndActionsSnapshot(chatFeature, allMessages);

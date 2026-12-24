@@ -70,8 +70,8 @@ describe("ChatMessageListSection editing", () => {
       const [messages, setMessages] = useState<Message[]>([message]);
       const [syncMarkSnapshot, setSyncMarkSnapshot] = useState<SessionHistorySyncMark | null>(null);
       const lastSyncedSessionKeyRef = useRef<SessionHistorySyncMark | null>(null);
-      const pendingActiveMessageIdAfterDelete = useRef<Message["id"] | null | undefined>(undefined);
-      const preservedActiveMessageId = useRef<Message["id"] | null | undefined>(undefined);
+      const pendingActiveMessageIdAfterDeleteRef = useRef<Message["id"] | null | undefined>(undefined);
+      const preservedActiveMessageIdRef = useRef<Message["id"] | null | undefined>(undefined);
       const applyHistory = useCallback(() => {
         const outcome = applySettledHistory(
           historyIdentity,
@@ -84,8 +84,8 @@ describe("ChatMessageListSection editing", () => {
             lastSyncedSessionKeyRef,
             onSessionHistorySyncMarkChange: setSyncMarkSnapshot,
             loadChatHistory: () => setMessages([message]),
-            pendingActiveMessageIdAfterDelete,
-            preservedActiveMessageId,
+            pendingActiveMessageIdAfterDeleteRef,
+            preservedActiveMessageIdRef,
           },
           {
             reconciliationTriggerReason: "route",

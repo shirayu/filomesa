@@ -32,7 +32,7 @@ const createState = (overrides: ChatPageStateOverrides = {}): ChatPageState => {
     session: {
       sessionId: undefined,
       currentSessionId: undefined,
-      pendingActiveMessageIdAfterDelete: { current: undefined },
+      pendingActiveMessageIdAfterDeleteRef: { current: undefined },
       isTempMode: false,
       tempChatTitle: null,
       setTempChatTitle: vi.fn(),

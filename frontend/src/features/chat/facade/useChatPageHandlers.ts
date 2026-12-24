@@ -15,7 +15,7 @@ type ChatPageState = ReturnType<typeof useChatPageState>;
 
 export const useChatPageHandlers = (state: ChatPageState) => {
   const {
-    session: { sessionId, currentSessionId, pendingActiveMessageIdAfterDelete, isTempMode, saveStatusController },
+    session: { sessionId, currentSessionId, pendingActiveMessageIdAfterDeleteRef, isTempMode, saveStatusController },
     chat: {
       data: { allMessages, activeMessageId, isLoading, chatTree },
       actions: {
@@ -203,7 +203,7 @@ export const useChatPageHandlers = (state: ChatPageState) => {
     allMessages,
     activeMessageId,
     chatTree,
-    pendingActiveMessageIdAfterDelete,
+    pendingActiveMessageIdAfterDeleteRef,
     removeMessage,
     removeMessageWithSiblings,
     queryClient,

@@ -86,7 +86,7 @@ export const createChatPageStateFixture = (): ChatPageStateFixture => ({
       resetForBoundaryChange: vi.fn(),
     },
     retryDirtySave: vi.fn(),
-    pendingActiveMessageIdAfterDelete: { current: undefined },
+    pendingActiveMessageIdAfterDeleteRef: { current: undefined },
     saveTempChat: vi.fn(),
     isSavingTempChat: false,
     jumpToMessageId: null,

@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { AdminSettingsPageTemplate } from "@/components/layout/admin-settings-page-template";
+import { RouteDisplayIcon } from "@/components/RouteDisplayIcon";
 import { Button } from "@/components/ui/button";
 import { getRouteDisplayCategory, getRouteDisplayIcon } from "@/constants/route-meta";
 import { ROUTES } from "@/constants/routes.gen";
@@ -15,7 +16,6 @@ export function AdminMediaSettingsPage() {
   const category = getRouteDisplayCategory(ROUTES.ADMIN_MEDIA_SETTINGS);
   const tone = VISUAL_CATEGORIES[category].tone;
   const RouteIcon = getRouteDisplayIcon(ROUTES.ADMIN_MEDIA_SETTINGS);
-  const MaintenanceIcon = getRouteDisplayIcon(ROUTES.ADMIN_MEDIA_ROOT);
 
   return (
     <AdminSettingsPageTemplate
@@ -32,7 +32,7 @@ export function AdminMediaSettingsPage() {
           </Button>
           <Button asChild variant="outline" size="sm">
             <Link to={ROUTES.ADMIN_MEDIA_ROOT}>
-              <MaintenanceIcon className={`h-4 w-4 ${tone.icon}`} />
+              <RouteDisplayIcon route={ROUTES.ADMIN_MEDIA_ROOT} className={`h-4 w-4 ${tone.icon}`} />
               {t("admin.media.links.maintenance")}
             </Link>
           </Button>

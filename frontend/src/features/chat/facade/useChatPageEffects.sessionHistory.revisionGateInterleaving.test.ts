@@ -41,8 +41,8 @@ describe("syncSessionHistoryState: graph/title interleaving through the producti
       current: new Map<SessionId, ChatSessionChangedMutation>(changedMutation ? [[sessionId, changedMutation]] : []),
     };
     const lastSyncedSessionKeyRef: { current: SessionHistorySyncMark | null } = { current: null };
-    const pendingActiveMessageIdAfterDelete: { current: MessageId | null | undefined } = { current: undefined };
-    const preservedActiveMessageId: { current: MessageId | null | undefined } = { current: undefined };
+    const pendingActiveMessageIdAfterDeleteRef: { current: MessageId | null | undefined } = { current: undefined };
+    const preservedActiveMessageIdRef: { current: MessageId | null | undefined } = { current: undefined };
     const historyLoadFrameRef: { current: number | null } = { current: null };
 
     const runSync = (messages: ChatMessageResponse[], revision: number) => {
@@ -54,8 +54,8 @@ describe("syncSessionHistoryState: graph/title interleaving through the producti
         clearChat: vi.fn(),
         setCurrentSessionId: vi.fn(),
         loadChatHistory,
-        pendingActiveMessageIdAfterDelete,
-        preservedActiveMessageId,
+        pendingActiveMessageIdAfterDeleteRef,
+        preservedActiveMessageIdRef,
         historyLoadFrameRef,
         lastSyncedSessionKeyRef,
         crossTabSessionChangeHints,

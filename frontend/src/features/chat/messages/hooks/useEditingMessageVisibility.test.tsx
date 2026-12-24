@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { createRef } from "react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { VListHandle } from "virtua";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type MessageId, parseMessageId } from "@/types/semantic-types.gen";
 import { useEditingMessageVisibility } from "./useEditingMessageVisibility";
 

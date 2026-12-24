@@ -70,17 +70,21 @@ export const useRegisterModalActivity = (active = true) => {
   }, [active, register]);
 };
 
+const assignRef = <T,>(ref: Ref<T>, node: T | null) => {
+  if (typeof ref === "function") {
+    ref(node);
+  } else if (ref) {
+    ref.current = node;
+  }
+};
+
 export const useModalActivityRegistrationRef = <T,>(forwardedRef: Ref<T>) => {
   const { register } = useModalActivityContext();
   const unregisterRef = useRef<(() => void) | null>(null);
 
   const registrationRef = useCallback(
     (node: T | null) => {
-      if (typeof forwardedRef === "function") {
-        forwardedRef(node);
-      } else if (forwardedRef) {
-        forwardedRef.current = node;
-      }
+      assignRef(forwardedRef, node);
 
       if (node && !unregisterRef.current) {
         unregisterRef.current = register();

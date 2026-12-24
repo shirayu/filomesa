@@ -142,8 +142,8 @@ describe("session history settled snapshot identity", () => {
       clearChat: vi.fn(),
       setCurrentSessionId: vi.fn(),
       loadChatHistory,
-      pendingActiveMessageIdAfterDelete: { current: undefined },
-      preservedActiveMessageId: { current: undefined },
+      pendingActiveMessageIdAfterDeleteRef: { current: undefined },
+      preservedActiveMessageIdRef: { current: undefined },
       historyLoadFrameRef,
       lastSyncedSessionKeyRef,
     });
@@ -178,8 +178,8 @@ describe("session history settled snapshot identity", () => {
       clearChat: vi.fn(),
       setCurrentSessionId: vi.fn(),
       loadChatHistory,
-      pendingActiveMessageIdAfterDelete: { current: undefined },
-      preservedActiveMessageId: { current: undefined },
+      pendingActiveMessageIdAfterDeleteRef: { current: undefined },
+      preservedActiveMessageIdRef: { current: undefined },
       historyLoadFrameRef,
       lastSyncedSessionKeyRef,
     };
@@ -252,8 +252,8 @@ describe("session history settled snapshot identity", () => {
       clearChat: vi.fn(),
       setCurrentSessionId: vi.fn(),
       loadChatHistory,
-      pendingActiveMessageIdAfterDelete: { current: undefined },
-      preservedActiveMessageId: { current: undefined },
+      pendingActiveMessageIdAfterDeleteRef: { current: undefined },
+      preservedActiveMessageIdRef: { current: undefined },
       historyLoadFrameRef,
       lastSyncedSessionKeyRef,
     });

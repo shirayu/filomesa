@@ -192,11 +192,14 @@ export const AutoExpandingTextarea = forwardRef<HTMLTextAreaElement, AutoExpandi
       [setResizedHeight],
     );
 
-    const stopResize = useCallback(() => {
-      resizeSessionRef.current = null;
-      window.removeEventListener("pointermove", handlePointerMove);
-      window.removeEventListener("pointerup", stopResize);
-    }, [handlePointerMove]);
+    const stopResize = useCallback(
+      function stop() {
+        resizeSessionRef.current = null;
+        window.removeEventListener("pointermove", handlePointerMove);
+        window.removeEventListener("pointerup", stop);
+      },
+      [handlePointerMove],
+    );
 
     const handlePointerDown = useCallback(
       (edge: ResizeEdge) => (event: React.PointerEvent<HTMLButtonElement>) => {

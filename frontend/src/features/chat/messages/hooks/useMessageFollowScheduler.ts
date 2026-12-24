@@ -56,28 +56,31 @@ export const useMessageFollowScheduler = ({
     return false;
   }, [scrollToBottomNow, shouldFollowRef]);
 
-  const schedulePendingFollowRetry = useCallback(() => {
-    if (!pendingScrollAfterFollowRestoreRef.current) return;
-    if (!shouldFollowRef.current) return;
-    if (followRetryRafIdRef.current !== 0) return;
+  const schedulePendingFollowRetry = useCallback(
+    function schedule() {
+      if (!pendingScrollAfterFollowRestoreRef.current) return;
+      if (!shouldFollowRef.current) return;
+      if (followRetryRafIdRef.current !== 0) return;
 
-    if (followRetryFramesRemainingRef.current <= 0) {
-      followRetryFramesRemainingRef.current = FOLLOW_RESTORE_RETRY_FRAMES;
-    }
-
-    followRetryRafIdRef.current = requestAnimationFrame(() => {
-      followRetryRafIdRef.current = 0;
-      if (tryPendingFollowScroll()) return;
-
-      followRetryFramesRemainingRef.current -= 1;
-      if (followRetryFramesRemainingRef.current > 0) {
-        schedulePendingFollowRetry();
-        return;
+      if (followRetryFramesRemainingRef.current <= 0) {
+        followRetryFramesRemainingRef.current = FOLLOW_RESTORE_RETRY_FRAMES;
       }
 
-      clearPendingFollowRestore();
-    });
-  }, [clearPendingFollowRestore, shouldFollowRef, tryPendingFollowScroll]);
+      followRetryRafIdRef.current = requestAnimationFrame(() => {
+        followRetryRafIdRef.current = 0;
+        if (tryPendingFollowScroll()) return;
+
+        followRetryFramesRemainingRef.current -= 1;
+        if (followRetryFramesRemainingRef.current > 0) {
+          schedule();
+          return;
+        }
+
+        clearPendingFollowRestore();
+      });
+    },
+    [clearPendingFollowRestore, shouldFollowRef, tryPendingFollowScroll],
+  );
 
   // Deduplicates scroll requests and re-checks follow state immediately before executing.
   const scheduleScrollToBottom = useCallback(() => {

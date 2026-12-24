@@ -1,9 +1,10 @@
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { DetailModalTemplate } from "@/components/layout/modal-templates";
+import { RouteDisplayIcon } from "@/components/RouteDisplayIcon";
 import { Button } from "@/components/ui/button";
 import { OpenInNewTabLink } from "@/components/ui/open-in-new-tab-link";
-import { getRouteDisplayIcon, getRouteDisplayTone } from "@/constants/route-meta";
+import { getRouteDisplayTone } from "@/constants/route-meta";
 import { ROUTES } from "@/constants/routes.gen";
 import { useKeyboardShortcuts } from "@/hooks/ui/keyboard/useKeyboardShortcuts";
 import { cn } from "@/lib/utils";
@@ -17,7 +18,6 @@ export const KeyboardShortcutsDialog = ({ className }: KeyboardShortcutsDialogPr
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const openDialogDescription = t("chat.shortcuts.openShortcuts");
-  const KeyboardIcon = getRouteDisplayIcon(ROUTES.KEYBOARD_SHORTCUTS);
   const keyboardTone = getRouteDisplayTone(ROUTES.KEYBOARD_SHORTCUTS);
 
   const keyboardShortcuts = useMemo(
@@ -54,7 +54,7 @@ export const KeyboardShortcutsDialog = ({ className }: KeyboardShortcutsDialogPr
         className={cn("text-muted-foreground hover:text-foreground", className)}
         title={t("chat.shortcuts.title")}
       >
-        <KeyboardIcon className={cn("h-4 w-4", keyboardTone.icon)} />
+        <RouteDisplayIcon route={ROUTES.KEYBOARD_SHORTCUTS} className={cn("h-4 w-4", keyboardTone.icon)} />
       </Button>
 
       <DetailModalTemplate

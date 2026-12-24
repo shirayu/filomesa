@@ -10,7 +10,7 @@ export interface UseChatSessionLifecycleResult {
   controls: SessionControls;
   saveTempChat: () => Promise<TempChatSaveResult>;
   isSavingTempChat: boolean;
-  pendingActiveMessageIdAfterDelete: RefObject<MessageId | null | undefined>;
+  pendingActiveMessageIdAfterDeleteRef: RefObject<MessageId | null | undefined>;
   retryDirtySave: () => void;
   dirtySaveBoundaryKeyRef: RefObject<ChatBoundaryKey | null>;
   pendingRemotePresentation: ChatPendingRemotePresentationState;
