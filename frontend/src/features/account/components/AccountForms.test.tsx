@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildUserId } from "@/test/utils/semantic-type-builders";
@@ -16,7 +16,14 @@ vi.mock("react-i18next", () => ({
 }));
 
 vi.mock("@/hooks/api/useAccount", () => ({
-  useUpdateMe: () => ({ mutate: mocks.updateMe, isPending: false }),
+  useUpdateMe: () => ({
+    mutate: mocks.updateMe,
+    mutateAsync: async (payload: { username: string; email?: string | null }) => {
+      mocks.updateMe(payload);
+      return { ...user, ...payload };
+    },
+    isPending: false,
+  }),
   useChangePassword: () => ({ mutate: mocks.changePassword, isPending: false }),
 }));
 
@@ -60,6 +67,18 @@ describe("account forms", () => {
     } finally {
       consoleError.mockRestore();
     }
+  });
+
+  it("keeps the edited username while applying a refreshed email", () => {
+    const view = render(<ProfileForm user={user} />);
+    fireEvent.change(screen.getByRole("textbox", { name: /common\.labels\.username/ }), {
+      target: { value: "draft-name" },
+    });
+
+    view.rerender(<ProfileForm user={{ ...user, email: "refreshed@example.com" }} />);
+
+    expect(screen.getByRole("textbox", { name: /common\.labels\.username/ })).toHaveValue("draft-name");
+    expect(screen.getByLabelText("common.labels.email")).toHaveValue("refreshed@example.com");
   });
 
   it("shows password requirements before input and rejects mismatched confirmation", async () => {

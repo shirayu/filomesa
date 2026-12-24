@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { AdminSettingsPageFormActions } from "@/components/layout/admin-settings-page-template";
@@ -18,6 +18,7 @@ import {
   formValuesFromExportLimits,
 } from "@/features/settings/admin/utils/exportLimitSettingsForm";
 import { useUpdateExportLimitSettings } from "@/hooks/resources/useSettings";
+import { useSynchronizedFormDraft } from "@/hooks/useSynchronizedFormDraft";
 import type { SystemSettingsResponse } from "@/types/api/types.gen";
 import { formatBytes } from "@/utils/formatBytes";
 
@@ -33,11 +34,12 @@ export function AdminExportSettingsForm({
   category: VisualCategory;
 }) {
   const { t } = useTranslation();
-  const mutation = useUpdateExportLimitSettings();
+  const { isPending, mutateAsync } = useUpdateExportLimitSettings();
   const exportSettings = settings.export;
   const {
     control,
     reset,
+    getValues,
     setValue,
     watch,
     handleSubmit,
@@ -48,24 +50,21 @@ export function AdminExportSettingsForm({
   });
   const currentValues = watch();
   const defaultHint = useDefaultHint({ watch, setValue }, exportLimitDefaults);
-  const isSaving = isSubmitting || mutation.isPending;
+  const isSaving = isSubmitting || isPending;
   const hasErrors = Object.keys(errors).length > 0;
-
-  useEffect(() => {
-    reset(formValuesFromExportLimits(exportSettings));
-  }, [exportSettings, reset]);
+  const savedValues = useMemo(() => formValuesFromExportLimits(exportSettings), [exportSettings]);
+  const { discard, save } = useSynchronizedFormDraft({ values: savedValues, getValues, reset });
 
   const onSubmit = useCallback(
-    (data: ExportLimitSettingsSubmitData) => {
+    async (data: ExportLimitSettingsSubmitData) => {
       if (!isDirty) return;
-      mutation.mutate(buildExportLimitSettingsRequest(data), {
-        onSuccess: () => {
-          onEditSuccess();
-          reset(data);
-        },
-      });
+      await save(
+        () => mutateAsync(buildExportLimitSettingsRequest(data)),
+        (savedSettings) => formValuesFromExportLimits(savedSettings.export),
+      );
+      onEditSuccess();
     },
-    [isDirty, mutation, onEditSuccess, reset],
+    [isDirty, mutateAsync, onEditSuccess, save],
   );
 
   useEffect(() => {
@@ -73,10 +72,10 @@ export function AdminExportSettingsForm({
       isDirty,
       isSaving,
       hasErrors,
-      onDiscard: () => reset(formValuesFromExportLimits(exportSettings)),
+      onDiscard: discard,
       onSave: handleSubmit(onSubmit),
     });
-  }, [exportSettings, handleSubmit, hasErrors, isDirty, isSaving, onSubmit, reset, setPageFormActions]);
+  }, [discard, handleSubmit, hasErrors, isDirty, isSaving, onSubmit, setPageFormActions]);
 
   useEffect(() => () => setPageFormActions(null), [setPageFormActions]);
 

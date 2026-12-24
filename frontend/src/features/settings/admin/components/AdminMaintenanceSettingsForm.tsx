@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { AdminSettingsPageFormActions } from "@/components/layout/admin-settings-page-template";
@@ -14,6 +14,7 @@ import {
   maintenanceSettingsFormSchema,
 } from "@/features/settings/admin/utils/maintenanceSettingsForm";
 import { useUpdateMaintenanceSettings } from "@/hooks/resources/useSettings";
+import { useSynchronizedFormDraft } from "@/hooks/useSynchronizedFormDraft";
 import type { SystemSettingsResponse } from "@/types/api/types.gen";
 
 export function AdminMaintenanceSettingsForm({
@@ -28,8 +29,8 @@ export function AdminMaintenanceSettingsForm({
   category: VisualCategory;
 }) {
   const { t } = useTranslation();
-  const maintenanceMutation = useUpdateMaintenanceSettings();
-  const { control, handleSubmit, reset, setValue, watch, formState } = useForm<
+  const { isPending, mutateAsync } = useUpdateMaintenanceSettings();
+  const { control, handleSubmit, reset, getValues, setValue, watch, formState } = useForm<
     MaintenanceExecutionFormData,
     unknown,
     MaintenanceExecutionSubmitData
@@ -39,20 +40,20 @@ export function AdminMaintenanceSettingsForm({
   });
   const { dirtyFields, errors, isDirty, isSubmitting } = formState;
   const defaultHint = useDefaultHint({ watch, setValue }, maintenanceSettingsDefaults);
-  const isSaving = isSubmitting || maintenanceMutation.isPending;
-
-  useEffect(() => {
-    reset(formValuesFromMaintenanceSettings(settings));
-  }, [reset, settings]);
+  const isSaving = isSubmitting || isPending;
+  const savedValues = useMemo(() => formValuesFromMaintenanceSettings(settings), [settings]);
+  const { discard, save } = useSynchronizedFormDraft({ values: savedValues, getValues, reset });
 
   const onSubmit = useCallback(
     async (data: MaintenanceExecutionSubmitData) => {
       if (!isDirty) return;
-      await maintenanceMutation.mutateAsync(data);
+      await save(
+        () => mutateAsync(data),
+        (savedSettings) => formValuesFromMaintenanceSettings(savedSettings),
+      );
       onEditSuccess();
-      reset(data);
     },
-    [isDirty, maintenanceMutation, onEditSuccess, reset],
+    [isDirty, mutateAsync, onEditSuccess, save],
   );
 
   useEffect(() => {
@@ -60,10 +61,10 @@ export function AdminMaintenanceSettingsForm({
       isDirty,
       isSaving,
       hasErrors: Object.keys(errors).length > 0,
-      onDiscard: () => reset(formValuesFromMaintenanceSettings(settings)),
+      onDiscard: discard,
       onSave: handleSubmit(onSubmit),
     });
-  }, [errors, handleSubmit, isDirty, isSaving, onSubmit, reset, setPageFormActions, settings]);
+  }, [discard, errors, handleSubmit, isDirty, isSaving, onSubmit, setPageFormActions]);
 
   useEffect(() => () => setPageFormActions(null), [setPageFormActions]);
 

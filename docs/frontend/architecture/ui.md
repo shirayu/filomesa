@@ -59,6 +59,22 @@ may update state or notify only while that session is still current. Dirty
 confirmation dialogs use their feature-owned confirmation decision, while the
 lifecycle helper remains responsible for reset timing after confirmation.
 
+## Server-Backed Form Drafts
+
+Forms that edit saved server values keep a baseline beside the current draft.
+When a newer snapshot arrives, each unchanged field adopts it and each edited
+field stays in the draft. Matching a new value makes a field clean so it can
+follow later snapshots. Compare converted form values; treat arrays and fields
+that form one meaningful setting as a unit. A dialog session follows its source
+identity; a server-backed form follows its latest saved baseline.
+
+During save, hold snapshot synchronization. On success, use submitted values as
+the baseline and apply server corrections only to fields unchanged since
+submission. On failure, preserve the draft and reconcile clean fields against
+the latest deferred snapshot. Discard resets to the latest saved snapshot. The
+shared react-hook-form owner is `useSynchronizedFormDraft`; settings components
+own the form conversions and visible controls ([settings contract](settings.md)).
+
 ## React Content Model
 
 Reusable display slots must keep their DOM content model honest. If a prop is

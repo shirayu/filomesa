@@ -5,6 +5,7 @@ import * as useSettingsModule from "@/hooks/resources/useSettings";
 import { adminSettingsInputConstraintFixtures } from "@/test/utils/settings-input-constraints.admin.fixture";
 import { mockSystemSettingsResponse } from "@/test/utils/system-settings-fixture";
 import { createMockMutationResult, render } from "@/test/utils/test-utils";
+import { trustedDurationSeconds } from "@/types/semantic-types.gen";
 import { AdminExportSettingsForm } from "./AdminExportSettingsForm";
 
 vi.mock("@/hooks/resources/useSettings", () => ({
@@ -12,6 +13,7 @@ vi.mock("@/hooks/resources/useSettings", () => ({
 }));
 
 type RegisteredPageActions = AdminSettingsPageFormActions & {
+  onDiscard: () => void;
   onSave: () => Promise<void>;
 };
 
@@ -36,11 +38,13 @@ const exportFixtures = adminSettingsInputConstraintFixtures.filter((fixture) => 
 
 describe("AdminExportSettingsForm", () => {
   const mockMutate = vi.fn();
+  const mockMutateAsync = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockMutateAsync.mockResolvedValue(mockSystemSettingsResponse());
     vi.mocked(useSettingsModule.useUpdateExportLimitSettings).mockReturnValue(
-      createMockMutationResult({ mutate: mockMutate, isPending: false }),
+      createMockMutationResult({ mutate: mockMutate, mutateAsync: mockMutateAsync, isPending: false }),
     );
   });
 
@@ -106,13 +110,98 @@ describe("AdminExportSettingsForm", () => {
       await requirePageActions(pageActions).onSave();
     });
 
-    expect(mockMutate).toHaveBeenCalledWith(
+    expect(mockMutateAsync).toHaveBeenCalledWith(
       expect.objectContaining({
         export_job_retention_seconds: 172800,
         export_job_max_archive_bytes: 4294967296,
       }),
-      expect.any(Object),
     );
+  });
+
+  it("keeps an edited field and refreshes a clean field from a new saved snapshot", () => {
+    let pageActions: AdminSettingsPageFormActions | null = null;
+    const initial = mockSystemSettingsResponse();
+    const view = render(
+      <AdminExportSettingsForm
+        settings={initial}
+        onEditSuccess={vi.fn()}
+        setPageFormActions={(actions) => {
+          pageActions = actions;
+        }}
+        category="media"
+      />,
+    );
+
+    fireEvent.change(getInput("zip_max_sessions"), { target: { value: "45" } });
+    const refreshed = mockSystemSettingsResponse();
+    refreshed.export.export_job_retention_seconds = trustedDurationSeconds(172800);
+    view.rerender(
+      <AdminExportSettingsForm
+        settings={refreshed}
+        onEditSuccess={vi.fn()}
+        setPageFormActions={(actions) => {
+          pageActions = actions;
+        }}
+        category="media"
+      />,
+    );
+
+    expect(getInput("zip_max_sessions")).toHaveValue(45);
+    expect(getInput("export_job_retention_seconds")).toHaveValue(172800);
+    const latestActions = requirePageActions(pageActions);
+    expect(latestActions.isDirty).toBe(true);
+    act(() => latestActions.onDiscard());
+    expect(getInput("zip_max_sessions")).toHaveValue(30);
+  });
+
+  it("keeps edits made during save while applying server corrections to untouched fields", async () => {
+    let resolveMutation: ((settings: ReturnType<typeof mockSystemSettingsResponse>) => void) | undefined;
+    let pageActions: AdminSettingsPageFormActions | null = null;
+    const view = render(
+      <AdminExportSettingsForm
+        settings={mockSystemSettingsResponse()}
+        onEditSuccess={vi.fn()}
+        setPageFormActions={(actions) => {
+          pageActions = actions;
+        }}
+        category="media"
+      />,
+    );
+    fireEvent.change(getInput("zip_max_sessions"), { target: { value: "45" } });
+    mockMutateAsync.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveMutation = resolve;
+        }),
+    );
+    let savePromise: Promise<void> | undefined;
+    act(() => {
+      savePromise = Promise.resolve(requirePageActions(pageActions).onSave());
+    });
+    await waitFor(() => expect(mockMutateAsync).toHaveBeenCalledOnce());
+
+    fireEvent.change(getInput("zip_max_sessions"), { target: { value: "50" } });
+    const response = mockSystemSettingsResponse();
+    response.export.zip_max_sessions = 45;
+    response.export.export_job_retention_seconds = trustedDurationSeconds(172800);
+    view.rerender(
+      <AdminExportSettingsForm
+        settings={response}
+        onEditSuccess={vi.fn()}
+        setPageFormActions={(actions) => {
+          pageActions = actions;
+        }}
+        category="media"
+      />,
+    );
+    await act(async () => {
+      resolveMutation?.(response);
+      await savePromise;
+    });
+
+    expect(getInput("zip_max_sessions")).toHaveValue(50);
+    expect(getInput("export_job_retention_seconds")).toHaveValue(172800);
+    await waitFor(() => expect(pageActions?.isDirty).toBe(true));
   });
 
   it("offers to reset an edited field to the shipped default of 30 sessions", async () => {

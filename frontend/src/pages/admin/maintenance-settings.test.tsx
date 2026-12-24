@@ -172,7 +172,7 @@ describe("admin maintenance settings page", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mockChatStreamingMutateAsync.mockResolvedValue(settings);
-    mockMaintenanceMutateAsync.mockResolvedValue(settings.maintenance);
+    mockMaintenanceMutateAsync.mockResolvedValue(settings);
     vi.mocked(useSystemSettings).mockReturnValue(
       createMockQuerySuccess<SystemSettingsResponse | undefined, HttpValidationError>(settings),
     );
