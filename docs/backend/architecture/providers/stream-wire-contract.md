@@ -50,6 +50,24 @@ consumes the generated `FINISH_REASON` constants.
 - Workflow `when` conditions comparing `event.stream.finish_reason` against a raw provider value
   outside the vocabulary no longer match; compare against `other` instead.
 
+## Generation Failure
+
+`GenerationResult.failure` (`GenerationFailure`) records that a generation ended in an
+application-visible failure. It is separate from `FinishReason`, which says why a provider stopped
+generating, so a failed message normally has no finish reason. An absent `failure` means "not recorded
+as failed"; results written before the field existed read that way.
+
+- `source` says who observed the failure. It grades how far the diagnosis can be trusted; display,
+  retry, continuation, and history rules do not depend on it.
+- `error_id`, `error_code`, and `phase` are optional, typed observations. Provider detail text, raw
+  error context, and HTTP status are never stored.
+- `StreamFailurePhase` is the closed vocabulary for the position of the failure in the provider
+  stream. The SSE error context carries the same values.
+- The DB read conversion drops only a stored `error_code` or `phase` that is no longer in the
+  vocabulary; the failure itself is kept.
+- The portable-archive duplicate hash covers the failure but not its `source`. An absent failure adds
+  nothing to the hash, so archives without one keep the hash they had before the field existed.
+
 Non-goals: no compatibility alias that re-emits `reasoning`; `reasoning_details` is left on the
 delta untouched and its round trip is not part of this contract; interleaving order between
 reasoning and answer chunks inside one list is not preserved.

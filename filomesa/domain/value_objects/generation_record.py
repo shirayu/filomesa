@@ -3,7 +3,7 @@
 Generation data is represented by three role-specific value objects:
 
 - ``GenerationRequestSnapshot`` — what was generated and with which settings.
-- ``GenerationResult`` — the result summary (finish reason, token usage).
+- ``GenerationResult`` — the result summary (finish reason, token usage, failure diagnosis).
 - ``GenerationTelemetry`` — observed generation-process values.
 
 ``GenerationRecord`` is a read-only composition helper for app/UI layers only.
@@ -14,11 +14,12 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Self
 
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from filomesa.domain.errors.codes import ErrorCode
 from filomesa.domain.value_objects.chat_params import ChatParams
 from filomesa.domain.value_objects.chat_prompt_config import ChatPromptConfig, HistoryMessageSelection
-from filomesa.domain.value_objects.identifiers import DurationMilliseconds, MessageId, PartId, TokenCount
+from filomesa.domain.value_objects.identifiers import DurationMilliseconds, ErrorId, MessageId, PartId, TokenCount
 from filomesa.domain.value_objects.json_types import JsonValue
 from filomesa.domain.value_objects.provider_options import ProviderRequestOptions
 
@@ -129,11 +130,46 @@ def normalize_finish_reason(raw: str | None) -> FinishReason | None:
         return FinishReason.OTHER
 
 
+class GenerationFailureSource(StrEnum):
+    """Who observed a generation failure. Assigned by the server, never chosen by a client."""
+
+    SERVER_OBSERVED = "server_observed"
+    CLIENT_REPORTED = "client_reported"
+
+
+class StreamFailurePhase(StrEnum):
+    """Where in the provider stream a failure was observed. Records ordering, not a cause."""
+
+    FIRST_TOKEN = "first-token"
+    INTER_CHUNK = "inter-chunk"
+    PROVIDER_DISCONNECT = "provider_disconnect"
+    PROVIDER_EOF = "provider_eof"
+    PROVIDER_LOAD_EOF = "provider_load_eof"
+
+
+class GenerationFailure(BaseModel):
+    """Diagnosis of a generation that ended in an application-visible failure.
+
+    Kept apart from ``FinishReason``, which describes why a provider stopped generating.
+    Provider detail text and raw error context are deliberately not part of this contract.
+    """
+
+    model_config = ConfigDict(frozen=True)
+
+    source: GenerationFailureSource
+    error_id: ErrorId | None = None
+    error_code: ErrorCode | None = None
+    phase: StreamFailurePhase | None = None
+
+
 class GenerationResult(BaseModel):
     """Summary of the generation result. Holds no observed timing."""
 
     finish_reason: FinishReason | None = None
     token_usage: TokenUsage | None = None
+    failure: GenerationFailure | None = Field(
+        default=None, description="Failure diagnosis; absent when the generation did not fail."
+    )
 
 
 class PartTelemetry(BaseModel):

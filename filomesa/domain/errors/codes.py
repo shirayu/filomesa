@@ -243,6 +243,12 @@ ERROR_CODE_CATEGORY: Mapping[type[CategorizedErrorCode], ErrorCategory] = {
     SetupErrorCode: ErrorCategory.SETUP,
 }
 
+
+def is_error_code(raw: object) -> bool:
+    """Return whether a raw value belongs to the current closed error-code vocabulary."""
+    return isinstance(raw, str) and any(raw in enum_type for enum_type in ERROR_CODE_CATEGORY)
+
+
 LLM_ERROR_CATEGORY_FALLBACK_CODE: Mapping[ErrorCategory, ErrorCode] = {
     ErrorCategory.EXTERNAL: ExternalApiErrorCode.OPENAI_ERROR,
     ErrorCategory.PROVIDER: ProviderErrorCode.PROVIDER_NOT_FOUND,
@@ -287,4 +293,5 @@ __all__ = [
     "WorkflowControl",
     "WorkflowPolicySource",
     "build_app_exception",
+    "is_error_code",
 ]

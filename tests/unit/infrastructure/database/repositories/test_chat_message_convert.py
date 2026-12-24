@@ -7,13 +7,17 @@ from unittest.mock import AsyncMock
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from filomesa.domain.errors.codes import ExternalApiErrorCode
 from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.value_objects.content_part import TextPart, UnknownPart
 from filomesa.domain.value_objects.generation_record import (
     FinishReason,
+    GenerationFailure,
+    GenerationFailureSource,
     GenerationTelemetry,
     PartTelemetry,
     PartTransitionKind,
+    StreamFailurePhase,
 )
 from filomesa.domain.value_objects.message_role import MessageRole as DomainMessageRole
 from filomesa.domain.value_objects.provider_options import ProviderRequestOptions
@@ -283,3 +287,41 @@ def test_convert_message_treats_absent_generation_result_as_none(stored: object)
     result = repo._convert_message_to_domain_entity(infra_msg)
 
     assert result.generation_result is None
+
+
+def test_convert_keeps_a_persisted_failure() -> None:
+    infra_msg = _base_infra_message(
+        role=InfraMessageRole.ASSISTANT,
+        generation_result={
+            "failure": {
+                "source": "server_observed",
+                "error_id": "0191d3a4-0000-7000-8000-000000000001",
+                "error_code": "error.externalApi.openaiError",
+                "phase": "provider_eof",
+            }
+        },
+    )
+
+    result = _make_repo()._convert_message_to_domain_entity(infra_msg)
+
+    assert result.generation_result is not None
+    assert result.generation_result.failure == GenerationFailure(
+        source=GenerationFailureSource.SERVER_OBSERVED,
+        error_id=uuid.UUID("0191d3a4-0000-7000-8000-000000000001"),
+        error_code=ExternalApiErrorCode.OPENAI_ERROR,
+        phase=StreamFailurePhase.PROVIDER_EOF,
+    )
+
+
+def test_convert_keeps_the_failure_when_its_vocabulary_has_moved_on() -> None:
+    infra_msg = _base_infra_message(
+        role=InfraMessageRole.ASSISTANT,
+        generation_result={
+            "failure": {"source": "server_observed", "error_code": "error.removed.code", "phase": "removed-phase"}
+        },
+    )
+
+    result = _make_repo()._convert_message_to_domain_entity(infra_msg)
+
+    assert result.generation_result is not None
+    assert result.generation_result.failure == GenerationFailure(source=GenerationFailureSource.SERVER_OBSERVED)

@@ -31,7 +31,7 @@ from filomesa.domain.value_objects.cross_tab_event import (
     ChatSessionGenerationPhase,
     CrossTabEventType,
 )
-from filomesa.domain.value_objects.generation_record import FinishReason
+from filomesa.domain.value_objects.generation_record import FinishReason, GenerationFailureSource, StreamFailurePhase
 from filomesa.domain.value_objects.media_constraints import (
     AUDIO_MAX_BYTES,
     AUDIO_MAX_PER_MESSAGE,
@@ -290,6 +290,8 @@ def render_file() -> str:
     lines.extend(_render_enum_object("FINISH_REASON", "FinishReason", FinishReason))
     lines.append(_render_values_export("FINISH_REASON", "FINISH_REASON_VALUES", "FinishReason"))
     lines.append("")
+    lines.extend(_render_enum_object("GENERATION_FAILURE_SOURCE", "GenerationFailureSource", GenerationFailureSource))
+    lines.extend(_render_enum_object("STREAM_FAILURE_PHASE", "StreamFailurePhase", StreamFailurePhase))
     lines.extend(
         _render_enum_object("PROVIDER_REQUEST_PATCH_MODE", "ProviderRequestPatchMode", ProviderRequestPatchMode)
     )

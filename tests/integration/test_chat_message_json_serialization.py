@@ -6,12 +6,16 @@ from datetime import UTC, datetime
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from filomesa.domain.errors.codes import ExternalApiErrorCode
 from filomesa.domain.value_objects.chat_session import ChatSession as DomainChatSession
 from filomesa.domain.value_objects.chat_session import ChatSessionMetadata
 from filomesa.domain.value_objects.generation_record import (
     GenerationContextSelection,
+    GenerationFailure,
+    GenerationFailureSource,
     GenerationRequestSnapshot,
     GenerationResult,
+    StreamFailurePhase,
     TokenUsage,
 )
 from filomesa.domain.value_objects.message_role import MessageRole as DomainMessageRole
@@ -64,7 +68,15 @@ async def test_chat_message_generation_json_serialization_with_real_db(db_sessio
             ],
         ),
     )
-    domain_message.generation_result = GenerationResult(token_usage=TokenUsage(total_tokens=100))
+    domain_message.generation_result = GenerationResult(
+        token_usage=TokenUsage(total_tokens=100),
+        failure=GenerationFailure(
+            source=GenerationFailureSource.SERVER_OBSERVED,
+            error_id=uuid.UUID("0191d3a4-0000-7000-8000-000000000001"),
+            error_code=ExternalApiErrorCode.OPENAI_STREAM_INTERRUPTED,
+            phase=StreamFailurePhase.PROVIDER_LOAD_EOF,
+        ),
+    )
 
     saved_message = await message_repo.add_session_message(session_id, domain_message)
 
@@ -88,6 +100,13 @@ async def test_chat_message_generation_json_serialization_with_real_db(db_sessio
         uuid.UUID("00000000-0000-0000-0000-000000000002"),
     ]
     assert retrieved_message.generation_result is not None
+    assert retrieved_message.generation_result.failure is not None
+    assert retrieved_message.generation_result.failure.model_dump(mode="json") == {
+        "source": "server_observed",
+        "error_id": "0191d3a4-0000-7000-8000-000000000001",
+        "error_code": "error.externalApi.openaiStreamInterrupted",
+        "phase": "provider_load_eof",
+    }
     assert retrieved_message.generation_result.token_usage is not None
     assert retrieved_message.generation_result.token_usage.total_tokens == 100
 
