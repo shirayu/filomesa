@@ -108,7 +108,7 @@ export function AdminMediaSettingsForm({
 
   useEffect(() => () => setPageFormActions(null), [setPageFormActions]);
 
-  const [resizeMaxBytes, smallImageThresholdBytes, messageTextBytes] = useWatch({
+  const [resizeLimit, smallImageLimit, messageTextLimit] = useWatch({
     control,
     name: ["client_image_resize_max_bytes", "small_image_quality_threshold_bytes", "message_text_max_bytes"],
   });
@@ -121,9 +121,9 @@ export function AdminMediaSettingsForm({
         dirtyFields,
         errors,
         values: {
-          maxBytes: parseByteSizeForDisplay(resizeMaxBytes),
-          smallImageThreshold: parseByteSizeForDisplay(smallImageThresholdBytes),
-          messageTextMaxBytes: parseByteSizeForDisplay(messageTextBytes),
+          maxBytes: parseByteSizeForDisplay(resizeLimit),
+          smallImageThreshold: parseByteSizeForDisplay(smallImageLimit),
+          messageTextMaxBytes: parseByteSizeForDisplay(messageTextLimit),
         },
       }}
       cleanupPolicy={cleanupPolicy}

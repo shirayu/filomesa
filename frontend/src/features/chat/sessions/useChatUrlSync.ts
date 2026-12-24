@@ -2,10 +2,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useParams } from "react-router";
 import type { WorkflowDefinition } from "@/features/chat/automation/types";
+import { parseWorkflowParam, serializeWorkflowParam } from "@/features/chat/sessions/chatWorkflowUrlParam";
 import { useChatUrlParams } from "@/features/chat/sessions/useChatUrlParams";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
 import type { ModelResponse } from "@/types/api/types.gen";
-import { parseWorkflowId, trustedWireModelId, type WireModelId, type WorkflowId } from "@/types/semantic-types.gen";
+import { trustedWireModelId, type WireModelId, type WorkflowId } from "@/types/semantic-types.gen";
 
 interface UseChatUrlSyncOptions {
   availableModels: ModelResponse[];
@@ -21,34 +22,6 @@ interface UseChatUrlSyncOptions {
 interface UseChatUrlSyncResult {
   isWorkflowSyncPending: boolean;
 }
-
-const parseWorkflowParam = (workflowParam: string | undefined): WorkflowId[] => {
-  if (!workflowParam) return [];
-  return Array.from(
-    new Set(
-      workflowParam
-        .split(",")
-        .map((value) => value.trim())
-        .filter((value) => value.length > 0),
-    ),
-  )
-    .flatMap((value) => {
-      try {
-        return [parseWorkflowId(value)];
-      } catch {
-        return [];
-      }
-    })
-    .sort((a, b) => a.localeCompare(b));
-};
-
-const serializeWorkflowParam = (workflowIds: readonly WorkflowId[]): string | undefined => {
-  if (workflowIds.length === 0) return undefined;
-
-  return Array.from(new Set(workflowIds))
-    .sort((a, b) => a.localeCompare(b))
-    .join(",");
-};
 
 const clearWorkflowSyncState = ({
   pendingWorkflowUrlToStateRef,
