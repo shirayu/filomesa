@@ -42,6 +42,31 @@ const { normalizeError } = await import("@/features/notifications/useApiErrorHan
 const defaultRequestSource = { kind: "chat_input", messageId: null, mode: null } as const;
 
 describe("toStreamOperationError provider detail projection", () => {
+  it("explains provider EOF after load progress and points to provider logs", () => {
+    const error = new StreamingError({
+      detail: "Provider stream ended before completion.",
+      error_id: buildErrorId(),
+      error_code: EXTERNAL_API_ERROR_CODE.OPENAI_STREAM_INTERRUPTED,
+      category: "chat",
+      workflow_error_policy: null,
+      context: { phase: "provider_load_eof", chunk_count: 0 },
+      timestamp: "2026-01-01T00:00:00Z",
+    });
+    const projected = toStreamOperationError(
+      error,
+      (key) => key,
+      () => ({
+        source: "api",
+        code: EXTERNAL_API_ERROR_CODE.OPENAI_STREAM_INTERRUPTED,
+        message: "translated summary",
+        detail: "Provider stream ended before completion.",
+        retryable: false,
+      }),
+    );
+
+    expect(projected.detail).toBe("error.externalApi.openaiStreamInterruptedAfterLoad");
+  });
+
   it.each([
     ["", undefined],
     ["a".repeat(1000), "a".repeat(1000)],

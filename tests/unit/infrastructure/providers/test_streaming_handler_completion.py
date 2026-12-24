@@ -82,6 +82,31 @@ def _model_loading_chunk(message: str = "\nQueue position: #2 ") -> ChatCompleti
     )
 
 
+def _role_only_chunk() -> ChatCompletionChunk:
+    return ChatCompletionChunk(
+        id="chunk-role",
+        object="chat.completion.chunk",
+        created=0,
+        model="gpt-error",
+        choices=[ChunkChoice(index=0, delta=ChoiceDelta(role="assistant"))],
+    )
+
+
+def _output_chunk(delta: dict[str, object]) -> ChatCompletionChunk:
+    chunk = construct_type(
+        value={
+            "id": "chunk-output",
+            "object": "chat.completion.chunk",
+            "created": 0,
+            "model": "gpt-error",
+            "choices": [{"index": 0, "delta": delta}],
+        },
+        type_=ChatCompletionChunk,
+    )
+    assert isinstance(chunk, ChatCompletionChunk)
+    return chunk
+
+
 @pytest.fixture
 def sample_request() -> ChatStreamRequest:
     return ChatStreamRequest(
@@ -92,14 +117,53 @@ def sample_request() -> ChatStreamRequest:
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    ("sequence", "expected_count", "provider_type"),
+    ("sequence", "expected_count", "provider_type", "expected_phase"),
     [
-        ([], 0, ProviderType.OPENAI_COMPATIBLE),
-        ([_chunk()], 1, ProviderType.OPENAI_COMPATIBLE),
-        ([_usage_chunk()], 1, ProviderType.OPENAI_COMPATIBLE),
-        ([_model_loading_chunk()], 0, ProviderType.LLAMA_SWAP),
+        ([], 0, ProviderType.OPENAI_COMPATIBLE, "provider_eof"),
+        ([_chunk()], 1, ProviderType.OPENAI_COMPATIBLE, "provider_eof"),
+        ([_usage_chunk()], 1, ProviderType.OPENAI_COMPATIBLE, "provider_eof"),
+        ([_model_loading_chunk()], 0, ProviderType.LLAMA_SWAP, "provider_load_eof"),
+        ([_model_loading_chunk(), _role_only_chunk()], 1, ProviderType.LLAMA_SWAP, "provider_load_eof"),
+        ([_model_loading_chunk(), _chunk()], 1, ProviderType.LLAMA_SWAP, "provider_eof"),
+        ([_chunk(), _model_loading_chunk()], 1, ProviderType.LLAMA_SWAP, "provider_eof"),
+        (
+            [_model_loading_chunk(), _output_chunk({"reasoning_content": "thinking"})],
+            1,
+            ProviderType.LLAMA_SWAP,
+            "provider_eof",
+        ),
+        (
+            [
+                _model_loading_chunk(),
+                _output_chunk(
+                    {
+                        "tool_calls": [
+                            {
+                                "index": 0,
+                                "id": "call-1",
+                                "type": "function",
+                                "function": {"name": "lookup", "arguments": "{}"},
+                            }
+                        ]
+                    }
+                ),
+            ],
+            1,
+            ProviderType.LLAMA_SWAP,
+            "provider_eof",
+        ),
     ],
-    ids=["immediate-eof", "after-content", "usage-without-finish", "model-loading-only"],
+    ids=[
+        "immediate-eof",
+        "after-content",
+        "usage-without-finish",
+        "model-loading-only",
+        "loading-role-eof",
+        "loading-content-eof",
+        "content-loading-eof",
+        "loading-reasoning-eof",
+        "loading-tool-eof",
+    ],
 )
 async def test_eof_without_finish_reason_is_failure(
     mock_openai_client: MagicMock,
@@ -107,6 +171,7 @@ async def test_eof_without_finish_reason_is_failure(
     sequence: list[ChatCompletionChunk],
     expected_count: int,
     provider_type: ProviderType,
+    expected_phase: str,
 ) -> None:
     mock_openai_client.chat.completions.create.return_value = StubAsyncStream(sequence)
     streaming_handler = StreamingChatHandler(mock_openai_client, provider_type=provider_type)
@@ -118,7 +183,7 @@ async def test_eof_without_finish_reason_is_failure(
 
     error = next(decode_sse_json(chunk)["error"] for chunk in chunks if '"error_code"' in chunk)
     assert error["error_code"] == ExternalApiErrorCode.OPENAI_STREAM_INTERRUPTED.value
-    assert error["context"] == {"phase": "provider_eof", "chunk_count": expected_count}
+    assert error["context"] == {"phase": expected_phase, "chunk_count": expected_count}
     assert chunks[-1] == "data: [DONE]\n\n"
 
 

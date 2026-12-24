@@ -34,6 +34,14 @@ requires a non-null `finish_reason` chunk before provider EOF. EOF before that
 marker uses the same `OPENAI_STREAM_INTERRUPTED` error code as a stream-time
 connection failure.
 
+When a llama-swap loading event is received but no generation output begins
+before EOF, the phase is `provider_load_eof`. The frontend explains that the
+provider closed during model loading and directs the user to provider logs.
+Role-only chunks and loading events do not count as generation output. Once
+content, reasoning, refusal, audio, or tool output begins, a later EOF remains
+`provider_eof`, even if another loading event follows. This phase records only
+the observed ordering; it does not identify a schema or configuration cause.
+
 Provider stream cleanup is bounded and best-effort. Synchronous and awaited
 cleanup failures are logged without replacing the primary provider failure.
 `asyncio.CancelledError` continues to propagate, so client cancellation is not
