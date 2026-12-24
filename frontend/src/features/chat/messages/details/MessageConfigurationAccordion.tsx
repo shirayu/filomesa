@@ -1,6 +1,7 @@
 import { type ReactElement, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
+import { JsonCode } from "@/components/ui/json-code";
 
 interface MessageConfigurationAccordionProps {
   chatParams: Record<string, unknown> | null;
@@ -46,11 +47,7 @@ const renderArray = (value: unknown[], yesLabel: string, noLabel: string) => {
   return <span className="break-words">{rendered}</span>;
 };
 
-const renderObject = (value: object) => (
-  <pre className="whitespace-pre-wrap break-words bg-muted/40 rounded p-1 font-mono text-[10px]">
-    {JSON.stringify(value, null, 2)}
-  </pre>
-);
+const renderObject = (value: object) => <JsonCode code={JSON.stringify(value, null, 2)} />;
 
 const renderStructuredValue = (value: unknown, yesLabel: string, noLabel: string): ReactElement => {
   if (value === null || value === undefined) {
@@ -79,6 +76,10 @@ const renderStructuredValue = (value: unknown, yesLabel: string, noLabel: string
 
   return <span>{String(value)}</span>;
 };
+
+/** Values rendered as preformatted blocks take the full width below their label. */
+const isBlockValue = (value: unknown): boolean =>
+  typeof value === "string" ? value.includes("\n") : typeof value === "object" && !Array.isArray(value);
 
 const formatStructuredData = (value: unknown): string | null => {
   if (value === null || value === undefined) {
@@ -152,12 +153,12 @@ export const MessageConfigurationAccordion = ({ chatParams, chatPromptConfig }: 
       </div>
       {!isJsonView ? (
         <div className="space-y-2">
-          <div className="grid grid-cols-[100px_1fr] gap-x-2">
-            <span className="font-medium">{t("chat.messageDetails.chatParams")}:</span>
+          <div className="space-y-1">
+            <span className="block font-medium">{t("chat.messageDetails.chatParams")}:</span>
             {chatParamsEntries.length > 0 ? (
               <div className="space-y-1 text-muted-foreground">
                 {chatParamsEntries.map(([key, value]) => (
-                  <div key={key} className="grid grid-cols-[140px_1fr] gap-x-2">
+                  <div key={key} className={isBlockValue(value) ? "space-y-1" : "grid grid-cols-[140px_1fr] gap-x-2"}>
                     <span className="text-[10px] uppercase tracking-wider text-muted-foreground/80">
                       {formatConfigLabel(key)}
                     </span>
@@ -169,12 +170,12 @@ export const MessageConfigurationAccordion = ({ chatParams, chatPromptConfig }: 
               <span className="text-muted-foreground">-</span>
             )}
           </div>
-          <div className="grid grid-cols-[100px_1fr] gap-x-2">
-            <span className="font-medium">{t("chat.messageDetails.chatPromptConfig")}:</span>
+          <div className="space-y-1">
+            <span className="block font-medium">{t("chat.messageDetails.chatPromptConfig")}:</span>
             {chatPromptConfigEntries.length > 0 ? (
               <div className="space-y-1 text-muted-foreground">
                 {chatPromptConfigEntries.map(({ key, value }) => (
-                  <div key={key} className="grid grid-cols-[140px_1fr] gap-x-2">
+                  <div key={key} className={isBlockValue(value) ? "space-y-1" : "grid grid-cols-[140px_1fr] gap-x-2"}>
                     <span className="text-[10px] uppercase tracking-wider text-muted-foreground/80">
                       {formatConfigLabel(key)}
                     </span>
@@ -189,22 +190,18 @@ export const MessageConfigurationAccordion = ({ chatParams, chatPromptConfig }: 
         </div>
       ) : (
         <div className="space-y-2">
-          <div className="grid grid-cols-[100px_1fr] gap-x-2">
-            <span className="font-medium">{t("chat.messageDetails.chatParams")}:</span>
+          <div className="space-y-1">
+            <span className="block font-medium">{t("chat.messageDetails.chatParams")}:</span>
             {chatParamsDisplay ? (
-              <pre className="text-muted-foreground bg-muted/60 border border-border/40 rounded p-2 font-mono text-[10px] whitespace-pre-wrap break-words overflow-auto max-h-48">
-                {chatParamsDisplay}
-              </pre>
+              <JsonCode code={chatParamsDisplay} className="max-h-48" />
             ) : (
               <span className="text-muted-foreground">-</span>
             )}
           </div>
-          <div className="grid grid-cols-[100px_1fr] gap-x-2">
-            <span className="font-medium">{t("chat.messageDetails.chatPromptConfig")}:</span>
+          <div className="space-y-1">
+            <span className="block font-medium">{t("chat.messageDetails.chatPromptConfig")}:</span>
             {chatPromptConfigDisplay ? (
-              <pre className="text-muted-foreground bg-muted/60 border border-border/40 rounded p-2 font-mono text-[10px] whitespace-pre-wrap break-words overflow-auto max-h-48">
-                {chatPromptConfigDisplay}
-              </pre>
+              <JsonCode code={chatPromptConfigDisplay} className="max-h-48" />
             ) : (
               <span className="text-muted-foreground">-</span>
             )}

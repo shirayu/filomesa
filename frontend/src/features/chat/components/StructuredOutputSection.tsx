@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { JsonCode } from "@/components/ui/json-code";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
@@ -70,12 +71,9 @@ export const StructuredOutputSection = ({ selection }: { selection: StructuredOu
               <span className="text-xs text-muted-foreground">
                 {t("chat.parameters.generation.structuredOutput.schemaPreview")}
               </span>
-              <pre
-                data-testid="structured-output-schema-preview"
-                className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded border border-border/40 bg-muted/60 p-2 font-mono text-xs"
-              >
-                {schemaPreview}
-              </pre>
+              <div data-testid="structured-output-schema-preview">
+                <JsonCode code={schemaPreview} className="max-h-48" />
+              </div>
             </div>
           ) : null}
           {invalidMessage !== null ? (
