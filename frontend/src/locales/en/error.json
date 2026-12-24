@@ -62,6 +62,7 @@
     "openaiError": "External API error. Please try again later.",
     "openaiTimeout": "External API timeout. Please try again later.",
     "openaiStreamInterrupted": "The provider stream ended before the response was complete.",
+    "openaiStreamInterruptedAfterLoad": "The provider closed the stream during model loading. Check the provider logs for the load failure.",
     "openaiRateLimit": "Rate limit exceeded. Please wait and try again.",
     "modelLoadError": "Failed to load model. Please try again later.",
     "modelUnloadError": "Failed to unload model. Please try again later."

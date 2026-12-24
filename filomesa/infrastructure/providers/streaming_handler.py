@@ -190,6 +190,8 @@ class StreamingChatHandler:
         completion_marker_received = False
         first_token_time: datetime | None = None
         chunk_count = 0
+        loading_progress_received = False
+        generation_output_started = False
         unknown_chunk_fields = UnknownProviderChunkFields()
         loading_parser = LlamaSwapLoadingParser()
 
@@ -212,9 +214,15 @@ class StreamingChatHandler:
                     loading_parser,
                 )
                 if stream_item is None:
-                    _require_completion_marker(completion_marker_received, chunk_count)
+                    _require_completion_marker(
+                        completion_marker_received,
+                        chunk_count,
+                        loading_progress_received=loading_progress_received,
+                        generation_output_started=generation_output_started,
+                    )
                     break
                 if isinstance(stream_item, ModelLoadingEvent):
+                    loading_progress_received = True
                     yield stream_item
                     continue
                 chunk = stream_item
@@ -232,6 +240,7 @@ class StreamingChatHandler:
                     )
 
                 chunk_count += 1
+                generation_output_started = generation_output_started or _has_generation_output(chunk)
                 completion_marker_received = completion_marker_received or any(
                     choice.finish_reason is not None for choice in chunk.choices
                 )
@@ -304,7 +313,36 @@ class StreamingChatHandler:
         return finish_reason
 
 
-def _require_completion_marker(completion_marker_received: bool, chunk_count: int) -> None:
+def _has_generation_output(chunk: ChatCompletionChunk) -> bool:
+    """Return whether a provider chunk contains user-visible generation output."""
+    for choice in chunk.choices:
+        delta = choice.delta
+        for field_name in ("content", "reasoning_content", "refusal", "tool_calls", "function_call", "audio"):
+            value = getattr(delta, field_name, None)
+            if _has_output_value(value):
+                return True
+    return False
+
+
+def _has_output_value(value: object) -> bool:
+    if isinstance(value, str):
+        return bool(value)
+    if isinstance(value, list | dict):
+        return bool(value)
+    model_dump = getattr(value, "model_dump", None)
+    if callable(model_dump):
+        return bool(model_dump(exclude_none=True))
+    return False
+
+
+def _require_completion_marker(
+    completion_marker_received: bool,
+    chunk_count: int,
+    *,
+    loading_progress_received: bool = False,
+    generation_output_started: bool = False,
+) -> None:
     """Reject provider EOF unless a finish_reason chunk has been received."""
     if not completion_marker_received:
-        raise_stream_interrupted_error(None, "provider_eof", chunk_count)
+        phase = "provider_load_eof" if loading_progress_received and not generation_output_started else "provider_eof"
+        raise_stream_interrupted_error(None, phase, chunk_count)

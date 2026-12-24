@@ -125,9 +125,16 @@ export const toStreamOperationError = (
   }
   if (error instanceof StreamingError) {
     const providerDiagnostic = PROVIDER_DIAGNOSTIC_CODES.has(error.response.error_code);
+    const providerLoadEnded =
+      error.response.error_code === EXTERNAL_API_ERROR_CODE.OPENAI_STREAM_INTERRUPTED &&
+      error.response.context?.phase === "provider_load_eof";
     return {
       ...normalized,
-      detail: providerDiagnostic ? projectStreamDetail(error.response.detail) : undefined,
+      detail: providerLoadEnded
+        ? t("error.externalApi.openaiStreamInterruptedAfterLoad")
+        : providerDiagnostic
+          ? projectStreamDetail(error.response.detail)
+          : undefined,
       context: providerDiagnostic ? projectStreamContext(error.response.context, error.response.error_code) : undefined,
       debug: undefined,
     };
