@@ -151,21 +151,24 @@ export const useDecisionAction = ({
   const unavailableReason = mutationUnavailableReason;
   const isBusy = isActivePhase(phase) || isChatBusy;
 
-  const finishSave = useCallback((result: DecisionPairSaveResult, onAdmitted?: () => void) => {
-    if (result.status === "saved") {
-      heldRef.current = null;
-      setHasUnsavedResult(false);
-      setPhase(DECISION_PHASE.IDLE);
-      onAdmitted?.();
-      return;
-    }
-    if (result.status === "blocked") {
-      setPhase(DECISION_PHASE.SAVE_BLOCKED);
-      return;
-    }
-    setPhase(DECISION_PHASE.SAVE_FAILED);
-    latestRef.current.onError(result.error);
-  }, []);
+  const finishSave = useCallback(
+    (result: DecisionPairSaveResult, onAdmitted?: () => void) => {
+      if (result.status === "saved") {
+        heldRef.current = null;
+        setHasUnsavedResult(false);
+        setPhase(DECISION_PHASE.IDLE);
+        onAdmitted?.();
+        return;
+      }
+      if (result.status === "blocked") {
+        setPhase(DECISION_PHASE.SAVE_BLOCKED);
+        return;
+      }
+      setPhase(DECISION_PHASE.SAVE_FAILED);
+      latestRef.current.onError(result.error);
+    },
+    [latestRef],
+  );
 
   const save = useCallback(
     async (held: HeldDecisionResult, onAdmitted?: () => void) => {
@@ -176,7 +179,7 @@ export const useDecisionAction = ({
       if (heldRef.current !== held) return;
       finishSave(result, onAdmitted);
     },
-    [finishSave],
+    [finishSave, latestRef],
   );
 
   const run = useCallback(
@@ -230,14 +233,14 @@ export const useDecisionAction = ({
         latestRef.current.onError(error);
       }
     },
-    [effectiveDraft, modelId, selectedModel, save],
+    [effectiveDraft, modelId, selectedModel, save, boundaryRef, latestRef, phaseRef],
   );
 
   const retrySave = useCallback(async () => {
     const held = heldRef.current;
     if (!held || phaseRef.current === DECISION_PHASE.SAVING) return;
     await save(held);
-  }, [save]);
+  }, [save, phaseRef]);
 
   const discardResult = useCallback(() => {
     heldRef.current = null;
@@ -256,7 +259,7 @@ export const useDecisionAction = ({
       setIssues([]);
       setPhase(DECISION_PHASE.IDLE);
     },
-    [onModelChange],
+    [onModelChange, phaseRef],
   );
 
   const clearInputs = useCallback(() => {

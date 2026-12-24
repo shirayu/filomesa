@@ -250,6 +250,8 @@ export const useChatFacadeSendMessage = ({
       setActiveMessageId,
       onSessionSaved,
       triggerUserMessageSubmitted,
+      activeMessageIdRef,
+      currentBoundaryKeyRef,
     ],
   );
 

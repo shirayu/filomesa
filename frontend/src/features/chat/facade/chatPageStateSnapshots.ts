@@ -1,4 +1,3 @@
-import type { MutableRefObject } from "react";
 import type { useAutomationContext } from "@/features/chat/automation/hooks/useAutomationContext";
 import type { useWorkflowSessionState } from "@/features/chat/automation/useWorkflowSessionState";
 import type { useChatFacade as useChatFeatureFacade } from "@/features/chat/hooks";
@@ -62,18 +61,13 @@ interface BuildChatSessionStateSnapshotParams {
   jumpToMessageId: MessageId | null;
   clearJumpToMessageId: () => void;
   departureCommand: SessionDepartureCommand | undefined;
-  onMessageEditDraftStateChange: (hasMessageEditDraft: boolean) => void;
   mutationAvailability: ReturnType<typeof useSessionMutationAvailability>;
   mutationUnavailableReason: string | undefined;
   recoveryStatus: RecoveryPresentationSnapshot | null;
   autoTitleGeneration: ChatSessionLifecycleResult["autoTitleGeneration"];
   lifecycle: Pick<
     ChatSessionLifecycleResult,
-    | "retryDirtySave"
-    | "pendingActiveMessageIdAfterDelete"
-    | "saveTempChat"
-    | "isSavingTempChat"
-    | "applyPendingRemoteChange"
+    "retryDirtySave" | "saveTempChat" | "isSavingTempChat" | "applyPendingRemoteChange"
   >;
 }
 
@@ -87,7 +81,6 @@ export const buildChatSessionStateSnapshot = ({
   jumpToMessageId,
   clearJumpToMessageId,
   departureCommand,
-  onMessageEditDraftStateChange,
   mutationAvailability,
   mutationUnavailableReason,
   recoveryStatus,
@@ -102,14 +95,12 @@ export const buildChatSessionStateSnapshot = ({
   savingState: saveStatusController.savingState,
   saveStatusController,
   retryDirtySave: lifecycle.retryDirtySave,
-  pendingActiveMessageIdAfterDelete: lifecycle.pendingActiveMessageIdAfterDelete,
   saveTempChat: lifecycle.saveTempChat,
   isSavingTempChat: lifecycle.isSavingTempChat,
   jumpToMessageId,
   clearJumpToMessageId,
   departureCommand,
   applyPendingRemoteChange: lifecycle.applyPendingRemoteChange,
-  onMessageEditDraftStateChange,
   mutationAvailability,
   mutationUnavailableReason,
   recoveryStatus,
@@ -178,7 +169,6 @@ interface BuildChatWorkflowParamsSnapshotParams {
     | "applyUiActionInteractions"
     | "showWorkflowNotification"
   >;
-  fillComposerTextRef: MutableRefObject<((text: string) => void) | null>;
 }
 
 export const buildChatWorkflowParamsSnapshot = ({
@@ -192,7 +182,6 @@ export const buildChatWorkflowParamsSnapshot = ({
   workflowManager,
   workflowSession,
   workflowState,
-  fillComposerTextRef,
 }: BuildChatWorkflowParamsSnapshotParams) => ({
   chatParams,
   modelCapabilities,
@@ -219,7 +208,6 @@ export const buildChatWorkflowParamsSnapshot = ({
   applyStreamFinishedInteractions: workflowState.applyStreamFinishedInteractions,
   applyUiActionInteractions: workflowState.applyUiActionInteractions,
   onNotification: workflowState.showWorkflowNotification,
-  fillComposerTextRef,
 });
 
 export const buildChatModelStateSnapshot = (

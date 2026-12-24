@@ -107,7 +107,10 @@ export const useStableTitleErrorReporter = () => {
   const { handleError } = useApiErrorHandler("chat");
   const tRef = useLatestRef(t);
   const handleErrorRef = useLatestRef(handleError);
-  return useCallback((error: unknown) => {
-    handleErrorRef.current(error, tRef.current("chat.sessions.titleGenerateError"), undefined, "client-coded");
-  }, []);
+  return useCallback(
+    (error: unknown) => {
+      handleErrorRef.current(error, tRef.current("chat.sessions.titleGenerateError"), undefined, "client-coded");
+    },
+    [handleErrorRef, tRef],
+  );
 };

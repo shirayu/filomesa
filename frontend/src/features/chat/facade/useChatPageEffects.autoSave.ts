@@ -115,7 +115,7 @@ export const useAutoSaveEffect = ({
 
   const isRouteStillEligibleForJob = useCallback(
     (job: DirtySaveJob) => latestBoundaryKeyRef.current === job.boundaryKey,
-    [],
+    [latestBoundaryKeyRef],
   );
 
   const applySaveSuccess = useCallback(

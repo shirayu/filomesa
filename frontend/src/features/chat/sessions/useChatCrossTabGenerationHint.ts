@@ -48,7 +48,7 @@ export const useChatCrossTabGenerationHint = ({
     setIsRemoteGenerationActive(
       visibleSessionId !== undefined && (episodesRef.current.get(visibleSessionId)?.size ?? 0) > 0,
     );
-  }, []);
+  }, [currentSessionIdRef]);
 
   const dropEpisode = useCallback(
     (sessionId: SessionId, episodeId: GenerationEpisodeId): void => {

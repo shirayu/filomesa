@@ -1,17 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { createContext, type ReactNode, useCallback, useContext, useMemo, useRef } from "react";
-import {
-  matchPath,
-  type NavigateFunction,
-  type NavigateOptions,
-  type To,
-  useLocation,
-  useNavigate,
-} from "react-router";
+import { matchPath, useLocation, useNavigate } from "react-router";
 import { ROUTES } from "@/constants/routes.gen";
-import { useLatestRef } from "@/hooks/useLatestRef";
 import { parseSessionId, type SessionId } from "@/types/semantic-types.gen";
-import { createSessionDepartureCommand, type SessionDepartureCommand } from "./sessionDeparture";
+import type { SessionDepartureCommand } from "./sessionDeparture";
+import { useSessionDepartureCommand } from "./useSessionDepartureCommand";
 
 export interface SessionDepartureOwner {
   clearChat: () => void;
@@ -41,26 +34,14 @@ export const SessionDepartureProvider = ({ children }: { children: ReactNode }) 
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const routeSessionId = resolveActiveRouteSessionId(pathname);
-  const routeSessionIdRef = useLatestRef(routeSessionId);
-  const navigateRef = useLatestRef(navigate);
   const ownerRef = useRef<SessionDepartureOwner | null>(null);
-  const stableNavigate = useCallback<NavigateFunction>(
-    ((to: To | number, options?: NavigateOptions) =>
-      typeof to === "number" ? navigateRef.current(to) : navigateRef.current(to, options)) as NavigateFunction,
-    [],
-  );
-
-  const command = useMemo(
-    () =>
-      createSessionDepartureCommand({
-        queryClient,
-        getActiveSessionId: () => routeSessionIdRef.current,
-        clearChat: () => ownerRef.current?.clearChat(),
-        setCurrentSessionId: (sessionId) => ownerRef.current?.setCurrentSessionId(sessionId),
-        navigate: stableNavigate,
-      }),
-    [queryClient, stableNavigate],
-  );
+  const command = useSessionDepartureCommand({
+    queryClient,
+    getActiveSessionId: () => routeSessionId,
+    clearChat: () => ownerRef.current?.clearChat(),
+    setCurrentSessionId: (sessionId) => ownerRef.current?.setCurrentSessionId(sessionId),
+    navigate,
+  });
 
   const registerOwner = useCallback((owner: SessionDepartureOwner) => {
     const previousOwner = ownerRef.current;

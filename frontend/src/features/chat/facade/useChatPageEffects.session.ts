@@ -265,5 +265,6 @@ export const useSessionHistoryEffect = ({
     lastSyncedSessionKeyRef,
     onSessionHistorySyncMarkChange,
     workflows,
+    visibleMessagesRef,
   ]);
 };

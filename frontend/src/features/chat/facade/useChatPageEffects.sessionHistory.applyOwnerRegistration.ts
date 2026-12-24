@@ -13,9 +13,11 @@ import {
 
 type CurrentSessionHistoryApplyOwnerParams = Omit<SessionHistoryApplyOwnerParams, "sessionId" | "ownerToken">;
 
-const createOwner = (sessionId: SessionId | undefined) => ({
+const createOwner = (
+  sessionId: SessionId | undefined,
+): { readonly sessionId: SessionId | undefined; readonly token: SessionHistoryApplyOwnerToken } => ({
   sessionId,
-  token: Symbol("chat-history-apply-owner") as SessionHistoryApplyOwnerToken,
+  token: Symbol("chat-history-apply-owner"),
 });
 
 /** Keeps the mounted session identity attached to the mutable latest-render owner params. */
@@ -29,7 +31,7 @@ export const useSessionHistoryApplyOwner = (
     setOwner(createOwner(sessionId));
   }
   const ownerToken = owner.token;
-  const applyOwnerParamsRef = useLatestRef<SessionHistoryApplyOwnerParams>({ sessionId, ownerToken, ...params });
+  const applyOwnerParamsRef = useLatestRef<SessionHistoryApplyOwnerParams>({ ...params, sessionId, ownerToken });
 
   useEffect(() => {
     if (sessionId === undefined) return;
@@ -51,5 +53,5 @@ export const useSessionHistoryApplyOwner = (
       active = false;
       unregister();
     };
-  }, [sessionId, ownerToken]);
+  }, [sessionId, ownerToken, applyOwnerParamsRef]);
 };

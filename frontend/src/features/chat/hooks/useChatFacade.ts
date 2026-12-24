@@ -77,7 +77,7 @@ export const useChatFacade = ({
     setMessageOperationState,
   } = chatState;
   const currentBoundaryKeyRef = useLatestRef(createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId }));
-  const getCurrentBoundaryKey = useCallback(() => currentBoundaryKeyRef.current, []);
+  const getCurrentBoundaryKey = useCallback(() => currentBoundaryKeyRef.current, [currentBoundaryKeyRef]);
   const finishStreamingAndReconcile = useCallback(
     (messageId: Parameters<typeof finishStreaming>[0], data: Parameters<typeof finishStreaming>[1]) => {
       finishStreaming(messageId, data);

@@ -92,6 +92,6 @@ export const useChatFacadeDecisionSave = ({
       if (snapshot.isTempMode) return { status: "saved" };
       return persistDecisionPair({ snapshot, pair, isBoundaryCurrent, applyCanonicalMessage, onSessionSaved });
     },
-    [addMessage, applyCanonicalMessage, onSessionSaved],
+    [addMessage, applyCanonicalMessage, onSessionSaved, currentBoundaryKeyRef],
   );
 };

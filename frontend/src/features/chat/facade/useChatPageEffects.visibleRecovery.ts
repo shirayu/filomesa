@@ -262,9 +262,7 @@ export const useVisibleHistoryRecoveryEffect = ({
     const unsubscribeAuthPause = authPauseState.subscribe({ pause, resume: () => scheduleRecovery() });
     const handleFocus = () => scheduleRecovery();
 
-    localRecoveryWhenIdleRef.current = () => {
-      scheduleLocalRecoveryWhenIdle();
-    };
+    localRecoveryWhenIdleRef.current = scheduleLocalRecoveryWhenIdle;
 
     // lint: singleton-effect-owner - chat page effects own visible recovery for the active persisted session
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -289,6 +287,7 @@ export const useVisibleHistoryRecoveryEffect = ({
     lastAppliedSettlementGenerationRef,
     localStreamLifecycle,
     queryClient,
+    isStreamingRef,
   ]);
 
   useEffect(() => {

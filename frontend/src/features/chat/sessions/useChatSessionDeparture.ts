@@ -1,10 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import { useNavigate } from "react-router";
-import { useLatestRef } from "@/hooks/useLatestRef";
 import type { SessionId } from "@/types/semantic-types.gen";
-import { createSessionDepartureCommand, type SessionDepartureCommand } from "./sessionDeparture";
 import { useOptionalSessionDepartureManager } from "./sessionDepartureManager";
+import { useSessionDepartureCommand } from "./useSessionDepartureCommand";
 
 export const useChatSessionDeparture = (
   currentSessionId: SessionId | undefined,
@@ -13,20 +12,15 @@ export const useChatSessionDeparture = (
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const manager = useOptionalSessionDepartureManager();
-  const currentSessionIdRef = useLatestRef(currentSessionId);
   const clearChatRef = useRef<() => void>(() => undefined);
-  // Pages rendered without the manager own their command for the lifetime of the component.
-  const [localCommand] = useState<SessionDepartureCommand | undefined>(() =>
-    manager === null
-      ? createSessionDepartureCommand({
-          queryClient,
-          getActiveSessionId: () => currentSessionIdRef.current,
-          clearChat: () => clearChatRef.current(),
-          setCurrentSessionId,
-          navigate,
-        })
-      : undefined,
-  );
+  // Used only by pages rendered without the manager.
+  const localCommand = useSessionDepartureCommand({
+    queryClient,
+    getActiveSessionId: () => currentSessionId,
+    clearChat: () => clearChatRef.current(),
+    setCurrentSessionId,
+    navigate,
+  });
 
   useEffect(() => {
     if (manager === null) return;
