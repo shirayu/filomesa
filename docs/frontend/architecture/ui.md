@@ -67,6 +67,8 @@ field stays in the draft. Matching a new value makes a field clean so it can
 follow later snapshots. Compare converted form values; treat arrays and fields
 that form one meaningful setting as a unit. A dialog session follows its source
 identity; a server-backed form follows its latest saved baseline.
+In User Settings, cleanup mode/delay and auto-attach enabled/threshold each form
+one decision group so synchronization cannot create a combination no editor chose.
 
 During save, hold snapshot synchronization. On success, use submitted values as
 the baseline and apply server corrections only to fields unchanged since

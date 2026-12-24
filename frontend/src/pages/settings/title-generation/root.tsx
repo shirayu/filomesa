@@ -49,6 +49,7 @@ export function SettingsTitleGenerationPage() {
     buildDraft,
     schema: titleGenerationSchema,
     save: updateChatSetting,
+    savedDraftFromResult: (result, submitted) => (result ? buildDraft(result) : submitted),
   });
   const titleGeneration = form.draft.title_generation ?? USER_SETTING_DEFAULTS.settings.chat.title_generation;
   const updateTitleGeneration = (update: Partial<typeof titleGeneration>) => {

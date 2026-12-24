@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { z } from "zod";
 import { DefaultValueHint, SettingsSection, settingsDefaultShown } from "@/components/layout/body";
 import { getSettingsBackLink, PageTemplateSection, SettingsFormPageTemplate } from "@/components/layout/page-templates";
 import { getRouteDisplayCategory, getRouteDisplayIcon } from "@/constants/route-meta";
@@ -13,17 +14,18 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useSettingMutations } from "@/hooks/useSettingMutations";
 import { type UserSetting, useUserSetting } from "@/hooks/useUserSetting";
 import { USER_SETTING_DEFAULTS } from "@/types/api/contracts.gen";
-import type { MediaCleanupMode, UpdateAttachmentsSettingRequest } from "@/types/api/types.gen";
-import {
-  zMediaCleanupMode,
-  zUpdateAttachmentsSettingRequest,
-  zUpdateMediaCleanupSettingRequest,
-} from "@/types/api/zod.gen";
+import type { MediaCleanupMode } from "@/types/api/types.gen";
+import { zMediaCleanupMode, zUpdateMediaCleanupSettingRequest } from "@/types/api/zod.gen";
 import { parseByteSize, parseDurationSeconds } from "@/types/semantic-types.gen";
 
 const MEDIA_CLEANUP_POLICY_SHIPPED_DEFAULT = USER_SETTING_DEFAULTS.settings.media_cleanup.media_cleanup_policy;
+const AUTO_ATTACH_DRAFT_GROUP = [
+  ["long_text_paste_auto_attach_enabled", "long_text_paste_auto_attach_threshold_input"],
+];
+const MEDIA_CLEANUP_DRAFT_FIELDS = [["media_cleanup_policy"]];
 
-type AttachmentsDraft = UpdateAttachmentsSettingRequest & {
+type AttachmentsDraft = {
+  client_image_resize_enabled: boolean;
   long_text_paste_auto_attach_enabled: boolean;
   long_text_paste_auto_attach_threshold_input: number;
 };
@@ -71,18 +73,16 @@ export function SettingsMediaPage() {
       long_text_paste_auto_attach_threshold_input:
         source.settings.attachments.long_text_paste_auto_attach_threshold_bytes ??
         USER_SETTING_DEFAULTS.settings.attachments.long_text_paste_auto_attach_threshold_bytes,
-      long_text_paste_auto_attach_threshold_bytes:
-        source.settings.attachments.long_text_paste_auto_attach_threshold_bytes,
     }),
     [],
   );
   const attachmentsForm = useSettingRegionForm({
     setting,
     buildDraft: buildAttachmentsDraft,
-    schema: zUpdateAttachmentsSettingRequest.extend({
-      long_text_paste_auto_attach_enabled: zUpdateAttachmentsSettingRequest.shape.client_image_resize_enabled,
-      long_text_paste_auto_attach_threshold_input:
-        zUpdateAttachmentsSettingRequest.shape.long_text_paste_auto_attach_threshold_bytes,
+    schema: z.object({
+      client_image_resize_enabled: z.boolean(),
+      long_text_paste_auto_attach_enabled: z.boolean(),
+      long_text_paste_auto_attach_threshold_input: z.number().int().positive(),
     }),
     save: (draft) =>
       updateAttachmentsSetting({
@@ -91,6 +91,8 @@ export function SettingsMediaPage() {
           ? parseByteSize(draft.long_text_paste_auto_attach_threshold_input)
           : null,
       }),
+    savedDraftFromResult: (result, submitted) => (result ? buildAttachmentsDraft(result) : submitted),
+    groupedFieldGroups: AUTO_ATTACH_DRAFT_GROUP,
   });
   const cleanupForm = useSettingRegionForm({
     setting,
@@ -105,6 +107,8 @@ export function SettingsMediaPage() {
         },
       });
     },
+    savedDraftFromResult: (result, submitted) => (result ? buildMediaCleanupDraft(result) : submitted),
+    groupedFields: MEDIA_CLEANUP_DRAFT_FIELDS,
   });
 
   const allowedModes = useMemo(
