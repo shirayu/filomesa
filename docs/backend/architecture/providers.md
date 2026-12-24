@@ -167,6 +167,11 @@ Contract](providers/streaming-contract.md) for the internal event and adapter be
 
 The OpenAI-compatible adapter separates leading `<think>` / `<thought>` blocks into `reasoning_content`; [Provider Streaming Contract](providers/streaming-contract.md) owns the normalization rules.
 
+Provider SDK retries are explicit at client construction. The current policy
+allows two retries (three total attempts), matching the locked OpenAI SDK
+3.72.0 default inspected on 2026-12-24. This value is application-owned so a
+future SDK default change cannot silently change provider request counts.
+
 For OpenAI-compatible chat completions, refusal text is copied to `content` when the answer content is
 empty, for both streamed deltas and non-streaming messages. The upstream `refusal` field remains
 present on the response. If both fields contain text, `content` remains the displayed answer and the

@@ -104,6 +104,7 @@ async def test_create_provider_from_config_redacts_secrets_from_url_logs(caplog:
         openai_factory.assert_called_once()
         assert openai_factory.call_args.kwargs["base_url"] == config.base_url
         assert openai_factory.call_args.kwargs["api_key"] == api_key
+        assert openai_factory.call_args.kwargs["max_retries"] == 2
 
         factory_records = [
             record for record in caplog.records if record.name == "filomesa.infrastructure.providers.factory"
