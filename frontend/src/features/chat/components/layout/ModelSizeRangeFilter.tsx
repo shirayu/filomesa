@@ -21,6 +21,16 @@ function clampGib(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, Math.round(value)));
 }
 
+const toLiveRange = (sizeRange: ModelSizeRange) => ({
+  minGib: bytesToGib(sizeRange.minBytes),
+  maxGib: bytesToGib(sizeRange.maxBytes),
+});
+
+const toInputRange = ({ minGib, maxGib }: { minGib: number; maxGib: number }) => ({
+  minGib: String(minGib),
+  maxGib: String(maxGib),
+});
+
 function SizeRangeSlider({
   sizeRange,
   onSizeRangeChange,
@@ -32,19 +42,23 @@ function SizeRangeSlider({
   minThumbLabel: string;
   maxThumbLabel: string;
 }) {
-  const [liveRange, setLiveRange] = useState({
-    minGib: bytesToGib(sizeRange.minBytes),
-    maxGib: bytesToGib(sizeRange.maxBytes),
-  });
-  const [inputRange, setInputRange] = useState({
-    minGib: String(bytesToGib(sizeRange.minBytes)),
-    maxGib: String(bytesToGib(sizeRange.maxBytes)),
-  });
+  const [syncedRange, setSyncedRange] = useState(sizeRange);
+  const [liveRange, setLiveRange] = useState(() => toLiveRange(sizeRange));
+  const [inputRange, setInputRange] = useState(() => toInputRange(liveRange));
+
+  const showRange = (nextRange: { minGib: number; maxGib: number }) => {
+    setLiveRange(nextRange);
+    setInputRange(toInputRange(nextRange));
+  };
+
+  // Sync in place: remounting on a value change would drop focus from the control that committed it.
+  if (sizeRange.minBytes !== syncedRange.minBytes || sizeRange.maxBytes !== syncedRange.maxBytes) {
+    setSyncedRange(sizeRange);
+    showRange(toLiveRange(sizeRange));
+  }
 
   const commitRange = (minGib: number, maxGib: number) => {
-    const nextRange = { minGib, maxGib };
-    setLiveRange(nextRange);
-    setInputRange({ minGib: String(minGib), maxGib: String(maxGib) });
+    showRange({ minGib, maxGib });
     onSizeRangeChange({ minBytes: gibToBytes(minGib), maxBytes: gibToBytes(maxGib) });
   };
 
@@ -110,10 +124,7 @@ function SizeRangeSlider({
         max={MODEL_SIZE_RANGE_SLIDER_MAX_GIB}
         step={1}
         value={[liveRange.minGib, liveRange.maxGib]}
-        onValueChange={([minGib, maxGib]) => {
-          setLiveRange({ minGib, maxGib });
-          setInputRange({ minGib: String(minGib), maxGib: String(maxGib) });
-        }}
+        onValueChange={([minGib, maxGib]) => showRange({ minGib, maxGib })}
         onValueCommit={([minGib, maxGib]) => commitRange(minGib, maxGib)}
       />
     </div>
@@ -134,7 +145,6 @@ export const ModelSizeRangeFilter = ({
       </span>
       <div className="flex-1 space-y-2">
         <SizeRangeSlider
-          key={`${sizeRange.minBytes}-${sizeRange.maxBytes}`}
           sizeRange={sizeRange}
           onSizeRangeChange={onSizeRangeChange}
           minThumbLabel={t("chat.models.sizeMinThumb")}
