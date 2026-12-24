@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from filomesa.domain.errors.codes import ValidationErrorCode
 from filomesa.domain.errors.exceptions import AppException
+from filomesa.domain.value_objects.generation_record import GenerationResult
 from filomesa.presentation.cli.chat_runtime import (
     ChatConversationRuntime,
     ConversationState,
@@ -404,3 +405,27 @@ def test_ensure_linear_history_rejects_disconnected_messages() -> None:
         )
 
     assert exc_info.value.error_code == ValidationErrorCode.FIELD_INVALID
+
+
+def test_completion_messages_leave_out_only_interrupted_answers_without_output() -> None:
+    def answer(message_id: str, content: str, result: dict[str, Any], parent_id: str) -> ChatMessageResponse:
+        message = _message(message_id=message_id, role="assistant", content=content, parent_id=parent_id)
+        return message.model_copy(update={"generation_result": GenerationResult.model_validate(result)})
+
+    ids = [f"33333333-3333-3333-3333-{index:012d}" for index in range(5)]
+    failed = {"failure": {"source": "server_observed"}}
+    state = ConversationState(
+        messages=[
+            _message(message_id=ids[0], role="user", content="Q1", parent_id=None),
+            answer(ids[1], "", failed, ids[0]),
+            _message(message_id=ids[2], role="user", content="Q2", parent_id=ids[1]),
+            answer(ids[3], "partial", failed, ids[2]),
+            answer(ids[4], " ", {"finish_reason": "aborted"}, ids[3]),
+        ]
+    )
+
+    assert state.completion_messages() == [
+        {"role": "user", "content": "Q1"},
+        {"role": "user", "content": "Q2"},
+        {"role": "assistant", "content": "partial"},
+    ]

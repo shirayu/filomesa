@@ -58,7 +58,7 @@ export const excludeDecisionMessages = (messages: readonly Message[]): Message[]
 
 /**
  * A failed or aborted answer that holds nothing a provider could read as conversation. Mirrors the backend
- * `ChatMessage.is_interrupted_without_output`; reasoning counts as nothing because it is never replayed.
+ * `interrupted_without_output`; reasoning counts as nothing because it is never replayed.
  */
 const isInterruptedWithoutOutput = (message: Message): boolean => {
   const result = message.generation_result;

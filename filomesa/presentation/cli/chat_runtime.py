@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 from pydantic import BaseModel, ConfigDict
 
 from filomesa.domain.constants import PaginationSettings
+from filomesa.domain.entities.chat_message import interrupted_without_output
 from filomesa.domain.errors.codes import ValidationErrorCode
 from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.value_objects.content_part import ContentPartType, TextPart
@@ -42,7 +43,9 @@ class ConversationState(BaseModel):
 
     def completion_messages(self) -> list[dict[str, str]]:
         return [
-            {"role": message.role.value, "content": extract_display_text(message.parts)} for message in self.messages
+            {"role": message.role.value, "content": extract_display_text(message.parts)}
+            for message in self.messages
+            if not interrupted_without_output(message.role, message.parts, message.generation_result)
         ]
 
     def sync_saved_messages(self, response: SaveChatSessionResponse) -> None:

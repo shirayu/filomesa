@@ -1,6 +1,7 @@
 """ChatMessage domain entity."""
 
 import uuid
+from collections.abc import Sequence
 from datetime import UTC, datetime
 from typing import Self
 
@@ -27,6 +28,20 @@ from filomesa.domain.value_objects.generation_record import (
 from filomesa.domain.value_objects.identifiers import MessageId, PartId, SearchIndexText, SessionId, UserId
 from filomesa.domain.value_objects.message_role import MessageRole
 from filomesa.domain.value_objects.source_delete_replay import SourceDeleteContinuationReplaySnapshot
+
+
+def interrupted_without_output(role: MessageRole, parts: Sequence[object], result: GenerationResult | None) -> bool:
+    """Whether a failed or aborted answer holds nothing a provider could read as conversation.
+
+    Reasoning counts as nothing, because it is never replayed to a provider.
+    """
+    if role != MessageRole.ASSISTANT or result is None:
+        return False
+    if result.failure is None and result.finish_reason != FinishReason.ABORTED:
+        return False
+    return all(
+        isinstance(part, ReasoningPart) or (isinstance(part, TextPart) and not part.text.strip()) for part in parts
+    )
 
 
 class ChatMessage(BaseModel):
@@ -121,19 +136,7 @@ class ChatMessage(BaseModel):
         return len(self.parts) == 0 or all(p.is_empty() for p in self.parts)
 
     def is_interrupted_without_output(self) -> bool:
-        """Whether a failed or aborted answer holds nothing a provider could read as conversation.
-
-        Reasoning counts as nothing, because it is never replayed to a provider.
-        """
-        result = self.generation_result
-        if self.role != MessageRole.ASSISTANT or result is None:
-            return False
-        if result.failure is None and result.finish_reason != FinishReason.ABORTED:
-            return False
-        return all(
-            isinstance(part, ReasoningPart) or (isinstance(part, TextPart) and not part.text.strip())
-            for part in self.parts
-        )
+        return interrupted_without_output(self.role, self.parts, self.generation_result)
 
     def get_model(self) -> str | None:
         return self.generation_request.model if self.generation_request else None
