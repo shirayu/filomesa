@@ -29,6 +29,7 @@ export const useSessionDepartureCommand = (port: SessionDepartureEffectPort): Se
       });
       commandRef.current(sessionId, reason);
     },
+    // biome-ignore lint/nursery/useReactCompiler: the listed value is stable, and useExhaustiveDependencies requires listing it
     [portRef],
   );
 };

@@ -125,12 +125,13 @@ export const MessageListViewport = ({
 
   // Tracker measurement always runs first so useMessageScroll's own
   // unmeasured/non-scrollable early return can never suppress it.
+  const onControllerScroll = controller.onScroll;
   const handleScroll = useCallback(
     (offset: number) => {
       handleVisibleRangeScroll();
-      controller.onScroll(offset);
+      onControllerScroll(offset);
     },
-    [handleVisibleRangeScroll, controller.onScroll],
+    [handleVisibleRangeScroll, onControllerScroll],
   );
 
   const editingViewportRef = useMemo(

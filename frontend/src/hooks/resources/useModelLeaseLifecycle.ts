@@ -143,6 +143,7 @@ export const useModelLeaseLifecycle = ({
     [
       applyLeaseResponse,
       leaseMutationGenerationRef,
+      // biome-ignore lint/nursery/useReactCompiler: the listed value is stable, and useExhaustiveDependencies requires listing it
       leasesRef,
       refreshLeases,
       releaseSuppressedModelsRef,

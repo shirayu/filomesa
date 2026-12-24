@@ -25,6 +25,13 @@ interface TrackedGenerationEpisode {
 
 type TrackedGenerationEpisodes = Map<GenerationEpisodeId, TrackedGenerationEpisode>;
 
+// Passes the handle to the callback so that it can recognize a superseded timer.
+const startExpiryTimer = (onExpire: (handle: number) => void): number => {
+  // lint: timer-lifecycle-exempt - one expiry timer per tracked episode, cleared through the episode map (a single-slot scheduler cannot own them)
+  const handle: number = window.setTimeout(() => onExpire(handle), GENERATION_HINT_EXPIRY_MS);
+  return handle;
+};
+
 /**
  * Tracks cross-tab generation episodes as display-only hints. The canonical session snapshot
  * cannot prove an in-flight generation in another tab until its persisted terminal, and the
@@ -95,11 +102,9 @@ export const useChatCrossTabGenerationHint = ({
       }
       // The deadline is owned by GENERATION_HINT_EXPIRY_MS and stays longer than the producer
       // heartbeat interval plus tolerated delivery delay, so one delayed heartbeat keeps the hint.
-      let expiryHandle: number;
-      // lint: timer-lifecycle-exempt - one expiry timer per tracked episode, cleared through the episode map (a single-slot scheduler cannot own them)
-      expiryHandle = window.setTimeout(() => {
+      const expiryHandle = startExpiryTimer((firedHandle) => {
         const tracked = episodesRef.current.get(sessionId)?.get(episodeId);
-        if (tracked !== undefined && tracked.expiryHandle === expiryHandle) {
+        if (tracked !== undefined && tracked.expiryHandle === firedHandle) {
           const currentSessionEpisodes = episodesRef.current.get(sessionId);
           currentSessionEpisodes?.delete(episodeId);
           if (currentSessionEpisodes?.size === 0) {
@@ -107,7 +112,7 @@ export const useChatCrossTabGenerationHint = ({
           }
           refreshHintState();
         }
-      }, GENERATION_HINT_EXPIRY_MS);
+      });
       sessionEpisodes.set(episodeId, { episodeId, expiryHandle });
       episodesRef.current.set(sessionId, sessionEpisodes);
       refreshHintState();

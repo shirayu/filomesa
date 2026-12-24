@@ -119,10 +119,12 @@ export function useComposerAttachmentUploads({
     [attachmentsRef, audio.uploadAudioAttachment, updateAttachments],
   );
 
+  const disposeImages = image.dispose;
+  const disposeAudio = audio.dispose;
   const disposeUploads = useCallback(() => {
-    image.dispose();
-    audio.dispose();
-  }, [audio.dispose, image.dispose]);
+    disposeImages();
+    disposeAudio();
+  }, [disposeAudio, disposeImages]);
 
   return {
     ingestImages,

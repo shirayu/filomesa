@@ -228,6 +228,7 @@ export function useMessageEditSaveActions({
       editTextAttachments.actions,
       editedContent,
       editingMessage,
+      // biome-ignore lint/nursery/useReactCompiler: Biome 2.6.11 misreads the dependencies of a callback that contains try/finally
       finishOperation,
       isCurrentOperation,
       onEditMessage,

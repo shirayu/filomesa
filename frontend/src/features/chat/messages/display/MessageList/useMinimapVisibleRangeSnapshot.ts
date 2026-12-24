@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type MessageId, trustedDurationMilliseconds } from "@/types/semantic-types.gen";
+import { retryEachFrame } from "@/utils/animationFrameRetry";
 import type { VisibleMessageRange } from "./useVisibleMessageRange";
 
 const SCROLL_RETRY_TIMEOUT_MS = trustedDurationMilliseconds(2000);
@@ -37,20 +38,16 @@ export const useMinimapVisibleRangeSnapshot = (
     cancelScrollRetry();
     scrollRetryDeadlineRef.current = Date.now() + SCROLL_RETRY_TIMEOUT_MS;
 
-    const tryScroll = () => {
-      scrollRetryRafIdRef.current = 0;
-      if (anchorScrolledRef.current) return;
+    retryEachFrame(scrollRetryRafIdRef, 0, () => {
+      if (anchorScrolledRef.current) return false;
       const node = anchorRowRef.current;
       if (node) {
         node.scrollIntoView({ block: "center" });
         anchorScrolledRef.current = true;
-        return;
+        return false;
       }
-      if (Date.now() >= scrollRetryDeadlineRef.current) return;
-      scrollRetryRafIdRef.current = requestAnimationFrame(tryScroll);
-    };
-
-    scrollRetryRafIdRef.current = requestAnimationFrame(tryScroll);
+      return Date.now() < scrollRetryDeadlineRef.current;
+    });
   }, [cancelScrollRetry]);
 
   const registerAnchorRow = useCallback(
