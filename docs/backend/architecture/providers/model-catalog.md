@@ -54,6 +54,11 @@ owns typed `ChatParams.reasoning_effort`, applies the reasoning-support gate,
 and emits top-level `reasoning_effort`; provider options cannot override it,
 and unset values are omitted so defaults apply.
 
+A non-empty upstream effort list also publishes `none` unless the provider declares
+reasoning `mandatory`, because such lists can name only thinking levels (llama.cpp
+omits `none` yet accepts it). A provider that rejects `none` without declaring
+`mandatory` surfaces that rejection at request time.
+
 ## Composer Generation Parameter Vocabulary
 
 `ChatParameterKey` (`temperature`, `top_p`, `frequency_penalty`, `presence_penalty`,
