@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 
 export interface UseMediaQueryOptions {
   defaultValue?: boolean;
@@ -14,33 +14,31 @@ export const getMediaQueryMatches = (query: string, defaultValue = false): boole
 
 export const useMediaQuery = (query: string, options: UseMediaQueryOptions = {}): boolean => {
   const { defaultValue = false, onChange } = options;
-  const [matches, setMatches] = useState(() => getMediaQueryMatches(query, defaultValue));
   const onChangeRef = useRef(onChange);
 
   useEffect(() => {
     onChangeRef.current = onChange;
   }, [onChange]);
 
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return;
-    }
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      if (typeof window === "undefined" || typeof window.matchMedia !== "function") return () => undefined;
 
-    const mediaQuery = window.matchMedia(query);
-    const handleChange = (event: MediaQueryListEvent) => {
-      setMatches(event.matches);
-      onChangeRef.current?.(event.matches);
-    };
+      const mediaQuery = window.matchMedia(query);
+      if (typeof mediaQuery.addEventListener !== "function" || typeof mediaQuery.removeEventListener !== "function") {
+        return () => undefined;
+      }
 
-    setMatches(mediaQuery.matches);
+      const handleChange = (event: MediaQueryListEvent) => {
+        onStoreChange();
+        onChangeRef.current?.(event.matches);
+      };
+      mediaQuery.addEventListener("change", handleChange);
+      return () => mediaQuery.removeEventListener("change", handleChange);
+    },
+    [query],
+  );
+  const getSnapshot = () => getMediaQueryMatches(query, defaultValue);
 
-    if (typeof mediaQuery.addEventListener !== "function" || typeof mediaQuery.removeEventListener !== "function") {
-      return;
-    }
-
-    mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
-  }, [query]);
-
-  return matches;
+  return useSyncExternalStore(subscribe, getSnapshot, () => defaultValue);
 };

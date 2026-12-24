@@ -174,6 +174,7 @@ export const SaveActionRegistrant = ({
 
   useEffect(() => {
     registerResetHandler(mockRegisteredResetHandler);
+    // biome-ignore lint/nursery/useReactCompiler: test double that publishes a save action to the layout context like a real page
     setSaveAction({
       isVisible: true,
       isDisabled: disabled,

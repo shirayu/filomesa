@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { MARKDOWN_COPY_FEEDBACK_DURATION_MS } from "@/constants/ui";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { useTimeoutScheduler } from "@/hooks/useTimeoutScheduler";
 import { copyToClipboard } from "@/utils/clipboard";
 
@@ -16,11 +17,13 @@ export function SetupCommandCode({ command }: SetupCommandCodeProps) {
   const [copied, setCopied] = useState(false);
   const copyFeedbackTimer = useTimeoutScheduler();
 
-  useEffect(() => {
-    let cancelled = false;
+  useAdjustStateOnChange(command, () => {
     setHighlightedHtml("");
     setCopied(false);
+  });
 
+  useEffect(() => {
+    let cancelled = false;
     const highlightCommand = async () => {
       try {
         const { getSingletonHighlighter } = await import("shiki");

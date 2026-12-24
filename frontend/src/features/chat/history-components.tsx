@@ -1,6 +1,6 @@
 import { MessageSquare } from "lucide-react";
 import type { MouseEvent } from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { PageState } from "@/components/layout/body";
@@ -18,6 +18,7 @@ import {
 import { useChatExport } from "@/features/chat/import-export/useChatExport";
 import { chatSessionService } from "@/features/chat/sessions/chatSessionService";
 import { DeleteSessionsDialog } from "@/features/chat/sessions/DeleteSessionsDialog";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { useNotificationActions } from "@/hooks/useNotifications";
 import { downloadBlob } from "@/lib/downloadFile";
 import { VALIDATION_ERROR_CODE } from "@/types/api/contracts.gen";
@@ -64,18 +65,17 @@ export const HistoryResultContent = ({ data, interaction }: HistoryResultContent
   const allVisibleSessionsSelected =
     data.sessions.length > 0 && data.sessions.every((session) => selectedSessionIds.has(session.id));
 
-  useEffect(() => {
-    if (!selectionScope) return;
-    setSelectedSessionIds(new Set());
-  }, [selectionScope]);
+  useAdjustStateOnChange(selectionScope, () => {
+    if (selectionScope) setSelectedSessionIds(new Set());
+  });
 
-  useEffect(() => {
+  useAdjustStateOnChange(data.sessions, () => {
     const visibleSessionIds = new Set(data.sessions.map((session) => session.id));
     setSelectedSessionIds((current) => {
       const next = new Set([...current].filter((sessionId) => visibleSessionIds.has(sessionId)));
       return next.size === current.size ? current : next;
     });
-  }, [data.sessions]);
+  });
 
   const toggleSession = (sessionId: SessionId, checked: boolean) => {
     setSelectedSessionIds((current) => {

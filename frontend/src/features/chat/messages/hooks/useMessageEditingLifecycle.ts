@@ -212,6 +212,7 @@ export const useMessageEditingLifecycle = ({
     if (isSavingEdit) return;
     if (editingMessage && !messages.find((message) => message.id === editingMessage.id)) {
       markEditOperation();
+      // biome-ignore lint/nursery/useReactCompiler: ending an edit also discards its uploaded attachments, a side effect that cannot run during render
       setEditingMessage(null);
       setInitialTextAttachmentEditorKey(null);
       setEditedContent("");
@@ -232,6 +233,7 @@ export const useMessageEditingLifecycle = ({
     previousBoundaryRef.current = boundaryKey;
     if (!editingMessage) return;
     markEditOperation();
+    // biome-ignore lint/nursery/useReactCompiler: ending an edit also discards its uploaded attachments, a side effect that cannot run during render
     setEditingMessage(null);
     setInitialTextAttachmentEditorKey(null);
     setEditedContent("");

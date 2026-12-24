@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { removeLegacyWorkflowPinnedPreference } from "@/services/storage";
 import type { ChatBoundaryKey, WorkflowId } from "@/types/semantic-types.gen";
 import { normalizeRowsValue } from "./inputValidation";
@@ -48,9 +49,9 @@ export const useWorkflowSessionState = (sessionKey: ChatBoundaryKey, workflows: 
   const [stored, setStored] = useState<StoredOverrides>({ sessionKey, values: {} });
   const overrides = stored.sessionKey === sessionKey ? stored.values : {};
 
-  useEffect(() => {
+  useAdjustStateOnChange(sessionKey, () => {
     setStored((current) => (current.sessionKey === sessionKey ? current : { sessionKey, values: {} }));
-  }, [sessionKey]);
+  });
 
   useEffect(() => removeLegacyWorkflowPinnedPreference(), []);
 

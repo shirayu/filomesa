@@ -246,6 +246,7 @@ describe("useChatPageProps titleActions", () => {
 const SaveActionVisible = () => {
   const { setSaveAction } = useTempChatSaveAction();
   useEffect(() => {
+    // biome-ignore lint/nursery/useReactCompiler: publishes form actions to the page header context, an external store for this component
     setSaveAction({ isVisible: true, isDisabled: false, isSaving: false, onSave: vi.fn() });
   }, [setSaveAction]);
   return null;

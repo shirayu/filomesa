@@ -197,6 +197,7 @@ export const useStreamingProgressMetrics = ({
       reasoningStartedAtRef.current = null;
       reasoningCompletedAtRef.current = null;
       previousSampleRef.current = null;
+      // biome-ignore lint/nursery/useReactCompiler: starts and stops a wall-clock sampling session with its timers
       setPhaseElapsedMs(trustedDurationMilliseconds(0));
       setSmoothedSpeed(0);
       setTtftMs(null);

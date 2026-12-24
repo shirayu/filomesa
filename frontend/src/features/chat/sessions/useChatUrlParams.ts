@@ -35,6 +35,7 @@ export const useChatUrlParams = () => {
     if (nextString === searchParams.toString()) {
       return;
     }
+    // biome-ignore lint/nursery/useReactCompiler: canonicalizes the URL through the router, which is an external system
     setSearchParams(next, { replace: true });
     lastAppliedRef.current = nextString;
   }, [params, searchParams, setSearchParams]);

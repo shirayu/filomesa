@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from "uuid";
 import { SURFACE_LAYOUT } from "@/components/layout/layout-tokens";
 import { Button } from "@/components/ui/button";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { normalizeRowsValue } from "../../automation/inputValidation";
 import type { JsonValue, WorkflowDefinition } from "../../automation/types";
 
@@ -31,11 +32,11 @@ export const WorkflowRowsEditor = ({
     columns,
   );
 
-  useEffect(() => {
+  useAdjustStateOnChange(rows, () => {
     const nextValues = rows.map(asRow);
     setValues(nextValues);
     setRowKeys(nextValues.map(() => createRowKey()));
-  }, [rows]);
+  });
 
   const updateCell = (rowIndex: number, columnName: string, value: string) => {
     setValues((current) => current.map((row, index) => (index === rowIndex ? { ...row, [columnName]: value } : row)));

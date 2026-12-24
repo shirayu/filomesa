@@ -19,7 +19,6 @@ export const useMinimapVisibleRangeSnapshot = (
   visibleMessageRange: VisibleMessageRange | null,
   outlineEntries: OutlineEntryLike[],
 ) => {
-  const wasOpenRef = useRef(false);
   const [visibleRangeSnapshot, setVisibleRangeSnapshot] = useState<VisibleMessageRange | null>(null);
   const snapshotStartMessageIdRef = useRef<MessageId | null>(null);
   const anchorRowRef = useRef<HTMLElement | null>(null);
@@ -57,40 +56,32 @@ export const useMinimapVisibleRangeSnapshot = (
   const registerAnchorRow = useCallback(
     (messageId: MessageId) => (node: HTMLElement | null) => {
       if (visibleRangeSnapshot?.startMessageId !== messageId) return;
+      // Ref callbacks run before passive effects, so the latch for a new leading row is reset here:
+      // let scrollAnchorIntoView fire again instead of staying latched to the previous one.
+      if (node && snapshotStartMessageIdRef.current !== messageId) {
+        snapshotStartMessageIdRef.current = messageId;
+        anchorScrolledRef.current = false;
+      }
       anchorRowRef.current = node;
       if (node && !anchorScrolledRef.current) scrollAnchorIntoView();
     },
     [visibleRangeSnapshot, scrollAnchorIntoView],
   );
 
+  // While open, follow the latest measured range (including a measurement that only arrives after
+  // open); leaving it unset until a value exists avoids falling back to a range from a previous open.
+  const nextSnapshot = open ? (visibleMessageRange ?? visibleRangeSnapshot) : null;
+  if (nextSnapshot !== visibleRangeSnapshot) {
+    setVisibleRangeSnapshot(nextSnapshot);
+  }
+
   useEffect(() => {
-    const wasOpen = wasOpenRef.current;
-    wasOpenRef.current = open;
-
-    if (!open) {
-      if (wasOpen) {
-        setVisibleRangeSnapshot(null);
-        snapshotStartMessageIdRef.current = null;
-        anchorRowRef.current = null;
-        anchorScrolledRef.current = false;
-        cancelScrollRetry();
-      }
-      return;
-    }
-
-    // While open, follow the latest measured range (including a measurement
-    // that only arrives after open); leaving it unset until a value exists
-    // avoids ever falling back to a stale range from a previous open.
-    if (visibleMessageRange === null) return;
-    if (snapshotStartMessageIdRef.current !== visibleMessageRange.startMessageId) {
-      // The leading row changed: let scrollAnchorIntoView fire again for the
-      // new row instead of staying latched to the previous one.
-      snapshotStartMessageIdRef.current = visibleMessageRange.startMessageId;
-      anchorRowRef.current = null;
-      anchorScrolledRef.current = false;
-    }
-    setVisibleRangeSnapshot(visibleMessageRange);
-  }, [open, cancelScrollRetry, visibleMessageRange]);
+    if (open) return;
+    snapshotStartMessageIdRef.current = null;
+    anchorRowRef.current = null;
+    anchorScrolledRef.current = false;
+    cancelScrollRetry();
+  }, [open, cancelScrollRetry]);
 
   useEffect(() => cancelScrollRetry, [cancelScrollRetry]);
 

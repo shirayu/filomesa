@@ -1,8 +1,9 @@
 import { Trash2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { IntentAlertDialog } from "@/components/ui/intent-alert-dialog";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { useNotificationActions } from "@/hooks/useNotifications";
 import { useSettingMutations } from "@/hooks/useSettingMutations";
 import type {
@@ -31,7 +32,7 @@ export const ModelLibraryLabelGroupsTab = () => {
   const [pendingDeleteGroup, setPendingDeleteGroup] = useState<ModelLabelGroupDefinition | null>(null);
   const [newGroupEdit, setNewGroupEdit] = useState<LabelGroupEditState>({
     name: "",
-    color: DEFAULT_GROUP_COLORS[0],
+    color: DEFAULT_GROUP_COLORS[viewModel.labelGroupDefinitions.length % DEFAULT_GROUP_COLORS.length],
   });
   const [groupEdits, setGroupEdits] = useState<Record<string, LabelGroupEditState>>({});
   const [isSaving, setIsSaving] = useState(false);
@@ -46,14 +47,15 @@ export const ModelLibraryLabelGroupsTab = () => {
     return map;
   }, [viewModel.labelDefinitions]);
 
-  useEffect(() => {
-    if (newGroupEdit.name.trim() === "") {
-      setNewGroupEdit((current) => ({
-        ...current,
-        color: DEFAULT_GROUP_COLORS[viewModel.labelGroupDefinitions.length % DEFAULT_GROUP_COLORS.length],
-      }));
-    }
-  }, [newGroupEdit.name, viewModel.labelGroupDefinitions.length]);
+  const suggestGroupColor = () => {
+    if (newGroupEdit.name.trim() !== "") return;
+    setNewGroupEdit((current) => ({
+      ...current,
+      color: DEFAULT_GROUP_COLORS[viewModel.labelGroupDefinitions.length % DEFAULT_GROUP_COLORS.length],
+    }));
+  };
+  useAdjustStateOnChange(newGroupEdit.name, suggestGroupColor);
+  useAdjustStateOnChange(viewModel.labelGroupDefinitions.length, suggestGroupColor);
 
   const updateAndRefresh = async (body: UpdateModelUserMetadataRequest, successMessage: string) => {
     setIsSaving(true);

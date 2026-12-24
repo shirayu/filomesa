@@ -144,6 +144,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
       return registerDraftDiscardHandler(discardComposerDraft);
     }, [registerDraftDiscardHandler, discardComposerDraft]);
     useEffect(() => {
+      // biome-ignore lint/nursery/useReactCompiler: publishes composer dirtiness to the owning context
       setDirty({
         hasText: inputValue !== "",
         hasImages: orderedAttachments.length > 0,

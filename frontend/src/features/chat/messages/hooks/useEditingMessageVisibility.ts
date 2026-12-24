@@ -1,5 +1,6 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import type { VListHandle } from "virtua";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { useLatestRef } from "@/hooks/useLatestRef";
 import type { Message } from "@/types/chat";
 import type { MessageId } from "@/types/semantic-types.gen";
@@ -23,7 +24,13 @@ export const useEditingMessageVisibility = ({
   editingMessageId,
   vListRef,
 }: UseEditingMessageVisibilityOptions) => {
-  const [isEditingMessageVisible, setIsEditingMessageVisible] = useState(true);
+  // Keyed by message: a ref detach from the previous editor cannot describe the next one.
+  const [visibility, setVisibility] = useState<{ messageId: MessageId | null; isVisible: boolean }>({
+    messageId: editingMessageId,
+    isVisible: true,
+  });
+  const isEditingMessageVisible = visibility.messageId === editingMessageId ? visibility.isVisible : true;
+  useAdjustStateOnChange(editingMessageId, () => setVisibility({ messageId: editingMessageId, isVisible: true }));
   const targetNodeRef = useRef<HTMLElement | null>(null);
   const rootNodeRef = useRef<HTMLElement | null>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
@@ -40,13 +47,14 @@ export const useEditingMessageVisibility = ({
     disconnectObserver();
     const target = targetNodeRef.current;
     const root = rootNodeRef.current;
-    if (!target || !root || editingMessageIdRef.current === null) return;
+    const messageId = editingMessageIdRef.current;
+    if (!target || !root || messageId === null) return;
 
     const observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[entries.length - 1];
         if (!entry) return;
-        setIsEditingMessageVisible(entry.isIntersecting && hasPositiveArea(entry.intersectionRect));
+        setVisibility({ messageId, isVisible: entry.isIntersecting && hasPositiveArea(entry.intersectionRect) });
       },
       { root },
     );
@@ -75,7 +83,8 @@ export const useEditingMessageVisibility = ({
 
       if (node === null) {
         disconnectObserver();
-        if (editingMessageIdRef.current !== null) setIsEditingMessageVisible(false);
+        const messageId = editingMessageIdRef.current;
+        if (messageId !== null) setVisibility({ messageId, isVisible: false });
         return;
       }
 
@@ -94,7 +103,8 @@ export const useEditingMessageVisibility = ({
 
       if (node === null) {
         disconnectObserver();
-        if (editingMessageIdRef.current !== null) setIsEditingMessageVisible(false);
+        const messageId = editingMessageIdRef.current;
+        if (messageId !== null) setVisibility({ messageId, isVisible: false });
         return;
       }
 
@@ -124,11 +134,9 @@ export const useEditingMessageVisibility = ({
     if (editingMessageId === null) {
       pendingJumpRef.current = false;
       disconnectObserver();
-      setIsEditingMessageVisible(true);
       return;
     }
 
-    setIsEditingMessageVisible(true);
     connectObserver();
 
     return () => {

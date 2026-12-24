@@ -248,6 +248,7 @@ export const useChatUrlSync = ({
 
   useEffect(() => {
     if (sessionId) return;
+    // biome-ignore lint/nursery/useReactCompiler: synchronizes the workflow query parameter into chat state after navigation
     void syncWorkflowParamToState();
   }, [sessionId, syncWorkflowParamToState]);
 

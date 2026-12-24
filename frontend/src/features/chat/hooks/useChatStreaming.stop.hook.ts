@@ -128,6 +128,7 @@ export const useStopStreamState = ({
       // claim backend Stop completion. Hand off to the stream's own error/finalization
       // handling instead of reporting a false "stopped".
       pendingActionIdWaitRef.current = null;
+      // biome-ignore lint/nursery/useReactCompiler: resolves a pending stop request once the stream reports its action id or ends
       setStopState("idle");
     }
   }, [currentSessionId, streamingMessageId, streamingActionId, isLoading, runStop]);

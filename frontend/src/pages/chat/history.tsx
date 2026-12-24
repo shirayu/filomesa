@@ -63,6 +63,7 @@ export const ChatHistoryPage = () => {
 
   useEffect(() => {
     if (!isLoading && page > lastAvailablePage) {
+      // biome-ignore lint/nursery/useReactCompiler: clamps the page through the router URL, which cannot be updated during render
       updateUrlState({ page: lastAvailablePage }, true);
     }
   }, [isLoading, lastAvailablePage, page, updateUrlState]);

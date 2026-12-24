@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import type { ChatParamKey, ChatParams, ParameterDefinition } from "@/types/chat";
 import { getVisibilityKey } from "../parameterConfigs";
 
@@ -36,7 +37,7 @@ export const useParameterVisibility = (
   const [paramToReset, setParamToReset] = useState<ChatParamKey | null>(null);
 
   // Sync visibility with chatParams
-  useEffect(() => {
+  useAdjustStateOnChange(initializeVisibility, () => {
     setVisibleParams((current) => {
       const currentKeys = Object.keys(current);
       const nextKeys = Object.keys(initializeVisibility);
@@ -50,7 +51,7 @@ export const useParameterVisibility = (
       }
       return current;
     });
-  }, [initializeVisibility]);
+  });
 
   const toggleParamVisibility = (paramKey: ChatParamKey) => {
     const visibilityKey = getVisibilityKey(paramKey);

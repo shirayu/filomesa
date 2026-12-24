@@ -136,6 +136,7 @@ export const useModels = () => {
     if (isSettingLoading || modelsQuery.data === undefined) {
       return;
     }
+    // biome-ignore lint/nursery/useReactCompiler: initializes the shared model selection store once the catalog has loaded
     selectDefaultModel(availableModels, latestDefaultModelRef.current);
   }, [isSettingLoading, modelsQuery.data, availableModels, selectDefaultModel, latestDefaultModelRef]);
 

@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import type { ActivityLogEntry } from "@/features/chat/activityLog/types";
 import type { WorkflowDefinition } from "@/features/chat/automation/types";
 import type { InvalidWorkflowRecord } from "@/features/chat/automation/usecases";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import type { MobileParametersTab } from "@/hooks/useMobileParameters";
 import { cn } from "@/lib/utils";
 import type { ChatTree, Message } from "@/types/chat";
@@ -71,7 +72,10 @@ export const ParametersPanel = ({
 }: ParametersPanelProps) => {
   const { t } = useTranslation();
   const contentVisible = isPinned || isPeekOpen;
-  const [isContentReady, setIsContentReady] = useState(!contentVisible);
+  const [isContentReady, setIsContentReady] = useState(false);
+  useAdjustStateOnChange(contentVisible, () => {
+    if (!contentVisible) setIsContentReady(false);
+  });
   const idleCallbackIdRef = useRef<number | null>(null);
   const timeoutIdRef = useRef<number | null>(null);
   const openOverlaysRef = useRef(new Set<string>());
@@ -105,11 +109,6 @@ export const ParametersPanel = ({
   });
 
   useEffect(() => {
-    if (typeof window === "undefined") {
-      setIsContentReady(contentVisible);
-      return;
-    }
-
     if (idleCallbackIdRef.current !== null && typeof window.cancelIdleCallback === "function") {
       window.cancelIdleCallback(idleCallbackIdRef.current);
       idleCallbackIdRef.current = null;
@@ -119,10 +118,7 @@ export const ParametersPanel = ({
       timeoutIdRef.current = null;
     }
 
-    if (!contentVisible) {
-      setIsContentReady(false);
-      return;
-    }
+    if (!contentVisible) return;
 
     const markContentReady = () => {
       startTransition(() => {

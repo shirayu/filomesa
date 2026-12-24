@@ -1,9 +1,10 @@
 import { Search } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PickerModalTemplate } from "@/components/layout/modal-templates";
 import { ClearableSearchInput } from "@/components/ui/clearable-search-input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import type { GlobalSearchTab } from "@/hooks/useGlobalSearch";
 import { ChatSearchTab } from "./ChatSearchTab";
 import { SettingsSearchTab } from "./SettingsSearchTab";
@@ -26,12 +27,14 @@ export const GlobalSearchModal = ({ open, onOpenChange, initialTab }: GlobalSear
 
   // Each openSearch() call re-seeds the query/tab: the modal instance persists across opens
   // (lazy-loaded once), so a fresh open must not carry over the previous session's state.
-  useEffect(() => {
+  const resetOnOpen = () => {
     if (open) {
       setActiveTab(initialTab);
       setQuery("");
     }
-  }, [open, initialTab]);
+  };
+  useAdjustStateOnChange(open, resetOnOpen);
+  useAdjustStateOnChange(initialTab, resetOnOpen);
 
   const handleOpenChange = (nextOpen: boolean) => {
     onOpenChange(nextOpen);

@@ -68,6 +68,7 @@ export function AdminChatStreamingSettingsForm({
   );
 
   useEffect(() => {
+    // biome-ignore lint/nursery/useReactCompiler: publishes form actions to the page header context, an external store for this component
     setPageFormActions({
       isDirty,
       isSaving,
