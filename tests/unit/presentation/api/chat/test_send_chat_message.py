@@ -182,7 +182,19 @@ class TestSendChatMessageEndpoint:
         response = client.post(f"/api/sessions/{session_id}/messages", json=payload)
         assert response.status_code == 200
 
+        invalid_schema_payload = {
+            **payload,
+            "params": {
+                "response_format": {
+                    "type": "json_schema",
+                    "json_schema": {"name": "response", "schema": {"type": "json_schema"}},
+                }
+            },
+        }
+        response_invalid_schema = client.post(f"/api/sessions/{session_id}/messages", json=invalid_schema_payload)
+        assert response_invalid_schema.status_code == 422
         mock_send_chat_message_usecase.execute.assert_awaited_once()
+
         usecase_request = mock_send_chat_message_usecase.execute.await_args[0][0]
         assert usecase_request.capabilities.image_input == CapabilitySupport.UNSUPPORTED
         assert usecase_request.capabilities.audio_input == CapabilitySupport.SUPPORTED

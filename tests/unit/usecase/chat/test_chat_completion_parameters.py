@@ -87,6 +87,32 @@ class TestChatCompletionParameters:
         assert error.value.error_code == ValidationErrorCode.FIELD_INVALID
         chat_service_stub.stream_chat_calls.assert_not_called()
 
+    @pytest.mark.asyncio
+    async def test_malformed_schema_is_rejected_before_sessionless_provider_call(
+        self,
+        use_case: ChatCompletionUseCase,
+        chat_service_stub: StubChatService,
+    ) -> None:
+        request = ChatCompletionUseCaseRequest(
+            model_identifier=ModelIdentifier.parse("gpt-4"),
+            completion_params=ChatCompletionParameters.model_validate(
+                {
+                    "messages": [{"role": "user", "content": "Return JSON"}],
+                    "stream": True,
+                    "response_format": {
+                        "type": "json_schema",
+                        "json_schema": {"name": "response", "schema": {"type": "json_schema"}},
+                    },
+                }
+            ),
+        )
+
+        with pytest.raises(AppException) as error:
+            await use_case.execute(request)
+
+        assert error.value.error_code == ValidationErrorCode.FIELD_INVALID
+        chat_service_stub.stream_chat_calls.assert_not_called()
+
     @pytest.mark.parametrize("invalid_top_k", [-1])
     def test_negative_top_k_is_rejected_at_the_direct_completion_boundary(self, invalid_top_k: int) -> None:
         with pytest.raises(ValueError):
