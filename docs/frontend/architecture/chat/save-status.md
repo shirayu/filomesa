@@ -40,6 +40,11 @@ source evidence. Stop commit-partial actions use backend action settlement
 proof: a terminal stop response may carry it directly, and runtime-history
 recovery may carry the same proof after an earlier pending stop.
 
+A failed generation is saved only when its stream carried the same step evidence;
+the generation error stays visible separately. A failed continuation keeps its
+source, so it needs no deleted-source evidence. Regeneration reports its failure
+by exception and conservatively stays unsaved until a later proof.
+
 Save-only message actions use the `MESSAGE_SAVE` step and require a unique
 canonical saved-message identity plus the response session revision. The
 session identity comes from the save response for new-session promotion, so

@@ -8,6 +8,7 @@ describe("classifyStreamFailure", () => {
     expect(
       classifyStreamFailure({
         streamError: new Error("network"),
+        persistedFailure: false,
         wasAborted: false,
         abortPolicy: "commit-partial",
         partialContent: "partial",
@@ -28,6 +29,7 @@ describe("classifyStreamFailure", () => {
     expect(
       classifyStreamFailure({
         streamError: new Error("network"),
+        persistedFailure: false,
         wasAborted: false,
         abortPolicy: "commit-partial",
         partialContent: "",
@@ -38,6 +40,7 @@ describe("classifyStreamFailure", () => {
     expect(
       classifyStreamFailure({
         streamError: new StreamingProtocolError(new Error("malformed SSE")),
+        persistedFailure: false,
         wasAborted: false,
         abortPolicy: "commit-partial",
         partialContent: "partial",
@@ -48,6 +51,7 @@ describe("classifyStreamFailure", () => {
     expect(
       classifyStreamFailure({
         streamError: { error_code: CHAT_ERROR_CODE.SESSION_REVISION_CONFLICT },
+        persistedFailure: false,
         wasAborted: false,
         abortPolicy: "commit-partial",
         partialContent: "",
@@ -68,6 +72,7 @@ describe("classifyStreamFailure", () => {
     expect(
       classifyStreamFailure({
         streamError: { error_code: CHAT_ERROR_CODE.SESSION_REVISION_CONFLICT },
+        persistedFailure: false,
         wasAborted: false,
         abortPolicy: "commit-partial",
         partialContent: "partial",
@@ -88,6 +93,7 @@ describe("classifyStreamFailure", () => {
     expect(
       classifyStreamFailure({
         streamError: new Error("aborted"),
+        persistedFailure: false,
         wasAborted: true,
         abortPolicy: "commit-partial",
         partialContent: "partial",
@@ -108,6 +114,7 @@ describe("classifyStreamFailure", () => {
     expect(
       classifyStreamFailure({
         streamError: new Error("discarded"),
+        persistedFailure: false,
         wasAborted: true,
         abortPolicy: "discard-partial",
         partialContent: "partial",
@@ -124,5 +131,45 @@ describe("classifyStreamFailure", () => {
       localActionFailureDisposition: "clear-definitive-failure",
       shouldRecoverSessionRevision: false,
     });
+  });
+
+  it.each([
+    { output: "with output", partialContent: "partial", wasAborted: false, workflowMessage: true },
+    { output: "without output", partialContent: "", wasAborted: false, workflowMessage: false },
+    { output: "when Stop lands after the save", partialContent: "", wasAborted: true, workflowMessage: false },
+  ])("adopts the failed answer the backend saved $output", ({ partialContent, wasAborted, workflowMessage }) => {
+    expect(
+      classifyStreamFailure({
+        streamError: new Error("provider failed"),
+        persistedFailure: true,
+        wasAborted,
+        abortPolicy: "commit-partial",
+        partialContent,
+        partialReasoning: "",
+      }),
+    ).toEqual({
+      kind: "persisted-failure",
+      streamStatus: "error",
+      terminalAction: {
+        assistantAction: "adopt-persisted",
+        shouldNotifyError: true,
+        shouldBuildWorkflowMessage: workflowMessage,
+      },
+      localActionFailureDisposition: "retain-until-history-apply",
+      shouldRecoverSessionRevision: false,
+    });
+  });
+
+  it("discards the local answer on a discard-partial departure even when the failure was saved", () => {
+    expect(
+      classifyStreamFailure({
+        streamError: new Error("aborted"),
+        persistedFailure: true,
+        wasAborted: true,
+        abortPolicy: "discard-partial",
+        partialContent: "partial",
+        partialReasoning: "",
+      }).kind,
+    ).toBe("discard-partial-abort");
   });
 });

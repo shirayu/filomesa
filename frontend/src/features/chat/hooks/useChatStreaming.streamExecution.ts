@@ -193,6 +193,7 @@ const executeResolvedStream = async (input: {
       );
       const classification = classifyStreamFailureForExecution({
         streamError,
+        accumulatedData: input.accumulatedData,
         abortController,
         abortPolicy: options.abortPolicy ?? "commit-partial",
         partialContent,
@@ -242,6 +243,7 @@ export const executeStreamWithErrorHandling = async (input: {
       resolveStreamFailurePayload(error, input.options.initialContent);
     const classification = classifyStreamFailureForExecution({
       streamError,
+      accumulatedData,
       abortController: input.abortController,
       abortPolicy: input.options.abortPolicy ?? "commit-partial",
       partialContent,

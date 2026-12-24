@@ -29,6 +29,48 @@ const assistantPersistEvidence = (messageId: string) =>
   });
 
 describe("streamFinalStateToPersistedActionResult", () => {
+  it("proves a failed answer saved by the backend, without expecting its continuation source to be deleted", () => {
+    const messageId = buildMessageId("failed-continuation");
+    const step = PERSISTED_MUTATION_STEP_KIND.CONTINUATION_MESSAGE_PERSIST;
+    const result = streamFinalStateToPersistedActionResult({
+      actionKind: "continue-assistant",
+      finalState: {
+        ...finishedState,
+        streamStatus: "error",
+        persistenceEvidenceByStep: {
+          [step]: buildStreamPersistedStepEvidence({
+            step,
+            sessionId: buildSessionId("session-1"),
+            sessionRevision: trustedSessionRevision(2),
+            messageId,
+          }),
+        },
+      },
+      failureStep: step,
+      expectedMessageIdByStep: { [step]: messageId },
+      expectedDeletedSourceMessageIdByStep: { [step]: buildMessageId("source") },
+    });
+
+    expect(
+      classifyPersistedActionSaveStatus({
+        outcome: result,
+        isTempMode: false,
+        currentSessionId: buildSessionId("session-1"),
+      }),
+    ).toBe("saved");
+  });
+
+  it("leaves a failure without saved evidence unsaved", () => {
+    const step = PERSISTED_MUTATION_STEP_KIND.ASSISTANT_MESSAGE_PERSIST;
+    expect(
+      streamFinalStateToPersistedActionResult({
+        actionKind: "regenerate-assistant",
+        finalState: { ...finishedState, streamStatus: "error", persistenceRequired: false },
+        failureStep: step,
+      }),
+    ).toEqual({ status: "failed", failedStep: step });
+  });
+
   it("accepts assistant evidence bound to the canonical stream payload id", () => {
     const result = streamFinalStateToPersistedActionResult({
       actionKind: "regenerate-assistant",

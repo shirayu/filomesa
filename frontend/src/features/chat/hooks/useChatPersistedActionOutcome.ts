@@ -183,7 +183,8 @@ export const streamFinalStateToPersistedActionResult = ({
   if (!finalState || finalState.streamStatus === "aborted") {
     return { status: "aborted" };
   }
-  if (finalState.streamStatus === "error") {
+  const isError = finalState.streamStatus === "error";
+  if (isError && !finalState.persistenceEvidenceByStep) {
     return { status: "failed", failedStep: failureStep };
   }
   if (finalState.persistenceRequired && !finalState.persistenceEvidenceByStep) {
@@ -211,7 +212,8 @@ export const streamFinalStateToPersistedActionResult = ({
     actionKind,
     evidenceByStep,
     expectedMessageIdByStep: normalizedExpectedMessageIdByStep,
-    expectedDeletedSourceMessageIdByStep,
+    // A failed continuation keeps its source, so there is no deletion to prove.
+    expectedDeletedSourceMessageIdByStep: isError ? undefined : expectedDeletedSourceMessageIdByStep,
   });
 };
 
