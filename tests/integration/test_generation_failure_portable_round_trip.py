@@ -12,6 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from filomesa.domain.entities.chat_message import ChatMessage
 from filomesa.domain.services.audio_sanitizer import AudioSanitizerInterface
+from filomesa.domain.value_objects.content_part import TextPart
 from filomesa.domain.value_objects.content_part_operations import parse_content_part
 from filomesa.domain.value_objects.generation_record import GenerationResult
 from filomesa.domain.value_objects.message_role import MessageRole
@@ -32,9 +33,10 @@ FAILURE = {
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("answer", ["partial", ""])
 @pytest.mark.parametrize("export_format", [ChatExportFormat.JSON, ChatExportFormat.TOML])
 async def test_failure_round_trips_through_a_portable_document(
-    db_session: AsyncSession, db_user: User, export_format: ChatExportFormat
+    db_session: AsyncSession, db_user: User, export_format: ChatExportFormat, answer: str
 ) -> None:
     env = Env(db_session, db_user)
     question_id = uuid.uuid4()
@@ -46,7 +48,7 @@ async def test_failure_round_trips_through_a_portable_document(
             ChatMessage(
                 id=uuid.uuid4(),
                 role=MessageRole.ASSISTANT,
-                parts=[parse_content_part({"type": "text", "text": "partial"})],
+                parts=[parse_content_part({"type": "text", "text": answer})],
                 parent_chat_message_id=question_id,
                 generation_result=GenerationResult.model_validate({"failure": FAILURE}),
             ),
@@ -71,6 +73,7 @@ async def test_failure_round_trips_through_a_portable_document(
 
     async with env.uow:
         messages = await env.uow.chat_message_list.list_session_messages(imported.session.id, 0, None, "asc")
+    assert [part.text for part in messages[1].parts if isinstance(part, TextPart)] == [answer]
     result = messages[1].generation_result
     assert result is not None
     assert result.failure is not None

@@ -40,8 +40,13 @@ def apply_prompt_config(
     include_before_assistant: bool = True,
     preserve_trailing_user: bool = False,
 ) -> tuple[list[ChatMessage], GenerationContextSelection]:
-    """Transform provider input while retaining the source messages for persistence."""
-    selected_history = select_history_messages(history_messages, config, preserve_trailing_user=preserve_trailing_user)
+    """Transform provider input while retaining the source messages for persistence.
+
+    Interrupted answers without output leave before history selection, so they neither use up a history
+    slot nor complete a user/assistant pair.
+    """
+    readable_history = [message for message in history_messages if not message.is_interrupted_without_output()]
+    selected_history = select_history_messages(readable_history, config, preserve_trailing_user=preserve_trailing_user)
     selected_history = [
         message
         for message in selected_history

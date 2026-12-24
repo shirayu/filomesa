@@ -7,7 +7,7 @@ import type { ChatParams, Message } from "@/types/chat";
 import type { MessageId, SessionRevision } from "@/types/semantic-types.gen";
 import type { StreamFinishedStatus } from "@/types/workflow/contracts.gen";
 import { BEFORE_STREAM_START_REQUEST_SOURCE_KIND } from "@/types/workflow/contracts.gen";
-import { excludeDecisionMessages, toProviderRequestPatchMessage } from "../messages/providerRequestMessages";
+import { selectProviderContextMessages, toProviderRequestPatchMessage } from "../messages/providerRequestMessages";
 import type { StreamingCallbacks, StreamOptions } from "./useChatStreaming";
 
 /**
@@ -37,7 +37,8 @@ const createContinuationProviderPatch = (
     ...(requestMessagesMode === "unchanged"
       ? {}
       : {
-          request_messages: excludeDecisionMessages(automationRequestMessagesDelta).map(toProviderRequestPatchMessage),
+          request_messages:
+            selectProviderContextMessages(automationRequestMessagesDelta).map(toProviderRequestPatchMessage),
           request_messages_mode:
             requestMessagesMode === "replace"
               ? PROVIDER_REQUEST_PATCH_MODE.REPLACE
