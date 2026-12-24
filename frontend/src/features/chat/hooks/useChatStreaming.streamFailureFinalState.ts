@@ -46,14 +46,22 @@ export const buildStreamFailureFinalState = (input: {
         input.partialReasoning,
       )
     : [];
+  const isPersisted = input.classification.kind === "persisted-failure";
+  const persistedMessageId = isPersisted ? input.accumulatedData.persisted_message?.id : undefined;
   return {
     finalContent: input.partialContent,
     finalReasoning: input.partialReasoning,
     streamStatus: input.classification.streamStatus,
     streamErrorMessage: input.streamErrorMessage,
-    persistenceRequired: false,
+    persistenceRequired: isPersisted,
+    persistenceEvidenceByStep: isPersisted ? (input.accumulatedData.evidence_by_step ?? undefined) : undefined,
     assistantMessagePayload: shouldBuildAssistantPayload
-      ? { id: input.assistantMessageId, role: MESSAGE_ROLE.ASSISTANT, text_content: input.partialContent, parts }
+      ? {
+          id: persistedMessageId ?? input.assistantMessageId,
+          role: MESSAGE_ROLE.ASSISTANT,
+          text_content: input.partialContent,
+          parts,
+        }
       : null,
   };
 };

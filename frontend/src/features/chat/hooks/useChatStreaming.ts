@@ -172,6 +172,7 @@ export const useChatStreaming = (callbacks: StreamingCallbacks) => {
               streamStatus: "error",
               streamErrorMessage: appError.message,
               persistenceEvidence: undefined,
+              persistenceEvidenceByStep: undefined,
             };
           }
         }

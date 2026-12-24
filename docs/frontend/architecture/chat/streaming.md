@@ -96,15 +96,20 @@ replaces its optimistic id.
 
 | terminal classification | chat-state contract |
 | --- | --- |
-| Ordinary provider/transport/model failure after validated answer or reasoning | Finalizes received content as non-streaming, keeps error status and the existing notification, and passes the same partial payload to `stream_finished`. A continuation prefix alone is not generated content. |
-| Provider/transport failure before recoverable content | May remove the optimistic assistant message. |
+| Unsaved provider/transport/model failure after validated answer or reasoning | Finalizes received content as non-streaming, keeps error status and the existing notification, and passes the same partial payload to `stream_finished`. A continuation prefix alone is not generated content. |
+| Provider failure the backend saved, with or without output | Replaces the optimistic assistant with the saved message and reconciles history, as after success, while keeping error status and the existing notification. A later Stop or transport error does not reclassify it; discard-partial departure still discards the local answer. |
+| Unsaved provider/transport failure before recoverable content | May remove the optimistic assistant message. |
 | Malformed non-empty SSE data, before or after generated content | Terminates as a protocol failure and removes the optimistic assistant message without building a workflow message or registering revision recovery. |
 | Commit-partial abort via the stop API | Preserves the partial payload; the stop API response itself is the completion signal (see Stop completion contract above), so no separate revision-recovery registration is needed for this path. |
 | Commit-partial abort via client disconnect (no stop request, e.g. tab closed) | Preserves the partial payload and may register revision recovery, since there is no stop API response to observe. |
 | Discard-partial abort | Does not expand the revision recovery contract. |
 | `SESSION_REVISION_CONFLICT` after generated content | Preserves generated text, finalizes the assistant as non-streaming, clears stream buffers, emits generation finalization, and provides a partial assistant payload for recovery. |
 
-An ordinary provider or transport error retains validated answer and reasoning
+A persisted session learns that a failure was saved only from the persistence
+metadata sent before the error frame, which also carries the new revision; that
+metadata is the save proof for save status. Without it, the rules below apply.
+
+An unsaved provider or transport error retains validated answer and reasoning
 received before failure in the current page. The error status and workflow
 terminal remain errors; retained content does not prove a successful or
 persisted generation. Malformed SSE, explicit Stop, and discard-partial

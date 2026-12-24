@@ -75,3 +75,40 @@ def test_stream_backed_acceptance_error_keeps_partial_copyable(
     )
     copy_action.press("Enter")
     assert page.evaluate("window.retainedPartialCopies") == [partial_answer]
+
+
+@pytest.mark.e2e
+def test_failure_without_output_stays_and_the_next_send_succeeds(
+    page: Page,
+    frontend_url: str,
+    worker_test_user_credentials: dict[str, str],
+    configured_e2e_openai_provider: E2EOpenAIProvider,
+) -> None:
+    provider = configured_e2e_openai_provider
+    failing_prompt = "t05 failure without output prompt"
+    next_prompt = "t05 prompt after the empty failure"
+    next_answer = "t05 answer after the empty failure"
+    provider.set_script(failing_prompt, [ScriptDisconnect()])
+    provider.set_script(next_prompt, [next_answer])
+
+    login_as_user(page, frontend_url, worker_test_user_credentials)
+    session_id = create_saved_session(page, frontend_url, "empty failure retention acceptance")
+    goto_saved_chat(page, frontend_url, session_id, provider)
+    messages = page.get_by_test_id("message-list-viewport").locator("[data-message-id]")
+    initial_count = messages.count()
+    send_button = expect_visible(page.get_by_test_id("chat-send-button"), "send button")
+
+    composer(page).fill(failing_prompt)
+    expect(send_button).to_be_enabled(timeout=20_000)
+    stream_response_start_after(page, lambda: send_button.click(), r"/api/sessions/.+/messages$")
+    expect_visible(page.get_by_test_id("chat-send-button"), "non-streaming send control")
+    expect(messages).to_have_count(initial_count + 2)
+
+    composer(page).fill(next_prompt)
+    expect(send_button).to_be_enabled(timeout=20_000)
+    stream_response_start_after(page, lambda: send_button.click(), r"/api/sessions/.+/messages$")
+    expect_visible(messages.get_by_text(next_answer, exact=True), "answer after the empty failure")
+    expect(messages).to_have_count(initial_count + 4)
+    expect(page.get_by_test_id("remote-change-indicator")).not_to_be_attached()
+    page.reload()
+    expect(messages).to_have_count(initial_count + 4)

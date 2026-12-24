@@ -135,7 +135,9 @@ export const handleStreamError = (
     callbacks.onError(appError);
   }
 
-  if (action.assistantAction === "finalize-partial") {
+  if (action.assistantAction === "adopt-persisted") {
+    callbacks.onFinish(assistantMessageId, accumulatedData);
+  } else if (action.assistantAction === "finalize-partial") {
     callbacks.onPartialErrorFinalized?.(assistantMessageId);
     callbacks.onFinish(assistantMessageId, {
       ...accumulatedData,
