@@ -13,6 +13,7 @@ from filomesa.domain.value_objects.content_part import (
     InputAudioPart,
     OutputAudioPart,
 )
+from filomesa.domain.value_objects.generation_record import GenerationResult
 from filomesa.domain.value_objects.identifiers import ChatImportSourceHash, MediaAssetId
 from filomesa.usecase.export.import_chat_archive import ArchivePayload, MediaImportSpec
 from filomesa.usecase.export.portable_document import ChatPortableImportDocumentMessage
@@ -33,6 +34,20 @@ def _canonical_part(part: ContentPart, media_digests: Mapping[MediaAssetId, str]
     return payload
 
 
+def _canonical_generation_result(result: GenerationResult | None) -> dict[str, object] | None:
+    """Omit an absent failure so archives hashed before the field existed keep their hash.
+
+    The failure source is server-assigned provenance rather than conversation content: importing
+    rewrites it, so including it would hide a re-exported duplicate.
+    """
+    if result is None:
+        return None
+    payload: dict[str, object] = result.model_dump(mode="json", exclude={"failure"})
+    if result.failure is not None:
+        payload["failure"] = result.failure.model_dump(mode="json", exclude={"source"})
+    return payload
+
+
 def _canonical_message(
     message: ChatPortableImportDocumentMessage, media_digests: Mapping[MediaAssetId, str]
 ) -> dict[str, object]:
@@ -42,7 +57,7 @@ def _canonical_message(
         "generation_request": message.generation_request.model_dump(mode="json")
         if message.generation_request
         else None,
-        "generation_result": message.generation_result.model_dump(mode="json") if message.generation_result else None,
+        "generation_result": _canonical_generation_result(message.generation_result),
     }
 
 
