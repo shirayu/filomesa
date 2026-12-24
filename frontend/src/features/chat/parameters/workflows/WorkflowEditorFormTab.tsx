@@ -61,7 +61,8 @@ export const WorkflowEditorFormTab = ({ vm, updateVm }: WorkflowEditorFormTabPro
         </div>
       </section>
 
-      <WorkflowEditorInputsSection vm={vm} updateVm={updateVm} />
+      {/* The section owns its text drafts; the key discards them only when another definition is loaded. */}
+      <WorkflowEditorInputsSection key={vm._uiKey} vm={vm} updateVm={updateVm} />
 
       <section className={ADVANCED_SECTION_CLASS}>
         <h4 className={SECTION_HEADING.h4.text}>{t("chat.parameters.workflows.dialog.advancedSection")}</h4>
