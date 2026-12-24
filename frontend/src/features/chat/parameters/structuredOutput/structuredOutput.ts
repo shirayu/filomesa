@@ -1,6 +1,6 @@
+import { JSON_SCHEMA_TYPE } from "@/types/api/contracts.gen";
 import type { ResponseFormatJsonObject, ResponseFormatJsonSchema } from "@/types/api/types.gen";
 import { zResponseFormatJsonSchema } from "@/types/api/zod.gen";
-import { JSON_SCHEMA_TYPE } from "@/types/api/contracts.gen";
 
 /**
  * Composer-side structured output selection. `response_format` is not a member of the
@@ -57,24 +57,29 @@ const isSupportedSchema = (value: unknown): boolean => {
   if (typeof value === "boolean") return true;
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
   const schema = value as Record<string, unknown>;
-  const schemaType = schema.type;
-  if (schemaType !== undefined) {
-    const types = Array.isArray(schemaType) ? schemaType : [schemaType];
-    if (types.length === 0 || types.some((type) => typeof type !== "string" || !JSON_SCHEMA_TYPE_VALUES.has(type))) {
-      return false;
-    }
-  }
-  if (schema.properties !== undefined) {
-    if (schema.properties === null || typeof schema.properties !== "object" || Array.isArray(schema.properties)) {
-      return false;
-    }
-    if (!Object.values(schema.properties).every(isSupportedSchema)) return false;
-  }
-  if ("items" in schema && !isSupportedSchema(schema.items)) return false;
-  if ("anyOf" in schema) {
-    if (!Array.isArray(schema.anyOf) || schema.anyOf.length === 0 || !schema.anyOf.every(isSupportedSchema)) return false;
-  }
-  return true;
+  return (
+    hasSupportedSchemaType(schema.type) &&
+    hasSupportedSchemaProperties(schema.properties) &&
+    (!Object.hasOwn(schema, "items") || isSupportedSchema(schema.items)) &&
+    hasSupportedSchemaAlternatives(schema.anyOf)
+  );
+};
+
+const hasSupportedSchemaType = (value: unknown): boolean => {
+  if (value === undefined) return true;
+  const types = Array.isArray(value) ? value : [value];
+  return types.length > 0 && types.every((type) => typeof type === "string" && JSON_SCHEMA_TYPE_VALUES.has(type));
+};
+
+const hasSupportedSchemaProperties = (value: unknown): boolean => {
+  if (value === undefined) return true;
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  return Object.values(value).every(isSupportedSchema);
+};
+
+const hasSupportedSchemaAlternatives = (value: unknown): boolean => {
+  if (value === undefined) return true;
+  return Array.isArray(value) && value.length > 0 && value.every(isSupportedSchema);
 };
 
 const JSON_SCHEMA_TYPE_VALUES = new Set<string>(Object.values(JSON_SCHEMA_TYPE));

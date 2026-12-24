@@ -22,7 +22,8 @@ from filomesa.domain.errors.codes import (
     ValidationErrorCode,
 )
 from filomesa.domain.value_objects.auth_status import AuthStatus
-from filomesa.domain.value_objects.chat_params import ChatParams as DomainChatParams, JsonSchemaType
+from filomesa.domain.value_objects.chat_params import ChatParams as DomainChatParams
+from filomesa.domain.value_objects.chat_params import JsonSchemaType
 from filomesa.domain.value_objects.chat_prompt_config import HistoryMessageSelection
 from filomesa.domain.value_objects.content_part import TEMPORARY_EXPIRE_PART_TYPES, ContentPartType
 from filomesa.domain.value_objects.cross_tab_event import (
