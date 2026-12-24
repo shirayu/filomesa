@@ -249,6 +249,18 @@ export const CONTENT_PART_TYPE = {
 
 export type ContentPartType = (typeof CONTENT_PART_TYPE)[keyof typeof CONTENT_PART_TYPE];
 
+export const JSON_SCHEMA_TYPE = {
+  ARRAY: "array",
+  BOOLEAN: "boolean",
+  INTEGER: "integer",
+  NULL: "null",
+  NUMBER: "number",
+  OBJECT: "object",
+  STRING: "string",
+} as const satisfies Record<string, string>;
+
+export type JsonSchemaType = (typeof JSON_SCHEMA_TYPE)[keyof typeof JSON_SCHEMA_TYPE];
+
 export const SYSTEM_ONE_QUESTION_TYPE = {
   CHOICE: "choice",
   SCORE: "score",

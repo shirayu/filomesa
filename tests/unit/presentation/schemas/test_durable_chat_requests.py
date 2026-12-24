@@ -49,6 +49,19 @@ def test_accepts_exact_send_target_binding() -> None:
     assert request.target.action_kind.value == "send"
 
 
+def test_send_request_rejects_malformed_response_schema_before_usecase() -> None:
+    payload = _request_payload()
+    payload["params"] = {
+        "response_format": {
+            "type": "json_schema",
+            "json_schema": {"name": "response", "schema": {"type": "json_schema"}},
+        }
+    }
+
+    with pytest.raises(ValidationError, match="JSON Schema type values"):
+        SendChatMessageRequest.model_validate(payload)
+
+
 @pytest.mark.parametrize(
     ("action_kind", "message_id_field"),
     [("edit-submit", "edited_user_message_id"), ("resend", "resent_user_message_id")],

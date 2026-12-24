@@ -26,7 +26,8 @@
     "invalid": {
       "schemaEmpty": "Enter a JSON Schema to use JSON Schema output.",
       "schemaNotJson": "The JSON Schema is not valid JSON.",
-      "schemaNotObject": "The JSON Schema must be a JSON object."
+      "schemaNotObject": "The JSON Schema must be a JSON object.",
+      "schemaInvalid": "The JSON Schema has an invalid type or schema structure."
     },
     "continueNote": "Continue generating is unavailable while a JSON output format is selected, and for messages generated with one.",
     "continueUnavailable": {

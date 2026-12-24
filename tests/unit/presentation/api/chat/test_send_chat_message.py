@@ -181,8 +181,8 @@ class TestSendChatMessageEndpoint:
 
         response = client.post(f"/api/sessions/{session_id}/messages", json=payload)
         assert response.status_code == 200
-
         mock_send_chat_message_usecase.execute.assert_awaited_once()
+
         usecase_request = mock_send_chat_message_usecase.execute.await_args[0][0]
         assert usecase_request.capabilities.image_input == CapabilitySupport.UNSUPPORTED
         assert usecase_request.capabilities.audio_input == CapabilitySupport.SUPPORTED

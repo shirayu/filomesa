@@ -1,3 +1,4 @@
+import { JSON_SCHEMA_TYPE } from "@/types/api/contracts.gen";
 import type { ResponseFormatJsonObject, ResponseFormatJsonSchema } from "@/types/api/types.gen";
 import { zResponseFormatJsonSchema } from "@/types/api/zod.gen";
 
@@ -22,7 +23,7 @@ export type StructuredOutputDraft = {
   schemaText: string;
 };
 
-export type StructuredOutputInvalidReason = "schemaEmpty" | "schemaNotJson" | "schemaNotObject";
+export type StructuredOutputInvalidReason = "schemaEmpty" | "schemaNotJson" | "schemaNotObject" | "schemaInvalid";
 
 export type StructuredOutputResolution =
   | { status: "ok"; responseFormat: ResponseFormatJsonObject | ResponseFormatJsonSchema | null }
@@ -48,8 +49,40 @@ const resolveJsonSchema = (schemaText: string): StructuredOutputResolution => {
   // The generated contract accepts only a plain object as the schema body (no arrays, scalars, null).
   const checked = zResponseFormatJsonSchema.safeParse(candidate);
   if (!checked.success) return { status: "invalid", reason: "schemaNotObject" };
+  if (!isSupportedSchema(checked.data.json_schema.schema)) return { status: "invalid", reason: "schemaInvalid" };
   return { status: "ok", responseFormat: checked.data };
 };
+
+const isSupportedSchema = (value: unknown): boolean => {
+  if (typeof value === "boolean") return true;
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const schema = value as Record<string, unknown>;
+  return (
+    hasSupportedSchemaType(schema.type) &&
+    hasSupportedSchemaProperties(schema.properties) &&
+    (!Object.hasOwn(schema, "items") || isSupportedSchema(schema.items)) &&
+    hasSupportedSchemaAlternatives(schema.anyOf)
+  );
+};
+
+const hasSupportedSchemaType = (value: unknown): boolean => {
+  if (value === undefined) return true;
+  const types = Array.isArray(value) ? value : [value];
+  return types.length > 0 && types.every((type) => typeof type === "string" && JSON_SCHEMA_TYPE_VALUES.has(type));
+};
+
+const hasSupportedSchemaProperties = (value: unknown): boolean => {
+  if (value === undefined) return true;
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  return Object.values(value).every(isSupportedSchema);
+};
+
+const hasSupportedSchemaAlternatives = (value: unknown): boolean => {
+  if (value === undefined) return true;
+  return Array.isArray(value) && value.length > 0 && value.every(isSupportedSchema);
+};
+
+const JSON_SCHEMA_TYPE_VALUES = new Set<string>(Object.values(JSON_SCHEMA_TYPE));
 
 /** Default sends no response_format; invalid input never degrades to a plain generation. */
 export const resolveStructuredOutput = (draft: StructuredOutputDraft): StructuredOutputResolution => {
