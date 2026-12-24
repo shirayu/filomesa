@@ -54,6 +54,8 @@ def test_invalid_schema_shapes_are_rejected(schema: dict[str, Any]) -> None:
         {"type": ["object", "null"], "properties": {"value": {"enum": ["bogus"]}}},
         {"type": "array", "items": {"type": "integer"}},
         {"anyOf": [{"type": "string"}, {"type": "null"}]},
+        {"type": "object", "properties": {"enabled": True}},
+        {"anyOf": [True, {"type": "null"}]},
     ],
 )
 def test_valid_schema_locations_are_accepted(schema: dict[str, Any]) -> None:

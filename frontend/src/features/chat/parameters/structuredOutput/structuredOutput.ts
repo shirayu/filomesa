@@ -53,6 +53,7 @@ const resolveJsonSchema = (schemaText: string): StructuredOutputResolution => {
 };
 
 const isSupportedSchema = (value: unknown): boolean => {
+  if (typeof value === "boolean") return true;
   if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
   const schema = value as Record<string, unknown>;
   const schemaType = schema.type;

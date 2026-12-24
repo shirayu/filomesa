@@ -95,6 +95,8 @@ class JsonSchemaType(StrEnum):
 
 def _validate_json_schema(schema: object, path: str = "schema") -> None:
     """Reject common malformed schema structures without claiming full meta-schema validation."""
+    if isinstance(schema, bool):
+        return
     if not isinstance(schema, dict):
         raise ValueError(f"{path} must be an object")
 

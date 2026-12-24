@@ -60,6 +60,8 @@ describe("resolveStructuredOutput", () => {
     '{"type":["object","null"],"properties":{"value":{"enum":["bogus"]}}}',
     '{"type":"array","items":{"type":"integer"}}',
     '{"anyOf":[{"type":"string"},{"type":"null"}]}',
+    '{"type":"object","properties":{"enabled":true}}',
+    '{"anyOf":[true,{"type":"null"}]}',
   ])("accepts schema values outside schema positions: %s", (schemaText) => {
     expect(resolveStructuredOutput({ mode: STRUCTURED_OUTPUT_MODE.JSON_SCHEMA, schemaText }).status).toBe("ok");
   });
