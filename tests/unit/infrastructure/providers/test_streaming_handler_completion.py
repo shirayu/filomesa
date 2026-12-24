@@ -92,6 +92,21 @@ def _role_only_chunk() -> ChatCompletionChunk:
     )
 
 
+def _output_chunk(delta: dict[str, object]) -> ChatCompletionChunk:
+    chunk = construct_type(
+        value={
+            "id": "chunk-output",
+            "object": "chat.completion.chunk",
+            "created": 0,
+            "model": "gpt-error",
+            "choices": [{"index": 0, "delta": delta}],
+        },
+        type_=ChatCompletionChunk,
+    )
+    assert isinstance(chunk, ChatCompletionChunk)
+    return chunk
+
+
 @pytest.fixture
 def sample_request() -> ChatStreamRequest:
     return ChatStreamRequest(
@@ -111,6 +126,32 @@ def sample_request() -> ChatStreamRequest:
         ([_model_loading_chunk(), _role_only_chunk()], 1, ProviderType.LLAMA_SWAP, "provider_load_eof"),
         ([_model_loading_chunk(), _chunk()], 1, ProviderType.LLAMA_SWAP, "provider_eof"),
         ([_chunk(), _model_loading_chunk()], 1, ProviderType.LLAMA_SWAP, "provider_eof"),
+        (
+            [_model_loading_chunk(), _output_chunk({"reasoning_content": "thinking"})],
+            1,
+            ProviderType.LLAMA_SWAP,
+            "provider_eof",
+        ),
+        (
+            [
+                _model_loading_chunk(),
+                _output_chunk(
+                    {
+                        "tool_calls": [
+                            {
+                                "index": 0,
+                                "id": "call-1",
+                                "type": "function",
+                                "function": {"name": "lookup", "arguments": "{}"},
+                            }
+                        ]
+                    }
+                ),
+            ],
+            1,
+            ProviderType.LLAMA_SWAP,
+            "provider_eof",
+        ),
     ],
     ids=[
         "immediate-eof",
@@ -120,6 +161,8 @@ def sample_request() -> ChatStreamRequest:
         "loading-role-eof",
         "loading-content-eof",
         "content-loading-eof",
+        "loading-reasoning-eof",
+        "loading-tool-eof",
     ],
 )
 async def test_eof_without_finish_reason_is_failure(
