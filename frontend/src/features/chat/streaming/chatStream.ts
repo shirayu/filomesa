@@ -1,6 +1,6 @@
 import { extractDisplayText } from "@/features/chat/messages/components/messageItemUtils";
 import {
-  excludeDecisionMessages,
+  selectProviderContextMessages,
   toSessionlessChatCompletionMessage,
 } from "@/features/chat/messages/providerRequestMessages";
 import { toSaveMessageParts } from "@/features/chat/sessions/savePayload";
@@ -118,7 +118,7 @@ export const createChatStream = async ({
 
   const requestBody: ChatCompletionRequest = {
     model: parseWireModelId(selectedModel),
-    messages: excludeDecisionMessages(messages).map(toSessionlessChatCompletionMessage),
+    messages: selectProviderContextMessages(messages).map(toSessionlessChatCompletionMessage),
     stream: true,
     ...cleanedParams,
     ...(providerRequestOptions ? { provider_request_options: providerRequestOptions } : {}),

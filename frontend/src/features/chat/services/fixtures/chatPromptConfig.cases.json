@@ -3,23 +3,47 @@
     {
       "id": "10000000-0000-4000-8000-000000000001",
       "role": "user",
-      "parts": [{ "type": "text", "text": "question 1" }]
+      "parts": [
+        {
+          "type": "text",
+          "text": "question 1"
+        }
+      ]
     },
     {
       "id": "10000000-0000-4000-8000-000000000002",
       "role": "assistant",
-      "parts": [{ "type": "text", "text": "answer 1" }]
+      "parts": [
+        {
+          "type": "text",
+          "text": "answer 1"
+        }
+      ]
     },
     {
       "id": "10000000-0000-4000-8000-000000000003",
       "role": "user",
-      "parts": [{ "type": "text", "text": "question " }, { "type": "text", "text": "2" }]
+      "parts": [
+        {
+          "type": "text",
+          "text": "question "
+        },
+        {
+          "type": "text",
+          "text": "2"
+        }
+      ]
     }
   ],
   "current": {
     "id": "10000000-0000-4000-8000-000000000004",
     "role": "user",
-    "parts": [{ "type": "text", "text": "current" }]
+    "parts": [
+      {
+        "type": "text",
+        "text": "current"
+      }
+    ]
   },
   "template": {
     "before_system": "[system]",
@@ -49,6 +73,156 @@
       ["user", ["[user]question  2[/user]", "[user]question  2[/user]"]],
       ["user", ["[user]current[/user]"]],
       ["assistant", ["[assistant]"]]
-    ]
-  }
+    ],
+    "interrupted_history": {
+      "all_ids": [
+        "20000000-0000-4000-8000-000000000001",
+        "20000000-0000-4000-8000-000000000002",
+        "20000000-0000-4000-8000-000000000003",
+        "20000000-0000-4000-8000-000000000005",
+        "20000000-0000-4000-8000-000000000007",
+        "20000000-0000-4000-8000-000000000009",
+        "20000000-0000-4000-8000-000000000010"
+      ],
+      "last_four_ids": [
+        "20000000-0000-4000-8000-000000000005",
+        "20000000-0000-4000-8000-000000000007",
+        "20000000-0000-4000-8000-000000000009",
+        "20000000-0000-4000-8000-000000000010"
+      ],
+      "completed_pair_ids": [
+        "20000000-0000-4000-8000-000000000001",
+        "20000000-0000-4000-8000-000000000002",
+        "20000000-0000-4000-8000-000000000009",
+        "20000000-0000-4000-8000-000000000010"
+      ]
+    }
+  },
+  "interrupted_history": [
+    {
+      "id": "20000000-0000-4000-8000-000000000001",
+      "role": "user",
+      "parts": [
+        {
+          "type": "text",
+          "text": "q1"
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000002",
+      "role": "assistant",
+      "parts": [
+        {
+          "type": "text",
+          "text": "partial"
+        }
+      ],
+      "generation_result": {
+        "failure": {
+          "source": "server_observed"
+        }
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000003",
+      "role": "user",
+      "parts": [
+        {
+          "type": "text",
+          "text": "q2"
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000004",
+      "role": "assistant",
+      "parts": [
+        {
+          "type": "text",
+          "text": ""
+        }
+      ],
+      "generation_result": {
+        "failure": {
+          "source": "server_observed"
+        }
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000005",
+      "role": "user",
+      "parts": [
+        {
+          "type": "text",
+          "text": "q3"
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000006",
+      "role": "assistant",
+      "parts": [
+        {
+          "type": "reasoning",
+          "thinking": "thought"
+        },
+        {
+          "type": "text",
+          "text": " \n"
+        }
+      ],
+      "generation_result": {
+        "failure": {
+          "source": "client_reported"
+        }
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000007",
+      "role": "user",
+      "parts": [
+        {
+          "type": "text",
+          "text": "q4"
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000008",
+      "role": "assistant",
+      "parts": [
+        {
+          "type": "text",
+          "text": ""
+        }
+      ],
+      "generation_result": {
+        "finish_reason": "aborted"
+      }
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000009",
+      "role": "user",
+      "parts": [
+        {
+          "type": "text",
+          "text": "q5"
+        }
+      ]
+    },
+    {
+      "id": "20000000-0000-4000-8000-000000000010",
+      "role": "assistant",
+      "parts": [
+        {
+          "type": "text",
+          "text": "a5"
+        }
+      ],
+      "generation_result": {
+        "finish_reason": "stop"
+      }
+    }
+  ]
 }

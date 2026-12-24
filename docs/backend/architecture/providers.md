@@ -116,6 +116,15 @@ type). A message left with no sendable content after exclusion is rejected with
 persisted/continuation streaming paths share this builder so the disposition cannot
 diverge between them.
 
+A failed or aborted answer that holds no text beyond whitespace is kept in the conversation but never
+becomes provider context: it has nothing to send, so the rule above would otherwise reject every later
+request on that branch. Reasoning does not count as text here. `ChatMessage.is_interrupted_without_output`
+owns the decision and applies whoever observed the failure. The exclusion runs before history selection,
+so such an answer neither uses a history slot nor completes a user/assistant pair, and context provenance
+does not list it. An interrupted answer with text is sent like any other answer. The user messages around
+an excluded answer stay as they are and may be adjacent. The frontend applies the same rule to requests it
+assembles itself; `chatPromptConfig.cases.json` is the shared expectation for both sides.
+
 The sessionless `ChatCompletionRequest` wire boundary closes `content` to the known
 `text`/`image_url`/`input_audio` part shapes via a discriminated union. An unknown or
 malformed content part fails request validation instead of being silently dropped from

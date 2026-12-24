@@ -1,13 +1,16 @@
 import { extractDisplayText } from "@/features/chat/messages/components/messageItemUtils";
+import { excludeInterruptedWithoutOutput } from "@/features/chat/messages/providerRequestMessages";
 import { HISTORY_MESSAGE_SELECTION, MESSAGE_ROLE } from "@/types/api/contracts.gen";
 import type { ChatPromptConfig, ChatPromptTemplate, GenerationContextSelection } from "@/types/api/types.gen";
 import type { Message } from "@/types/chat";
 import { createTemporaryMessageId } from "@/types/chat";
 
 export const resolveContextSelection = (
-  existingMessages: Message[],
+  branchMessages: Message[],
   config?: ChatPromptConfig | null,
 ): { historyMessages: Message[]; contextSelection: GenerationContextSelection } => {
+  // Dropped before selection, so an empty interrupted answer neither uses a history slot nor completes a pair.
+  const existingMessages = excludeInterruptedWithoutOutput(branchMessages);
   const count = config?.history_message_count;
   const historyMessages =
     config?.history_message_selection === HISTORY_MESSAGE_SELECTION.COMPLETED_USER_ASSISTANT_PAIRS

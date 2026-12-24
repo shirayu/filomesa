@@ -46,6 +46,25 @@ def test_prompt_transformation_matches_shared_fixture() -> None:
     assert actual == expected["templated_messages"]
 
 
+def test_interrupted_answers_without_output_leave_before_history_selection() -> None:
+    fixture: dict[str, Any] = json.loads(_FIXTURE_PATH.read_text())
+    history = [ChatMessage.model_validate(message) for message in fixture["interrupted_history"]]
+    expected = fixture["expected"]["interrupted_history"]
+    current = ChatMessage.model_validate(fixture["current"])
+
+    def selected(config: ChatPromptConfig | None) -> list[str]:
+        transformed, provenance = apply_prompt_config(history, [current], config)
+        assert transformed[-1].id == current.id
+        assert [message.id for message in transformed[:-1]] == provenance.message_ids
+        assert provenance.selected_message_count == len(provenance.message_ids)
+        return [str(message_id) for message_id in provenance.message_ids]
+
+    assert selected(None) == expected["all_ids"]
+    assert selected(ChatPromptConfig(history_message_count=4)) == expected["last_four_ids"]
+    pair_config = ChatPromptConfig(history_message_selection=HistoryMessageSelection.COMPLETED_USER_ASSISTANT_PAIRS)
+    assert selected(pair_config) == expected["completed_pair_ids"]
+
+
 def test_prompt_transformation_with_empty_template_preserves_trailing_message() -> None:
     fixture: dict[str, Any] = json.loads(_FIXTURE_PATH.read_text())
     current = ChatMessage.model_validate(fixture["current"])

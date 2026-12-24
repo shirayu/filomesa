@@ -1,4 +1,4 @@
-import { MESSAGE_ROLE } from "@/types/api/contracts.gen";
+import { FINISH_REASON, MESSAGE_ROLE } from "@/types/api/contracts.gen";
 import type {
   AssistantProviderRequestPatchMessage,
   ChatCompletionRequestMessage,
@@ -50,11 +50,31 @@ const toTextAttachmentPatchPart = (part: TextAttachmentPart): TextAttachmentPart
 const isDecisionPart = (part: SourcePart): boolean => part.type === "decision_input" || part.type === "decision_output";
 
 /**
- * Decision content is display and storage content, never implicit chat context. Every collection caller
- * drops whole Decision messages (including any attachments) before mapping, so no provider payload carries them.
+ * Decision content is display and storage content, never implicit chat context: whole Decision messages
+ * (including any attachments) are dropped, so no provider payload carries them.
  */
 export const excludeDecisionMessages = (messages: readonly Message[]): Message[] =>
   messages.filter((message) => !(message.parts ?? []).some(isDecisionPart));
+
+/**
+ * A failed or aborted answer that holds nothing a provider could read as conversation. Mirrors the backend
+ * `ChatMessage.is_interrupted_without_output`; reasoning counts as nothing because it is never replayed.
+ */
+const isInterruptedWithoutOutput = (message: Message): boolean => {
+  const result = message.generation_result;
+  if (message.role !== MESSAGE_ROLE.ASSISTANT || !result) return false;
+  if (!result.failure && result.finish_reason !== FINISH_REASON.ABORTED) return false;
+  return (message.parts ?? []).every(
+    (part) => isReasoningPart(part) || (isTextPart(part) && part.text.trim().length === 0),
+  );
+};
+
+export const excludeInterruptedWithoutOutput = (messages: readonly Message[]): Message[] =>
+  messages.filter((message) => !isInterruptedWithoutOutput(message));
+
+/** Messages that may enter provider context. Every collection caller applies this before mapping. */
+export const selectProviderContextMessages = (messages: readonly Message[]): Message[] =>
+  excludeInterruptedWithoutOutput(excludeDecisionMessages(messages));
 
 const hasMeaningfulSessionlessContent = (parts: SessionlessWireContentPart[]): boolean =>
   parts.some((part) => (part.type === "text" ? part.text.trim().length > 0 : true));

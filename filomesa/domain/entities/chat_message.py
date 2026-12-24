@@ -8,9 +8,16 @@ from pydantic import BaseModel, model_validator
 
 from filomesa.domain.errors.codes import ValidationErrorCode
 from filomesa.domain.errors.exceptions import AppException
-from filomesa.domain.value_objects.content_part import ContentPart, DecisionInputPart, DecisionOutputPart, ReasoningPart
+from filomesa.domain.value_objects.content_part import (
+    ContentPart,
+    DecisionInputPart,
+    DecisionOutputPart,
+    ReasoningPart,
+    TextPart,
+)
 from filomesa.domain.value_objects.content_part_operations import extract_search_text, semantic_content_parts
 from filomesa.domain.value_objects.generation_record import (
+    FinishReason,
     GenerationRequestSnapshot,
     GenerationResult,
     GenerationTelemetry,
@@ -112,6 +119,21 @@ class ChatMessage(BaseModel):
 
     def is_empty(self) -> bool:
         return len(self.parts) == 0 or all(p.is_empty() for p in self.parts)
+
+    def is_interrupted_without_output(self) -> bool:
+        """Whether a failed or aborted answer holds nothing a provider could read as conversation.
+
+        Reasoning counts as nothing, because it is never replayed to a provider.
+        """
+        result = self.generation_result
+        if self.role != MessageRole.ASSISTANT or result is None:
+            return False
+        if result.failure is None and result.finish_reason != FinishReason.ABORTED:
+            return False
+        return all(
+            isinstance(part, ReasoningPart) or (isinstance(part, TextPart) and not part.text.strip())
+            for part in self.parts
+        )
 
     def get_model(self) -> str | None:
         return self.generation_request.model if self.generation_request else None

@@ -16,7 +16,7 @@ import {
   WORKFLOW_STEP_TYPE,
 } from "@/types/workflow/contracts.gen";
 import { selectEventsForTriggerImpl } from "../automation/evaluator.selection";
-import { excludeDecisionMessages, toSessionlessChatCompletionMessage } from "../messages/providerRequestMessages";
+import { selectProviderContextMessages, toSessionlessChatCompletionMessage } from "../messages/providerRequestMessages";
 import { resolveStreamPayload } from "./requestResolver";
 import { normalizeTitleCandidate } from "./titleCandidate";
 import { filterTitleRequestMessages, normalizeTitleRequest } from "./titleGenerationRequest";
@@ -26,7 +26,7 @@ const TITLE_GENERATION_CONFIG = {
 } as const;
 
 const toCompletionMessages = (messages: Message[]): ChatCompletionRequest["messages"] =>
-  excludeDecisionMessages(messages).map(toSessionlessChatCompletionMessage);
+  selectProviderContextMessages(messages).map(toSessionlessChatCompletionMessage);
 
 const isCompletionWithChoices = (value: object): value is object & { choices: unknown } => "choices" in value;
 
