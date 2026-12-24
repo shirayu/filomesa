@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { FormModalTemplate, ModalActions, ModalFormBody, ModalFormSection } from "@/components/layout/modal-templates";
 import { Input } from "@/components/ui/input";
@@ -6,6 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { ROUTES } from "@/constants/routes.gen";
+import { useDraftDialogLifecycle } from "@/hooks/useDraftDialogLifecycle";
 import type { ModelLabelDefinition, ModelLabelGroupDefinition } from "@/types/api/types.gen";
 import { hasModelLabelVisibleContent } from "@/utils/modelLabels";
 import { ModelLibraryIconInput } from "./ModelLibraryIconInput";
@@ -130,12 +131,20 @@ export const LabelEditDialog = ({
   const [newGroupName, setNewGroupName] = useState("");
   const [newGroupColor, setNewGroupColor] = useState(DEFAULT_GROUP_COLORS[0]);
 
-  useEffect(() => {
+  const resetDraftFromSource = useCallback(() => {
     setEdit(label ? labelToEditState(label) : null);
     setGroupSelection(label?.group_id ?? GROUP_SENTINELS.unassignedGroup);
     setNewGroupName("");
     setNewGroupColor(DEFAULT_GROUP_COLORS[groups.length % DEFAULT_GROUP_COLORS.length]);
-  }, [label, groups.length]);
+  }, [groups.length, label]);
+
+  useDraftDialogLifecycle({
+    open: label !== null,
+    sessionKey: label?.label_id ?? null,
+    resetDraftFromSource,
+    resetTransientState: () => undefined,
+    onOpenChange,
+  });
 
   const open = label !== null;
   const isCreatingNewGroup = groupSelection === GROUP_SENTINELS.newGroup;

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SetChatParamsForm } from "./SetChatParamsForm";
 import { SetChatPromptConfigForm } from "./SetChatPromptConfigForm";
@@ -81,6 +82,32 @@ describe("workflow step parameter forms", () => {
       screen.getByText("chat.parameters.workflows.dialog.requestContextRequestMessagesInvalid"),
     ).toBeInTheDocument();
     expect(lastJson(onChange)).toEqual({ request_messages: [] });
+  });
+
+  it("keeps the request context text while its parsed value updates the parent", async () => {
+    const user = userEvent.setup();
+    const updates: string[] = [];
+    const StatefulRequestContext = () => {
+      const [paramsJson, setParamsJson] = useState('{"request_messages":[]}');
+      return (
+        <SetRequestContextForm
+          paramsJson={paramsJson}
+          onChange={(next) => {
+            updates.push(next);
+            setParamsJson(next);
+          }}
+        />
+      );
+    };
+
+    render(<StatefulRequestContext />);
+    const textbox = screen.getByRole("textbox");
+    await user.click(textbox);
+    fireEvent.change(textbox, { target: { value: '[{"role":"user","content":"x"}]' } });
+
+    expect(textbox).toHaveValue('[{"role":"user","content":"x"}]');
+    expect(document.activeElement).toBe(textbox);
+    expect(JSON.parse(updates.at(-1) ?? "{}")).toEqual({ request_messages: [{ role: "user", content: "x" }] });
   });
 
   it("serializes request context object sections independently", async () => {

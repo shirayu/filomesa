@@ -178,6 +178,26 @@ describe("ModelLibraryLabelsTab", () => {
     );
   });
 
+  it("keeps the label draft when the group list changes", async () => {
+    const view = render(<ModelLibraryLabelsTab />);
+    await userEvent.setup().click(screen.getAllByRole("button", { name: "Edit" })[0]);
+    fireEvent.change(screen.getByDisplayValue("Fast"), { target: { value: "Edited" } });
+
+    mockCatalogState = {
+      ...mockCatalogState,
+      viewModel: {
+        ...mockCatalogState.viewModel,
+        labelGroupDefinitions: [
+          ...mockCatalogState.viewModel.labelGroupDefinitions,
+          { group_id: qualityGroupId, name: "Quality", color: "#16a34a" },
+        ],
+      },
+    };
+    view.rerender(<ModelLibraryLabelsTab />);
+
+    expect(screen.getByDisplayValue("Edited")).toBeInTheDocument();
+  });
+
   it("allows existing labels to keep only an icon", async () => {
     mockUpdatePreference.mockResolvedValue(undefined);
     mockRefreshCatalog.mockResolvedValue(undefined);
