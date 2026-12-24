@@ -30,7 +30,7 @@ describe("repository generated widening source identities", () => {
     const program = repositoryGeneratedProgram();
     const inventory = generatedAliasSyntaxInventory(program, program.getTypeChecker());
     expect(inventory.singleton).toEqual(GENERATED_SINGLETON_SOURCE_PAIRS.map(({ typeName }) => typeName).sort());
-    expect(inventory.indexedRuntimeMap).toHaveLength(55);
+    expect(inventory.indexedRuntimeMap).toHaveLength(54);
     expect(inventory.otherClosed).toEqual(["ChatParamConstraintKey", "ErrorCode"]);
     expect(inventory.otherNonClosed).toEqual([
       "ChatParamConstraint",
@@ -57,7 +57,7 @@ describe("repository generated widening source identities", () => {
           oracles.filter((oracle) => oracle.family === family).length,
         ]),
       ),
-    ).toEqual({ singleton: 1, indexed_runtime_map: 55, type_only: 2 });
+    ).toEqual({ singleton: 1, indexed_runtime_map: 54, type_only: 2 });
     expect(registry.closedContracts.map(({ name }) => name).sort()).toEqual(
       oracles.map(({ typeName }) => typeName).sort(),
     );

@@ -10,35 +10,39 @@ import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import type { VisualCategory } from "@/constants/visual-categories";
 import {
-  USER_REASONING_EFFORT,
-  USER_REASONING_EFFORT_VALUES,
+  REASONING_EFFORT,
+  REASONING_EFFORT_VALUES,
+  type ReasoningEffort,
   USER_SETTING_DEFAULTS,
-  type UserReasoningEffort,
 } from "@/types/api/contracts.gen";
 
 const DEFAULT_EFFORT = USER_SETTING_DEFAULTS.settings.chat.reasoning_effort_default;
 
-const REASONING_EFFORT_OPTIONS: readonly (UserReasoningEffort | null)[] = [null, ...USER_REASONING_EFFORT_VALUES];
+const REASONING_EFFORT_OPTIONS: readonly (ReasoningEffort | null)[] = [null, ...REASONING_EFFORT_VALUES];
 
-const getReasoningEffortLabel = (value: UserReasoningEffort | null, t: (key: string) => string): string => {
+const getReasoningEffortLabel = (value: ReasoningEffort | null, t: (key: string) => string): string => {
   switch (value) {
     case null:
       return t("userSettings.fields.reasoningEffortDefaultOptions.default");
-    case USER_REASONING_EFFORT.NONE:
+    case REASONING_EFFORT.NONE:
       return t("userSettings.fields.reasoningEffortDefaultOptions.none");
-    case USER_REASONING_EFFORT.LOW:
+    case REASONING_EFFORT.MINIMAL:
+      return t("userSettings.fields.reasoningEffortDefaultOptions.minimal");
+    case REASONING_EFFORT.LOW:
       return t("userSettings.fields.reasoningEffortDefaultOptions.low");
-    case USER_REASONING_EFFORT.MEDIUM:
+    case REASONING_EFFORT.MEDIUM:
       return t("userSettings.fields.reasoningEffortDefaultOptions.medium");
-    case USER_REASONING_EFFORT.HIGH:
+    case REASONING_EFFORT.HIGH:
       return t("userSettings.fields.reasoningEffortDefaultOptions.high");
-    case USER_REASONING_EFFORT.MAX:
+    case REASONING_EFFORT.XHIGH:
+      return t("userSettings.fields.reasoningEffortDefaultOptions.xhigh");
+    case REASONING_EFFORT.MAX:
       return t("userSettings.fields.reasoningEffortDefaultOptions.max");
   }
 };
 
 export type ReasoningEffortSettingsValues = {
-  reasoningEffortDefault: UserReasoningEffort | null;
+  reasoningEffortDefault: ReasoningEffort | null;
 };
 
 type ReasoningEffortSettingsProps = {
@@ -83,13 +87,13 @@ export const ReasoningEffortSettings = ({
           <RadioGroup
             value={selectedValue}
             aria-label={t("userSettings.fields.reasoningEffortDefault")}
-            className="gap-3 sm:flex"
+            className="gap-3 sm:flex sm:flex-wrap"
             onValueChange={(value) => {
               if (value === "") {
                 onSettingChange("reasoningEffortDefault", null);
                 return;
               }
-              const effort = USER_REASONING_EFFORT_VALUES.find((candidate) => candidate === value);
+              const effort = REASONING_EFFORT_VALUES.find((candidate) => candidate === value);
               if (effort) onSettingChange("reasoningEffortDefault", effort);
             }}
           >

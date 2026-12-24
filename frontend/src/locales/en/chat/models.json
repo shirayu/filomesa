@@ -76,9 +76,11 @@
     "defaultUnsupported": "{{effort}} unavailable; provider default will be used",
     "unsupportedOption": "{{effort}} (not supported by this model)",
     "none": "None",
+    "minimal": "Minimal",
     "low": "Low",
     "medium": "Medium",
     "high": "High",
+    "xhigh": "XHigh",
     "max": "Max",
     "tooltip": {
       "override": "Reasoning effort: {{effort}}",

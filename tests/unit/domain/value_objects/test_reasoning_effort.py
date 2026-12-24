@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from filomesa.domain.value_objects.chat_params import ChatParams, apply_reasoning_capability_gate
 from filomesa.domain.value_objects.model_metadata import CapabilitySupport, ModelCapabilities
-from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort, UserReasoningEffort
+from filomesa.domain.value_objects.reasoning_effort import DEFAULT_SELECTABLE_REASONING_EFFORTS, ReasoningEffort
 from filomesa.domain.value_objects.user_setting import UserSetting
 
 
@@ -13,19 +13,24 @@ def test_reasoning_effort_exposes_provider_vocabulary() -> None:
     assert [item.value for item in ReasoningEffort] == ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
 
 
-def test_user_reasoning_effort_is_the_closed_supported_subset() -> None:
-    assert [item.value for item in UserReasoningEffort] == ["none", "low", "medium", "high", "max"]
-    assert {item.value for item in UserReasoningEffort} < {item.value for item in ReasoningEffort}
+def test_default_selectable_efforts_omit_model_specific_levels() -> None:
+    assert [item.value for item in DEFAULT_SELECTABLE_REASONING_EFFORTS] == ["none", "low", "medium", "high", "max"]
 
 
-@pytest.mark.parametrize("value", ["minimal", "xhigh", "default"])
-def test_user_setting_rejects_non_user_reasoning_effort(value: str) -> None:
+@pytest.mark.parametrize("value", ["minimal", "xhigh"])
+def test_user_setting_accepts_model_specific_reasoning_effort(value: str) -> None:
+    setting = UserSetting.model_validate(
+        {"user_id": "00000000-0000-0000-0000-000000000001", "chat": {"reasoning_effort_default": value}}
+    )
+
+    assert setting.chat.reasoning_effort_default == value
+
+
+@pytest.mark.parametrize("value", ["off", "default"])
+def test_user_setting_rejects_unknown_reasoning_effort(value: str) -> None:
     with pytest.raises(ValidationError):
         UserSetting.model_validate(
-            {
-                "user_id": "00000000-0000-0000-0000-000000000001",
-                "chat": {"reasoning_effort_default": value},
-            }
+            {"user_id": "00000000-0000-0000-0000-000000000001", "chat": {"reasoning_effort_default": value}}
         )
 
 

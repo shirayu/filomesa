@@ -45,7 +45,7 @@ from filomesa.domain.value_objects.media_constraints import (
 from filomesa.domain.value_objects.message_role import MessageRole
 from filomesa.domain.value_objects.model_selector_settings import ModelSelectorSettings
 from filomesa.domain.value_objects.provider_request_patch_mode import ProviderRequestPatchMode
-from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort, UserReasoningEffort
+from filomesa.domain.value_objects.reasoning_effort import DEFAULT_SELECTABLE_REASONING_EFFORTS, ReasoningEffort
 from filomesa.domain.value_objects.streaming_error import (
     STREAMING_ERROR_CONTEXT_PAIRED_KEYS,
     STREAMING_ERROR_CONTEXT_VALUE_KINDS,
@@ -308,8 +308,10 @@ def render_file() -> str:
     lines.extend(_render_enum_object("REASONING_EFFORT", "ReasoningEffort", ReasoningEffort))
     lines.append(_render_values_export("REASONING_EFFORT", "REASONING_EFFORT_VALUES", "ReasoningEffort"))
     lines.append("")
-    lines.extend(_render_enum_object("USER_REASONING_EFFORT", "UserReasoningEffort", UserReasoningEffort))
-    lines.append(_render_values_export("USER_REASONING_EFFORT", "USER_REASONING_EFFORT_VALUES", "UserReasoningEffort"))
+    default_efforts = ", ".join(f"REASONING_EFFORT.{effort.name}" for effort in DEFAULT_SELECTABLE_REASONING_EFFORTS)
+    lines.append(
+        f"export const DEFAULT_SELECTABLE_REASONING_EFFORTS: readonly ReasoningEffort[] = [{default_efforts}];"
+    )
     lines.append("")
     lines.extend(
         _render_enum_object("SESSION_OPEN_SCROLL_POSITION", "SessionOpenScrollPosition", SessionOpenScrollPosition)

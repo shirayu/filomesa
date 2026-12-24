@@ -25,9 +25,9 @@ describe("ReasoningEffortSelector", () => {
     const meter = screen.getByTestId("reasoning-effort-meter");
     expect(screen.getByTestId("reasoning-effort-hover-target")).toHaveClass("hover:bg-accent/70");
     const segments = screen.getAllByTestId("reasoning-effort-meter-segment");
-    expect(meter).toHaveClass("grid", "grid-cols-2", "grid-rows-2");
-    expect(segments).toHaveLength(4);
-    expect(segments.filter((segment) => segment.getAttribute("data-filled") === "true")).toHaveLength(3);
+    expect(meter).toHaveClass("grid", "grid-cols-3", "grid-rows-2");
+    expect(segments).toHaveLength(6);
+    expect(segments.filter((segment) => segment.getAttribute("data-filled") === "true")).toHaveLength(4);
     expect(screen.getByRole("combobox")).toHaveClass("border-0", "focus-visible:ring-0", "focus-visible:ring-offset-0");
     expect(segments[0]).not.toHaveClass("group-hover:bg-primary/70");
     expect(screen.getByRole("combobox")).toHaveTextContent(/^$/);

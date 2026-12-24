@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { USER_REASONING_EFFORT_VALUES, type UserReasoningEffort } from "@/types/api/contracts.gen";
+import { REASONING_EFFORT_VALUES, type ReasoningEffort } from "@/types/api/contracts.gen";
 import type { ModelCapabilities } from "@/types/api/types.gen";
 
 export type ReasoningEffortSelection = {
-  override: UserReasoningEffort | null;
-  setOverride: (value: UserReasoningEffort | null) => void;
+  override: ReasoningEffort | null;
+  setOverride: (value: ReasoningEffort | null) => void;
   isSupported: boolean;
   disabledReason: "model-unselected" | "unsupported" | "unknown" | null;
 };
@@ -13,7 +13,7 @@ export const useReasoningEffortSelection = (
   selectedModel: string | null,
   capabilities: ModelCapabilities | undefined,
 ): ReasoningEffortSelection => {
-  const [override, setOverride] = useState<UserReasoningEffort | null>(null);
+  const [override, setOverride] = useState<ReasoningEffort | null>(null);
   const support = capabilities?.reasoning;
   const isSupported = selectedModel !== null && support === "supported";
   const disabledReason = useMemo<ReasoningEffortSelection["disabledReason"]>(() => {
@@ -27,8 +27,8 @@ export const useReasoningEffortSelection = (
     if (!isSupported) setOverride(null);
   }, [isSupported]);
 
-  const setValidatedOverride = useCallback((value: UserReasoningEffort | null) => {
-    setOverride(value === null || USER_REASONING_EFFORT_VALUES.includes(value) ? value : null);
+  const setValidatedOverride = useCallback((value: ReasoningEffort | null) => {
+    setOverride(value === null || REASONING_EFFORT_VALUES.includes(value) ? value : null);
   }, []);
 
   return { override, setOverride: setValidatedOverride, isSupported, disabledReason };

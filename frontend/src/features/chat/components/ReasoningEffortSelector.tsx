@@ -5,69 +5,73 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, TypedSelectItem } from "@/components/ui/select";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
-import type { ReasoningEffort, UserReasoningEffort } from "@/types/api/contracts.gen";
+import type { ReasoningEffort } from "@/types/api/contracts.gen";
 import type { CapabilitySupport } from "@/types/api/types.gen";
 import type { TranslationFunction } from "@/types/translation";
-import {
-  getSelectableUserReasoningEfforts,
-  isReasoningEffortSupported,
-} from "../parameters/reasoningEffortCapabilities";
+import { getSelectableReasoningEfforts, isReasoningEffortSupported } from "../parameters/reasoningEffortCapabilities";
 
 export type ReasoningEffortSelectorProps = {
-  value: UserReasoningEffort | null;
-  defaultValue?: UserReasoningEffort | null;
+  value: ReasoningEffort | null;
+  defaultValue?: ReasoningEffort | null;
   support: CapabilitySupport | undefined;
   reasoningEfforts?: ReasoningEffort[] | null;
   selectedModel: string | null;
-  onChange: (value: UserReasoningEffort | null) => void;
-  onSetDefault?: (value: UserReasoningEffort | null) => Promise<void>;
+  onChange: (value: ReasoningEffort | null) => void;
+  onSetDefault?: (value: ReasoningEffort | null) => Promise<void>;
 };
 
-const isUserReasoningEffort = (value: string, selectableEfforts: UserReasoningEffort[]): value is UserReasoningEffort =>
+const isReasoningEffort = (value: string, selectableEfforts: ReasoningEffort[]): value is ReasoningEffort =>
   selectableEfforts.some((effort) => effort === value);
 
-const getEffortLabel = (effort: UserReasoningEffort | null, t: (key: string) => string): string => {
+const getEffortLabel = (effort: ReasoningEffort | null, t: (key: string) => string): string => {
   switch (effort) {
     case null:
       return t("chat.models.reasoningEffort.default");
     case "none":
       return t("chat.models.reasoningEffort.none");
+    case "minimal":
+      return t("chat.models.reasoningEffort.minimal");
     case "low":
       return t("chat.models.reasoningEffort.low");
     case "medium":
       return t("chat.models.reasoningEffort.medium");
     case "high":
       return t("chat.models.reasoningEffort.high");
+    case "xhigh":
+      return t("chat.models.reasoningEffort.xhigh");
     case "max":
       return t("chat.models.reasoningEffort.max");
   }
 };
 
-const getEffortLevel = (effort: UserReasoningEffort | null): number => {
+const getEffortLevel = (effort: ReasoningEffort | null): number => {
   switch (effort) {
     case null:
-      return 0;
     case "none":
       return 0;
-    case "low":
+    case "minimal":
       return 1;
-    case "medium":
+    case "low":
       return 2;
-    case "high":
+    case "medium":
       return 3;
-    case "max":
+    case "high":
       return 4;
+    case "xhigh":
+      return 5;
+    case "max":
+      return 6;
   }
 };
 
-const ReasoningEffortMeter = ({ effort }: { effort: UserReasoningEffort | null }) => {
+const ReasoningEffortMeter = ({ effort }: { effort: ReasoningEffort | null }) => {
   const level = getEffortLevel(effort);
   const isUnknown = effort === null;
-  const segments = [0, 1, 2, 3] as const;
+  const segments = [0, 1, 2, 3, 4, 5] as const;
 
   return (
     <div
-      className="grid h-4 w-4 shrink-0 grid-cols-2 grid-rows-2 gap-0.5"
+      className="grid h-4 w-4 shrink-0 grid-cols-3 grid-rows-2 gap-0.5"
       data-testid="reasoning-effort-meter"
       aria-hidden="true"
     >
@@ -102,7 +106,7 @@ const getDisabledReason = (
 };
 
 const getDefaultDescription = (
-  defaultValue: UserReasoningEffort | null,
+  defaultValue: ReasoningEffort | null,
   isDefaultSupported: boolean,
   t: TranslationFunction,
 ): string => {
@@ -114,10 +118,10 @@ const getDefaultDescription = (
 };
 
 const getExplanation = (
-  value: UserReasoningEffort | null,
+  value: ReasoningEffort | null,
   isValueSupported: boolean,
   isDefaultSupported: boolean,
-  defaultValue: UserReasoningEffort | null,
+  defaultValue: ReasoningEffort | null,
   disabledReason: string | undefined,
   defaultDescription: string,
   selectedEffortLabel: string,
@@ -135,8 +139,8 @@ const getExplanation = (
 };
 
 const getSetDefaultLabel = (
-  value: UserReasoningEffort | null,
-  defaultValue: UserReasoningEffort | null,
+  value: ReasoningEffort | null,
+  defaultValue: ReasoningEffort | null,
   selectedEffortLabel: string,
   t: TranslationFunction,
 ): string => {
@@ -156,7 +160,7 @@ export const ReasoningEffortSelector = ({
 }: ReasoningEffortSelectorProps) => {
   const { t } = useTranslation();
   const [isSavingDefault, setIsSavingDefault] = useState(false);
-  const selectableEfforts = getSelectableUserReasoningEfforts(reasoningEfforts);
+  const selectableEfforts = getSelectableReasoningEfforts(reasoningEfforts);
   const isSupported = selectedModel !== null && support === "supported";
   const defaultEffortSupported = isReasoningEffortSupported(defaultValue, reasoningEfforts);
   const selectedEffortSupported = isReasoningEffortSupported(value, reasoningEfforts);
@@ -209,7 +213,7 @@ export const ReasoningEffortSelector = ({
                 value={value ?? "default"}
                 onValueChange={(next) => {
                   if (next === "default") onChange(null);
-                  else if (isUserReasoningEffort(next, selectableEfforts)) onChange(next);
+                  else if (isReasoningEffort(next, selectableEfforts)) onChange(next);
                 }}
                 disabled={!isSupported}
               >

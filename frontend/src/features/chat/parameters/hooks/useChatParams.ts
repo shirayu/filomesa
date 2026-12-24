@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import type { UserReasoningEffort } from "@/types/api/contracts.gen";
+import type { ReasoningEffort } from "@/types/api/contracts.gen";
 import type { ChatPromptConfig } from "@/types/api/types.gen";
 import type { ChatParamKey, ChatParams } from "@/types/chat";
 
@@ -7,7 +7,7 @@ import type { ChatParamKey, ChatParams } from "@/types/chat";
  * Minimal chat parameter state used after moving to workflow-based controls.
  * No persisted profile state or template editor behavior.
  */
-export const useChatParams = (reasoningEffortDefault?: UserReasoningEffort | null) => {
+export const useChatParams = (reasoningEffortDefault?: ReasoningEffort | null) => {
   const [storedChatParams, setChatParams] = useState<ChatParams>({});
   const chatParams = useMemo(
     () =>

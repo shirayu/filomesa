@@ -7,7 +7,7 @@ from pydantic import BaseModel, ValidationError
 
 from filomesa.domain.value_objects.chat_session_display import ChatSessionDisplaySettings
 from filomesa.domain.value_objects.chat_title_generation import ChatTitleGenerationSettings
-from filomesa.domain.value_objects.reasoning_effort import UserReasoningEffort
+from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
 from filomesa.domain.value_objects.user_setting_enums import SessionOpenScrollPosition, Timezone
 from filomesa.presentation.schemas.requests.user_setting import (
     UpdateChatSettingRequest,
@@ -116,15 +116,15 @@ class TestUpdateUserSettingRequest:
         assert "composer_text_draft_persistence_enabled" in request.model_fields_set
         assert request.get_set_fields()["composer_text_draft_persistence_enabled"] is False
 
-    @pytest.mark.parametrize("value", list(UserReasoningEffort))
-    def test_chat_request_accepts_user_reasoning_effort_values(self, value: UserReasoningEffort) -> None:
+    @pytest.mark.parametrize("value", list(ReasoningEffort))
+    def test_chat_request_accepts_user_reasoning_effort_values(self, value: ReasoningEffort) -> None:
         request = UpdateChatSettingRequest(reasoning_effort_default=value)
 
         assert "reasoning_effort_default" in request.model_fields_set
         assert request.reasoning_effort_default == value
 
-    @pytest.mark.parametrize("value", ["minimal", "xhigh", "default"])
-    def test_chat_request_rejects_non_user_reasoning_effort_values(self, value: str) -> None:
+    @pytest.mark.parametrize("value", ["off", "default"])
+    def test_chat_request_rejects_unknown_reasoning_effort_values(self, value: str) -> None:
         with pytest.raises(ValidationError):
             UpdateChatSettingRequest.model_validate({"reasoning_effort_default": value})
 
