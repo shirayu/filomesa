@@ -56,6 +56,7 @@ export const ModelAnnotationPopover = ({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [labelReloadStatus, setLabelReloadStatus] = useState<"idle" | "reloading" | "error">("idle");
   // State, not a ref: the comparison below is read during render.
+  // lint: primitive-type-exempt - subject identity; callers pass a model ID or a library display name
   const [activeModelId, setActiveModelId] = useState<typeof modelId>(modelId);
   const activePreferenceKeyRef = useRef<ModelAnnotationKey | null>(preferenceKey ?? null);
 
