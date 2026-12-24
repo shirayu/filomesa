@@ -24,6 +24,19 @@ vi.mock("react-i18next", async (importOriginal) => ({
 
 const lastJson = (mock: ReturnType<typeof vi.fn>) => JSON.parse(String(mock.mock.calls.at(-1)?.[0] ?? "{}"));
 
+const StatefulRequestContext = ({ onUpdate }: { onUpdate: (json: string) => void }) => {
+  const [paramsJson, setParamsJson] = useState('{"request_messages":[]}');
+  return (
+    <SetRequestContextForm
+      paramsJson={paramsJson}
+      onChange={(next) => {
+        onUpdate(next);
+        setParamsJson(next);
+      }}
+    />
+  );
+};
+
 describe("workflow step parameter forms", () => {
   it.each([
     ["is missing", '{"name":"answer","value":1}'],
@@ -87,20 +100,8 @@ describe("workflow step parameter forms", () => {
   it("keeps the request context text while its parsed value updates the parent", async () => {
     const user = userEvent.setup();
     const updates: string[] = [];
-    const StatefulRequestContext = () => {
-      const [paramsJson, setParamsJson] = useState('{"request_messages":[]}');
-      return (
-        <SetRequestContextForm
-          paramsJson={paramsJson}
-          onChange={(next) => {
-            updates.push(next);
-            setParamsJson(next);
-          }}
-        />
-      );
-    };
 
-    render(<StatefulRequestContext />);
+    render(<StatefulRequestContext onUpdate={(next) => updates.push(next)} />);
     const textbox = screen.getByRole("textbox");
     await user.click(textbox);
     fireEvent.change(textbox, { target: { value: '[{"role":"user","content":"x"}]' } });

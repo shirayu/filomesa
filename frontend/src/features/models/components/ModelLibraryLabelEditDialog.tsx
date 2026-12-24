@@ -140,7 +140,7 @@ export const LabelEditDialog = ({
 
   useDraftDialogLifecycle({
     open: label !== null,
-    sessionKey: label?.label_id ?? null,
+    sessionKey: label?.label_id,
     resetDraftFromSource,
     resetTransientState: () => undefined,
     onOpenChange,
