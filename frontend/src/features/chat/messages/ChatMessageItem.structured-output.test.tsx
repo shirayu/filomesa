@@ -74,6 +74,9 @@ const renderItem = (
   return render(<ChatMessageItem {...toChatMessageItemProps(defaults, overrides)} />);
 };
 
+// Tab and panel wiring ids differ per mount and are not part of the rendered content.
+const stripGeneratedIds = (html: string) => html.replace(/radix-[^"\s-]+/g, "radix");
+
 describe("ChatMessageItem structured output", () => {
   it("shows formatted JSON in a json fence and switches to the raw text", async () => {
     const user = userEvent.setup();
@@ -81,10 +84,11 @@ describe("ChatMessageItem structured output", () => {
 
     expect(screen.getByTestId("markdown").textContent).toBe('```json\n{\n  "a": "<b>x</b> **y**"\n}\n```');
 
-    await user.click(screen.getByTestId("structured-output-toggle"));
+    await user.click(screen.getByRole("tab", { name: "chat.structuredOutput.rawTab" }));
 
-    expect(screen.getByTestId("markdown").textContent).toBe('{"a":"<b>x</b> **y**"}');
-    expect(screen.getByTestId("structured-output-toggle")).toHaveTextContent("chat.structuredOutput.showFormatted");
+    // Raw text is shown verbatim, not through the Markdown renderer.
+    expect(screen.getByRole("tabpanel").textContent).toBe('{"a":"<b>x</b> **y**"}');
+    expect(screen.queryByTestId("markdown")).not.toBeInTheDocument();
   });
 
   it("shows raw text with a notice when the output is not complete JSON", () => {
@@ -92,7 +96,7 @@ describe("ChatMessageItem structured output", () => {
 
     expect(screen.getByTestId("markdown").textContent).toBe('{"a": 1');
     expect(screen.getByTestId("structured-output-unparseable")).toBeInTheDocument();
-    expect(screen.queryByTestId("structured-output-toggle")).not.toBeInTheDocument();
+    expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
   });
 
   it("shows the unparseable notice for an empty finished structured output", () => {
@@ -107,18 +111,18 @@ describe("ChatMessageItem structured output", () => {
     );
 
     expect(screen.getByTestId("markdown").textContent).toBe('{"a":1}');
-    expect(screen.queryByTestId("structured-output-toggle")).not.toBeInTheDocument();
+    expect(screen.queryByRole("tablist")).not.toBeInTheDocument();
     expect(screen.queryByTestId("structured-output-unparseable")).not.toBeInTheDocument();
   });
 
   it("renders the same for a just-finished message and its reloaded copy", () => {
     const text = '{"a":1}';
     const first = renderItem(structuredMessage(text));
-    const firstHtml = first.container.innerHTML;
+    const firstHtml = stripGeneratedIds(first.container.innerHTML);
     first.unmount();
     const reloaded = renderItem(structuredMessage(text, { isStreaming: false }));
 
-    expect(reloaded.container.innerHTML).toBe(firstHtml);
+    expect(stripGeneratedIds(reloaded.container.innerHTML)).toBe(firstHtml);
   });
 
   it("shows a provisional structure while streaming and the raw text on toggle", async () => {
@@ -129,9 +133,9 @@ describe("ChatMessageItem structured output", () => {
     expect(screen.getByTestId("markdown").textContent).toBe('```json\n{\n  "a": "x",\n  "b": [\n    1\n  ]\n}\n```');
     expect(screen.queryByTestId("structured-output-unparseable")).not.toBeInTheDocument();
 
-    await user.click(screen.getByTestId("structured-output-toggle"));
+    await user.click(screen.getByRole("tab", { name: "chat.structuredOutput.rawTab" }));
 
-    expect(screen.getByTestId("markdown").textContent).toBe('{"a":"x","b":[1,');
+    expect(screen.getByRole("tabpanel").textContent).toBe('{"a":"x","b":[1,');
   });
 
   it("shows raw streaming text when the stream is not JSON", () => {

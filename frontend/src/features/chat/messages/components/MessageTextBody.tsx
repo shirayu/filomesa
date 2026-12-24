@@ -4,19 +4,13 @@ import { Markdown } from "@/components/ui/markdown";
 import { isDecisionMessage } from "@/features/chat/decision/decisionMessagePolicy";
 import { MESSAGE_ROLE } from "@/types/api/contracts.gen";
 import type { MessageBodyProps } from "./MessageBody.contracts";
-import {
-  STRUCTURED_OUTPUT_VIEW,
-  StructuredOutputProvisionalHeader,
-  StructuredOutputUnparseableNotice,
-  type StructuredOutputView,
-  StructuredOutputViewToggle,
-} from "./MessageStructuredOutputNotice";
+import { StructuredOutputUnparseableNotice } from "./MessageStructuredOutputNotice";
+import { STRUCTURED_OUTPUT_VIEW, StructuredOutputTabs, type StructuredOutputView } from "./MessageStructuredOutputTabs";
 import {
   createStructuredOutputStreamProjector,
   isStructuredOutputStreaming,
   resolveStructuredOutputDisplay,
   STRUCTURED_OUTPUT_DISPLAY_KIND,
-  toJsonCodeFence,
 } from "./structuredOutputDisplay";
 
 export const MessageTextBody = ({
@@ -40,24 +34,21 @@ export const MessageTextBody = ({
   }
   // Search indexes the raw text, so an active search always shows the raw text.
   const structured = search?.query ? null : resolveStructuredOutputDisplay(message, displayText);
-  if (projection?.kind === "provisional") {
-    const showFormatted = structuredView === STRUCTURED_OUTPUT_VIEW.FORMATTED;
+  const formattedText =
+    projection?.kind === "provisional"
+      ? projection.formattedText
+      : structured?.kind === STRUCTURED_OUTPUT_DISPLAY_KIND.FORMATTED
+        ? structured.formattedText
+        : null;
+  if (formattedText !== null) {
     return (
-      <>
-        <StructuredOutputProvisionalHeader view={structuredView} onViewChange={setStructuredView} />
-        <Markdown isStreaming>{showFormatted ? toJsonCodeFence(projection.formattedText) : displayText}</Markdown>
-      </>
-    );
-  }
-  if (structured?.kind === STRUCTURED_OUTPUT_DISPLAY_KIND.FORMATTED) {
-    const showFormatted = structuredView === STRUCTURED_OUTPUT_VIEW.FORMATTED;
-    return (
-      <>
-        <StructuredOutputViewToggle view={structuredView} onViewChange={setStructuredView} />
-        <Markdown isStreaming={false}>
-          {showFormatted ? toJsonCodeFence(structured.formattedText) : displayText}
-        </Markdown>
-      </>
+      <StructuredOutputTabs
+        view={structuredView}
+        onViewChange={setStructuredView}
+        formattedText={formattedText}
+        rawText={displayText}
+        isProvisional={projection?.kind === "provisional"}
+      />
     );
   }
   return (

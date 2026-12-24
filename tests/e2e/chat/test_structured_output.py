@@ -60,7 +60,7 @@ def test_json_schema_reaches_provider_before_and_after_initial_save(
     first_body = validate_json_object(first_response.request.post_data_json)
     assert first_body.get("response_format") == response_format
     expect(message_list(page)).to_contain_text('"ok": true', timeout=20_000)
-    expect(message_list(page).get_by_test_id("structured-output-toggle")).to_have_count(1, timeout=20_000)
+    expect(message_list(page).get_by_test_id("structured-output-tabs")).to_have_count(1, timeout=20_000)
 
     session_id = wait_for_saved_session(page)
     wait_for_saved_indicator(page)
@@ -78,7 +78,7 @@ def test_json_schema_reaches_provider_before_and_after_initial_save(
     params = validate_json_object(second_body.get("params"))
     assert params.get("response_format") == response_format
     expect(message_list(page).get_by_text(second_prompt, exact=True)).to_be_visible(timeout=20_000)
-    expect(message_list(page).get_by_test_id("structured-output-toggle")).to_have_count(2, timeout=20_000)
+    expect(message_list(page).get_by_test_id("structured-output-tabs")).to_have_count(2, timeout=20_000)
     wait_for_saved_indicator(page)
 
     page.get_by_role("link", name="New Chat", exact=True).click()
