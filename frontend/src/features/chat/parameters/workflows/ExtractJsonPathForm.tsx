@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,7 +14,10 @@ export const ExtractJsonPathForm = ({ paramsJson, onChange }: Props) => {
   const { t } = useTranslation();
   const parsed = asObject(safeParse(paramsJson));
   const path = typeof parsed.path === "string" ? parsed.path : "";
-  const inputValue = Object.hasOwn(parsed, "input") ? JSON.stringify(parsed.input, null, 2) : "";
+  // The typed text is kept as is: rebuilding it from the parsed value would requote a partly typed literal.
+  const [inputText, setInputText] = useState(() =>
+    Object.hasOwn(parsed, "input") ? JSON.stringify(parsed.input, null, 2) : "",
+  );
 
   const buildParams = (nextPath: string, nextInputRaw: string): void => {
     let inputParsed: unknown;
@@ -36,9 +40,12 @@ export const ExtractJsonPathForm = ({ paramsJson, onChange }: Props) => {
         </Label>
         <Textarea
           className="min-h-[60px] font-mono text-xs flex-1"
-          value={inputValue}
+          value={inputText}
           placeholder={t("chat.parameters.workflows.dialog.extractJsonPathInputPlaceholder")}
-          onChange={(e) => buildParams(path, e.target.value)}
+          onChange={(e) => {
+            setInputText(e.target.value);
+            buildParams(path, e.target.value);
+          }}
         />
       </div>
       <div className="flex items-center gap-2">
@@ -49,7 +56,7 @@ export const ExtractJsonPathForm = ({ paramsJson, onChange }: Props) => {
           className="h-7 text-xs flex-1 font-mono"
           value={path}
           placeholder={t("chat.parameters.workflows.dialog.extractJsonPathPathPlaceholder")}
-          onChange={(e) => buildParams(e.target.value, inputValue)}
+          onChange={(e) => buildParams(e.target.value, inputText)}
         />
       </div>
       <p className="text-xs text-muted-foreground/70">
