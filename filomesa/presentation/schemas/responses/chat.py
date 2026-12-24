@@ -20,9 +20,9 @@ from filomesa.domain.value_objects.content_part import (
     UnknownPart,
 )
 from filomesa.domain.value_objects.generation_record import (
-    GenerationRequestSnapshot,
     GenerationResult,
     GenerationTelemetry,
+    RecordedGenerationRequest,
 )
 from filomesa.domain.value_objects.identifiers import (
     ByteSize,
@@ -110,7 +110,7 @@ class ChatMessageResponse(BaseModel):
     deleted_source_message_id: MessageId | None = None
     edited_source_message_id: MessageId | None = None
     created_at: datetime | None
-    generation_request: GenerationRequestSnapshot | None = None
+    generation_request: RecordedGenerationRequest | None = None
     generation_result: GenerationResult | None = None
     generation_telemetry: GenerationTelemetry | None = None
 

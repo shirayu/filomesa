@@ -11,9 +11,9 @@ from filomesa.domain.errors.codes import ChatErrorCode
 from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.value_objects.content_part import ContentPart
 from filomesa.domain.value_objects.generation_record import (
-    GenerationRequestSnapshot,
     GenerationResult,
     GenerationTelemetry,
+    RecordedGenerationRequest,
 )
 from filomesa.domain.value_objects.identifiers import MessageId, SessionId, UserId
 from filomesa.domain.value_objects.message_role import MessageRole
@@ -34,7 +34,7 @@ class PersistedChatMessageStreamPayload(BaseModel):
     deleted_source_message_id: MessageId | None = None
     edited_source_message_id: MessageId | None = None
     created_at: datetime | None
-    generation_request: GenerationRequestSnapshot | None = None
+    generation_request: RecordedGenerationRequest | None = None
     generation_result: GenerationResult | None = None
     generation_telemetry: GenerationTelemetry | None = None
 

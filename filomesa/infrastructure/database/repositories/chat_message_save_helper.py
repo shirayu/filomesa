@@ -212,7 +212,7 @@ async def save_message_internal(db: AsyncSession, message: DomainChatMessage) ->
     parts_list = [p.model_dump(mode="json") for p in message.parts]
 
     gen_request_dict: dict[str, Any] | None = (
-        message.generation_request.model_dump(mode="json", exclude_none=True) if message.generation_request else None
+        message.generation_request.to_record() if message.generation_request else None
     )
     gen_result_dict: dict[str, Any] | None = (
         message.generation_result.model_dump(mode="json", exclude_none=True) if message.generation_result else None
