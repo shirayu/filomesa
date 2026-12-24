@@ -56,7 +56,7 @@ export const ModelAnnotationPopover = ({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [labelReloadStatus, setLabelReloadStatus] = useState<"idle" | "reloading" | "error">("idle");
   // State, not a ref: the comparison below is read during render.
-  const [activeModelId, setActiveModelId] = useState(modelId);
+  const [activeModelId, setActiveModelId] = useState<typeof modelId>(modelId);
   const activePreferenceKeyRef = useRef<ModelAnnotationKey | null>(preferenceKey ?? null);
 
   const nextPreference: ModelSettingUpdate = {
