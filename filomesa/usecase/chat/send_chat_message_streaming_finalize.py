@@ -16,7 +16,7 @@ from filomesa.domain.services.chat_stream_registry import ChatStreamRegistryInte
 from filomesa.domain.services.provider_content import split_provider_content_parts
 from filomesa.domain.services.runtime_resource_supervisor import RuntimeResourceSupervisorInterface
 from filomesa.domain.value_objects.chat_prompt_config import ChatPromptConfig
-from filomesa.domain.value_objects.chat_stream_event import ChatStreamEvent
+from filomesa.domain.value_objects.chat_stream_event import ChatStreamEvent, StreamMetadataEvent
 from filomesa.domain.value_objects.durable_action_state import DurableActionRecord
 from filomesa.domain.value_objects.generation_record import GenerationContextSelection
 from filomesa.domain.value_objects.identifiers import DurationSeconds, MessageId, SessionId, SessionRevision, UserId
@@ -25,6 +25,7 @@ from filomesa.usecase.chat.durable_action_heartbeat import DurableActionHeartbea
 from filomesa.usecase.chat.durable_action_settlement import settle_claimed_action_fallback
 from filomesa.usecase.chat.send_chat_message_persistence import persist_assistant_message
 from filomesa.usecase.chat.stream_abort_persistence import persist_aborted_send_partial
+from filomesa.usecase.chat.stream_failure_persistence import finalize_failed_stream, settle_disconnected_failure
 from filomesa.usecase.chat.stream_persistence import AssistantStreamState
 from filomesa.usecase.chat.stream_stop_registration import (
     resolve_stream_naturally_completed,
@@ -95,8 +96,11 @@ async def persist_partial_and_resolve_stop(ctx: StreamContext, stream_state: Ass
 
     Shared by the stop-requested (self-initiated break) and CancelledError
     (client-disconnect) paths so both report the same completion outcome
-    through the stream registry.
+    through the stream registry. A failure observed before the interruption keeps its own outcome.
     """
+    if stream_state.stream_failed:
+        await settle_disconnected_failure(ctx, stream_state, partial(_persist_answer, ctx, stream_state))
+        return
     persist_bound = partial(
         persist_assistant_message,
         uow=ctx.uow,
@@ -151,20 +155,12 @@ async def persist_partial_and_resolve_stop(ctx: StreamContext, stream_state: Ass
         )
 
 
-async def persist_completed_stream(
-    ctx: StreamContext,
-    stream_state: AssistantStreamState,
-) -> AsyncGenerator[ChatStreamEvent]:
-    """Persist a normally-finished stream's full content and yield the resulting
-    metadata/done chunks."""
-    ctx.begin_terminalization()
-    persist_bound = partial(
-        persist_assistant_message,
+async def _persist_answer(ctx: StreamContext, stream_state: AssistantStreamState) -> StreamMetadataEvent:
+    """Persist the full received answer with its action and describe what was saved."""
+    content_parts = split_provider_content_parts(stream_state.content)
+    persist_result = await persist_assistant_message(
         uow=ctx.uow,
         durable_action=ctx.durable_action,
-    )
-    content_parts = split_provider_content_parts(stream_state.content)
-    persist_result = await persist_bound(
         session_id=ctx.session_id,
         user_id=ctx.user_id,
         message_id=ctx.assistant_message_id,
@@ -176,7 +172,7 @@ async def persist_completed_stream(
         generation_telemetry=stream_state.metadata.generation_telemetry,
         expected_revision=ctx.assistant_persist_expected_revision(),
     )
-    yield build_persisted_metadata_chunk(
+    return build_persisted_metadata_chunk(
         metadata=stream_state.metadata,
         persisted_message=persist_result.message,
         deleted_source_message_id=None,
@@ -184,6 +180,16 @@ async def persist_completed_stream(
         evidence=persist_result.evidence,
         evidence_by_step=(ctx.user_message_evidence,),
     )
+
+
+async def persist_completed_stream(
+    ctx: StreamContext,
+    stream_state: AssistantStreamState,
+) -> AsyncGenerator[ChatStreamEvent]:
+    """Persist a normally-finished stream's full content and yield the resulting
+    metadata/done chunks."""
+    ctx.begin_terminalization()
+    yield await _persist_answer(ctx, stream_state)
     if stream_state.done_chunk is not None:
         yield stream_state.done_chunk
     resolve_stream_naturally_completed(
@@ -208,17 +214,6 @@ async def finalize_stop_requested_stream(
 async def finalize_provider_failed_stream(
     ctx: StreamContext, stream_state: AssistantStreamState
 ) -> AsyncGenerator[ChatStreamEvent]:
-    """Yield the done chunk (if any) for a stream the provider itself marked failed."""
-    ctx.begin_terminalization()
-    if ctx.durable_action is not None:
-        await settle_claimed_action_fallback(
-            uow=ctx.uow,
-            action=ctx.durable_action,
-            result={"status": "provider-failed"},
-            resource_supervisor=ctx.resource_supervisor,
-        )
-    if stream_state.done_chunk is not None:
-        yield stream_state.done_chunk
-    resolve_stream_naturally_completed(
-        ctx.stream_registry, session_id=ctx.session_id, assistant_message_id=ctx.assistant_message_id
-    )
+    """Save the failed answer and yield its metadata before the held error frame."""
+    async for chunk in finalize_failed_stream(ctx, stream_state, partial(_persist_answer, ctx, stream_state)):
+        yield chunk

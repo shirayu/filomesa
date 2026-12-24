@@ -66,8 +66,8 @@ async def test_send_chat_message_rejects_request_options_for_unsupported_provide
 
 
 @pytest.mark.asyncio
-async def test_send_chat_message_stream_error_without_done_is_not_persisted() -> None:
-    """Structured stream errors without DONE return after forwarding the error chunk."""
+async def test_send_chat_message_stream_error_without_done_is_persisted_as_an_empty_failure() -> None:
+    """Structured stream errors without DONE forward metadata and the error, with no invented DONE."""
     storage = AsyncMock(spec=MediaStorageInterface)
     uow = StubUnitOfWork()
     provider = MagicMock(spec=LLMProviderInterface)
@@ -110,8 +110,10 @@ async def test_send_chat_message_stream_error_without_done_is_not_persisted() ->
     )
 
     chunks = [chunk async for chunk in response.completion]
-    assert len(chunks) == 1
-    assert isinstance(chunks[0], StreamErrorEvent)
-    assert chunks[0].data.error.detail == "boom"
+    assert [str(chunk.kind) for chunk in chunks] == ["metadata", "error"]
+    assert isinstance(chunks[1], StreamErrorEvent)
+    assert chunks[1].data.error.detail == "boom"
     saved_messages = await uow.chat_message_query.list_session_messages(session_id, offset=0, limit=None, order="asc")
-    assert [message for message in saved_messages if message.role == MessageRole.ASSISTANT] == []
+    (failed,) = [message for message in saved_messages if message.role == MessageRole.ASSISTANT]
+    assert failed.text_content == ""
+    assert failed.is_interrupted_without_output()

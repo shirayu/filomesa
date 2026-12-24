@@ -28,7 +28,7 @@ from filomesa.domain.value_objects.model_identifier import ModelIdentifier
 from filomesa.usecase.chat.continue_assistant_message_contract import ContinueAssistantMessageUseCaseRequest
 from filomesa.usecase.chat.durable_action_heartbeat import DurableActionHeartbeat
 from filomesa.usecase.chat.stream_abort_persistence import (
-    _pending_resource_count,
+    pending_resource_count,
     persist_aborted_continuation_partial,
     persist_aborted_send_partial,
 )
@@ -97,29 +97,29 @@ async def _stop_heartbeat(heartbeat: DurableActionHeartbeat) -> None:
     await heartbeat.stop()
 
 
-def test_pending_resource_count_counts_cleanup_task_alone_without_heartbeat() -> None:
-    assert _pending_resource_count(None) == 1
+def testpending_resource_count_counts_cleanup_task_alone_without_heartbeat() -> None:
+    assert pending_resource_count(None) == 1
 
 
 @pytest.mark.asyncio
-async def test_pending_resource_count_adds_running_heartbeat_worker() -> None:
+async def testpending_resource_count_adds_running_heartbeat_worker() -> None:
     uow = StubUnitOfWork()
     heartbeat = _running_heartbeat(uow)
     await asyncio.sleep(0)
 
-    assert _pending_resource_count(heartbeat) == 2
+    assert pending_resource_count(heartbeat) == 2
 
     await _stop_heartbeat(heartbeat)
 
 
 @pytest.mark.asyncio
-async def test_pending_resource_count_excludes_stopped_heartbeat_worker() -> None:
+async def testpending_resource_count_excludes_stopped_heartbeat_worker() -> None:
     uow = StubUnitOfWork()
     heartbeat = _running_heartbeat(uow)
     await asyncio.sleep(0)
     await _stop_heartbeat(heartbeat)
 
-    assert _pending_resource_count(heartbeat) == 1
+    assert pending_resource_count(heartbeat) == 1
 
 
 @pytest.mark.asyncio

@@ -197,7 +197,7 @@ async def test_continuation_happy_path_uses_stop_requested_finalizer(monkeypatch
 @pytest.mark.asyncio
 async def test_continuation_happy_path_uses_provider_failed_finalizer(monkeypatch: pytest.MonkeyPatch) -> None:
     state = AssistantStreamState()
-    state.stream_failed = True
+    assert state.capture(event_from_sse_fixture('data: {"error":{"message":"provider failed"}}\n\n'), None) is False
     ctx = _context()
 
     async def exhausted(*args: Any, **kwargs: Any) -> AsyncGenerator[ChatStreamEvent]:

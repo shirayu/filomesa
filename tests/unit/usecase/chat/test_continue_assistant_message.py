@@ -395,7 +395,7 @@ async def test_continue_assistant_message_rejects_invalid_source_identity(
 
 
 @pytest.mark.asyncio
-async def test_continue_assistant_message_does_not_persist_on_provider_stream_error() -> None:
+async def test_continue_assistant_message_persists_the_failed_answer_on_provider_stream_error() -> None:
     uow = StubUnitOfWork(initialize_session_settlements=True)
     provider = MagicMock(spec=LLMProviderInterface)
 
@@ -427,9 +427,13 @@ async def test_continue_assistant_message_does_not_persist_on_provider_stream_er
     chunks = await consume(response.completion)
 
     saved_messages = await uow.chat_message_query.list_session_messages(session_id, offset=0, limit=None, order="asc")
-    assert len(saved_messages) == 4
-    assert not metadata_payloads(chunks)
-    assert serialize_chat_stream_event(chunks[-1]) == "data: [DONE]\n\n"
+    assert len(saved_messages) == 5
+    failed = saved_messages[-1]
+    assert failed.text_content == "Original prefix partial"
+    assert failed.generation_result is not None
+    assert failed.generation_result.failure is not None
+    assert [payload["persisted_message"]["id"] for payload in metadata_payloads(chunks)] == [str(failed.id)]
+    assert [str(chunk.kind) for chunk in chunks[-3:]] == ["metadata", "error", "done"]
 
 
 @pytest.mark.asyncio

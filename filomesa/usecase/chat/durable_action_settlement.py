@@ -20,6 +20,7 @@ from filomesa.domain.value_objects.durable_settlement_contract import (
     expiry_settlement,
     fallback_settlement,
 )
+from filomesa.domain.value_objects.generation_record import FinishReason, GenerationResult
 from filomesa.domain.value_objects.identifiers import (
     MessageId,
     SessionRevision,
@@ -45,6 +46,17 @@ async def _fallback_mismatch_fatal_boundary(
         if resource_supervisor is not None and error.message == FALLBACK_SETTLEMENT_MISMATCH_CAUSE:
             resource_supervisor.emit_runtime_resource_fatal(cause=FALLBACK_SETTLEMENT_MISMATCH_CAUSE)
         raise
+
+
+def persisted_terminal_result(generation_result: GenerationResult | None) -> JsonObject:
+    """Describe a persisted answer; ``partial`` means stopped, and a failure is never reported as a stop."""
+    result: JsonObject = {
+        "status": "persisted",
+        "partial": generation_result is not None and generation_result.finish_reason == FinishReason.ABORTED,
+    }
+    if generation_result is not None and generation_result.failure is not None:
+        result["failed"] = True
+    return result
 
 
 async def terminalize_claimed_action(

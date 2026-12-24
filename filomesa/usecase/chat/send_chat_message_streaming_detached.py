@@ -193,7 +193,7 @@ async def detached_durable_response_generator(
 
 
 async def _persist_partial_for_terminal_producer(ctx: StreamContext, stream_state: AssistantStreamState) -> None:
-    if not ctx.terminalization_started and stream_state.has_saveable_partial():
+    if not ctx.terminalization_started and stream_state.has_unsaved_outcome():
         ctx.begin_terminalization()
         await persist_partial_and_resolve_stop(ctx, stream_state)
 

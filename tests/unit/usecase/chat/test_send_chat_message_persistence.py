@@ -420,8 +420,8 @@ async def test_send_chat_message_rejects_non_user_roles_for_assistant_response_g
 
 
 @pytest.mark.asyncio
-async def test_send_chat_message_stream_error_is_not_persisted_as_assistant_message() -> None:
-    """Structured stream errors should pass through without saving an assistant message."""
+async def test_send_chat_message_stream_error_is_persisted_as_a_failed_answer() -> None:
+    """A structured stream error saves the received answer and marks it as failed."""
     storage = AsyncMock(spec=MediaStorageInterface)
     uow = StubUnitOfWork()
     provider = MagicMock(spec=LLMProviderInterface)
@@ -470,4 +470,11 @@ async def test_send_chat_message_stream_error_is_not_persisted_as_assistant_mess
 
     assert serialize_chat_stream_event(streamed_chunks[-1]) == "data: [DONE]\n\n"
     saved_messages = await uow.chat_message_query.list_session_messages(session_id, offset=0, limit=None, order="asc")
-    assert [message.role for message in saved_messages] == [MessageRole.USER]
+    assert [(message.role, message.text_content) for message in saved_messages] == [
+        (MessageRole.USER, "D"),
+        (MessageRole.ASSISTANT, "partial"),
+    ]
+    result = saved_messages[1].generation_result
+    assert result is not None
+    assert result.failure is not None
+    assert result.finish_reason is None

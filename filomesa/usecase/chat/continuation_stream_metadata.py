@@ -49,6 +49,16 @@ class StreamMetadata:
         self.generation_result: GenerationResult | None = None
         self.generation_telemetry: GenerationTelemetry | None = None
 
+    def ensure_generation_request(self, requested: GenerationRequestSnapshot | None) -> None:
+        """Name the requested model when the provider ended before it reported any request metadata."""
+        current = self.generation_request
+        if requested is None or (current is not None and current.model is not None):
+            return
+        self.generation_request = requested.with_context_provenance(
+            chat_prompt_config=current.chat_prompt_config if current is not None else None,
+            context_selection=self.context_selection,
+        )
+
     def capture(self, event: ChatStreamEvent, chat_prompt_config: ChatPromptConfig | None) -> None:
         if not isinstance(event, StreamMetadataEvent):
             return
