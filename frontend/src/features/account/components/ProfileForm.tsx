@@ -1,10 +1,11 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect } from "react";
+import { useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { FormField } from "@/components/ui/form-field";
 import { useUpdateMe } from "@/hooks/api/useAccount";
+import { useSynchronizedFormDraft } from "@/hooks/useSynchronizedFormDraft";
 import type { UpdateMeRequest, UserResponse } from "@/types/api/types.gen";
 import { zUpdateMeRequest } from "@/types/api/zod.gen";
 
@@ -14,24 +15,29 @@ interface ProfileFormProps {
 
 export function ProfileForm({ user }: ProfileFormProps) {
   const { t } = useTranslation();
-  const updateMeMutation = useUpdateMe();
-  const { control, handleSubmit, reset } = useForm<UpdateMeRequest>({
+  const { mutateAsync, isPending } = useUpdateMe();
+  const { control, handleSubmit, reset, getValues } = useForm<UpdateMeRequest>({
     resolver: zodResolver(zUpdateMeRequest),
     defaultValues: {
       username: user.username,
       email: user.email ?? "",
     },
   });
+  const savedValues = useMemo(
+    () => ({ username: user.username, email: user.email ?? "" }),
+    [user.email, user.username],
+  );
+  const { save } = useSynchronizedFormDraft({ values: savedValues, getValues, reset });
 
-  useEffect(() => {
-    reset({ username: user.username, email: user.email ?? "" });
-  }, [reset, user.email, user.username]);
-
-  const onSubmit = (data: UpdateMeRequest) => {
-    updateMeMutation.mutate({
-      username: data.username,
-      email: data.email?.trim() ? data.email : null,
-    });
+  const onSubmit = async (data: UpdateMeRequest) => {
+    await save(
+      () =>
+        mutateAsync({
+          username: data.username,
+          email: data.email?.trim() ? data.email : null,
+        }),
+      (savedUser) => ({ username: savedUser.username, email: savedUser.email ?? "" }),
+    );
   };
 
   return (
@@ -54,8 +60,8 @@ export function ProfileForm({ user }: ProfileFormProps) {
         normalize={(value) => (value === "" ? null : value)}
       />
       <div className="flex justify-end">
-        <Button type="submit" disabled={updateMeMutation.isPending}>
-          {updateMeMutation.isPending ? t("common.states.saving") : t("userSettings.account.actions.saveProfile")}
+        <Button type="submit" disabled={isPending}>
+          {isPending ? t("common.states.saving") : t("userSettings.account.actions.saveProfile")}
         </Button>
       </div>
     </form>

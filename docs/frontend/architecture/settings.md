@@ -216,7 +216,7 @@ settings use `SettingsFormPageTemplate` page-level save/discard actions and the
 same settings layout primitives as User Settings; read-only Admin information
 uses shared read-only settings rows. Admin-specific feature components remain
 acceptable for feature-owned actions such as media maintenance confirmation,
-but not for a parallel settings form layout.
+but not for a parallel settings form layout; they follow the shared [draft contract](ui.md#server-backed-form-drafts).
 
 | editing concern | Admin settings | User Settings |
 | --- | --- | --- |

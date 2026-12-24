@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useMemo } from "react";
 import { useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { z } from "zod";
@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label";
 import type { VisualCategory } from "@/constants/visual-categories";
 import { useDefaultHint } from "@/features/settings/admin/hooks/useDefaultHint";
 import { useUpdateChatStreamingSettings } from "@/hooks/resources/useSettings";
+import { useSynchronizedFormDraft } from "@/hooks/useSynchronizedFormDraft";
 import type { SystemSettingsResponse } from "@/types/api/types.gen";
 import { zChatStreamingSettings } from "@/types/api/zod.gen";
 
@@ -30,12 +31,13 @@ export function AdminChatStreamingSettingsForm({
   category: VisualCategory;
 }) {
   const { t } = useTranslation();
-  const mutation = useUpdateChatStreamingSettings();
+  const { mutateAsync, isPending } = useUpdateChatStreamingSettings();
   const abortPersistTimeoutSeconds = settings.chat_streaming.abort_persist_timeout_seconds;
   const {
     control,
     handleSubmit,
     reset,
+    getValues,
     setValue,
     watch,
     formState: { dirtyFields, errors, isDirty, isSubmitting },
@@ -44,21 +46,25 @@ export function AdminChatStreamingSettingsForm({
     defaultValues: { abort_persist_timeout_seconds: abortPersistTimeoutSeconds },
   });
   const defaultHint = useDefaultHint({ watch, setValue }, chatStreamingDefaults);
-  const isSaving = isSubmitting || mutation.isPending;
-
-  useEffect(
-    () => reset({ abort_persist_timeout_seconds: abortPersistTimeoutSeconds }),
-    [abortPersistTimeoutSeconds, reset],
+  const isSaving = isSubmitting || isPending;
+  const savedValues = useMemo(
+    () => ({ abort_persist_timeout_seconds: abortPersistTimeoutSeconds }),
+    [abortPersistTimeoutSeconds],
   );
+  const { discard, save } = useSynchronizedFormDraft({ values: savedValues, getValues, reset });
 
   const onSubmit = useCallback(
     async (data: ChatStreamingSubmitData) => {
       if (!isDirty) return;
-      await mutation.mutateAsync(data);
+      await save(
+        () => mutateAsync(data),
+        (savedSettings) => ({
+          abort_persist_timeout_seconds: savedSettings.chat_streaming.abort_persist_timeout_seconds,
+        }),
+      );
       onEditSuccess();
-      reset(data);
     },
-    [isDirty, mutation, onEditSuccess, reset],
+    [isDirty, mutateAsync, onEditSuccess, save],
   );
 
   useEffect(() => {
@@ -66,10 +72,10 @@ export function AdminChatStreamingSettingsForm({
       isDirty,
       isSaving,
       hasErrors: Object.keys(errors).length > 0,
-      onDiscard: () => reset({ abort_persist_timeout_seconds: abortPersistTimeoutSeconds }),
+      onDiscard: discard,
       onSave: handleSubmit(onSubmit),
     });
-  }, [abortPersistTimeoutSeconds, errors, handleSubmit, isDirty, isSaving, onSubmit, reset, setPageFormActions]);
+  }, [discard, errors, handleSubmit, isDirty, isSaving, onSubmit, setPageFormActions]);
 
   useEffect(() => () => setPageFormActions(null), [setPageFormActions]);
 

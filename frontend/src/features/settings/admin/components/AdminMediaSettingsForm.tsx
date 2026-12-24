@@ -16,6 +16,7 @@ import {
 } from "@/features/settings/admin/utils/mediaSettingsForm";
 import { buildMediaSettingsRequest } from "@/features/settings/admin/utils/mediaSettingsPayload";
 import { useUpdateMediaSettings } from "@/hooks/resources/useSettings";
+import { useSynchronizedFormDraft } from "@/hooks/useSynchronizedFormDraft";
 import type { SystemSettingsResponse } from "@/types/api/types.gen";
 import { parseByteSize, trustedByteSize } from "@/types/semantic-types.gen";
 
@@ -40,7 +41,7 @@ export function AdminMediaSettingsForm({
   const { t } = useTranslation();
   const media = settings.media;
   const updateSettingsMutation = useUpdateMediaSettings();
-  const { isPending, mutate } = updateSettingsMutation;
+  const { isPending, mutateAsync } = updateSettingsMutation;
   const cleanupPolicy = useAdminMediaCleanupPolicyForm(settings, onEditSuccess);
   const policyOptions = useMemo(
     () => [
@@ -54,6 +55,7 @@ export function AdminMediaSettingsForm({
     control,
     handleSubmit,
     reset,
+    getValues,
     watch,
     setValue,
     formState: { dirtyFields, errors, isDirty, isSubmitting },
@@ -64,13 +66,12 @@ export function AdminMediaSettingsForm({
   const defaultHint = useDefaultHint({ watch, setValue }, mediaSettingsDefaults);
   const isSaving = isSubmitting || isPending || cleanupPolicy.isSaving;
   const hasErrors = Object.keys(errors).length > 0 || cleanupPolicy.hasErrors;
-
-  useEffect(() => {
-    reset(formValuesFromMedia(media));
-  }, [media, reset]);
+  const savedValues = useMemo(() => formValuesFromMedia(media), [media]);
+  const { discard, save } = useSynchronizedFormDraft({ values: savedValues, getValues, reset });
 
   const onSubmit = useCallback(
-    (data: MediaSettingsSubmitData) => {
+    async (data: MediaSettingsSubmitData) => {
+      cleanupPolicy.save();
       if (isDirty) {
         const updateData = buildMediaSettingsRequest(settings, {
           client_image_resize_policy: data.client_image_resize_policy,
@@ -82,17 +83,14 @@ export function AdminMediaSettingsForm({
           message_text_max_bytes: parseByteSize(data.message_text_max_bytes),
         });
 
-        mutate(updateData, {
-          onSuccess: () => {
-            onEditSuccess();
-            reset(data);
-          },
-        });
+        await save(
+          () => mutateAsync(updateData),
+          (savedSettings) => formValuesFromMedia(savedSettings.media),
+        );
+        onEditSuccess();
       }
-
-      cleanupPolicy.save();
     },
-    [cleanupPolicy, isDirty, mutate, onEditSuccess, reset, settings],
+    [cleanupPolicy, isDirty, mutateAsync, onEditSuccess, save, settings],
   );
 
   useEffect(() => {
@@ -101,12 +99,12 @@ export function AdminMediaSettingsForm({
       isSaving,
       hasErrors,
       onDiscard: () => {
-        reset(formValuesFromMedia(media));
+        discard();
         cleanupPolicy.reset();
       },
       onSave: handleSubmit(onSubmit),
     });
-  }, [cleanupPolicy, handleSubmit, hasErrors, isDirty, isSaving, media, onSubmit, reset, setPageFormActions]);
+  }, [cleanupPolicy, discard, handleSubmit, hasErrors, isDirty, isSaving, onSubmit, setPageFormActions]);
 
   useEffect(() => () => setPageFormActions(null), [setPageFormActions]);
 

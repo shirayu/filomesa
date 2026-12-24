@@ -91,16 +91,18 @@ function getInput(field: string) {
 
 describe("AdminMediaSettingsForm", () => {
   const mockMutate = vi.fn();
+  const mockMutateAsync = vi.fn();
   const mockCleanupMutate = vi.fn();
   const mockOnEditSuccess = vi.fn();
 
   beforeEach(() => {
     vi.clearAllMocks();
+    mockMutateAsync.mockResolvedValue(mockSettings);
     vi.mocked(useSettingsModule.useUpdateMediaCleanupPolicy).mockReturnValue(
       createMockMutationResult({ mutate: mockCleanupMutate, isPending: false }),
     );
     vi.mocked(useSettingsModule.useUpdateMediaSettings).mockReturnValue(
-      createMockMutationResult({ mutate: mockMutate, isPending: false }),
+      createMockMutationResult({ mutate: mockMutate, mutateAsync: mockMutateAsync, isPending: false }),
     );
   });
 
@@ -213,8 +215,8 @@ describe("AdminMediaSettingsForm", () => {
     });
 
     await waitFor(() => {
-      expect(mockMutate).toHaveBeenCalledOnce();
-      expect(mockMutate.mock.calls[0][0]).toEqual(expect.objectContaining({ message_text_max_bytes: 500_000 }));
+      expect(mockMutateAsync).toHaveBeenCalledOnce();
+      expect(mockMutateAsync.mock.calls[0][0]).toEqual(expect.objectContaining({ message_text_max_bytes: 500_000 }));
     });
   });
 
@@ -265,8 +267,8 @@ describe("AdminMediaSettingsForm", () => {
     });
 
     await waitFor(() => {
-      expect(mockMutate).toHaveBeenCalledOnce();
-      expect(mockMutate.mock.calls[0][0]).toEqual(
+      expect(mockMutateAsync).toHaveBeenCalledOnce();
+      expect(mockMutateAsync.mock.calls[0][0]).toEqual(
         expect.objectContaining({
           small_image_quality_threshold_bytes: 204_800,
           message_text_max_bytes: 307_200,
