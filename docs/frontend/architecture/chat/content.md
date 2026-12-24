@@ -64,7 +64,8 @@ repaired or completed.
 The raw text is canonical. The formatted text is display-only: it is rendered through the existing code
 block as a fenced `json` block whose fence outgrows any backtick run in the content, so string values are
 never interpreted as Markdown or HTML. A formatted body offers JSON and Raw tabs (per message, local
-state); the Raw tab shows the text verbatim. Message copy, editing, and search keep using the raw text; an
+state); the Raw tab shows the text verbatim, and a `json_schema` generation adds a Schema tab with the
+schema from its generation record. Message copy, editing, and search keep using the raw text; an
 active search shows the raw text. The code block's own copy action copies the formatted view. Bodies above
 a fixed size limit are shown raw.
 

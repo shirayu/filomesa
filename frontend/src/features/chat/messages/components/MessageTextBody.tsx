@@ -10,6 +10,7 @@ import {
   createStructuredOutputStreamProjector,
   isStructuredOutputStreaming,
   resolveStructuredOutputDisplay,
+  resolveStructuredOutputSchemaText,
   STRUCTURED_OUTPUT_DISPLAY_KIND,
 } from "./structuredOutputDisplay";
 
@@ -47,6 +48,7 @@ export const MessageTextBody = ({
         onViewChange={setStructuredView}
         formattedText={formattedText}
         rawText={displayText}
+        schemaText={resolveStructuredOutputSchemaText(message)}
         isProvisional={projection?.kind === "provisional"}
       />
     );

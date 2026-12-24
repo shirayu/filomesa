@@ -1,4 +1,7 @@
-import { isStructuredResponseFormat } from "@/features/chat/parameters/structuredOutput/structuredOutput";
+import {
+  isStructuredResponseFormat,
+  STRUCTURED_OUTPUT_MODE,
+} from "@/features/chat/parameters/structuredOutput/structuredOutput";
 import { createStructuredOutputParser } from "@/features/chat/structuredOutput/incrementalJsonParser";
 import {
   STRUCTURED_OUTPUT_PARSE_STATUS,
@@ -50,6 +53,17 @@ export const resolveStructuredOutputDisplay = (message: Message, rawText: string
   } catch {
     return { kind: STRUCTURED_OUTPUT_DISPLAY_KIND.UNPARSEABLE };
   }
+};
+
+/**
+ * The JSON Schema recorded with the generation, formatted for display. Null for `json_object`,
+ * which has no schema, and for a `json_schema` record without a schema body.
+ */
+export const resolveStructuredOutputSchemaText = (message: Message): string | null => {
+  const responseFormat = message.generation_request?.chat_params?.response_format;
+  if (responseFormat?.type !== STRUCTURED_OUTPUT_MODE.JSON_SCHEMA) return null;
+  const { schema } = responseFormat.json_schema;
+  return schema === undefined ? null : JSON.stringify(schema, null, 2);
 };
 
 /**

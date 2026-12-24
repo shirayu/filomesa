@@ -91,6 +91,25 @@ describe("ChatMessageItem structured output", () => {
     expect(screen.queryByTestId("markdown")).not.toBeInTheDocument();
   });
 
+  it("shows the recorded JSON Schema in its own tab", async () => {
+    const user = userEvent.setup();
+    const responseFormat = {
+      type: "json_schema" as const,
+      json_schema: { name: "response", schema: { type: "object" } },
+    };
+    renderItem(structuredMessage("{}", { generation_request: { chat_params: { response_format: responseFormat } } }));
+
+    await user.click(screen.getByRole("tab", { name: "chat.structuredOutput.schemaTab" }));
+
+    expect(screen.getByTestId("markdown").textContent).toBe('```json\n{\n  "type": "object"\n}\n```');
+  });
+
+  it("offers no schema tab for a json_object generation", () => {
+    renderItem(structuredMessage("{}"));
+
+    expect(screen.queryByRole("tab", { name: "chat.structuredOutput.schemaTab" })).not.toBeInTheDocument();
+  });
+
   it("shows raw text with a notice when the output is not complete JSON", () => {
     renderItem(structuredMessage('{"a": 1', { generation_result: { finish_reason: FINISH_REASON.LENGTH } }));
 

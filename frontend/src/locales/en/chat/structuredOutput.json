@@ -2,6 +2,7 @@
   "formattedTab": "JSON",
   "provisionalHint": "Provisional structure while generating. It may change and is not the final output.",
   "rawTab": "Raw",
+  "schemaTab": "Schema",
   "tabsLabel": "Structured output view",
   "unparseable": "This structured output could not be read as complete JSON, so the raw text is shown."
 }

@@ -6,6 +6,7 @@ import { toJsonCodeFence } from "./structuredOutputDisplay";
 export const STRUCTURED_OUTPUT_VIEW = {
   FORMATTED: "formatted",
   RAW: "raw",
+  SCHEMA: "schema",
 } as const;
 
 export type StructuredOutputView = (typeof STRUCTURED_OUTPUT_VIEW)[keyof typeof STRUCTURED_OUTPUT_VIEW];
@@ -21,12 +22,15 @@ export const StructuredOutputTabs = ({
   onViewChange,
   formattedText,
   rawText,
+  schemaText,
   isProvisional,
 }: {
   view: StructuredOutputView;
   onViewChange: (view: StructuredOutputView) => void;
   formattedText: string;
   rawText: string;
+  /** Null when the generation recorded no schema; the Schema tab is then absent. */
+  schemaText: string | null;
   isProvisional: boolean;
 }) => {
   const { t } = useTranslation();
@@ -47,6 +51,11 @@ export const StructuredOutputTabs = ({
         <TabsTrigger className={TRIGGER_CLASS_NAME} value={STRUCTURED_OUTPUT_VIEW.RAW}>
           {t("chat.structuredOutput.rawTab")}
         </TabsTrigger>
+        {schemaText !== null && (
+          <TabsTrigger className={TRIGGER_CLASS_NAME} value={STRUCTURED_OUTPUT_VIEW.SCHEMA}>
+            {t("chat.structuredOutput.schemaTab")}
+          </TabsTrigger>
+        )}
       </TabsList>
       <TabsContent className="mt-1" value={STRUCTURED_OUTPUT_VIEW.FORMATTED}>
         {isProvisional && (
@@ -59,6 +68,11 @@ export const StructuredOutputTabs = ({
       <TabsContent className="mt-1" value={STRUCTURED_OUTPUT_VIEW.RAW}>
         <div className="whitespace-pre-wrap break-words overflow-wrap-anywhere">{rawText}</div>
       </TabsContent>
+      {schemaText !== null && (
+        <TabsContent className="mt-1" value={STRUCTURED_OUTPUT_VIEW.SCHEMA}>
+          <Markdown isStreaming={false}>{toJsonCodeFence(schemaText)}</Markdown>
+        </TabsContent>
+      )}
     </Tabs>
   );
 };
