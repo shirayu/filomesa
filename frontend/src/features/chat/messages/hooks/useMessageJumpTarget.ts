@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { VListHandle } from "virtua";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { Message } from "@/types/chat";
 import { type MessageId, trustedDurationMilliseconds } from "@/types/semantic-types.gen";
 
@@ -19,8 +20,7 @@ export const useMessageJumpTarget = (
   const pendingDeadlineRef = useRef(0);
   const retryRafIdRef = useRef<number>(0);
   const highlightTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const onJumpedRef = useRef(onJumped);
-  onJumpedRef.current = onJumped;
+  const onJumpedRef = useLatestRef(onJumped);
 
   const cancelRetry = useCallback(() => {
     if (retryRafIdRef.current !== 0) {
@@ -33,7 +33,7 @@ export const useMessageJumpTarget = (
     pendingTargetIdRef.current = null;
     cancelRetry();
     onJumpedRef.current();
-  }, [cancelRetry]);
+  }, [cancelRetry, onJumpedRef]);
 
   useEffect(() => {
     return () => {

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
 import { downloadBlob } from "@/lib/downloadFile";
@@ -69,9 +69,9 @@ export const useWorkflowEditor = (
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   // Track original JSON for dirty comparison (avoids false-positives from QueryBuilder mount events)
-  const originalJsonRef = useRef(serializeDraftWorkflow(viewModelToDefinitionInput(vm)));
+  const [originalJson, setOriginalJson] = useState(() => serializeDraftWorkflow(viewModelToDefinitionInput(vm)));
 
-  const isDirty = jsonValue !== originalJsonRef.current;
+  const isDirty = jsonValue !== originalJson;
 
   useEffect(() => {
     if (!open) return;
@@ -79,7 +79,7 @@ export const useWorkflowEditor = (
     const nextJson = initialInvalid?.raw_workflow_json ?? serializeDraftWorkflow(viewModelToDefinitionInput(nextVm));
     setVm(nextVm);
     setJsonValue(nextJson);
-    originalJsonRef.current = nextJson;
+    setOriginalJson(nextJson);
     setActiveTab(initialInvalid ? "json" : "form");
     setValidationErrors([]);
   }, [open, initial, initialInvalid]);
@@ -157,7 +157,7 @@ export const useWorkflowEditor = (
         return;
       }
       await onSave(input);
-      originalJsonRef.current = serializeWorkflow(input);
+      setOriginalJson(serializeWorkflow(input));
       setValidationErrors([]);
     } catch (error) {
       const optIn = error instanceof ClientCodedError ? "client-coded" : undefined;

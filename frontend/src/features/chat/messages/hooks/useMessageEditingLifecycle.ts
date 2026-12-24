@@ -1,6 +1,7 @@
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef } from "react";
 import { isMessageEditDraftDirty, type MessageEditDraft } from "@/features/chat/messages/editing";
 import type { ChatBoundaryKey } from "@/features/chat/shared/chatBoundaryKey";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { Message } from "@/types/chat";
 import type { TextAttachmentIdentity } from "@/types/semantic-types.gen";
 import type { EditContainerBlurEvent } from "./useMessageEditing.types";
@@ -105,10 +106,9 @@ export const useMessageEditingLifecycle = ({
 }: UseMessageEditingLifecycleInput) => {
   const previousBoundaryRef = useRef(boundaryKey);
   const fieldsetRef = useRef<HTMLFieldSetElement | null>(null);
-  const isModalActiveRef = useRef(isModalActive);
   const isAttachMenuOpenRef = useRef(false);
   const isTextAttachmentEditorDirtyRef = useRef(false);
-  isModalActiveRef.current = isModalActive;
+  const isModalActiveRef = useLatestRef(isModalActive);
   const discardAttachments = useCallback(() => {
     void editAttachmentActions.discard();
     void editAudioAttachmentActions.discard();
@@ -182,7 +182,7 @@ export const useMessageEditingLifecycle = ({
       if (isEditorInteractionElement(nextTarget)) return;
       cancelEdit();
     },
-    [cancelEdit, isSavingEdit],
+    [cancelEdit, isSavingEdit, isModalActiveRef],
   );
   useEffect(() => {
     if (!editingMessage) return;
@@ -201,7 +201,7 @@ export const useMessageEditingLifecycle = ({
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown, true);
     };
-  }, [cancelEdit, editingMessage, isSavingEdit]);
+  }, [cancelEdit, editingMessage, isSavingEdit, isModalActiveRef]);
   useEffect(() => {
     if (!editingMessage) {
       isAttachMenuOpenRef.current = false;

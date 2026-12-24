@@ -1,7 +1,8 @@
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useMemo, useReducer, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { v4 as uuidv4 } from "uuid";
 import { NotificationPortProvider } from "@/hooks/notificationPort";
+import { useIsMounted } from "@/hooks/useIsMounted";
 import { USER_SETTING_DEFAULTS } from "@/types/api/contracts.gen";
 import type { NotificationSettings } from "@/types/api/types.gen";
 import type { OperationError } from "@/types/errors";
@@ -97,21 +98,10 @@ export const NotificationProvider = ({
   settings?: NotificationSettings;
 }) => {
   const [state, dispatch] = useReducer(notificationReducer, undefined, createInitialState);
-  const mountedRef = useRef(true);
-  const scopeRegistryRef = useRef<NotificationScopeRegistry | null>(null);
-  const pendingScopeCleanupRef = useRef<Map<string, PendingScopeCleanup>>(new Map());
+  const isMounted = useIsMounted();
+  const [scopeRegistry] = useState(() => new NotificationScopeRegistry());
+  const [pendingScopeCleanups] = useState(() => new Map<string, PendingScopeCleanup>());
   const { t } = useTranslation();
-
-  if (!scopeRegistryRef.current) {
-    scopeRegistryRef.current = new NotificationScopeRegistry();
-  }
-
-  useEffect(() => {
-    mountedRef.current = true;
-    return () => {
-      mountedRef.current = false;
-    };
-  }, []);
 
   const handleViewDetails = useCallback(
     (id: string) => {
@@ -130,7 +120,7 @@ export const NotificationProvider = ({
       }
 
       const retainedInput = applyErrorContextSetting(input, settings);
-      const resolvedScope = retainedInput.scope ? scopeRegistryRef.current?.resolve(retainedInput.scope) : undefined;
+      const resolvedScope = retainedInput.scope ? scopeRegistry.resolve(retainedInput.scope) : undefined;
       if (retainedInput.scope && resolvedScope === undefined) {
         return id;
       }
@@ -141,7 +131,7 @@ export const NotificationProvider = ({
         createdAt: Date.now(),
       };
 
-      if (!mountedRef.current) {
+      if (!isMounted()) {
         return event.id;
       }
 
@@ -153,7 +143,7 @@ export const NotificationProvider = ({
       }
       return event.id;
     },
-    [adapter, handleViewDetails, viewDetailsLabel, settings],
+    [adapter, handleViewDetails, viewDetailsLabel, settings, scopeRegistry, isMounted],
   );
 
   const reportOperationFailure = useCallback(
@@ -184,14 +174,17 @@ export const NotificationProvider = ({
   const clearAll = useCallback(() => dispatch({ type: "clearAll" }), []);
   const clearRead = useCallback(() => dispatch({ type: "clearRead" }), []);
   const clearBySource = useCallback((source: NotificationSource) => dispatch({ type: "clearBySource", source }), []);
-  const activateScope = useCallback((scope: ChatNotificationScope, lifecycle: ScopeLifecycle) => {
-    scopeRegistryRef.current?.activate(scope, lifecycle);
-  }, []);
+  const activateScope = useCallback(
+    (scope: ChatNotificationScope, lifecycle: ScopeLifecycle) => {
+      scopeRegistry.activate(scope, lifecycle);
+    },
+    [scopeRegistry],
+  );
   const deactivateScope = useCallback(
     (scope: ChatNotificationScope): boolean => {
       const scopeKey = notificationScopeKey(scope);
-      const pendingCleanup = pendingScopeCleanupRef.current.get(scopeKey);
-      if (!scopeRegistryRef.current?.deactivate(scope) && !pendingCleanup) {
+      const pendingCleanup = pendingScopeCleanups.get(scopeKey);
+      if (!scopeRegistry.deactivate(scope) && !pendingCleanup) {
         return true;
       }
       const cleanup = pendingCleanup ?? {
@@ -207,26 +200,26 @@ export const NotificationProvider = ({
           adapter.dismissByScope?.(scope);
           cleanup.toastDismissed = true;
         } catch (error) {
-          pendingScopeCleanupRef.current.set(scopeKey, cleanup);
+          pendingScopeCleanups.set(scopeKey, cleanup);
           console.error("Failed to dismiss notification toasts for scope", error);
           return false;
         }
       }
-      pendingScopeCleanupRef.current.delete(scopeKey);
+      pendingScopeCleanups.delete(scopeKey);
       return true;
     },
-    [adapter],
+    [adapter, scopeRegistry, pendingScopeCleanups],
   );
   const promoteScope = useCallback(
     (from: ChatNotificationScope, to: ChatNotificationScope): boolean => {
-      if (!scopeRegistryRef.current?.promote(from, to)) {
+      if (!scopeRegistry.promote(from, to)) {
         return false;
       }
       dispatch({ type: "migrateScope", from, to });
       adapter.migrateScope?.(from, to);
       return true;
     },
-    [adapter],
+    [adapter, scopeRegistry],
   );
 
   const actionsValue = useMemo<NotificationActionsContextValue>(

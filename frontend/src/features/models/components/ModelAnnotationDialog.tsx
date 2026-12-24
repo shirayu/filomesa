@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { ModelSetting, ModelSettingUpdate } from "@/types/api/types.gen";
 import { parseErrorResponse } from "@/types/errorResponse";
 import type { ModelAnnotationPopoverProps } from "@/types/modelAnnotation";
@@ -54,9 +55,9 @@ export const ModelAnnotationPopover = ({
   const [saveStatus, setSaveStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [labelReloadStatus, setLabelReloadStatus] = useState<"idle" | "reloading" | "error">("idle");
-  const activeModelIdRef = useRef(modelId);
+  // State, not a ref: the comparison below is read during render.
+  const [activeModelId, setActiveModelId] = useState(modelId);
   const activePreferenceKeyRef = useRef<ModelAnnotationKey | null>(preferenceKey ?? null);
-  const onSaveRef = useRef(onSave);
 
   const nextPreference: ModelSettingUpdate = {
     alias: alias.trim() === "" ? null : alias.trim(),
@@ -66,11 +67,10 @@ export const ModelAnnotationPopover = ({
   };
   const hasLocalChanges = JSON.stringify(nextPreference) !== JSON.stringify(lastSaved);
   const hasLocalChangesRef = useRef(hasLocalChanges);
-  const nextPreferenceRef = useRef(nextPreference);
-  const modelChanged = activeModelIdRef.current !== modelId;
+  const modelChanged = activeModelId !== modelId;
 
-  onSaveRef.current = onSave;
-  nextPreferenceRef.current = nextPreference;
+  const onSaveRef = useLatestRef(onSave);
+  const nextPreferenceRef = useLatestRef(nextPreference);
 
   useEffect(() => {
     hasLocalChangesRef.current = hasLocalChanges;
@@ -85,7 +85,7 @@ export const ModelAnnotationPopover = ({
           () => undefined,
         );
       }
-      activeModelIdRef.current = modelId;
+      setActiveModelId(modelId);
       activePreferenceKeyRef.current = preferenceKey ?? null;
     } else if (hasLocalChangesRef.current) {
       return;
@@ -103,7 +103,7 @@ export const ModelAnnotationPopover = ({
     if (modelChanged) {
       setSaveStatus("idle");
     }
-  }, [currentPreference, modelChanged, modelId, preferenceKey]);
+  }, [currentPreference, modelChanged, modelId, preferenceKey, nextPreferenceRef, onSaveRef]);
 
   const savePreference = (preference: ModelSettingUpdate): Promise<void> | void => {
     const currentPreferenceKey = activePreferenceKeyRef.current;

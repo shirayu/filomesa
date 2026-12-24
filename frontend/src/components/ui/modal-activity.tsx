@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useRef,
+  useState,
   useSyncExternalStore,
 } from "react";
 
@@ -18,14 +19,13 @@ interface ModalActivityContextValue {
 const ModalActivityContext = createContext<ModalActivityContextValue | null>(null);
 
 export const ModalActivityProvider = ({ children }: { children: ReactNode }) => {
-  const storeRef = useRef<ModalActivityContextValue | null>(null);
-  if (!storeRef.current) {
+  const [store] = useState<ModalActivityContextValue>(() => {
     const tokens = new Set<symbol>();
     const listeners = new Set<() => void>();
     const emit = () => {
       for (const listener of listeners) listener();
     };
-    storeRef.current = {
+    return {
       getSnapshot: () => tokens.size,
       register: () => {
         const token = Symbol("modal-activity");
@@ -44,8 +44,8 @@ export const ModalActivityProvider = ({ children }: { children: ReactNode }) => 
         return () => listeners.delete(listener);
       },
     };
-  }
-  return <ModalActivityContext.Provider value={storeRef.current}>{children}</ModalActivityContext.Provider>;
+  });
+  return <ModalActivityContext.Provider value={store}>{children}</ModalActivityContext.Provider>;
 };
 
 const useModalActivityContext = (): ModalActivityContextValue => {

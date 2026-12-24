@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useLatestRef } from "@/hooks/useLatestRef";
 
 interface UseDraftDialogLifecycleOptions<TSessionKey> {
   open: boolean;
@@ -29,22 +30,18 @@ export function useDraftDialogLifecycle<TSessionKey>({
   const sessionKeyRef = useRef(sessionKey);
   const initializedRef = useRef(false);
   const closeHandledRef = useRef(false);
-  const resetDraftFromSourceRef = useRef(resetDraftFromSource);
-  const resetTransientStateRef = useRef(resetTransientState);
-  const onOpenChangeRef = useRef(onOpenChange);
-  const canCloseRef = useRef(canClose);
 
-  resetDraftFromSourceRef.current = resetDraftFromSource;
-  resetTransientStateRef.current = resetTransientState;
-  onOpenChangeRef.current = onOpenChange;
-  canCloseRef.current = canClose;
+  const resetDraftFromSourceRef = useLatestRef(resetDraftFromSource);
+  const resetTransientStateRef = useLatestRef(resetTransientState);
+  const onOpenChangeRef = useLatestRef(onOpenChange);
+  const canCloseRef = useLatestRef(canClose);
 
   const resetSession = useCallback(() => {
     sessionVersionRef.current += 1;
     setSessionVersion(sessionVersionRef.current);
     resetDraftFromSourceRef.current();
     resetTransientStateRef.current();
-  }, []);
+  }, [resetDraftFromSourceRef, resetTransientStateRef]);
 
   useEffect(() => {
     const wasOpen = initializedRef.current ? openRef.current : false;
@@ -74,7 +71,7 @@ export function useDraftDialogLifecycle<TSessionKey>({
     closeHandledRef.current = true;
     onOpenChangeRef.current(false);
     return true;
-  }, [resetSession]);
+  }, [resetSession, canCloseRef, onOpenChangeRef]);
 
   return { sessionVersion, isCurrentSession, close };
 }

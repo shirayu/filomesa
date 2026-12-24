@@ -1,7 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import {
   createContext,
-  createElement,
   type ReactNode,
   startTransition,
   useCallback,
@@ -13,6 +12,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { SECOND_TICK_INTERVAL_MS } from "@/constants/ui";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { useOptionalNotificationActions } from "@/hooks/useNotifications";
 import { formatElapsed } from "@/lib/durationFormat";
 import { crossTabEventService } from "@/services/crossTabEventBus";
@@ -58,18 +58,19 @@ export const RunningModelsProvider = ({ children }: { children: ReactNode }) => 
   const notifyActions = useOptionalNotificationActions();
   // Anchors live in a ref: they advance every frame but must not re-render consumers (they tick on their own).
   const anchorsRef = useRef<ElapsedAnchors>(EMPTY_ELAPSED_ANCHORS);
-  const readyNotifierRef = useRef<(modelId: WireModelId, durationMs: DurationMilliseconds) => void>(() => undefined);
-  readyNotifierRef.current = (modelId, durationMs) => {
-    notifyActions?.notify({
-      kind: "user-message",
-      level: "success",
-      source: "system",
-      message: t("chat.models.startupReady", {
-        model: modelId,
-        time: formatElapsed(durationMs),
-      }),
-    });
-  };
+  const readyNotifierRef = useLatestRef<(modelId: WireModelId, durationMs: DurationMilliseconds) => void>(
+    (modelId, durationMs) => {
+      notifyActions?.notify({
+        kind: "user-message",
+        level: "success",
+        source: "system",
+        message: t("chat.models.startupReady", {
+          model: modelId,
+          time: formatElapsed(durationMs),
+        }),
+      });
+    },
+  );
 
   useEffect(() => {
     let disposed = false;
@@ -141,7 +142,7 @@ export const RunningModelsProvider = ({ children }: { children: ReactNode }) => 
       window.removeEventListener("focus", wake);
       connection.close();
     };
-  }, [queryClient]);
+  }, [queryClient, readyNotifierRef]);
 
   const readLoadingElapsedMs = useCallback((modelId: WireModelId): number | null => {
     const anchor = anchorsRef.current.get(modelId);
@@ -150,7 +151,7 @@ export const RunningModelsProvider = ({ children }: { children: ReactNode }) => 
 
   const value = useMemo(() => ({ ...projection, readLoadingElapsedMs }), [projection, readLoadingElapsedMs]);
 
-  return createElement(RunningModelsContext.Provider, { value }, children);
+  return <RunningModelsContext.Provider value={value}>{children}</RunningModelsContext.Provider>;
 };
 
 export const useRunningModels = () => {

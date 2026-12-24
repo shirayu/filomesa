@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLatestRef } from "@/hooks/useLatestRef";
 
 type PendingLeaveKind = "manual" | "programmatic" | "link" | "history-pop";
 
@@ -57,13 +58,11 @@ export const useNavigationLeaveGuard = ({
   const [isLeaveConfirmationOpen, setIsLeaveConfirmationOpen] = useState(false);
   const guardIdRef = useRef(Symbol("navigation-leave-guard"));
   const pendingLeaveRef = useRef<PendingLeave | null>(null);
-  const enabledRef = useRef(enabled);
-  const shouldBlockBeforeUnloadRef = useRef(shouldBlockBeforeUnload);
   const suppressNextClickRef = useRef(false);
   const suppressNextPopRef = useRef(false);
   const historyGuardArmedRef = useRef(false);
-  enabledRef.current = enabled;
-  shouldBlockBeforeUnloadRef.current = shouldBlockBeforeUnload;
+  const enabledRef = useLatestRef(enabled);
+  const shouldBlockBeforeUnloadRef = useLatestRef(shouldBlockBeforeUnload);
 
   useEffect(() => {
     if (!enabled) return;
@@ -90,7 +89,7 @@ export const useNavigationLeaveGuard = ({
     return () => {
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
-  }, [beforeUnload, enabled]);
+  }, [beforeUnload, enabled, shouldBlockBeforeUnloadRef]);
 
   const openConfirmation = useCallback((pendingLeave: PendingLeave) => {
     pendingLeaveRef.current = pendingLeave;
@@ -105,7 +104,7 @@ export const useNavigationLeaveGuard = ({
       }
       openConfirmation({ kind: action ? "programmatic" : "manual", action });
     },
-    [openConfirmation],
+    [openConfirmation, enabledRef],
   );
 
   useEffect(() => {
@@ -166,7 +165,7 @@ export const useNavigationLeaveGuard = ({
       window.removeEventListener("popstate", handlePopState);
       historyGuardArmedRef.current = false;
     };
-  }, [enabled, interceptHistory, openConfirmation]);
+  }, [enabled, interceptHistory, openConfirmation, enabledRef]);
 
   const proceedWithLeave = useCallback((action: () => void) => {
     if (historyGuardArmedRef.current && window.history.state?.[guardHistoryStateKey]) {

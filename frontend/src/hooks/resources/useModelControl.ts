@@ -1,5 +1,6 @@
 import { createElement, type ReactNode, useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { apiClient } from "@/lib/api-client";
 import {
   listModelLeasesApiModelsLeasesGet,
@@ -44,8 +45,7 @@ export const ModelControlProvider = ({ children }: { children: ReactNode }) => {
   const leaseMutationGenerationRef = useRef(0);
   const latestModelMutationGenerationRef = useRef<Map<WireModelId, number>>(new Map());
   const controlRevisionsRef = useRef<Map<WireModelId, number>>(new Map());
-  const leasesRef = useRef(leases);
-  leasesRef.current = leases;
+  const leasesRef = useLatestRef(leases);
 
   const markModelMutation = useCallback(
     (modelId: WireModelId) =>

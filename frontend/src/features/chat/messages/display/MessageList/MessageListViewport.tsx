@@ -107,13 +107,14 @@ export const MessageListViewport = ({
   const modelLoading = streaming.modelLoading;
   const showGenerationOverlay =
     display.showGenerationTime && generationProgressMessage?.role === MESSAGE_ROLE.ASSISTANT;
+  const { vListRef, editingViewportRef: controllerEditingViewportRef } = controller;
   const showEditingIndicator = editing.isActive && !editing.isVisible;
   const showOverlay = showGenerationOverlay || showEditingIndicator;
   const itemIndexes = useMemo(() => Array.from({ length: items.totalCount }, (_, i) => i), [items.totalCount]);
 
   const { visibleMessageRange, handleVisibleRangeScroll, visibleRangeViewportRef } = useVisibleMessageRange(
     minimap.messages,
-    controller.vListRef,
+    vListRef,
     items.remountKey,
   );
 
@@ -133,8 +134,8 @@ export const MessageListViewport = ({
   );
 
   const editingViewportRef = useMemo(
-    () => mergeElementRefs(controller.editingViewportRef, visibleRangeViewportRef),
-    [controller.editingViewportRef, visibleRangeViewportRef],
+    () => mergeElementRefs(controllerEditingViewportRef, visibleRangeViewportRef),
+    [controllerEditingViewportRef, visibleRangeViewportRef],
   );
 
   const handleWheel = (_event: WheelEvent<HTMLDivElement>) => {
@@ -179,7 +180,7 @@ export const MessageListViewport = ({
           remount when that happens. */}
       <VList
         key={items.remountKey}
-        ref={controller.vListRef}
+        ref={vListRef}
         data={itemIndexes}
         className="h-full px-2 md:px-4"
         data-testid="message-list-scroll-owner"

@@ -33,12 +33,10 @@ export const useSafeSearchParams = (defaultInit?: URLSearchParamsInit) => {
   // MemoryRouter intentionally does not, so only apply the browser-path guard
   // when both locations agreed when this hook was created.
   const isBrowserLocationRef = useRef(window.location.pathname === location.pathname);
-  // Reset synchronously on every render (not just in the mount effect) so that
-  // React StrictMode's mount -> unmount -> remount probe (which reuses this
-  // ref across the cycle) can't leave isMountedRef stuck at false forever.
-  isMountedRef.current = true;
-
   useEffect(() => {
+    // Set on every mount, so that React StrictMode's mount -> unmount -> remount probe
+    // (which reuses this ref) can't leave isMountedRef stuck at false forever.
+    isMountedRef.current = true;
     return () => {
       isMountedRef.current = false;
     };

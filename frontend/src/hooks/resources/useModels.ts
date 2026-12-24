@@ -1,8 +1,9 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CACHE_CONFIG, CACHE_KEYS } from "@/constants/cache";
 import { useApiQuery } from "@/hooks/api/useApiQuery";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { useSettingMutations } from "@/hooks/useSettingMutations";
 import { apiClient } from "@/lib/api-client";
 import { listModelsApiModelsGet } from "@/types/api/sdk.gen";
@@ -61,8 +62,7 @@ export const useModels = () => {
   // changes it. default_model is only read at the moment a fetch actually happens (initial
   // fetch, or an explicit refreshModels() call), never as a trigger for a new fetch. This keeps
   // setting synchronization from causing an unnecessary loading-state flicker.
-  const latestDefaultModelRef = useRef(setting?.settings?.model_runtime?.default_model);
-  latestDefaultModelRef.current = setting?.settings?.model_runtime?.default_model;
+  const latestDefaultModelRef = useLatestRef(setting?.settings?.model_runtime?.default_model);
 
   // Get running models via SSE
   const { runningModels } = useRunningModels();
@@ -137,7 +137,7 @@ export const useModels = () => {
       return;
     }
     selectDefaultModel(availableModels, latestDefaultModelRef.current);
-  }, [isSettingLoading, modelsQuery.data, availableModels, selectDefaultModel]);
+  }, [isSettingLoading, modelsQuery.data, availableModels, selectDefaultModel, latestDefaultModelRef]);
 
   const refreshModels = useCallback(() => {
     if (isSettingLoading) {

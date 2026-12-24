@@ -1,6 +1,6 @@
 import { useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CACHE_KEYS } from "@/constants/cache";
 import { useSystemSettings } from "@/hooks/resources/useSettings";
@@ -22,35 +22,54 @@ type AdminSettingsPageTemplateProps = Omit<SettingsFormPageTemplateProps, "backL
 
 export type AdminSettingsPageFormActions = SettingsFormState;
 
+type PageFormCallbacks = Pick<AdminSettingsPageFormActions, "onDiscard" | "onSave">;
+
+/**
+ * Holds the page's latest save and discard callbacks outside state, because pages register new
+ * identities on every render and storing them in state would loop.
+ */
+const createPageFormActionSlot = () => {
+  let current: PageFormCallbacks | null = null;
+  return {
+    get: () => current,
+    set: (next: PageFormCallbacks | null) => {
+      current = next;
+    },
+  };
+};
+
 export function AdminSettingsPageTemplate({ children, ...props }: AdminSettingsPageTemplateProps) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
   const { data: settings, isLoading, error } = useSystemSettings();
-  const pageFormActionRef = useRef<Pick<AdminSettingsPageFormActions, "onDiscard" | "onSave"> | null>(null);
+  const [pageFormActions] = useState(createPageFormActionSlot);
   const [pageFormStatus, setPageFormStatus] = useState<Pick<
     AdminSettingsPageFormActions,
     "hasErrors" | "isDirty" | "isSaving"
   > | null>(null);
-  const handlePageFormSave = useCallback(() => pageFormActionRef.current?.onSave?.(), []);
-  const handlePageFormDiscard = useCallback(() => pageFormActionRef.current?.onDiscard?.(), []);
-  const updatePageFormActions = useCallback((actions: AdminSettingsPageFormActions | null) => {
-    pageFormActionRef.current = actions ? { onDiscard: actions.onDiscard, onSave: actions.onSave } : null;
-    setPageFormStatus((current) => {
-      if (
-        current &&
-        actions &&
-        current.isDirty === actions.isDirty &&
-        current.isSaving === actions.isSaving &&
-        current.hasErrors === actions.hasErrors
-      ) {
-        return current;
-      }
-      if (!current && !actions) {
-        return current;
-      }
-      return actions ? { hasErrors: actions.hasErrors, isDirty: actions.isDirty, isSaving: actions.isSaving } : null;
-    });
-  }, []);
+  const handlePageFormSave = useCallback(() => pageFormActions.get()?.onSave?.(), [pageFormActions]);
+  const handlePageFormDiscard = useCallback(() => pageFormActions.get()?.onDiscard?.(), [pageFormActions]);
+  const updatePageFormActions = useCallback(
+    (actions: AdminSettingsPageFormActions | null) => {
+      pageFormActions.set(actions ? { onDiscard: actions.onDiscard, onSave: actions.onSave } : null);
+      setPageFormStatus((current) => {
+        if (
+          current &&
+          actions &&
+          current.isDirty === actions.isDirty &&
+          current.isSaving === actions.isSaving &&
+          current.hasErrors === actions.hasErrors
+        ) {
+          return current;
+        }
+        if (!current && !actions) {
+          return current;
+        }
+        return actions ? { hasErrors: actions.hasErrors, isDirty: actions.isDirty, isSaving: actions.isSaving } : null;
+      });
+    },
+    [pageFormActions],
+  );
 
   const handleEditSuccess = () => {
     queryClient.invalidateQueries({ queryKey: CACHE_KEYS.SYSTEM_SETTINGS || ["system-settings"] });

@@ -1,6 +1,7 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { useNotificationActions } from "@/hooks/useNotifications";
 import { useSettingMutations } from "@/hooks/useSettingMutations";
 import { applySettingImport, type SettingImportSummary } from "./applySettingImport";
@@ -27,8 +28,7 @@ export const useSettingImport = () => {
   const mutations = useSettingMutations();
   const [isImporting, setIsImporting] = useState(false);
   const [outcome, setOutcome] = useState<SettingImportOutcome | null>(null);
-  const mutationsRef = useRef(mutations);
-  mutationsRef.current = mutations;
+  const mutationsRef = useLatestRef(mutations);
 
   const importFromFileContent = useCallback(
     async (content: string) => {
@@ -64,7 +64,7 @@ export const useSettingImport = () => {
         setIsImporting(false);
       }
     },
-    [handleError, notify, t],
+    [handleError, notify, t, mutationsRef],
   );
 
   return { isImporting, outcome, importFromFileContent };

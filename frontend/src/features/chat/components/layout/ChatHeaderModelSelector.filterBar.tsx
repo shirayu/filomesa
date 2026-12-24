@@ -63,11 +63,17 @@ export interface ChatHeaderModelFilterBarProps {
   t: TranslationFunction;
 }
 
-export const ChatHeaderModelFilterBar = ({ input, favorite, grouping, options, t }: ChatHeaderModelFilterBarProps) => (
+export const ChatHeaderModelFilterBar = ({
+  input: { modelFilterInputRef, ...input },
+  favorite,
+  grouping,
+  options,
+  t,
+}: ChatHeaderModelFilterBarProps) => (
   <div className="flex min-w-0 flex-col gap-2 md:flex-row md:items-center">
     <div className="min-w-0 flex-1">
       <ClearableSearchInput
-        ref={input.modelFilterInputRef}
+        ref={modelFilterInputRef}
         value={input.modelFilter}
         onValueChange={input.setModelFilter}
         placeholder={t("chat.models.filterPlaceholder")}

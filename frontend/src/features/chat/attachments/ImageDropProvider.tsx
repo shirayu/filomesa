@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useModalActivity } from "@/components/ui/modal-activity";
 import type { ImportedChatPortableDocument } from "@/features/chat/import-export/chatImportParser";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { AttachmentInputItem, DropAvailability, DropUnavailableReason } from "./attachmentIngestion";
 import { handleChatExportCandidateDrop } from "./chatExportDropRouting";
 import type { DropDataTransfer } from "./dropDataTransfer";
@@ -249,21 +250,20 @@ export const ImageDropProvider = ({ children }: { children: ReactNode }) => {
 export const useImageDropTarget = (target: ImageDropTarget | null): ImageDropTargetDisplay => {
   const context = useContext(ImageDropContext);
   const displayState = useContext(ImageDropDisplayContext);
-  const tokenRef = useRef(Symbol("image-drop-target"));
-  const targetRef = useRef(target);
-  targetRef.current = target;
+  const [token] = useState(() => Symbol("image-drop-target"));
+  const targetRef = useLatestRef(target);
 
   useEffect(() => {
     if (!context) return;
-    return context.register(tokenRef.current, () => targetRef.current);
-  }, [context]);
+    return context.register(token, () => targetRef.current);
+  }, [context, token, targetRef]);
 
   useEffect(() => {
     if (!context || targetRef.current !== target) return;
-    context.notifyTargetChanged(tokenRef.current);
-  }, [context, target]);
+    context.notifyTargetChanged(token);
+  }, [context, target, token, targetRef]);
 
-  const isTargeted = displayState.isFileDragActive && displayState.targetToken === tokenRef.current;
+  const isTargeted = displayState.isFileDragActive && displayState.targetToken === token;
   return {
     isTargeted,
     isAvailable: isTargeted && displayState.availability?.enabled === true,

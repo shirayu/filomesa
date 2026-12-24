@@ -1,7 +1,8 @@
 import type { TFunction } from "i18next";
-import { useCallback, useRef } from "react";
+import { useCallback } from "react";
 import { extractDisplayText } from "@/features/chat/messages/components/messageItemUtils";
 import { resolveActiveBranchMessages } from "@/features/chat/messages/tree";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { ChatTree, Message } from "@/types/chat";
 import type { MessageId, SessionId } from "@/types/semantic-types.gen";
 import { copyToClipboard } from "@/utils/clipboard";
@@ -45,7 +46,7 @@ export const useChatPageActions = ({
   handleError,
 }: UseChatPageActionsParams): ChatPageActionHandlers => {
   const exportFailedRetryMessage = t("chat.actions.exportFailedRetry");
-  const latestActionsRef = useRef({
+  const latestActionsRef = useLatestRef({
     exportChat,
     currentSessionId,
     tempChatTitle,
@@ -59,20 +60,6 @@ export const useChatPageActions = ({
     chatTree,
     activeMessageId,
   });
-  latestActionsRef.current = {
-    exportChat,
-    currentSessionId,
-    tempChatTitle,
-    sessionTitle,
-    isTempMode,
-    t,
-    exportFailedRetryMessage,
-    handleSuccess,
-    handleError,
-    allMessages,
-    chatTree,
-    activeMessageId,
-  };
 
   const exportChatHistory = useCallback(async () => {
     const {
@@ -90,17 +77,20 @@ export const useChatPageActions = ({
     } catch (error) {
       latestActionsRef.current.handleError(error, exportFailedRetryMessage);
     }
-  }, []);
+  }, [latestActionsRef]);
 
-  const copyMessageContent = useCallback(async (content: string) => {
-    const { handleSuccess, handleError, t } = latestActionsRef.current;
-    try {
-      await copyToClipboard(content);
-      handleSuccess(t("chat.copied"));
-    } catch (error) {
-      handleError(error, "Failed to copy message");
-    }
-  }, []);
+  const copyMessageContent = useCallback(
+    async (content: string) => {
+      const { handleSuccess, handleError, t } = latestActionsRef.current;
+      try {
+        await copyToClipboard(content);
+        handleSuccess(t("chat.copied"));
+      } catch (error) {
+        handleError(error, "Failed to copy message");
+      }
+    },
+    [latestActionsRef],
+  );
 
   const copyBranchContent = useCallback(async () => {
     const { activeMessageId, chatTree, handleError, handleSuccess, isTempMode, t, tempChatTitle, sessionTitle } =
@@ -139,7 +129,7 @@ export const useChatPageActions = ({
     } catch (error) {
       handleError(error, "Failed to copy branch content");
     }
-  }, []);
+  }, [latestActionsRef]);
 
   return {
     exportChatHistory,

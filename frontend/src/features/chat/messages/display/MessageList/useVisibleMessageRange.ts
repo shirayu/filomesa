@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { VListHandle } from "virtua";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { Message } from "@/types/chat";
 import { type MessageId, trustedDurationMilliseconds } from "@/types/semantic-types.gen";
 
@@ -75,8 +76,7 @@ export const useVisibleMessageRange = (
   remountKey: string,
 ) => {
   const [visibleMessageRange, setVisibleMessageRange] = useState<VisibleMessageRange | null>(null);
-  const messagesRef = useRef<Message[]>(messages);
-  messagesRef.current = messages;
+  const messagesRef = useLatestRef<Message[]>(messages);
   const retryRafIdRef = useRef<number>(0);
   const retryDeadlineRef = useRef(0);
   const viewportNodeRef = useRef<HTMLElement | null>(null);
@@ -101,7 +101,7 @@ export const useVisibleMessageRange = (
     if (range === null) return false;
     applyRange(range);
     return true;
-  }, [applyRange, vListRef]);
+  }, [applyRange, vListRef, messagesRef]);
 
   const scheduleMeasureRetry = useCallback(() => {
     cancelRetry();

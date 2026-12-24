@@ -13,6 +13,7 @@ import { useAuthRecoveryService } from "@/hooks/auth/authRecoveryContext";
 import type { AuthRecoveryResult } from "@/hooks/auth/authRecoveryTypes";
 import { getRefreshRetryDelay, getSecondsUntil } from "@/hooks/auth/tokenRefreshScheduler";
 import { useTokenRefreshRetryEvents } from "@/hooks/auth/useTokenRefreshRetryEvents";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { AUTH_STATUS, type AuthStatus } from "@/types/api/contracts.gen";
 import type { UserResponse } from "@/types/api/types.gen";
 import { parseDurationMilliseconds } from "@/types/semantic-types.gen";
@@ -29,11 +30,10 @@ export const useTokenRefresh = ({ authStatus, locationPathname, queryClient }: U
   const refreshRetryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const idleCallbackIdRef = useRef<number | null>(null);
   const idleFallbackTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const canRefreshRef = useRef(false);
   const refreshRetryCountRef = useRef(0);
   const attemptRefreshRef = useRef<() => Promise<void>>(async () => undefined);
   const canRefresh = authStatus === AUTH_STATUS.AUTHENTICATED && locationPathname !== ROUTES.LOGIN;
-  canRefreshRef.current = canRefresh;
+  const canRefreshRef = useLatestRef(canRefresh);
 
   const clearScheduledRefreshTimeout = useCallback(() => {
     if (scheduledRefreshTimeoutRef.current) {
@@ -89,7 +89,7 @@ export const useTokenRefresh = ({ authStatus, locationPathname, queryClient }: U
         void attemptRefreshRef.current();
       }
     }, getRefreshRetryDelay(refreshRetryCountRef.current));
-  }, [clearRefreshRetryTimeout]);
+  }, [clearRefreshRetryTimeout, canRefreshRef]);
 
   const scheduleTokenRefresh = useCallback(() => {
     clearScheduledRefreshTimeout();
@@ -117,7 +117,7 @@ export const useTokenRefresh = ({ authStatus, locationPathname, queryClient }: U
       scheduledRefreshTimeoutRef.current = null;
       void attemptRefreshRef.current();
     }, refreshDelay);
-  }, [clearScheduledRefreshTimeout, queryClient]);
+  }, [clearScheduledRefreshTimeout, queryClient, canRefreshRef]);
 
   const applyRefreshFailure = useCallback(() => {
     if (!canRefreshRef.current) {
@@ -127,7 +127,7 @@ export const useTokenRefresh = ({ authStatus, locationPathname, queryClient }: U
 
     refreshRetryCountRef.current += 1;
     scheduleRefreshRetry();
-  }, [scheduleRefreshRetry, stopAfterTerminalAuthFailure]);
+  }, [scheduleRefreshRetry, stopAfterTerminalAuthFailure, canRefreshRef]);
 
   const applyRecoveryResult = useCallback(
     (refreshResult: AuthRecoveryResult): boolean => {
@@ -153,7 +153,7 @@ export const useTokenRefresh = ({ authStatus, locationPathname, queryClient }: U
       applyRefreshFailure();
       return true;
     },
-    [applyRefreshFailure, stopAfterTerminalAuthFailure],
+    [applyRefreshFailure, stopAfterTerminalAuthFailure, canRefreshRef],
   );
 
   const prepareRefreshAttempt = useCallback((): boolean => {
@@ -170,7 +170,7 @@ export const useTokenRefresh = ({ authStatus, locationPathname, queryClient }: U
     }
 
     return true;
-  }, [queryClient, scheduleTokenRefresh, stopAfterTerminalAuthFailure]);
+  }, [queryClient, scheduleTokenRefresh, stopAfterTerminalAuthFailure, canRefreshRef]);
 
   const attemptRefresh = useCallback(async () => {
     if (!canRefreshRef.current) {
@@ -211,6 +211,7 @@ export const useTokenRefresh = ({ authStatus, locationPathname, queryClient }: U
     scheduleTokenRefresh,
     stopAfterTerminalAuthFailure,
     authRecoveryService,
+    canRefreshRef,
   ]);
 
   useEffect(() => {
@@ -249,6 +250,7 @@ export const useTokenRefresh = ({ authStatus, locationPathname, queryClient }: U
     clearScheduledRefreshTimeout,
     scheduleTokenRefresh,
     stopAfterTerminalAuthFailure,
+    canRefreshRef,
   ]);
 
   useEffect(() => {
