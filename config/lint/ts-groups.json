@@ -50,6 +50,10 @@
         "script": "scripts/lint/ts/architecture/check-frontend-singleton-effects.ts"
       },
       {
+        "task": "architecture:frontend:form-reset-effect",
+        "script": "scripts/lint/ts/architecture/check-form-reset-effect.ts"
+      },
+      {
         "task": "architecture:frontend:static-contract-tests",
         "script": "scripts/lint/ts/architecture/check-frontend-static-contract-tests.ts"
       },

@@ -148,6 +148,19 @@
       "title": "Architecture Forbidden Usage Scripts"
     },
     {
+      "audiences": ["agent", "human"],
+      "category": "architecture",
+      "checks": ["lint:architecture:frontend:form-reset-effect"],
+      "docs": ["docs/frontend/architecture/ui.md"],
+      "id": "architecture.frontend.form-reset-effect",
+      "priority": "high",
+      "source": "scripts/lint/ts/architecture/check-form-reset-effect.ts",
+      "summary": "Server-backed forms must use the shared draft synchronization hook instead of resetting a useForm draft in useEffect.",
+      "tags": ["frontend", "forms", "effects"],
+      "task": "lint:architecture:frontend:form-reset-effect",
+      "title": "Server-backed form reset effects"
+    },
+    {
       "audiences": ["human"],
       "category": "architecture",
       "checks": [],

@@ -1,0 +1,12 @@
+[[guides]]
+id = "architecture.frontend.form-reset-effect"
+source = "scripts/lint/ts/architecture/check-form-reset-effect.ts"
+task = "lint:architecture:frontend:form-reset-effect"
+category = "architecture"
+priority = "high"
+audiences = ["agent", "human"]
+title = "Server-backed form reset effects"
+summary = "Server-backed forms must use the shared draft synchronization hook instead of resetting a useForm draft in useEffect."
+docs = ["docs/frontend/architecture/ui.md"]
+checks = ["lint:architecture:frontend:form-reset-effect"]
+tags = ["frontend", "forms", "effects"]

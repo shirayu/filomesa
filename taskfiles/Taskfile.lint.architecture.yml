@@ -44,6 +44,11 @@ tasks:
     cmds:
       - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FRONTEND_SINGLETON_EFFECTS}}"
 
+  architecture:frontend:form-reset-effect:
+    desc: "Check server-backed forms do not reset drafts inside useEffect"
+    cmds:
+      - "{{.PNPM}} exec tsx {{.FILE_SCRIPT_CHECK_FORM_RESET_EFFECT}}"
+
   architecture:frontend:cross-tab-singleton-export:
     desc: "Check crossTabEvents.ts does not export a module-level cross-tab service singleton"
     cmds:

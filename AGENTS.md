@@ -51,6 +51,7 @@
 - Domain and use-case code may depend on standard library, application code, and approved Pydantic validation packages only, plus the reviewed scoped exception for OpenAI SDK types in ChatParams.
 - App.tsx owns exactly one CrossTabEventProvider composition; production subtrees cannot import, re-export, or dynamically import the Provider.
 - No file under frontend/src may call createCrossTabEventService() at module scope under any name, except CrossTabEventProvider; feature code consumes the service through crossTabEventBus instead.
+- Server-backed forms must use the shared draft synchronization hook instead of resetting a useForm draft in useEffect.
 - Query hooks inside hidden Dialog, Sheet, or Popover content must be gated by open state, conditionally mounted, or explicitly exempted.
 - App-global frontend lifecycle effects must be owned by a Provider, Manager, PageEffects, or Facade, or carry a reasoned exemption.
 - Use the shared storage API and STORAGE_KEYS instead of direct storage access or raw keys, and route clipboard writes through the shared utility.
