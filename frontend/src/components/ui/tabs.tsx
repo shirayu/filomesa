@@ -11,9 +11,16 @@ const TabsList = React.forwardRef<
 >(({ className, ...props }, ref) => {
   const listRef = React.useRef<React.ElementRef<typeof TabsPrimitive.List> | null>(null);
 
+  // Scrolls the list only: scrollIntoView would also move every scrollable ancestor, so a list
+  // mounting off screen (for example inside a chat message) would drag the page to itself.
   const scrollActiveTabIntoView = React.useCallback(() => {
-    const activeTab = listRef.current?.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
-    activeTab?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    const list = listRef.current;
+    const activeTab = list?.querySelector<HTMLElement>('[role="tab"][data-state="active"]');
+    if (!list || !activeTab) return;
+    const listRect = list.getBoundingClientRect();
+    const tabRect = activeTab.getBoundingClientRect();
+    if (tabRect.left < listRect.left) list.scrollLeft -= listRect.left - tabRect.left;
+    else if (tabRect.right > listRect.right) list.scrollLeft += tabRect.right - listRect.right;
   }, []);
 
   React.useEffect(() => {

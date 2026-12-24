@@ -63,17 +63,18 @@ repaired or completed.
 
 The raw text is canonical. The formatted text is display-only: it is rendered through the existing code
 block as a fenced `json` block whose fence outgrows any backtick run in the content, so string values are
-never interpreted as Markdown or HTML. Message copy, editing, and search keep using the raw text; an
-active search shows the raw text. The code block's own copy action copies the formatted view, and the
-view toggle (per message, local state) is labelled so the two are distinguishable. Bodies above a fixed
-size limit are shown raw.
+never interpreted as Markdown or HTML. A formatted body offers JSON and Raw tabs (per message, local
+state); the Raw tab shows the text verbatim, and a `json_schema` generation adds a Schema tab with the
+schema from its generation record. Message copy, editing, and search keep using the raw text; an
+active search shows the raw text. The code block's own copy action copies the formatted view. Bodies above
+a fixed size limit are shown raw.
 
 Only "parses as JSON" is shown. Schema conformance is not validated or implied.
 
 ### Streaming Projection
 
-While a structured generation streams, the body shows a provisional structure labelled as such, with the
-same raw-text toggle. It comes from a shared incremental parser (`features/chat/structuredOutput`) that
+While a structured generation streams, the body shows a provisional structure labelled as such, under the
+same tabs. It comes from a shared incremental parser (`features/chat/structuredOutput`) that
 has no React or workflow dependency and receives each stream delta once. The parser keeps three concepts
 apart: a provisional snapshot (open containers closed, open strings kept, unfinished numbers, literals,
 and keys omitted), closed values (syntactically closed, delivered once with their path; a number closes

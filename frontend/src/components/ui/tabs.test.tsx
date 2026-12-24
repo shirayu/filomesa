@@ -30,12 +30,16 @@ describe("Tabs", () => {
     expect(screen.getByRole("tablist")).not.toHaveClass("flex-wrap");
   });
 
-  it("scrolls the selected tab into view when the list mounts", async () => {
+  it("reveals the selected tab by scrolling only the list, never its ancestors", async () => {
     const scrollIntoView = vi.spyOn(HTMLElement.prototype, "scrollIntoView");
+    // A 100px wide list whose third tab spans 160px-240px, outside the visible area.
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      return this.textContent === "Third section" ? new DOMRect(160, 0, 80, 20) : new DOMRect(0, 0, 100, 20);
+    });
     renderTabs("third");
 
-    await waitFor(() => expect(scrollIntoView).toHaveBeenCalledWith({ block: "nearest", inline: "nearest" }));
-    expect(screen.getByRole("tab", { name: "Third section" })).toHaveAttribute("data-state", "active");
+    await waitFor(() => expect(screen.getByRole("tablist").scrollLeft).toBe(140));
+    expect(scrollIntoView).not.toHaveBeenCalled();
   });
 
   it("keeps keyboard focus and selection connected while moving across tabs", async () => {

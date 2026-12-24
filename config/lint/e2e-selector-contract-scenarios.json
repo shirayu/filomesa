@@ -129,7 +129,7 @@
         "post_data_json"
       ],
       "outcome": "The first direct request and later persisted request carry the exact JSON Schema response_format, both replies render as JSON, and a new chat clears that selection.",
-      "outcome_source_fragments": ["first_body.get", "params.get", "structured-output-toggle", "not_to_be_checked"]
+      "outcome_source_fragments": ["first_body.get", "params.get", "structured-output-tabs", "not_to_be_checked"]
     },
     {
       "scenario_id": "virtua-media-table-contract",
