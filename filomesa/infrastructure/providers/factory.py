@@ -16,6 +16,7 @@ from filomesa.infrastructure.providers.openai_compatible import OpenAICompatible
 from filomesa.infrastructure.providers.url_logging import safe_url_for_logging
 
 logger = get_logger(__name__)
+PROVIDER_CLIENT_MAX_RETRIES = 2
 
 
 def _resolve_model_management_url(
@@ -67,6 +68,7 @@ def create_llm_provider_from_config(
         api_key=api_key or "dummy-key",
         timeout=config.timeout_seconds,
         http_client=openai_http_client,
+        max_retries=PROVIDER_CLIENT_MAX_RETRIES,
     )
     resolved_model_management_url = _resolve_model_management_url(
         provider_type,
