@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
 import { useDebounce } from "@/hooks/useDebounce";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { CrossSessionSearchChatMessageResult } from "@/types/api/types.gen";
 import { buildSnippet, highlightText } from "@/utils/highlight";
 import { splitOnWhitespace } from "@/utils/whitespace";
@@ -39,10 +40,8 @@ export const useGlobalChatSearch = (query: string): UseGlobalChatSearchResult =>
   // continuation, not as effect dependencies: an unstable function identity across renders
   // (e.g. a fresh arrow function from a test's translation mock) must not force this effect to
   // keep re-running.
-  const handleErrorRef = useRef(handleError);
-  handleErrorRef.current = handleError;
-  const searchFailedMessageRef = useRef(t("error.chat.searchFailed"));
-  searchFailedMessageRef.current = t("error.chat.searchFailed");
+  const handleErrorRef = useLatestRef(handleError);
+  const searchFailedMessageRef = useLatestRef(t("error.chat.searchFailed"));
 
   const debouncedQuery = useDebounce(query, 300);
   const previousQueryRef = useRef(debouncedQuery);
@@ -96,7 +95,7 @@ export const useGlobalChatSearch = (query: string): UseGlobalChatSearchResult =>
       .finally(() => {
         if (isCurrentRequest()) setIsSearching(false);
       });
-  }, [debouncedQuery, offset, searchMessages]);
+  }, [debouncedQuery, offset, searchMessages, handleErrorRef, searchFailedMessageRef]);
 
   const loadMore = useCallback(() => {
     setOffset((previous) => previous + PAGE_SIZE);

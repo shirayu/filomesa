@@ -73,7 +73,7 @@ export type InlineMessageEditorProps = {
 export const InlineMessageEditor = ({
   message,
   initialTextAttachmentEditorKey = null,
-  editing,
+  editing: { targetRef: editingTargetRef, textareaRef, ...editing },
   saveActions,
   discardDialog,
   attachments,
@@ -88,7 +88,6 @@ export const InlineMessageEditor = ({
     editing.boundary.onTextAttachmentEditorDirtyChange(dirty);
   };
   const registerFieldset = editing.boundary.registerFieldset;
-  const editingTargetRef = editing.targetRef;
   const registerEditorFieldset = useCallback(
     (node: HTMLFieldSetElement | null) => {
       registerFieldset(node);
@@ -205,7 +204,7 @@ export const InlineMessageEditor = ({
         </div>
       )}
       <AutoExpandingTextarea
-        ref={editing.textareaRef}
+        ref={textareaRef}
         value={editing.editedContent}
         onChange={(event) => editing.onContentChange(event.target.value)}
         maxRows={Number.POSITIVE_INFINITY}

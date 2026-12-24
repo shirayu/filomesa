@@ -3,6 +3,7 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useR
 import { useTranslation } from "react-i18next";
 import { CACHE_KEYS } from "@/constants/cache";
 import { CHAT_MODEL_VIEW_SAVE_DEBOUNCE_MS } from "@/constants/ui";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { useNotificationActions } from "@/hooks/useNotifications";
 import { crossTabEventService } from "@/services/crossTabEventBus";
 import { CROSS_TAB_EVENT_TYPE } from "@/services/crossTabEvents";
@@ -52,7 +53,6 @@ export function UserSettingProvider({ children }: { children: ReactNode }) {
   // so there's no single effect run to scope the flag to. See
   // check-mounted-ref-reset for the lint that keeps this reset on remount.
   const mountedRef = useRef(true);
-  const reloadSettingRef = useRef<() => Promise<void>>(async () => {});
   const chatModelViewSaveStateRef = useRef<ChatModelViewSaveState>({
     acknowledgedSettings: fromApiChatModelView(DEFAULT_SETTING.settings.chat.chat_model_view),
     pendingPatches: [],
@@ -135,7 +135,7 @@ export function UserSettingProvider({ children }: { children: ReactNode }) {
     await loadSetting();
   }, [loadSetting, queryClient]);
 
-  reloadSettingRef.current = reloadSetting;
+  const reloadSettingRef = useLatestRef<() => Promise<void>>(reloadSetting);
 
   const flushChatModelViewSave = useCallback(() => {
     const saveState = chatModelViewSaveStateRef.current;
@@ -160,7 +160,7 @@ export function UserSettingProvider({ children }: { children: ReactNode }) {
           void reloadSettingRef.current().catch(() => undefined);
         }
       });
-  }, []);
+  }, [reloadSettingRef]);
 
   const enqueueChatModelViewPatch = useCallback(
     (patch: ChatModelViewPatch, save: ChatModelViewSave, onError: ChatModelViewSaveFailure) => {
@@ -185,8 +185,7 @@ export function UserSettingProvider({ children }: { children: ReactNode }) {
     [flushChatModelViewSave],
   );
 
-  const flushChatModelViewSaveRef = useRef(flushChatModelViewSave);
-  flushChatModelViewSaveRef.current = flushChatModelViewSave;
+  const flushChatModelViewSaveRef = useLatestRef(flushChatModelViewSave);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -199,7 +198,7 @@ export function UserSettingProvider({ children }: { children: ReactNode }) {
       }
       flushChatModelViewSaveRef.current();
     };
-  }, []);
+  }, [flushChatModelViewSaveRef]);
 
   useEffect(() => {
     let cancelled = false;

@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { renderDiscardableHook } from "@/test/utils/discarded-render";
 import type { ChatParameterKey } from "@/types/api/types.gen";
 import { useChatParameterPin } from "./useChatParameterPin";
 import { useChatParameterPinning } from "./useChatParameterPinning";
@@ -65,5 +66,22 @@ describe("useChatParameterPinning", () => {
 
     expect(updatePinnedParameters).toHaveBeenNthCalledWith(1, ["temperature"], true);
     expect(updatePinnedParameters).toHaveBeenNthCalledWith(2, ["temperature", "top_p"], true);
+  });
+
+  it("builds on the displayed snapshot while a newer snapshot is not committed", async () => {
+    const updatePinnedParameters = vi.fn().mockResolvedValue(undefined);
+    mockedUseChatParameterPin.mockReturnValue(updatePinnedParameters);
+    const onError = vi.fn();
+    const hook = renderDiscardableHook(
+      (saved: readonly ChatParameterKey[]) => useChatParameterPinning(saved, onError),
+      ["temperature"],
+    );
+
+    await hook.startSuspendedTransition(["seed"]);
+    await act(async () => {
+      await hook.result.current.togglePin("top_p");
+    });
+
+    expect(updatePinnedParameters).toHaveBeenCalledWith(["temperature", "top_p"], false);
   });
 });

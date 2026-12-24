@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useInsertionEffect, useRef, useState } from "react";
 import type { ChatParameterKey } from "@/types/api/types.gen";
 import { useChatParameterPin } from "./useChatParameterPin";
 
@@ -28,9 +28,11 @@ export const useChatParameterPinning = (
   const pendingRef = useRef(0);
   const queueRef = useRef<Promise<void>>(Promise.resolve());
 
-  if (pendingRef.current === 0) {
-    latestRef.current = { pinned: savedPinnedParameters, historyRangePinned: savedHistoryRangePinned };
-  }
+  useInsertionEffect(() => {
+    if (pendingRef.current === 0) {
+      latestRef.current = { pinned: savedPinnedParameters, historyRangePinned: savedHistoryRangePinned };
+    }
+  });
 
   const save = useCallback(
     (

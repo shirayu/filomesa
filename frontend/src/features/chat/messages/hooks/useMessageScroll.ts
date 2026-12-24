@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { VListHandle } from "virtua";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { SESSION_OPEN_SCROLL_POSITION, USER_SETTING_DEFAULTS } from "@/types/api/contracts.gen";
 import type { Message } from "@/types/chat";
 import type { MessageId } from "@/types/semantic-types.gen";
@@ -32,8 +33,7 @@ export const useMessageScroll = (
   const shouldFollowRef = useRef(true);
   const [isAutoScrollPaused, setIsAutoScrollPaused] = useState(false);
   const prevStreamingMessageIdRef = useRef<MessageId | string | null>(null);
-  const messagesLengthRef = useRef(messages.length);
-  messagesLengthRef.current = messages.length;
+  const messagesLengthRef = useLatestRef(messages.length);
   const previousMessagesRef = useRef<Message[]>([]);
   const messageSessionKey = scrollBoundaryKey ?? getMessageSessionKey(messages);
   const prevMessageSessionKeyRef = useRef(messageSessionKey);

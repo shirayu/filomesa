@@ -1,5 +1,6 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import type { VListHandle } from "virtua";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { Message } from "@/types/chat";
 import type { MessageId } from "@/types/semantic-types.gen";
 
@@ -27,10 +28,8 @@ export const useEditingMessageVisibility = ({
   const rootNodeRef = useRef<HTMLElement | null>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
   const pendingJumpRef = useRef(false);
-  const editingMessageIdRef = useRef<MessageId | null>(editingMessageId);
-  editingMessageIdRef.current = editingMessageId;
-  const messagesRef = useRef<Message[]>(messages);
-  messagesRef.current = messages;
+  const editingMessageIdRef = useLatestRef<MessageId | null>(editingMessageId);
+  const messagesRef = useLatestRef<Message[]>(messages);
 
   const disconnectObserver = useCallback(() => {
     observerRef.current?.disconnect();
@@ -53,7 +52,7 @@ export const useEditingMessageVisibility = ({
     );
     observer.observe(target);
     observerRef.current = observer;
-  }, [disconnectObserver]);
+  }, [disconnectObserver, editingMessageIdRef]);
 
   const alignTargetToViewport = useCallback(() => {
     const target = targetNodeRef.current;
@@ -86,7 +85,7 @@ export const useEditingMessageVisibility = ({
         alignTargetToViewport();
       }
     },
-    [alignTargetToViewport, connectObserver, disconnectObserver],
+    [alignTargetToViewport, connectObserver, disconnectObserver, editingMessageIdRef],
   );
 
   const editingViewportRef = useCallback(
@@ -101,7 +100,7 @@ export const useEditingMessageVisibility = ({
 
       connectObserver();
     },
-    [connectObserver, disconnectObserver],
+    [connectObserver, disconnectObserver, editingMessageIdRef],
   );
 
   const scrollToEditingMessage = useCallback(() => {
@@ -119,7 +118,7 @@ export const useEditingMessageVisibility = ({
 
     pendingJumpRef.current = true;
     list.scrollToIndex(index, { align: "center" });
-  }, [alignTargetToViewport, vListRef]);
+  }, [alignTargetToViewport, vListRef, editingMessageIdRef, messagesRef]);
 
   useEffect(() => {
     if (editingMessageId === null) {

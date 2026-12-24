@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MEDIA_QUERIES } from "@/constants/breakpoints";
 import { MODEL_SELECTOR_GROUP_LONG_PRESS_DURATION_MS } from "@/constants/ui";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { ModelSelectorStateInput, ModelSelectorStateResult } from "@/types/modelSelector";
 import type { ModelAnnotationKey, WireModelId } from "@/types/semantic-types.gen";
@@ -20,8 +21,6 @@ export function useModelSelectorState({
   const isDesktopViewport = useMediaQuery(MEDIA_QUERIES.md);
   const [isModelSelectOpen, setIsModelSelectOpen] = useState(false);
   const [favoriteSnapshot, setFavoriteSnapshot] = useState<Map<ModelAnnotationKey, boolean> | null>(null);
-  const isModelSelectOpenRef = useRef(false);
-  const isDesktopViewportRef = useRef(isDesktopViewport);
   const [modelFilter, setModelFilter] = useState("");
 
   const modelFilterInputRef = useRef<HTMLInputElement>(null);
@@ -82,8 +81,8 @@ export function useModelSelectorState({
     currentFilterSortState,
   });
 
-  isModelSelectOpenRef.current = isModelSelectOpen;
-  isDesktopViewportRef.current = isDesktopViewport;
+  const isModelSelectOpenRef = useLatestRef(isModelSelectOpen);
+  const isDesktopViewportRef = useLatestRef(isDesktopViewport);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: isDesktopViewport is the reset trigger, not a value read in the body
   useEffect(() => {
@@ -96,7 +95,7 @@ export function useModelSelectorState({
       onShowMobilePanel();
     }
     setIsModelSelectOpen(nextOpenState);
-  }, [onShowMobilePanel]);
+  }, [onShowMobilePanel, isDesktopViewportRef, isModelSelectOpenRef]);
 
   useEffect(() => {
     onRegisterModelSelectToggle?.(handleToggleModelSelect);

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
 import {
@@ -15,6 +15,7 @@ import {
 } from "@/features/settings/admin/components/AdminLlmCatalogSettingsSection";
 import { ModelSelectorSettingsSection } from "@/features/settings/admin/components/model-selector/ModelSelectorSettings";
 import { useUpdateLlmCatalogSettings, useUpdateModelSelectorSettings } from "@/hooks/resources/useSettings";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import type { LiteLlmCatalogSettings, SystemSettingsResponse } from "@/types/api/types.gen";
 import { parseDurationSeconds } from "@/types/semantic-types.gen";
@@ -115,26 +116,19 @@ function AdminLlmCatalogForm({
 
   const catalogDirty = !settingsEqual(catalogDraft, catalogBaseline);
   const modelSelectorDirty = !settingsEqual(modelSelectorDraft, modelSelectorBaseline);
-  const catalogDirtyRef = useRef(catalogDirty);
-  const modelSelectorDirtyRef = useRef(modelSelectorDirty);
-  const catalogDraftRef = useRef(catalogDraft);
-  const catalogBaselineRef = useRef(catalogBaseline);
-  const modelSelectorDraftRef = useRef(modelSelectorDraft);
-  const modelSelectorBaselineRef = useRef(modelSelectorBaseline);
-  catalogDirtyRef.current = catalogDirty;
-  modelSelectorDirtyRef.current = modelSelectorDirty;
-  catalogDraftRef.current = catalogDraft;
-  catalogBaselineRef.current = catalogBaseline;
-  modelSelectorDraftRef.current = modelSelectorDraft;
-  modelSelectorBaselineRef.current = modelSelectorBaseline;
+  const catalogDirtyRef = useLatestRef(catalogDirty);
+  const modelSelectorDirtyRef = useLatestRef(modelSelectorDirty);
+  const catalogDraftRef = useLatestRef(catalogDraft);
+  const catalogBaselineRef = useLatestRef(catalogBaseline);
+  const modelSelectorDraftRef = useLatestRef(modelSelectorDraft);
+  const modelSelectorBaselineRef = useLatestRef(modelSelectorBaseline);
 
   const catalogValidation = llmCatalogSchema.safeParse(catalogDraft);
   const catalogFieldErrors = catalogValidation.success
     ? {}
     : Object.fromEntries(catalogValidation.error.issues.map((issue) => [String(issue.path[0]), issue.message]));
   const hasErrors = !catalogValidation.success || modelSelectorHasErrors;
-  const hasErrorsRef = useRef(hasErrors);
-  hasErrorsRef.current = hasErrors;
+  const hasErrorsRef = useLatestRef(hasErrors);
 
   useEffect(() => {
     const nextCatalogSettings = catalogSettingsFromApi(settings);
@@ -148,7 +142,7 @@ function AdminLlmCatalogForm({
       setModelSelectorBaseline(nextModelSelectorSettings);
       setModelSelectorDraft(nextModelSelectorSettings);
     }
-  }, [settings]);
+  }, [settings, catalogDirtyRef, modelSelectorDirtyRef]);
 
   const applyCatalogSuccess = useCallback((savedSettings: SystemSettingsResponse, payload: LiteLlmCatalogSettings) => {
     const savedCatalog = catalogSettingsFromApi(savedSettings);
@@ -212,13 +206,21 @@ function AdminLlmCatalogForm({
     });
     setSaveFailure(nextSaveFailure);
     setIsSaving(false);
-  }, [saveCatalog, saveModelSelector]);
+  }, [
+    saveCatalog,
+    saveModelSelector,
+    catalogBaselineRef,
+    catalogDraftRef,
+    hasErrorsRef,
+    modelSelectorBaselineRef,
+    modelSelectorDraftRef,
+  ]);
 
   const handleDiscard = useCallback(() => {
     setCatalogDraft(catalogBaselineRef.current);
     setModelSelectorDraft(cloneModelSelectorSettings(modelSelectorBaselineRef.current));
     setSaveFailure(null);
-  }, []);
+  }, [catalogBaselineRef, modelSelectorBaselineRef]);
 
   useEffect(() => {
     setPageFormActions({
