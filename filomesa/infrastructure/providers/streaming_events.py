@@ -3,11 +3,14 @@
 from typing import Any
 
 from openai.types.chat import ChatCompletionChunk
+from pydantic import TypeAdapter
 
 from filomesa.domain.value_objects.chat_stream_event import ModelLoadingEvent
 
 _QUEUE_POSITION_PREFIX = "Queue position: #"
 _MAX_QUEUE_LINE_LENGTH = 64
+_JSON_ARRAY_ADAPTER = TypeAdapter(list[object])
+_JSON_OBJECT_ADAPTER = TypeAdapter(dict[str, object])
 
 
 class LlamaSwapLoadingParser:
@@ -57,6 +60,21 @@ def is_model_loading_chunk(chunk: ChatCompletionChunk) -> bool:
         return False
     choices = chunk.choices or []
     return bool(choices) and all(_is_loading_choice(choice) for choice in choices)
+
+
+def has_generation_output(chunk: ChatCompletionChunk) -> bool:
+    """Return whether a provider chunk contains user-visible generation output."""
+    for choice in chunk.choices:
+        delta = _JSON_OBJECT_ADAPTER.validate_python(choice.delta.model_dump(exclude_none=True))
+        for field_name in ("content", "reasoning_content", "refusal", "tool_calls", "function_call", "audio"):
+            value = delta.get(field_name)
+            if isinstance(value, str) and value:
+                return True
+            if isinstance(value, list) and _JSON_ARRAY_ADAPTER.validate_python(value):
+                return True
+            if isinstance(value, dict) and _JSON_OBJECT_ADAPTER.validate_python(value):
+                return True
+    return False
 
 
 def _is_loading_choice(choice: Any) -> bool:

@@ -31,15 +31,15 @@ from filomesa.infrastructure.providers.streaming_chunk_projection import (
     project_provider_chunk,
 )
 from filomesa.infrastructure.providers.streaming_chunk_reader import (
-    raise_stream_interrupted_error,
     read_stream_chunk,
+    require_completion_marker,
 )
 from filomesa.infrastructure.providers.streaming_error_classifier import classify_stream_error
 from filomesa.infrastructure.providers.streaming_error_serializer import (
     format_stream_error,
     log_stream_error,
 )
-from filomesa.infrastructure.providers.streaming_events import LlamaSwapLoadingParser
+from filomesa.infrastructure.providers.streaming_events import LlamaSwapLoadingParser, has_generation_output
 from filomesa.infrastructure.providers.streaming_metadata import build_early_metadata, build_final_metadata
 
 logger = get_logger(__name__)
@@ -92,15 +92,7 @@ class StreamingChatHandler:
     async def stream_chat(
         self, request: ChatStreamRequest, api_payload: dict[str, Any]
     ) -> AsyncGenerator[ChatStreamEvent]:
-        """Handle streaming chat completion.
-
-        Args:
-            request: Type-safe chat streaming request
-            api_payload: API request payload
-
-        Returns:
-            Async generator of streaming completion data
-        """
+        """Stream a provider completion as internal chat events."""
         generation_started_at = datetime.now(UTC)
         prompt_length = sum(len(msg.text_content or "") for msg in request.messages)
         prefix_length = self._get_prefix_length(request)
@@ -214,7 +206,7 @@ class StreamingChatHandler:
                     loading_parser,
                 )
                 if stream_item is None:
-                    _require_completion_marker(
+                    require_completion_marker(
                         completion_marker_received,
                         chunk_count,
                         loading_progress_received=loading_progress_received,
@@ -240,7 +232,7 @@ class StreamingChatHandler:
                     )
 
                 chunk_count += 1
-                generation_output_started = generation_output_started or _has_generation_output(chunk)
+                generation_output_started = generation_output_started or has_generation_output(chunk)
                 completion_marker_received = completion_marker_received or any(
                     choice.finish_reason is not None for choice in chunk.choices
                 )
@@ -311,38 +303,3 @@ class StreamingChatHandler:
                 logger.warning("Provider returned an unknown finish_reason; normalized to 'other': %r", raw)
             return normalized
         return finish_reason
-
-
-def _has_generation_output(chunk: ChatCompletionChunk) -> bool:
-    """Return whether a provider chunk contains user-visible generation output."""
-    for choice in chunk.choices:
-        delta = choice.delta
-        for field_name in ("content", "reasoning_content", "refusal", "tool_calls", "function_call", "audio"):
-            value = getattr(delta, field_name, None)
-            if _has_output_value(value):
-                return True
-    return False
-
-
-def _has_output_value(value: object) -> bool:
-    if isinstance(value, str):
-        return bool(value)
-    if isinstance(value, list | dict):
-        return bool(value)
-    model_dump = getattr(value, "model_dump", None)
-    if callable(model_dump):
-        return bool(model_dump(exclude_none=True))
-    return False
-
-
-def _require_completion_marker(
-    completion_marker_received: bool,
-    chunk_count: int,
-    *,
-    loading_progress_received: bool = False,
-    generation_output_started: bool = False,
-) -> None:
-    """Reject provider EOF unless a finish_reason chunk has been received."""
-    if not completion_marker_received:
-        phase = "provider_load_eof" if loading_progress_received and not generation_output_started else "provider_eof"
-        raise_stream_interrupted_error(None, phase, chunk_count)

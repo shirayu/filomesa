@@ -101,3 +101,16 @@ def raise_stream_interrupted_error(
     if exc is not None:
         raise error from exc
     raise error
+
+
+def require_completion_marker(
+    completion_marker_received: bool,
+    chunk_count: int,
+    *,
+    loading_progress_received: bool = False,
+    generation_output_started: bool = False,
+) -> None:
+    """Reject provider EOF unless a finish_reason chunk has been received."""
+    if not completion_marker_received:
+        phase = "provider_load_eof" if loading_progress_received and not generation_output_started else "provider_eof"
+        raise_stream_interrupted_error(None, phase, chunk_count)
