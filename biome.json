@@ -78,7 +78,7 @@
       "nursery": {
         "noDuplicateMapKeys": "error",
         "noYamlBooleanKeys": "error",
-        "useReactCompiler": "info"
+        "useReactCompiler": "error"
       },
       "complexity": {
         "noExcessiveCognitiveComplexity": {
