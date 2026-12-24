@@ -18,7 +18,7 @@ import {
   resolveInitialContextSelection,
 } from "./useChatStreaming.lifecycle";
 import type { StreamTelemetryDraft } from "./useChatStreaming.loop";
-import { processStreamLoop } from "./useChatStreaming.loop";
+import { processStreamLoop, StreamLoopExecutionError } from "./useChatStreaming.loop";
 import {
   createStreamForExpectedRevision,
   recoverAbortedSessionRevisionForFinalState,
@@ -194,6 +194,7 @@ const executeResolvedStream = async (input: {
       const classification = classifyStreamFailureForExecution({
         streamError,
         accumulatedData: input.accumulatedData,
+        isOnlyRecord: false,
         abortController,
         abortPolicy: options.abortPolicy ?? "commit-partial",
         partialContent,
@@ -241,9 +242,11 @@ export const executeStreamWithErrorHandling = async (input: {
   } catch (error: unknown) {
     const { partialContent, partialReasoning, streamError, streamErrorMessage, hasNewContent } =
       resolveStreamFailurePayload(error, input.options.initialContent);
+    const isOnlyRecord = !input.options.sessionId && error instanceof StreamLoopExecutionError;
     const classification = classifyStreamFailureForExecution({
       streamError,
       accumulatedData,
+      isOnlyRecord,
       abortController: input.abortController,
       abortPolicy: input.options.abortPolicy ?? "commit-partial",
       partialContent,
@@ -260,7 +263,14 @@ export const executeStreamWithErrorHandling = async (input: {
       partialContent,
       partialReasoning,
     });
-    applyClassifiedFailureData(accumulatedData, classification, partialContent, partialReasoning);
+    applyClassifiedFailureData(
+      accumulatedData,
+      classification,
+      partialContent,
+      partialReasoning,
+      streamError,
+      isOnlyRecord,
+    );
     if (!input.options.sessionId && classification.shouldRecoverSessionRevision) {
       await recoverAbortedSessionRevisionForFinalState({
         options: input.options,

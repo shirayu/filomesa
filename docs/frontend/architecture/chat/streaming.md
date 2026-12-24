@@ -98,6 +98,7 @@ replaces its optimistic id.
 | --- | --- |
 | Unsaved provider/transport/model failure after validated answer or reasoning | Finalizes received content as non-streaming, keeps error status and the existing notification, and passes the same partial payload to `stream_finished`. A continuation prefix alone is not generated content. |
 | Provider failure the backend saved, with or without output | Replaces the optimistic assistant with the saved message and reconciles history, as after success, while keeping error status and the existing notification. A later Stop or transport error does not reclassify it; discard-partial departure still discards the local answer. |
+| Provider/transport failure after the stream started in a chat without a session, with or without output | Finalizes the answer with a `client_reported` failure, because this page holds the only record; the ordinary first save carries it. A request rejected before streaming is not a failed generation and leaves no answer. |
 | Unsaved provider/transport failure before recoverable content | May remove the optimistic assistant message. |
 | Malformed non-empty SSE data, before or after generated content | Terminates as a protocol failure and removes the optimistic assistant message without building a workflow message or registering revision recovery. |
 | Commit-partial abort via the stop API | Preserves the partial payload; the stop API response itself is the completion signal (see Stop completion contract above), so no separate revision-recovery registration is needed for this path. |

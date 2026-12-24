@@ -77,9 +77,9 @@ the delayed saved-to-idle transition. Older timers must not overwrite a newer
 
 For a new ordinary chat without a session, an error-finalized partial may flow
 through the existing autosave because finalization changed the saveable message
-tree. That save persists received content without a new partial/error marker;
-preserve received generation metadata and keep `generation_result` null when
-none was received. The error workflow and local error status remain errors, and
+tree. That save carries the received content, possibly none, and the failure the
+page recorded in `generation_result`, together with any received generation
+metadata. The error workflow and local error status remain errors, and
 only backend save evidence may show saved. Temp chats remain outside this
 autosave path.
 

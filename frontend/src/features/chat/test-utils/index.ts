@@ -34,3 +34,4 @@ export {
 } from "./mockStreams";
 // Backend persisted-mutation evidence fixtures
 export { buildStreamEvidenceByStep, buildStreamPersistedStepEvidence } from "./persistedEvidence";
+export { createProviderStreamingError } from "./streamingError";

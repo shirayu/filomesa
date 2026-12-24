@@ -10,6 +10,7 @@ from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.repositories.unit_of_work import UnitOfWorkInterface
 from filomesa.domain.services.media_storage import MediaStorageInterface
 from filomesa.domain.value_objects.chat_session import ChatSession
+from filomesa.domain.value_objects.generation_record import GenerationFailureSource
 from filomesa.domain.value_objects.identifiers import (
     MessageId,
     SessionId,
@@ -125,11 +126,16 @@ class SaveChatMessagesUseCase(BaseUseCase[SaveChatMessagesUseCaseRequest, SaveCh
         for msg in prepared_messages:
             message_id: MessageId = msg.id or generate_message_id()
             created_at = msg.created_at or current_time
+            # The caller's document is never proof that the server observed the failure.
+            generation_result = msg.generation_result and msg.generation_result.with_failure_source(
+                GenerationFailureSource.CLIENT_REPORTED
+            )
             final_new_messages.append(
                 msg.model_copy(
                     update={
                         "id": message_id,
                         "created_at": created_at,
+                        "generation_result": generation_result,
                     }
                 )
             )

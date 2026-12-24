@@ -29,6 +29,13 @@ def _message_identity_matches(
     return message.id == message_id and message.session_id == session_id and message.user_id == user_id
 
 
+def _is_same_generation_result(existing: GenerationResult | None, candidate: GenerationResult | None) -> bool:
+    """Compare results by what happened; the stored failure source stays authoritative on a replay."""
+    if existing is None or candidate is None or existing.failure is None:
+        return existing == candidate
+    return existing == candidate.with_failure_source(existing.failure.source)
+
+
 def is_same_persisted_message_payload(
     existing_message: ChatMessage,
     candidate_message: ChatMessage,
@@ -57,7 +64,7 @@ def is_same_persisted_message_payload(
         and existing_message.deleted_source_replay_snapshot == candidate_message.deleted_source_replay_snapshot
         and existing_message.edited_source_message_id == candidate_message.edited_source_message_id
         and existing_message.generation_request == candidate_message.generation_request
-        and existing_message.generation_result == candidate_message.generation_result
+        and _is_same_generation_result(existing_message.generation_result, candidate_message.generation_result)
         and existing_message.generation_telemetry == candidate_message.generation_telemetry
     )
 

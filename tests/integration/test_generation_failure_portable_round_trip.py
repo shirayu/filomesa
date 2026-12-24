@@ -66,7 +66,8 @@ async def test_failure_round_trips_through_a_portable_document(
 
     buffer = BytesIO()
     with zipfile.ZipFile(buffer, "w") as archive:
-        archive.writestr(name.split("/")[-1], chat_bytes)
+        # An archive can claim any observer; the import must still attribute the failure to the client.
+        archive.writestr(name.split("/")[-1], chat_bytes.replace(b"client_reported", b"server_observed"))
     imported = await ImportChatWithMediaUseCase(
         env.storage, env.uow, NoImages(), MediaSettings(), audio_sanitizer=MagicMock(spec=AudioSanitizerInterface)
     ).execute(ImportChatWithMediaUseCaseRequest(user_id=env.user_id, zip_data=buffer.getvalue()))

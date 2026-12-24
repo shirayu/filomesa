@@ -1,12 +1,12 @@
 import { QueryClient } from "@tanstack/react-query";
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { StreamingError } from "@/features/chat/streaming/chatStream.errors";
-import { createMockStreamGenerator } from "@/features/chat/test-utils";
-import { buildMessageId, buildSessionId, buildUserId } from "@/test/utils/semantic-type-builders";
+import { createMockStreamGenerator, createProviderStreamingError } from "@/features/chat/test-utils";
+import { buildErrorId, buildMessageId, buildSessionId, buildUserId } from "@/test/utils/semantic-type-builders";
 import { GENERATION_FAILURE_SOURCE } from "@/types/api/contracts.gen";
 import { trustedSessionRevision, trustedWireModelId } from "@/types/semantic-types.gen";
 import { resetChatSaveCoordinatorForTest } from "../sessions/chatSaveCoordinator";
+import { buildCreateChatSessionRequest } from "../sessions/savePayload";
 import { useChatFacade } from "./useChatFacade";
 import type { StreamingGenerationData } from "./useChatStreaming";
 
@@ -59,7 +59,7 @@ const savedFailure = (text: string): StreamingGenerationData => ({
 
 const failingStream = async function* (chunks: string[]) {
   yield* createMockStreamGenerator(chunks);
-  throw new StreamingError({ message: "Provider failed" });
+  throw createProviderStreamingError();
 };
 
 const renderFacade = () =>
@@ -116,5 +116,86 @@ describe("useChatFacade persisted provider failure", () => {
     expect(createChatStream).toHaveBeenCalledTimes(1);
     expect(result.current.messages.map((message) => message.role)).toEqual(["user"]);
     expect(triggerChatHistoryReconciliation).not.toHaveBeenCalled();
+  });
+});
+
+describe("useChatFacade failure before a session exists", () => {
+  const errorId = buildErrorId("occurrence");
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(processStreamChunk).mockReset();
+    resetChatSaveCoordinatorForTest();
+  });
+
+  const renderSessionless = () =>
+    renderHook(() =>
+      useChatFacade({
+        selectedModel: trustedWireModelId("test-model"),
+        chatParams: {},
+        chatPromptConfig: null,
+        currentSessionId: undefined,
+        onSessionGone: vi.fn(),
+        queryClient: new QueryClient(),
+      }),
+    );
+
+  it.each(["partial answer", ""])("records the failure on the answer %j so the first save carries it", async (text) => {
+    vi.mocked(createChatStream).mockResolvedValue(
+      (async function* () {
+        yield* createMockStreamGenerator(["content"]);
+        throw createProviderStreamingError({
+          error_id: errorId,
+          detail: "raw provider text",
+          context: { phase: "provider_eof", chunk_count: 0 },
+        });
+      })(),
+    );
+    vi.mocked(processStreamChunk).mockReturnValueOnce({ content: text });
+    const { result } = renderSessionless();
+    const versionBefore = result.current.generationFinalizedVersion;
+
+    await act(async () => {
+      await result.current.sendMessage("hello");
+    });
+
+    expect(result.current.generationFinalizedVersion).toBeGreaterThan(versionBefore);
+    const saved = buildCreateChatSessionRequest(result.current.allMessages).messages;
+    expect(saved.map((message) => message.role)).toEqual(["user", "assistant"]);
+    expect(saved[1]?.parts).toMatchObject([{ type: "text", text }]);
+    expect(saved[1]?.generation_result?.failure).toEqual({
+      source: "client_reported",
+      error_id: errorId,
+      error_code: "error.externalApi.openaiStreamInterrupted",
+      phase: "provider_eof",
+    });
+  });
+
+  it("records a failure without a server error frame with no diagnosis", async () => {
+    vi.mocked(createChatStream).mockResolvedValue(
+      // biome-ignore lint/correctness/useYield: the connection drops before any chunk
+      (async function* () {
+        throw new TypeError("network lost");
+      })(),
+    );
+    const { result } = renderSessionless();
+
+    await act(async () => {
+      await result.current.sendMessage("hello");
+    });
+
+    expect(result.current.allMessages.at(-1)?.generation_result?.failure).toEqual({ source: "client_reported" });
+  });
+
+  it("does not record a request that was rejected before streaming", async () => {
+    vi.mocked(createChatStream).mockRejectedValue(new Error("rejected"));
+    const { result } = renderSessionless();
+
+    await act(async () => {
+      await result.current.sendMessage("hello");
+    });
+
+    expect(createChatStream).toHaveBeenCalledTimes(1);
+    expect(result.current.allMessages.map((message) => message.role)).toEqual(["user"]);
   });
 });

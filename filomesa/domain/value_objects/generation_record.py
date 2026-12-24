@@ -171,6 +171,12 @@ class GenerationResult(BaseModel):
         default=None, description="Failure diagnosis; absent when the generation did not fail."
     )
 
+    def with_failure_source(self, source: GenerationFailureSource) -> GenerationResult:
+        """Return this result with its failure, if any, attributed to ``source``."""
+        if self.failure is None or self.failure.source == source:
+            return self
+        return self.model_copy(update={"failure": self.failure.model_copy(update={"source": source})})
+
 
 class PartTelemetry(BaseModel):
     """Observed values that belong to a specific ContentPart."""
