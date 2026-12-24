@@ -132,7 +132,7 @@ describe("useChatFacade failure before a session exists", () => {
     renderHook(() =>
       useChatFacade({
         selectedModel: trustedWireModelId("test-model"),
-        chatParams: {},
+        chatParams: { temperature: 0.25, response_format: { type: "json_object" } },
         chatPromptConfig: null,
         currentSessionId: undefined,
         onSessionGone: vi.fn(),
@@ -171,7 +171,7 @@ describe("useChatFacade failure before a session exists", () => {
     });
   });
 
-  it("records a failure without a server error frame with no diagnosis", async () => {
+  it("records the request but no diagnosis for a failure without a server error frame", async () => {
     vi.mocked(createChatStream).mockResolvedValue(
       // biome-ignore lint/correctness/useYield: the connection drops before any chunk
       (async function* () {
@@ -184,7 +184,12 @@ describe("useChatFacade failure before a session exists", () => {
       await result.current.sendMessage("hello");
     });
 
-    expect(result.current.allMessages.at(-1)?.generation_result?.failure).toEqual({ source: "client_reported" });
+    const saved = buildCreateChatSessionRequest(result.current.allMessages).messages.at(-1);
+    expect(saved?.generation_result?.failure).toEqual({ source: "client_reported" });
+    expect(saved?.generation_request).toMatchObject({
+      model: "test-model",
+      chat_params: { temperature: 0.25, response_format: { type: "json_object" } },
+    });
   });
 
   it("does not record a request that was rejected before streaming", async () => {

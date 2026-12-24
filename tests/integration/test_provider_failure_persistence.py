@@ -129,6 +129,8 @@ async def test_continuation_failure_keeps_its_source_and_prefix(
     assert (saved["text_content"], saved["parent"], saved["source"]) == (body, env.question_id, env.source_id)
     assert (saved["deleted_source"], saved["snapshot"]) == (None, None)
     assert _present(_present(saved["generation_result"])["failure"]) == _expected_failure(error)
+    assert saved["generation_request"]["model"] == MODEL
+    assert saved["generation_request"]["chat_params"]["temperature"] == 0.25
 
 
 @pytest.mark.asyncio
