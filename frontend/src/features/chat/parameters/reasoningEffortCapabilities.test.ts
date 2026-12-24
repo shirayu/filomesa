@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { getSelectableUserReasoningEfforts, isReasoningEffortSupported } from "./reasoningEffortCapabilities";
+import { getSelectableReasoningEfforts, isReasoningEffortSupported } from "./reasoningEffortCapabilities";
 
 describe("reasoning effort capability projection", () => {
-  it("keeps the existing fixed user vocabulary when the list is unknown", () => {
-    expect(getSelectableUserReasoningEfforts(undefined)).toEqual(["none", "low", "medium", "high", "max"]);
-    expect(getSelectableUserReasoningEfforts(null)).toEqual(["none", "low", "medium", "high", "max"]);
+  it("keeps the existing fixed default levels when the list is unknown", () => {
+    expect(getSelectableReasoningEfforts(undefined)).toEqual(["none", "low", "medium", "high", "max"]);
+    expect(getSelectableReasoningEfforts(null)).toEqual(["none", "low", "medium", "high", "max"]);
   });
 
   it("intersects provider values with user vocabulary", () => {
-    expect(getSelectableUserReasoningEfforts(["minimal", "low", "xhigh"])).toEqual(["low"]);
+    expect(getSelectableReasoningEfforts(["minimal", "low", "xhigh"])).toEqual(["minimal", "low", "xhigh"]);
   });
 
   it("does not offer values for an explicitly empty capability list", () => {
-    expect(getSelectableUserReasoningEfforts([])).toEqual([]);
+    expect(getSelectableReasoningEfforts([])).toEqual([]);
   });
 
   it("keeps unknown capability data permissive and checks declared values exactly", () => {

@@ -3422,6 +3422,23 @@ export const zChatSessionDisplaySettings = z.strictObject({
 });
 
 /**
+ * ChatSettingsGroup
+ *
+ * Chat region: thin wrapper composing title generation, session display, export,
+ * model/parameter view, and standalone chat toggles.
+ */
+export const zChatSettingsGroup = z.strictObject({
+  title_generation: zChatTitleGenerationSettings.optional(),
+  session_display: zChatSessionDisplaySettings.optional(),
+  export: zChatExportSettings.optional(),
+  chat_model_view: zChatModelViewSettings.optional(),
+  chat_parameter_view: zChatParameterViewSettings.optional(),
+  composer_text_draft_persistence_enabled: z.boolean().optional().default(true),
+  reasoning_effort_default: zReasoningEffort.nullish(),
+  auto_save_workflow_execution_history_enabled: z.boolean().optional().default(false)
+});
+
+/**
  * SetUserWorkflowEnabledRequest
  *
  * Request schema for toggling workflow enabled state.
@@ -3907,6 +3924,22 @@ export const zUpdateChatSessionTitleResponse = z.object({
 });
 
 /**
+ * UpdateChatSettingRequest
+ *
+ * Request schema for updating chat settings.
+ */
+export const zUpdateChatSettingRequest = z.strictObject({
+  title_generation: zChatTitleGenerationSettings.nullish(),
+  session_display: zChatSessionDisplaySettings.nullish(),
+  export: zChatExportSettings.nullish(),
+  composer_text_draft_persistence_enabled: z.boolean().nullish(),
+  reasoning_effort_default: zReasoningEffort.nullish(),
+  chat_model_view: zChatModelViewSettings.nullish(),
+  chat_parameter_view: zChatParameterViewSettings.nullish(),
+  auto_save_workflow_execution_history_enabled: z.boolean().nullish()
+});
+
+/**
  * UpdateDisplaySettingRequest
  *
  * Request schema for updating display settings.
@@ -4114,52 +4147,6 @@ export const zMediaListResponse = z.object({
 export const zUserProviderRequestPatchMessage = z.strictObject({
   role: zMessageRole,
   parts: z.array(z.union([zTextPart, zTextAttachmentPart])).min(1)
-});
-
-/**
- * UserReasoningEffort
- *
- * Reasoning effort vocabulary available as a user setting.
- */
-export const zUserReasoningEffort = z.enum([
-  'none',
-  'low',
-  'medium',
-  'high',
-  'max'
-]);
-
-/**
- * ChatSettingsGroup
- *
- * Chat region: thin wrapper composing title generation, session display, export,
- * model/parameter view, and standalone chat toggles.
- */
-export const zChatSettingsGroup = z.strictObject({
-  title_generation: zChatTitleGenerationSettings.optional(),
-  session_display: zChatSessionDisplaySettings.optional(),
-  export: zChatExportSettings.optional(),
-  chat_model_view: zChatModelViewSettings.optional(),
-  chat_parameter_view: zChatParameterViewSettings.optional(),
-  composer_text_draft_persistence_enabled: z.boolean().optional().default(true),
-  reasoning_effort_default: zUserReasoningEffort.nullish(),
-  auto_save_workflow_execution_history_enabled: z.boolean().optional().default(false)
-});
-
-/**
- * UpdateChatSettingRequest
- *
- * Request schema for updating chat settings.
- */
-export const zUpdateChatSettingRequest = z.strictObject({
-  title_generation: zChatTitleGenerationSettings.nullish(),
-  session_display: zChatSessionDisplaySettings.nullish(),
-  export: zChatExportSettings.nullish(),
-  composer_text_draft_persistence_enabled: z.boolean().nullish(),
-  reasoning_effort_default: zUserReasoningEffort.nullish(),
-  chat_model_view: zChatModelViewSettings.nullish(),
-  chat_parameter_view: zChatParameterViewSettings.nullish(),
-  auto_save_workflow_execution_history_enabled: z.boolean().nullish()
 });
 
 /**

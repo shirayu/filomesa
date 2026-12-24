@@ -15,11 +15,11 @@ class ReasoningEffort(StrEnum):
     MAX = "max"
 
 
-class UserReasoningEffort(StrEnum):
-    """Reasoning effort vocabulary available as a user setting."""
-
-    NONE = ReasoningEffort.NONE
-    LOW = ReasoningEffort.LOW
-    MEDIUM = ReasoningEffort.MEDIUM
-    HIGH = ReasoningEffort.HIGH
-    MAX = ReasoningEffort.MAX
+DEFAULT_SELECTABLE_REASONING_EFFORTS: tuple[ReasoningEffort, ...] = (
+    ReasoningEffort.NONE,
+    ReasoningEffort.LOW,
+    ReasoningEffort.MEDIUM,
+    ReasoningEffort.HIGH,
+    ReasoningEffort.MAX,
+)
+"""Levels a selector offers when a model declares no effort list."""

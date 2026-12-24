@@ -1,15 +1,15 @@
 import {
+  DEFAULT_SELECTABLE_REASONING_EFFORTS,
+  REASONING_EFFORT_VALUES,
   type ReasoningEffort,
-  USER_REASONING_EFFORT_VALUES,
-  type UserReasoningEffort,
 } from "@/types/api/contracts.gen";
 
-export const getSelectableUserReasoningEfforts = (
+export const getSelectableReasoningEfforts = (
   declaredEfforts: ReasoningEffort[] | null | undefined,
-): UserReasoningEffort[] =>
+): ReasoningEffort[] =>
   declaredEfforts == null
-    ? [...USER_REASONING_EFFORT_VALUES]
-    : USER_REASONING_EFFORT_VALUES.filter((effort) => declaredEfforts.includes(effort));
+    ? [...DEFAULT_SELECTABLE_REASONING_EFFORTS]
+    : REASONING_EFFORT_VALUES.filter((effort) => declaredEfforts.includes(effort));
 
 export const isReasoningEffortSupported = (
   effort: ReasoningEffort | null | undefined,

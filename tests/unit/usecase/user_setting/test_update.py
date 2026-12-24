@@ -12,7 +12,7 @@ from filomesa.domain.value_objects.chat_parameter_view import ChatParameterViewS
 from filomesa.domain.value_objects.chat_params import ChatParameterKey
 from filomesa.domain.value_objects.chat_session_display import ChatSessionDisplaySettings
 from filomesa.domain.value_objects.chat_title_generation import ChatTitleGenerationSettings
-from filomesa.domain.value_objects.reasoning_effort import UserReasoningEffort
+from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
 from filomesa.domain.value_objects.system_config import ClientImageResizePolicy, MediaSettings
 from filomesa.domain.value_objects.user_setting import UserSetting
 from filomesa.domain.value_objects.user_setting_enums import SessionOpenScrollPosition, Timezone
@@ -209,12 +209,12 @@ class TestUpdateUserSettingUseCase:
         assert exc_info.value.error_code is ValidationErrorCode.FIELD_INVALID
 
     @pytest.mark.asyncio
-    @pytest.mark.parametrize("value", list(UserReasoningEffort))
+    @pytest.mark.parametrize("value", list(ReasoningEffort))
     async def test_update_user_setting_round_trips_reasoning_effort_default(
         self,
         use_case: UpdateUserSettingUseCase,
         user_id: uuid.UUID,
-        value: UserReasoningEffort,
+        value: ReasoningEffort,
     ) -> None:
         result = await use_case.execute(
             UpdateUserSettingUseCaseRequest(user_id=user_id, reasoning_effort_default=value)
@@ -230,7 +230,7 @@ class TestUpdateUserSettingUseCase:
         user_id: uuid.UUID,
     ) -> None:
         uow._user_setting_query._settings[user_id] = UserSetting(
-            user_id=user_id, chat=ChatSettingsGroup(reasoning_effort_default=UserReasoningEffort.HIGH)
+            user_id=user_id, chat=ChatSettingsGroup(reasoning_effort_default=ReasoningEffort.HIGH)
         )
 
         request = UpdateUserSettingUseCaseRequest(user_id=user_id, reasoning_effort_default=None)

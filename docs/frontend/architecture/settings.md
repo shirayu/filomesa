@@ -7,7 +7,7 @@ or removed. This block is machine-readable and does not define a public API.
 filomesa/domain/value_objects/model_selector_settings.py:
   - ModelSelectorSettings
 filomesa/domain/value_objects/reasoning_effort.py:
-  - UserReasoningEffort
+  - ReasoningEffort
 filomesa/presentation/schemas/responses/admin.py:
   - SystemSettingsResponse
 frontend/src/components/layout/body/panels.tsx:
@@ -263,8 +263,8 @@ invalidates its saved model selection and leaves the user at the explicit
 re-selection state rather than switching providers silently.
 
 The chat setting region also owns `reasoning_effort_default`. The setting
-page renders the generated `UserReasoningEffort` vocabulary and does not
-define its own value list. The UI's `Default` choice is an
+page has no model context and renders the whole generated `ReasoningEffort`
+vocabulary; model-aware selectors narrow it to declared or default levels. The UI's `Default` choice is an
 explicit `null`, while an omitted field means the region did not edit the
 setting. The saved value is a user-level default; message-level overrides and
 provider payload omission belong to the chat runtime consumer.

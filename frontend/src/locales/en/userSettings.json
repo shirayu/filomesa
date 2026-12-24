@@ -141,9 +141,11 @@
     "reasoningEffortDefaultOptions": {
       "default": "Default",
       "none": "None",
+      "minimal": "Minimal",
       "low": "Low",
       "medium": "Medium",
       "high": "High",
+      "xhigh": "XHigh",
       "max": "Max"
     },
     "longTextPasteAutoAttachEnabled": "Convert long pasted text to an attachment",

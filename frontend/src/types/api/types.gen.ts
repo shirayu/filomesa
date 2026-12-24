@@ -1692,7 +1692,7 @@ export type ChatSettingsGroup = {
    * Composer Text Draft Persistence Enabled
    */
   composer_text_draft_persistence_enabled?: boolean;
-  reasoning_effort_default?: UserReasoningEffort | null;
+  reasoning_effort_default?: ReasoningEffort | null;
   /**
    * Auto Save Workflow Execution History Enabled
    */
@@ -8064,7 +8064,7 @@ export type UpdateChatSettingRequest = {
    * Composer Text Draft Persistence Enabled
    */
   composer_text_draft_persistence_enabled?: boolean | null;
-  reasoning_effort_default?: UserReasoningEffort | null;
+  reasoning_effort_default?: ReasoningEffort | null;
   chat_model_view?: ChatModelViewSettings | null;
   chat_parameter_view?: ChatParameterViewSettings | null;
   /**
@@ -8475,13 +8475,6 @@ export type UserProviderRequestPatchMessage = {
    */
   parts: Array<TextPart | TextAttachmentPart>;
 };
-
-/**
- * UserReasoningEffort
- *
- * Reasoning effort vocabulary available as a user setting.
- */
-export type UserReasoningEffort = 'none' | 'low' | 'medium' | 'high' | 'max';
 
 /**
  * UserResponse

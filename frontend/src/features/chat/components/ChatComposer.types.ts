@@ -6,7 +6,7 @@ import type { ChatGenerationParametersState } from "@/features/chat/parameters/g
 import type { StructuredOutputSelection } from "@/features/chat/parameters/structuredOutput/useStructuredOutputSelection";
 import type { RecoveryPresentationSnapshot } from "@/features/chat/sessions/runtimeReconciliationFacade";
 import type { ChatAuthoringMode } from "@/features/chat/shared/roles";
-import type { ReasoningEffort, UserReasoningEffort } from "@/types/api/contracts.gen";
+import type { ReasoningEffort } from "@/types/api/contracts.gen";
 import type { CapabilitySupport, ChatParameterKey } from "@/types/api/types.gen";
 import type { Message, RenderableAttachmentPart } from "@/types/chat";
 import type { ChatBoundaryKey, UserId, WorkflowId } from "@/types/semantic-types.gen";
@@ -31,13 +31,13 @@ type ChatComposerAuthoring = {
   persistedMutationUnavailableReason?: string;
   recoveryStatus?: RecoveryPresentationSnapshot | null;
   onRoleChange: (role: ChatAuthoringMode) => void;
-  reasoningEffort?: UserReasoningEffort | null;
-  reasoningEffortDefault?: UserReasoningEffort | null;
+  reasoningEffort?: ReasoningEffort | null;
+  reasoningEffortDefault?: ReasoningEffort | null;
   reasoningSupport?: CapabilitySupport;
   reasoningEfforts?: ReasoningEffort[] | null;
   selectedModel?: string | null;
-  onReasoningEffortChange?: (value: UserReasoningEffort | null) => void;
-  onReasoningEffortDefaultChange?: (value: UserReasoningEffort | null) => Promise<void>;
+  onReasoningEffortChange?: (value: ReasoningEffort | null) => void;
+  onReasoningEffortDefaultChange?: (value: ReasoningEffort | null) => Promise<void>;
   generationParameters?: ChatGenerationParametersState;
   structuredOutput?: StructuredOutputSelection;
   pinnedParameterKeys?: readonly ChatParameterKey[];

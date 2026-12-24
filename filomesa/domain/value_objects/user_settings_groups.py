@@ -17,7 +17,7 @@ from filomesa.domain.value_objects.chat_title_generation import ChatTitleGenerat
 from filomesa.domain.value_objects.identifiers import ByteSize
 from filomesa.domain.value_objects.media_cleanup_policy import MediaCleanupMode, UserMediaCleanupPolicy
 from filomesa.domain.value_objects.notification_settings import NotificationSettings
-from filomesa.domain.value_objects.reasoning_effort import UserReasoningEffort
+from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
 from filomesa.domain.value_objects.user_setting_enums import Timezone
 
 
@@ -41,7 +41,7 @@ class ChatSettingsGroup(BaseModel):
     chat_model_view: ChatModelViewSettings = Field(default_factory=ChatModelViewSettings)
     chat_parameter_view: ChatParameterViewSettings = Field(default_factory=ChatParameterViewSettings)
     composer_text_draft_persistence_enabled: bool = True
-    reasoning_effort_default: UserReasoningEffort | None = None
+    reasoning_effort_default: ReasoningEffort | None = None
     auto_save_workflow_execution_history_enabled: bool = False
 
 

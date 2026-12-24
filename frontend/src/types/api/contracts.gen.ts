@@ -305,17 +305,7 @@ export type ReasoningEffort = (typeof REASONING_EFFORT)[keyof typeof REASONING_E
 
 export const REASONING_EFFORT_VALUES = Object.values(REASONING_EFFORT) as readonly ReasoningEffort[];
 
-export const USER_REASONING_EFFORT = {
-  NONE: "none",
-  LOW: "low",
-  MEDIUM: "medium",
-  HIGH: "high",
-  MAX: "max",
-} as const satisfies Record<string, import("./types.gen").UserReasoningEffort>;
-
-export type UserReasoningEffort = (typeof USER_REASONING_EFFORT)[keyof typeof USER_REASONING_EFFORT];
-
-export const USER_REASONING_EFFORT_VALUES = Object.values(USER_REASONING_EFFORT) as readonly UserReasoningEffort[];
+export const DEFAULT_SELECTABLE_REASONING_EFFORTS: readonly ReasoningEffort[] = [REASONING_EFFORT.NONE, REASONING_EFFORT.LOW, REASONING_EFFORT.MEDIUM, REASONING_EFFORT.HIGH, REASONING_EFFORT.MAX];
 
 export const SESSION_OPEN_SCROLL_POSITION = {
   TOP: "top",

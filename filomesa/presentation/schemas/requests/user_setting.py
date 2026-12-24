@@ -23,7 +23,7 @@ from filomesa.domain.value_objects.model_setting import (
     ModelSettingUpdate,
 )
 from filomesa.domain.value_objects.notification_settings import NotificationSettingsUpdate
-from filomesa.domain.value_objects.reasoning_effort import UserReasoningEffort
+from filomesa.domain.value_objects.reasoning_effort import ReasoningEffort
 from filomesa.domain.value_objects.user_setting_enums import Timezone
 
 
@@ -42,7 +42,7 @@ class UpdateUserSettingRequest(BaseModel):
         description="UTF-8 byte threshold for converting pasted text into a text attachment; null disables it.",
     )
     default_model: str | None = None
-    reasoning_effort_default: UserReasoningEffort | None = None
+    reasoning_effort_default: ReasoningEffort | None = None
     chat_model_view: ChatModelViewSettings | None = None
     chat_parameter_view: ChatParameterViewSettings | None = None
     auto_save_workflow_execution_history_enabled: bool | None = None
@@ -85,7 +85,7 @@ class UpdateChatSettingRequest(_ClosedSettingRequest):
     session_display: ChatSessionDisplaySettings | None = None
     export: ChatExportSettings | None = None
     composer_text_draft_persistence_enabled: bool | None = None
-    reasoning_effort_default: UserReasoningEffort | None = None
+    reasoning_effort_default: ReasoningEffort | None = None
     chat_model_view: ChatModelViewSettings | None = None
     chat_parameter_view: ChatParameterViewSettings | None = None
     auto_save_workflow_execution_history_enabled: bool | None = None
