@@ -4,6 +4,7 @@ import type { RenderHookOptions, RenderOptions } from "@testing-library/react";
 import { createElement, type ReactNode, useState } from "react";
 import { vi } from "vitest";
 import "@/lib/i18n";
+import type { JsonEditorSurfaceProps } from "@/components/ui/json-editor-surface";
 import { USER_SETTING_DEFAULTS } from "@/types/api/contracts.gen";
 import type { UserSettingResponse } from "@/types/api/types.gen";
 import {
@@ -12,6 +13,19 @@ import {
   fromApiChatModelView,
   toApiChatModelView,
 } from "@/utils/modelMeta";
+
+// Tests drive JSON fields as a synchronous textarea; json-editor.test.tsx covers the real CodeMirror surface.
+vi.mock("@/components/ui/json-editor-surface", () => ({
+  JsonEditorSurface: (props: JsonEditorSurfaceProps) =>
+    createElement("textarea", {
+      value: props.value,
+      onChange: (event: { target: { value: string } }) => props.onChange(event.target.value),
+      placeholder: props.placeholder,
+      "aria-label": props.ariaLabel,
+      "aria-invalid": props.isInvalid ?? false,
+      "aria-describedby": props.describedBy,
+    }),
+}));
 
 vi.mock("@testing-library/react", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@testing-library/react")>();

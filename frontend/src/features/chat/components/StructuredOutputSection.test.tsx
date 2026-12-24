@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import {
   resolveStructuredOutput,
@@ -21,31 +21,23 @@ const selectionFor = (draft: StructuredOutputDraft): StructuredOutputSelection =
   setSchemaText: vi.fn(),
 });
 
-describe("StructuredOutputSection schema preview", () => {
-  it("shows the schema pretty-printed when it is valid", () => {
-    render(
-      <StructuredOutputSection
-        selection={selectionFor({ mode: STRUCTURED_OUTPUT_MODE.JSON_SCHEMA, schemaText: '{"type":"object"}' })}
-      />,
-    );
+describe("StructuredOutputSection schema editor", () => {
+  it("reformats a valid schema in the input itself", () => {
+    const selection = selectionFor({ mode: STRUCTURED_OUTPUT_MODE.JSON_SCHEMA, schemaText: '{"type":"object"}' });
+    render(<StructuredOutputSection selection={selection} />);
 
-    expect(screen.getByTestId("structured-output-schema-preview").textContent).toBe('{\n  "type": "object"\n}');
+    fireEvent.click(screen.getByRole("button", { name: "common.actions.formatJson" }));
+
+    expect(selection.setSchemaText).toHaveBeenCalledWith('{\n  "type": "object"\n}');
   });
 
-  it("hides the preview for an invalid schema and for other modes", () => {
-    const invalid = render(
-      <StructuredOutputSection
-        selection={selectionFor({ mode: STRUCTURED_OUTPUT_MODE.JSON_SCHEMA, schemaText: "{" })}
-      />,
-    );
-    expect(screen.queryByTestId("structured-output-schema-preview")).not.toBeInTheDocument();
-    invalid.unmount();
-
+  it("shows the editor only for the JSON Schema mode", () => {
     render(
       <StructuredOutputSection
         selection={selectionFor({ mode: STRUCTURED_OUTPUT_MODE.JSON_OBJECT, schemaText: '{"type":"object"}' })}
       />,
     );
-    expect(screen.queryByTestId("structured-output-schema-preview")).not.toBeInTheDocument();
+
+    expect(screen.queryByRole("textbox")).not.toBeInTheDocument();
   });
 });

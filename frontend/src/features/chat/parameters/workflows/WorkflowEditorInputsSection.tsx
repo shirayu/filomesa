@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { JsonEditor } from "@/components/ui/json-editor";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { parseWorkflowInputs } from "../../automation/inputValidation";
@@ -57,16 +58,12 @@ export const WorkflowEditorInputsSection = ({ vm, updateVm }: WorkflowEditorInpu
       <h4 className="text-sm font-semibold">{t("chat.parameters.workflows.dialog.inputsSection")}</h4>
       <p className="text-xs text-muted-foreground">{t("chat.parameters.workflows.dialog.inputsHelp")}</p>
       <div className="space-y-1.5">
-        <Label htmlFor="workflow-inputs-json" className="text-xs">
-          {t("chat.parameters.workflows.dialog.inputDeclarations")}
-        </Label>
-        <Textarea
-          id="workflow-inputs-json"
+        <span className="text-xs font-medium">{t("chat.parameters.workflows.dialog.inputDeclarations")}</span>
+        <JsonEditor
           value={inputsJson}
-          onChange={(event) => changeInputs(event.currentTarget.value)}
-          aria-invalid={inputsError !== null}
-          className="min-h-40 font-mono text-xs"
-          spellCheck={false}
+          onChange={changeInputs}
+          ariaLabel={t("chat.parameters.workflows.dialog.inputDeclarations")}
+          isInvalid={inputsError !== null}
         />
         {inputsError ? (
           <p role="alert" className="text-xs text-destructive">

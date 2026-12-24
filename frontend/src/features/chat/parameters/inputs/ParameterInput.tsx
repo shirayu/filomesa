@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { JsonEditor } from "@/components/ui/json-editor";
 import { Label } from "@/components/ui/label";
-import { Textarea } from "@/components/ui/textarea";
 
 export interface BaseParameterConfig {
   key: string;
@@ -117,12 +117,12 @@ export const ParameterInput = ({ config, className = "" }: ParameterInputProps) 
       case "textarea": {
         const textareaConfig = config;
         return (
-          <Textarea
-            id={inputId}
+          <JsonEditor
+            className="flex-[2]"
             placeholder={textareaConfig.placeholder ? t(textareaConfig.placeholder) : undefined}
             value={textareaConfig.value}
-            onChange={(e) => textareaConfig.onChange(e.target.value)}
-            className="font-mono text-sm"
+            onChange={textareaConfig.onChange}
+            ariaLabel={parameterName}
           />
         );
       }
@@ -134,7 +134,7 @@ export const ParameterInput = ({ config, className = "" }: ParameterInputProps) 
       <div className="flex items-center gap-2">
         {config.type !== "boolean" && (
           <Label
-            htmlFor={config.visible ? inputId : undefined}
+            htmlFor={config.visible && config.type === "number" ? inputId : undefined}
             className={`flex-1 ${isValueUnset() && !config.visible ? "cursor-pointer hover:bg-accent/90 hover:rounded-md hover:pr-2 hover:py-1" : ""}`}
             onClick={handleLabelClick}
           >

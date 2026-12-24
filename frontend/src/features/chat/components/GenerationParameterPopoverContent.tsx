@@ -151,7 +151,10 @@ export const GenerationParameterPopoverContent = ({
   const { t } = useTranslation();
 
   return (
-    <PopoverContent className="w-96 space-y-1 p-3" align="end">
+    <PopoverContent
+      className="max-h-[var(--radix-popover-content-available-height)] w-96 space-y-1 overflow-y-auto p-3"
+      align="end"
+    >
       <div className="flex items-center justify-between gap-3 pr-8 pb-2">
         <span className="text-sm font-medium text-foreground">{t("chat.parameters.generation.title")}</span>
       </div>
