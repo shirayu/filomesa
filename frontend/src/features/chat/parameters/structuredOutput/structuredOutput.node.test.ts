@@ -42,6 +42,27 @@ describe("resolveStructuredOutput", () => {
       reason,
     });
   });
+
+  it.each([
+    '{"type":"json_schema"}',
+    '{"type":"nonsense"}',
+    '{"type":"object","properties":5}',
+    '{"type":["object","bogus"]}',
+    '{"type":"object","properties":{"nested":{"type":"nonsense"}}}',
+    '{"type":"array","items":{"type":"bogus"}}',
+    '{"anyOf":[{"type":"bogus"}]}',
+  ])("rejects malformed schema %s before sending", (schemaText) => {
+    expect(resolveStructuredOutput({ mode: STRUCTURED_OUTPUT_MODE.JSON_SCHEMA, schemaText }).status).toBe("invalid");
+  });
+
+  it.each([
+    '{"type":"object","properties":{"type":{"type":"string"}}}',
+    '{"type":["object","null"],"properties":{"value":{"enum":["bogus"]}}}',
+    '{"type":"array","items":{"type":"integer"}}',
+    '{"anyOf":[{"type":"string"},{"type":"null"}]}',
+  ])("accepts schema values outside schema positions: %s", (schemaText) => {
+    expect(resolveStructuredOutput({ mode: STRUCTURED_OUTPUT_MODE.JSON_SCHEMA, schemaText }).status).toBe("ok");
+  });
 });
 
 describe("isStructuredResponseFormat", () => {

@@ -1,5 +1,5 @@
 import type { ResponseFormatJsonObject, ResponseFormatJsonSchema } from "@/types/api/types.gen";
-import { zResponseFormatJsonSchema } from "@/types/api/zod.gen";
+import { JSON_SCHEMA_TYPE, zResponseFormatJsonSchema } from "@/types/api/contracts.gen";
 
 /**
  * Composer-side structured output selection. `response_format` is not a member of the
@@ -22,7 +22,7 @@ export type StructuredOutputDraft = {
   schemaText: string;
 };
 
-export type StructuredOutputInvalidReason = "schemaEmpty" | "schemaNotJson" | "schemaNotObject";
+export type StructuredOutputInvalidReason = "schemaEmpty" | "schemaNotJson" | "schemaNotObject" | "schemaInvalid";
 
 export type StructuredOutputResolution =
   | { status: "ok"; responseFormat: ResponseFormatJsonObject | ResponseFormatJsonSchema | null }
@@ -48,8 +48,34 @@ const resolveJsonSchema = (schemaText: string): StructuredOutputResolution => {
   // The generated contract accepts only a plain object as the schema body (no arrays, scalars, null).
   const checked = zResponseFormatJsonSchema.safeParse(candidate);
   if (!checked.success) return { status: "invalid", reason: "schemaNotObject" };
+  if (!isSupportedSchema(checked.data.json_schema.schema)) return { status: "invalid", reason: "schemaInvalid" };
   return { status: "ok", responseFormat: checked.data };
 };
+
+const isSupportedSchema = (value: unknown): boolean => {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const schema = value as Record<string, unknown>;
+  const schemaType = schema.type;
+  if (schemaType !== undefined) {
+    const types = Array.isArray(schemaType) ? schemaType : [schemaType];
+    if (types.length === 0 || types.some((type) => typeof type !== "string" || !JSON_SCHEMA_TYPE_VALUES.has(type))) {
+      return false;
+    }
+  }
+  if (schema.properties !== undefined) {
+    if (schema.properties === null || typeof schema.properties !== "object" || Array.isArray(schema.properties)) {
+      return false;
+    }
+    if (!Object.values(schema.properties).every(isSupportedSchema)) return false;
+  }
+  if ("items" in schema && !isSupportedSchema(schema.items)) return false;
+  if ("anyOf" in schema) {
+    if (!Array.isArray(schema.anyOf) || schema.anyOf.length === 0 || !schema.anyOf.every(isSupportedSchema)) return false;
+  }
+  return true;
+};
+
+const JSON_SCHEMA_TYPE_VALUES = new Set<string>(Object.values(JSON_SCHEMA_TYPE));
 
 /** Default sends no response_format; invalid input never degrades to a plain generation. */
 export const resolveStructuredOutput = (draft: StructuredOutputDraft): StructuredOutputResolution => {

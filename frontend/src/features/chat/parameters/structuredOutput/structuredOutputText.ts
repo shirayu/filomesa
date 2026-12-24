@@ -13,6 +13,8 @@ export const getStructuredOutputInvalidText = (reason: StructuredOutputInvalidRe
       return t("chat.parameters.generation.structuredOutput.invalid.schemaNotJson");
     case "schemaNotObject":
       return t("chat.parameters.generation.structuredOutput.invalid.schemaNotObject");
+    case "schemaInvalid":
+      return t("chat.parameters.generation.structuredOutput.invalid.schemaInvalid");
   }
 };
 

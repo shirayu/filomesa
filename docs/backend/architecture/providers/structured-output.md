@@ -13,9 +13,13 @@ Recorded generation requests keep the full `ChatParams`, so the stored
 - The SDK type rejects strings and unknown `type` values.
 - `ChatParams` additionally rejects `json_schema` without `schema`, because a
   schema-less request would silently run unconstrained on llama.cpp.
-- The schema itself is not validated; an invalid schema surfaces as a provider
-  error. `strict` is not handled and is ignored by llama.cpp. No provider or model
-  capability gate exists.
+- The schema is checked for common structural errors before it reaches the
+  provider: schema `type` values must use the JSON Schema type vocabulary, and
+  schemas under `properties`, `items`, and `anyOf` are checked recursively.
+  This is not full JSON Schema meta-schema validation; other keywords and
+  provider-specific constraints remain the provider's responsibility. `strict`
+  is not handled and is ignored by llama.cpp. No provider or model capability
+  gate exists.
 
 ## Continuation
 

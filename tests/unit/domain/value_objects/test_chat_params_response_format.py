@@ -28,6 +28,42 @@ def test_valid_response_formats_are_accepted(response_format: dict[str, Any]) ->
     assert params.response_format == response_format
 
 
+@pytest.mark.parametrize(
+    "schema",
+    [
+        {"type": "json_schema"},
+        {"type": "nonsense"},
+        {"type": "object", "properties": 5},
+        {"type": ["object", "bogus"]},
+        {"type": "object", "properties": {"nested": {"type": "nonsense"}}},
+        {"type": "array", "items": {"type": "bogus"}},
+        {"anyOf": [{"type": "bogus"}]},
+    ],
+)
+def test_invalid_schema_shapes_are_rejected(schema: dict[str, Any]) -> None:
+    with pytest.raises(ValidationError):
+        ChatParams.model_validate(
+            {"response_format": {"type": "json_schema", "json_schema": {"name": "response", "schema": schema}}}
+        )
+
+
+@pytest.mark.parametrize(
+    "schema",
+    [
+        {"type": "object", "properties": {"type": {"type": "string"}}},
+        {"type": ["object", "null"], "properties": {"value": {"enum": ["bogus"]}}},
+        {"type": "array", "items": {"type": "integer"}},
+        {"anyOf": [{"type": "string"}, {"type": "null"}]},
+    ],
+)
+def test_valid_schema_locations_are_accepted(schema: dict[str, Any]) -> None:
+    params = ChatParams.model_validate(
+        {"response_format": {"type": "json_schema", "json_schema": {"name": "response", "schema": schema}}}
+    )
+
+    assert params.response_format is not None
+
+
 @pytest.mark.parametrize("response_format", ["json_object", {"type": "xml"}])
 def test_type_level_invalid_response_formats_stay_rejected(response_format: object) -> None:
     with pytest.raises(ValidationError):
