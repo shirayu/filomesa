@@ -35,7 +35,7 @@ from filomesa.usecase.common.persisted_mutation_execution import (
 _CLEANUP_TASK_RESOURCE_COUNT = 1
 
 
-def _pending_resource_count(heartbeat: DurableActionHeartbeat | None) -> int:
+def pending_resource_count(heartbeat: DurableActionHeartbeat | None) -> int:
     heartbeat_count = heartbeat.active_worker_count if heartbeat is not None else 0
     return _CLEANUP_TASK_RESOURCE_COUNT + heartbeat_count
 
@@ -96,7 +96,7 @@ async def persist_aborted_send_partial(
                 "session_id=%s assistant_message_id=%s timeout_seconds=%.3f"
             ),
             timeout_args=(session_id, assistant_message_id, timeout_seconds),
-            resource_count=_pending_resource_count(heartbeat),
+            resource_count=pending_resource_count(heartbeat),
             fatal_cause=fatal_cause,
             supervisor=resource_supervisor,
         )
@@ -180,7 +180,7 @@ async def _persist_aborted_continuation_partial(
                 "session_id=%s source_message_id=%s assistant_message_id=%s timeout_seconds=%.3f"
             ),
             timeout_args=(request.session_id, request.source_message_id, request.assistant_message_id, timeout_seconds),
-            resource_count=_pending_resource_count(heartbeat),
+            resource_count=pending_resource_count(heartbeat),
             fatal_cause=fatal_cause,
             supervisor=resource_supervisor,
         )

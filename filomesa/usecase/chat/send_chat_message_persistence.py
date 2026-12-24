@@ -17,7 +17,7 @@ from filomesa.domain.value_objects.generation_record import (
 from filomesa.domain.value_objects.identifiers import MessageId, SessionId, SessionRevision, UserId
 from filomesa.domain.value_objects.message_role import MessageRole
 from filomesa.usecase.chat.continuation_persistence import build_persisted_parts_and_telemetry
-from filomesa.usecase.chat.durable_action_settlement import terminalize_claimed_action
+from filomesa.usecase.chat.durable_action_settlement import persisted_terminal_result, terminalize_claimed_action
 from filomesa.usecase.common.chat import (
     get_existing_message_by_id,
     get_existing_message_in_session,
@@ -182,11 +182,7 @@ async def persist_assistant_message(  # lint-ignore: chat-usecase-owner-scope - 
                 revision=result.session_revision,
                 selection_kind=RuntimeSelectionKind.SELECTED_LEAF,
                 selected_message_id=result.message.id,
-                result={
-                    "status": "persisted",
-                    "partial": generation_result is not None
-                    and generation_result.finish_reason == FinishReason.ABORTED,
-                },
+                result=persisted_terminal_result(generation_result),
             )
         if durable_action is not None or not result.evidence.replayed:
             await uow.commit()

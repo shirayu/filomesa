@@ -29,7 +29,10 @@ request-shape classifier recognizes a narrower contract; text containing
 
 The classification applies before the upstream stream starts and while chunks
 are being read. Once an SSE response has started, an application error frame is
-followed by `[DONE]`; the HTTP status is not changed. Normal stream completion
+followed by `[DONE]`; the HTTP status is not changed. For a persisted session the
+error frame is held back until the failure is settled: a saved failure sends its
+persistence metadata, including the new session revision, before the error frame,
+and a fallback settlement sends no metadata. Normal stream completion
 requires a non-null `finish_reason` chunk before provider EOF. EOF before that
 marker uses the same `OPENAI_STREAM_INTERRUPTED` error code as a stream-time
 connection failure.

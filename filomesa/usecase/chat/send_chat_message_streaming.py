@@ -87,6 +87,11 @@ async def _stream_provider_chunks(
         except StopRequestedError:
             ctx.stop_was_requested = True
             return
+        except Exception:
+            # The observed failure decides the outcome; settlement still proves the action fence.
+            if stream_state.stream_failed:
+                return
+            raise
         chunk = _attach_context_selection(chunk, ctx.context_selection, ctx.chat_prompt_config)
         if not stream_state.capture(chunk, None):
             continue
@@ -137,13 +142,13 @@ async def stream_happy_path(
     async for chunk in _stream_provider_chunks(ctx, provider_iterator, stream_state):
         yield chunk
 
-    if ctx.stop_was_requested:
-        async for chunk in finalize_stop_requested_stream(ctx, stream_state):
+    if stream_state.stream_failed:
+        async for chunk in finalize_provider_failed_stream(ctx, stream_state):
             yield chunk
         return
 
-    if stream_state.stream_failed:
-        async for chunk in finalize_provider_failed_stream(ctx, stream_state):
+    if ctx.stop_was_requested:
+        async for chunk in finalize_stop_requested_stream(ctx, stream_state):
             yield chunk
         return
 
@@ -211,7 +216,7 @@ async def _response_generator(
         )
         raise
     finally:
-        if not ctx.terminalization_started and stream_state.has_saveable_partial():
+        if not ctx.terminalization_started and stream_state.has_unsaved_outcome():
             ctx.begin_terminalization()
             await persist_partial_and_resolve_stop(ctx, stream_state)
         await _stop_heartbeat(ctx)
@@ -265,7 +270,13 @@ def build_response_generator(
         context_selection=context_selection,
         chat_prompt_config=chat_prompt_config,
     )
-    stream_state = AssistantStreamState(context_selection, chat_prompt_config)
+    stream_state = AssistantStreamState(
+        context_selection,
+        chat_prompt_config,
+        GenerationRequestSnapshot(
+            model=model_reference, chat_params=params, provider_request_options=provider_request_options
+        ),
+    )
     if durable_action is not None and background_task_supervisor is not None:
         from filomesa.usecase.chat.send_chat_message_streaming_detached import detached_durable_response_generator
 

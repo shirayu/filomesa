@@ -27,8 +27,8 @@ reach the chat reducer.
 The canonical settlement header stores a nullable direct reference to the
 durable action that produced the current settlement, bound by a composite
 `(session_id, action_id)` foreign key so a header can only reference an action
-in its own session. A durable terminal write (successful persistence, provider
-failure fallback, expiry, or a stopped partial) sets this reference in the same
+in its own session. A durable terminal write (successful persistence, a persisted
+or fallback provider failure, expiry, or a stopped partial) sets this reference in the same
 transaction that closes the action; every other settlement transition --
 unsettled admission, metadata-only revision advance, initial-selection sync,
 and normal graph mutation -- explicitly clears it. `action_settlement` appears

@@ -1,6 +1,10 @@
 import { renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { resetChatSaveCoordinatorForTest } from "@/features/chat/sessions/chatSaveCoordinator";
+import {
+  getExpectedSessionRevision,
+  resetChatSaveCoordinatorForTest,
+} from "@/features/chat/sessions/chatSaveCoordinator";
+import { StreamingError } from "@/features/chat/streaming/chatStream.errors";
 import { createMockStreamGenerator, createTestMessage } from "@/features/chat/test-utils";
 import { buildMessageId, buildSessionId, buildSessionRevision, buildUserId } from "@/test/utils/semantic-type-builders";
 import { trustedWireModelId } from "@/types/semantic-types.gen";
@@ -106,5 +110,41 @@ describe("useChatStreaming revision recovery", () => {
         expectedRevision: 7,
       }),
     );
+  });
+
+  it("adopts the revision a persisted provider failure reported before its error frame", async () => {
+    vi.mocked(chatSessionService.getChatSessionMetadata).mockResolvedValueOnce({
+      id: buildSessionId("session-1"),
+      user_id: buildUserId("metadata-user"),
+      title: null,
+      created_at: "2024-01-01T00:00:00Z",
+      last_activity: "2024-01-01T00:00:00Z",
+      revision: buildSessionRevision(7),
+    });
+    vi.mocked(createChatStream).mockResolvedValue(
+      (async function* () {
+        yield* createMockStreamGenerator(["metadata"]);
+        throw new StreamingError({ message: "Provider failed" });
+      })(),
+    );
+    vi.mocked(processStreamChunk).mockReturnValueOnce({ content: "", session_revision: buildSessionRevision(8) });
+
+    const { result } = renderHook(() => useChatStreaming(mockCallbacks));
+
+    const finalState = await result.current.executeStream({
+      selectedModel: trustedWireModelId("test-model"),
+      chatParams: {},
+      requestMessages: [],
+      requestBuilder: {
+        historyMessages: [],
+        latestMessage: createTestMessage({ id: "req-builder-latest-2", role: "user", text: "test" }),
+      },
+      assistantMessageId: buildMessageId("assistant-provider-failure"),
+      requestSource: defaultRequestSource,
+      sessionId: buildSessionId("session-1"),
+    });
+
+    expect(finalState?.streamStatus).toBe("error");
+    expect(getExpectedSessionRevision(buildSessionId("session-1"))).toBe(8);
   });
 });

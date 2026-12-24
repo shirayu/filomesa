@@ -26,7 +26,7 @@ from filomesa.usecase.chat.continuation_message_commands import (
     persist_settled_replacement,
 )
 from filomesa.usecase.chat.continue_assistant_message_contract import ContinueAssistantMessageUseCaseRequest
-from filomesa.usecase.chat.durable_action_settlement import terminalize_claimed_action
+from filomesa.usecase.chat.durable_action_settlement import persisted_terminal_result, terminalize_claimed_action
 from filomesa.usecase.common.chat import get_existing_message_in_session, get_session_for_user
 from filomesa.usecase.common.decision_series import ensure_decision_series_after
 from filomesa.usecase.common.persisted_mutation_execution import (
@@ -132,10 +132,7 @@ async def _terminalize_continuation_action(
         revision=result.session_revision,
         selection_kind=RuntimeSelectionKind.SELECTED_LEAF,
         selected_message_id=result.message.id,
-        result={
-            "status": "persisted",
-            "partial": generation_result is not None and generation_result.finish_reason == FinishReason.ABORTED,
-        },
+        result=persisted_terminal_result(generation_result),
     )
 
 

@@ -18,7 +18,11 @@ from filomesa.domain.value_objects.chat_stream_event import DoneEvent
 from filomesa.domain.value_objects.content_part import ContentPartType, TextPart
 from filomesa.domain.value_objects.message_role import MessageRole
 from filomesa.domain.value_objects.model_identifier import ModelIdentifier
-from filomesa.usecase.chat import continuation_streaming_finalize, send_chat_message_streaming_finalize
+from filomesa.usecase.chat import (
+    continuation_streaming_finalize,
+    send_chat_message_streaming_finalize,
+    stream_failure_persistence,
+)
 from filomesa.usecase.chat.continuation_streaming_finalize import (
     ContinuationStreamContext,
     finalize_provider_failed_continuation,
@@ -36,6 +40,7 @@ from filomesa.usecase.common.persisted_mutation_policy import PersistedMutationC
 from tests.factories import (
     make_session_revision,
 )
+from tests.unit.stubs.chat_stream_events import event_from_sse_fixture
 from tests.unit.stubs.persisted_mutation import make_persisted_mutation_evidence
 from tests.unit.stubs.unit_of_work import StubUnitOfWork
 
@@ -153,10 +158,12 @@ async def test_send_stop_requested_finalizer_omits_missing_done_chunk(monkeypatc
 
 
 @pytest.mark.asyncio
-async def test_send_provider_failed_finalizer_settles_durable_action_and_yields_done(
+async def test_send_provider_failed_finalizer_falls_back_when_the_answer_cannot_be_saved(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     state = AssistantStreamState()
+    error = event_from_sse_fixture('data: {"error":{"message":"provider failed"}}\n\n')
+    assert state.capture(error, None) is False
     state.done_chunk = DoneEvent()
     registry = MagicMock(spec=ChatStreamRegistryInterface)
     action = object()
@@ -165,7 +172,12 @@ async def test_send_provider_failed_finalizer_settles_durable_action_and_yields_
     async def settle(**kwargs: Any) -> None:
         settlements.append(kwargs)
 
-    monkeypatch.setattr(send_chat_message_streaming_finalize, "settle_claimed_action_fallback", settle)
+    async def fail_persist(**kwargs: Any) -> object:
+        del kwargs
+        raise AppException(ChatErrorCode.GENERAL, "persist failed")
+
+    monkeypatch.setattr(send_chat_message_streaming_finalize, "persist_assistant_message", fail_persist)
+    monkeypatch.setattr(stream_failure_persistence, "settle_claimed_action_fallback", settle)
 
     chunks = [
         chunk
@@ -174,7 +186,7 @@ async def test_send_provider_failed_finalizer_settles_durable_action_and_yields_
         )
     ]
 
-    assert chunks == [DoneEvent()]
+    assert chunks == [error, DoneEvent()]
     assert settlements[0]["action"] is action
     assert settlements[0]["result"] == {"status": "provider-failed"}
     registry.resolve_naturally_completed.assert_called_once()
@@ -223,10 +235,12 @@ async def test_continuation_stop_finalizer_omits_missing_done_chunk(monkeypatch:
 
 
 @pytest.mark.asyncio
-async def test_continuation_provider_failed_finalizer_settles_durable_action_and_yields_done(
+async def test_continuation_provider_failed_finalizer_falls_back_when_the_answer_cannot_be_saved(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     state = AssistantStreamState()
+    error = event_from_sse_fixture('data: {"error":{"message":"provider failed"}}\n\n')
+    assert state.capture(error, None) is False
     state.done_chunk = DoneEvent()
     registry = MagicMock(spec=ChatStreamRegistryInterface)
     action = object()
@@ -235,7 +249,12 @@ async def test_continuation_provider_failed_finalizer_settles_durable_action_and
     async def settle(**kwargs: Any) -> None:
         settlements.append(kwargs)
 
-    monkeypatch.setattr(continuation_streaming_finalize, "settle_claimed_action_fallback", settle)
+    async def fail_persist(**kwargs: Any) -> object:
+        del kwargs
+        raise AppException(ChatErrorCode.GENERAL, "persist failed")
+
+    monkeypatch.setattr(continuation_streaming_finalize, "persist_continuation_message", fail_persist)
+    monkeypatch.setattr(stream_failure_persistence, "settle_claimed_action_fallback", settle)
 
     chunks = [
         chunk
@@ -245,7 +264,7 @@ async def test_continuation_provider_failed_finalizer_settles_durable_action_and
         )
     ]
 
-    assert chunks == [DoneEvent()]
+    assert chunks == [error, DoneEvent()]
     assert settlements[0]["action"] is action
     assert settlements[0]["result"] == {"status": "provider-failed"}
     registry.resolve_naturally_completed.assert_called_once()

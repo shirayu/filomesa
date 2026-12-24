@@ -406,7 +406,7 @@ async def test_continue_assistant_message_does_not_emit_done_when_provider_omits
 
 @pytest.mark.asyncio
 async def test_continue_assistant_message_stream_error_without_done_returns_without_done() -> None:
-    """Structured stream errors without DONE are forwarded without persistence."""
+    """Structured stream errors without DONE are forwarded after the persisted metadata."""
     uow = StubUnitOfWork()
     provider = MagicMock(spec=LLMProviderInterface)
 
@@ -435,9 +435,9 @@ async def test_continue_assistant_message_stream_error_without_done_returns_with
     )
     chunks = await consume(response.completion)
 
-    assert len(chunks) == 1
-    assert isinstance(chunks[0], StreamErrorEvent)
-    assert chunks[0].data.error.detail == "provider failed"
+    assert [str(chunk.kind) for chunk in chunks] == ["metadata", "error"]
+    assert isinstance(chunks[1], StreamErrorEvent)
+    assert chunks[1].data.error.detail == "provider failed"
 
 
 @pytest.mark.asyncio

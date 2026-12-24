@@ -15,10 +15,16 @@ from filomesa.domain.value_objects.durable_runtime_contract import CleanupOutcom
 from filomesa.domain.value_objects.generation_record import (
     FinishReason,
     GenerationContextSelection,
+    GenerationFailure,
+    GenerationFailureSource,
+    GenerationRequestSnapshot,
     GenerationResult,
+    StreamFailurePhase,
 )
 from filomesa.domain.value_objects.identifiers import DurationSeconds
 from filomesa.usecase.chat.continuation_stream_metadata import StreamMetadata, is_done_chunk, is_metadata_chunk
+
+STREAM_FAILURE_PHASES = frozenset(phase.value for phase in StreamFailurePhase)
 
 
 class AssistantStreamState:
@@ -28,19 +34,25 @@ class AssistantStreamState:
         self,
         context_selection: GenerationContextSelection | None = None,
         chat_prompt_config: ChatPromptConfig | None = None,
+        requested_generation: GenerationRequestSnapshot | None = None,
     ) -> None:
+        self.requested_generation = requested_generation
         self.metadata = StreamMetadata(context_selection, chat_prompt_config)
         self.content_parts: list[str] = []
         self.reasoning_parts: list[str] = []
         self.pending_content = ""
-        self.stream_failed = False
+        self.error_chunk: StreamErrorEvent | None = None
+        self.failure_settlement_started = False
+        self.failure_settled = False
         self.done_chunk: ChatStreamEvent | None = None
 
     def capture(self, chunk: ChatStreamEvent, chat_prompt_config: ChatPromptConfig | None) -> bool:
         """Capture a typed provider event and report whether it should be yielded."""
         self.metadata.capture(chunk, chat_prompt_config)
         if isinstance(chunk, StreamErrorEvent):
-            self.stream_failed = True
+            # Held back until settlement: a consumer stops reading at the error frame.
+            self.error_chunk = self.error_chunk or chunk
+            return False
         if is_done_chunk(chunk):
             self.done_chunk = chunk
             return False
@@ -66,8 +78,31 @@ class AssistantStreamState:
     def reasoning(self) -> str:
         return "".join(self.reasoning_parts)
 
+    @property
+    def stream_failed(self) -> bool:
+        return self.error_chunk is not None
+
     def has_saveable_partial(self) -> bool:
         return bool(self.content.strip() or self.reasoning.strip())
+
+    def has_unsaved_outcome(self) -> bool:
+        return self.stream_failed or self.has_saveable_partial()
+
+    def record_failure(self) -> None:
+        """Describe the observed failure in the metadata that is persisted and published."""
+        if self.error_chunk is None:
+            return
+        error = self.error_chunk.data.error
+        phase = (error.context or {}).get("phase")
+        failure = GenerationFailure(
+            source=GenerationFailureSource.SERVER_OBSERVED,
+            error_id=error.error_id,
+            error_code=error.error_code,
+            phase=StreamFailurePhase(phase) if isinstance(phase, str) and phase in STREAM_FAILURE_PHASES else None,
+        )
+        result = self.metadata.generation_result or GenerationResult()
+        self.metadata.generation_result = result.model_copy(update={"failure": failure})
+        self.metadata.ensure_generation_request(self.requested_generation)
 
 
 def aborted_generation_result(generation_result: GenerationResult | None) -> GenerationResult:

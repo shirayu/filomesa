@@ -17,7 +17,7 @@ from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.repositories.unit_of_work import UnitOfWorkInterface
 from filomesa.domain.services.chat_stream_registry import ChatStreamRegistryInterface
 from filomesa.domain.services.runtime_resource_supervisor import RuntimeResourceSupervisorInterface
-from filomesa.domain.value_objects.chat_stream_event import ChatStreamEvent
+from filomesa.domain.value_objects.chat_stream_event import ChatStreamEvent, StreamMetadataEvent
 from filomesa.domain.value_objects.durable_action_state import DurableActionRecord
 from filomesa.domain.value_objects.identifiers import DurationSeconds, MessageId, SessionId
 from filomesa.usecase.chat.continuation_content import merge_continuation_prefix_parts
@@ -27,6 +27,7 @@ from filomesa.usecase.chat.continue_assistant_message_contract import ContinueAs
 from filomesa.usecase.chat.durable_action_heartbeat import DurableActionHeartbeat
 from filomesa.usecase.chat.durable_action_settlement import settle_claimed_action_fallback
 from filomesa.usecase.chat.stream_abort_persistence import persist_aborted_continuation_partial
+from filomesa.usecase.chat.stream_failure_persistence import finalize_failed_stream, settle_disconnected_failure
 from filomesa.usecase.chat.stream_persistence import AssistantStreamState
 from filomesa.usecase.chat.stream_stop_registration import (
     resolve_stream_naturally_completed,
@@ -90,8 +91,13 @@ async def persist_stopped_continuation_partial(
     Mirrors send_chat_message_streaming_finalize.persist_partial_and_resolve_stop's
     contract so continuation streams honor the same stop/finalize guarantee as send:
     the registry must resolve exactly once, whether or not there was a saveable
-    partial to persist.
+    partial to persist. A failure observed before the interruption keeps its own outcome.
     """
+    if stream_state.stream_failed:
+        await settle_disconnected_failure(
+            ctx, stream_state, partial(_persist_answer, ctx, stream_state, delete_source=False)
+        )
+        return
     if not stream_state.has_saveable_partial():
         ctx.begin_terminalization()
         if ctx.durable_action is not None:
@@ -151,42 +157,47 @@ async def finalize_stopped_continuation(
         yield stream_state.done_chunk
 
 
+async def _persist_answer(
+    ctx: ContinuationStreamContext, stream_state: AssistantStreamState, *, delete_source: bool
+) -> StreamMetadataEvent:
+    """Persist the prefix merged with the received answer and describe what was saved."""
+    merged_content = merge_continuation_prefix_parts(ctx.assistant_prefix, stream_state.content)
+    persist_result = await persist_continuation_message(
+        uow=ctx.uow,
+        request=ctx.request,
+        source_message=ctx.source_message,
+        full_content=merged_content.content,
+        reasoning_content=f"{stream_state.reasoning}{merged_content.reasoning}",
+        generation_request=stream_state.metadata.generation_request,
+        generation_result=stream_state.metadata.generation_result,
+        generation_telemetry=stream_state.metadata.generation_telemetry,
+        delete_source_after_continue=delete_source,
+        durable_action=ctx.durable_action,
+    )
+    return build_persisted_metadata_chunk(
+        metadata=stream_state.metadata,
+        persisted_message=persist_result.message,
+        deleted_source_message_id=persist_result.deleted_source_message_id,
+        session_revision=persist_result.session_revision,
+        evidence=persist_result.evidence,
+    )
+
+
 async def finalize_provider_failed_continuation(
     ctx: ContinuationStreamContext, stream_state: AssistantStreamState
 ) -> AsyncGenerator[ChatStreamEvent]:
-    ctx.begin_terminalization()
-    if ctx.durable_action is not None:
-        await settle_claimed_action_fallback(
-            uow=ctx.uow,
-            action=ctx.durable_action,
-            result={"status": "provider-failed"},
-            resource_supervisor=ctx.resource_supervisor,
-        )
-    if stream_state.done_chunk is not None:
-        yield stream_state.done_chunk
-    resolve_stream_naturally_completed(
-        ctx.stream_registry, session_id=ctx.session_id, assistant_message_id=ctx.assistant_message_id
-    )
+    """Save the failed continuation beside its source, which a failure never deletes."""
+    persist = partial(_persist_answer, ctx, stream_state, delete_source=False)
+    async for chunk in finalize_failed_stream(ctx, stream_state, persist):
+        yield chunk
 
 
 async def persist_completed_continuation(
     ctx: ContinuationStreamContext, stream_state: AssistantStreamState
 ) -> AsyncGenerator[ChatStreamEvent]:
     ctx.begin_terminalization()
-    merged_content = merge_continuation_prefix_parts(ctx.assistant_prefix, stream_state.content)
     try:
-        persist_result = await persist_continuation_message(
-            uow=ctx.uow,
-            request=ctx.request,
-            source_message=ctx.source_message,
-            full_content=merged_content.content,
-            reasoning_content=f"{stream_state.reasoning}{merged_content.reasoning}",
-            generation_request=stream_state.metadata.generation_request,
-            generation_result=stream_state.metadata.generation_result,
-            generation_telemetry=stream_state.metadata.generation_telemetry,
-            delete_source_after_continue=ctx.request.delete_source_after_continue,
-            durable_action=ctx.durable_action,
-        )
+        metadata = await _persist_answer(ctx, stream_state, delete_source=ctx.request.delete_source_after_continue)
     except AppException as error:
         if error.error_code not in {ChatErrorCode.SESSION_REVISION_CONFLICT, ChatErrorCode.GENERAL}:
             raise
@@ -214,13 +225,7 @@ async def persist_completed_continuation(
         if stream_state.done_chunk is not None:
             yield stream_state.done_chunk
         return
-    yield build_persisted_metadata_chunk(
-        metadata=stream_state.metadata,
-        persisted_message=persist_result.message,
-        deleted_source_message_id=persist_result.deleted_source_message_id,
-        session_revision=persist_result.session_revision,
-        evidence=persist_result.evidence,
-    )
+    yield metadata
     if stream_state.done_chunk is not None:
         yield stream_state.done_chunk
     resolve_stream_naturally_completed(

@@ -18,7 +18,7 @@ from filomesa.domain.value_objects.chat_prompt_config import ChatPromptConfig
 from filomesa.domain.value_objects.chat_stream_event import ChatStreamEvent
 from filomesa.domain.value_objects.durable_action_contract import DurableControlFrame
 from filomesa.domain.value_objects.durable_action_state import DurableActionRecord
-from filomesa.domain.value_objects.generation_record import GenerationContextSelection
+from filomesa.domain.value_objects.generation_record import GenerationContextSelection, GenerationRequestSnapshot
 from filomesa.domain.value_objects.identifiers import DurationSeconds, WireModelId
 from filomesa.domain.value_objects.provider_message import ProviderMessage
 from filomesa.domain.value_objects.provider_options import ProviderRequestOptions
@@ -89,6 +89,11 @@ async def _stream_provider_chunks(
         except StopRequestedError:
             ctx.stop_was_requested = True
             return
+        except Exception:
+            # The observed failure decides the outcome; settlement still proves the action fence.
+            if stream_state.stream_failed:
+                return
+            raise
         if not stream_state.capture(chunk, chat_prompt_config):
             continue
         yield chunk
@@ -142,13 +147,13 @@ async def _stream_happy_path(
     async for chunk in _stream_provider_chunks(ctx, provider_iterator, stream_state, chat_prompt_config):
         yield chunk
 
-    if ctx.stop_was_requested:
-        async for chunk in finalize_stopped_continuation(ctx, stream_state):
+    if stream_state.stream_failed:
+        async for chunk in finalize_provider_failed_continuation(ctx, stream_state):
             yield chunk
         return
 
-    if stream_state.stream_failed:
-        async for chunk in finalize_provider_failed_continuation(ctx, stream_state):
+    if ctx.stop_was_requested:
+        async for chunk in finalize_stopped_continuation(ctx, stream_state):
             yield chunk
         return
 
@@ -269,7 +274,13 @@ def build_response_generator(
         model_reference,
         params,
         chat_prompt_config,
-        AssistantStreamState(context_selection, chat_prompt_config),
+        AssistantStreamState(
+            context_selection,
+            chat_prompt_config,
+            GenerationRequestSnapshot(
+                model=model_reference, chat_params=params, provider_request_options=provider_request_options
+            ),
+        ),
         control_frame,
         provider_request_options,
     )
