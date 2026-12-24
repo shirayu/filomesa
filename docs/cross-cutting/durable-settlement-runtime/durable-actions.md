@@ -64,8 +64,9 @@ unchanged. Terminal persistence failure keeps recovery
 authority with the active action until lease expiry can settle deterministically.
 
 A provider failure persists its assistant message the same way, with the output
-received so far (possibly none) and the failure diagnosis, in the transaction
-that closes the action. It never deletes a continuation source, even when the
+received so far (possibly none) and the
+[failure diagnosis](../../backend/architecture/providers/stream-wire-contract.md#generation-failure),
+in the transaction that closes the action. It never deletes a continuation source, even when the
 request asked for deletion after success. When that message cannot be saved, the
 action settles to the stored fallback instead and the history records no
 failure. A failure observed before a stop or disconnect stays a failure.
