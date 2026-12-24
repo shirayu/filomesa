@@ -72,7 +72,7 @@ export const StructuredOutputSection = ({ selection }: { selection: StructuredOu
                 {t("chat.parameters.generation.structuredOutput.schemaPreview")}
               </span>
               <div data-testid="structured-output-schema-preview">
-                <JsonCode code={schemaPreview} className="max-h-48" />
+                <JsonCode code={schemaPreview} className="max-h-48 text-xs" />
               </div>
             </div>
           ) : null}

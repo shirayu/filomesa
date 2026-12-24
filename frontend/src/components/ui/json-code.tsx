@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-const WRAP_CLASS = "whitespace-pre-wrap break-words font-mono text-[10px]";
+const WRAP_CLASS = "whitespace-pre-wrap break-words font-mono";
 
 /**
  * Syntax-highlighted JSON. Highlights the string directly instead of going through Markdown, so
@@ -31,7 +31,7 @@ export const JsonCode = ({ code, className }: { code: string; className?: string
     };
   }, [code]);
 
-  const boxClass = cn("overflow-auto rounded border border-border/40", className);
+  const boxClass = cn("overflow-auto rounded border border-border/40 text-[10px]", className);
 
   // Plain text until the highlighter is ready, and never the HTML of an earlier value.
   if (highlighted?.code !== code) {
@@ -40,7 +40,10 @@ export const JsonCode = ({ code, className }: { code: string; className?: string
 
   return (
     <div
-      className={cn(boxClass, "[&_pre]:p-2 [&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_code]:text-[10px]")}
+      className={cn(
+        boxClass,
+        "[&_pre]:p-2 [&_pre]:whitespace-pre-wrap [&_pre]:break-words [&_pre]:[font-size:inherit] [&_pre]:[line-height:inherit] [&_code]:[font-size:inherit]",
+      )}
       // biome-ignore lint/security/noDangerouslySetInnerHtml: Shiki codeToHtml output only; the input is escaped
       dangerouslySetInnerHTML={{ __html: highlighted.html }}
     />
