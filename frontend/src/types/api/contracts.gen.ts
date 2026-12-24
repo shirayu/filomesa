@@ -226,6 +226,23 @@ export type FinishReason = (typeof FINISH_REASON)[keyof typeof FINISH_REASON];
 
 export const FINISH_REASON_VALUES = Object.values(FINISH_REASON) as readonly FinishReason[];
 
+export const GENERATION_FAILURE_SOURCE = {
+  SERVER_OBSERVED: "server_observed",
+  CLIENT_REPORTED: "client_reported",
+} as const satisfies Record<string, import("./types.gen").GenerationFailureSource>;
+
+export type GenerationFailureSource = (typeof GENERATION_FAILURE_SOURCE)[keyof typeof GENERATION_FAILURE_SOURCE];
+
+export const STREAM_FAILURE_PHASE = {
+  FIRST_TOKEN: "first-token",
+  INTER_CHUNK: "inter-chunk",
+  PROVIDER_DISCONNECT: "provider_disconnect",
+  PROVIDER_EOF: "provider_eof",
+  PROVIDER_LOAD_EOF: "provider_load_eof",
+} as const satisfies Record<string, import("./types.gen").StreamFailurePhase>;
+
+export type StreamFailurePhase = (typeof STREAM_FAILURE_PHASE)[keyof typeof STREAM_FAILURE_PHASE];
+
 export const PROVIDER_REQUEST_PATCH_MODE = {
   APPEND: "append",
   REPLACE: "replace",

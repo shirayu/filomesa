@@ -3363,6 +3363,31 @@ export type GenerationContextSelection = {
 };
 
 /**
+ * GenerationFailure
+ *
+ * Diagnosis of a generation that ended in an application-visible failure.
+ *
+ * Kept apart from ``FinishReason``, which describes why a provider stopped generating.
+ * Provider detail text and raw error context are deliberately not part of this contract.
+ */
+export type GenerationFailure = {
+  source: GenerationFailureSource;
+  /**
+   * Error Id
+   */
+  error_id?: ErrorId | null;
+  error_code?: ErrorCode | null;
+  phase?: StreamFailurePhase | null;
+};
+
+/**
+ * GenerationFailureSource
+ *
+ * Who observed a generation failure. Assigned by the server, never chosen by a client.
+ */
+export type GenerationFailureSource = 'server_observed' | 'client_reported';
+
+/**
  * GenerationRequestSnapshot
  *
  * Snapshot of what was generated and with which settings.
@@ -3394,6 +3419,10 @@ export type GenerationRequestSnapshot = {
 export type GenerationResult = {
   finish_reason?: FinishReason | null;
   token_usage?: TokenUsage | null;
+  /**
+   * Failure diagnosis; absent when the generation did not fail.
+   */
+  failure?: GenerationFailure | null;
 };
 
 /**
@@ -7415,6 +7444,13 @@ export type StorageStatus = {
    */
   health: string;
 };
+
+/**
+ * StreamFailurePhase
+ *
+ * Where in the provider stream a failure was observed. Records ordering, not a cause.
+ */
+export type StreamFailurePhase = 'first-token' | 'inter-chunk' | 'provider_disconnect' | 'provider_eof' | 'provider_load_eof';
 
 /**
  * SystemMediaCleanupPolicy

@@ -2,6 +2,7 @@ import { StreamingError } from "@/features/chat/streaming/chatStream.errors";
 import {
   CHAT_ERROR_CODE,
   EXTERNAL_API_ERROR_CODE,
+  STREAM_FAILURE_PHASE,
   STREAMING_ERROR_CONTEXT_PAIRED_KEYS,
   STREAMING_ERROR_CONTEXT_VALUE_KINDS,
   STREAMING_ERROR_DETAIL_MAX_LENGTH,
@@ -127,7 +128,7 @@ export const toStreamOperationError = (
     const providerDiagnostic = PROVIDER_DIAGNOSTIC_CODES.has(error.response.error_code);
     const providerLoadEnded =
       error.response.error_code === EXTERNAL_API_ERROR_CODE.OPENAI_STREAM_INTERRUPTED &&
-      error.response.context?.phase === "provider_load_eof";
+      error.response.context?.phase === STREAM_FAILURE_PHASE.PROVIDER_LOAD_EOF;
     return {
       ...normalized,
       detail: providerLoadEnded

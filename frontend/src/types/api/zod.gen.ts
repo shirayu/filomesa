@@ -1348,6 +1348,13 @@ export const zGenerationContextSelection = z.object({
 });
 
 /**
+ * GenerationFailureSource
+ *
+ * Who observed a generation failure. Assigned by the server, never chosen by a client.
+ */
+export const zGenerationFailureSource = z.enum(['server_observed', 'client_reported']);
+
+/**
  * GpuPerformanceStat
  *
  * Single GPU performance telemetry sample.
@@ -3515,6 +3522,19 @@ export const zStatusResponse = z.object({
 });
 
 /**
+ * StreamFailurePhase
+ *
+ * Where in the provider stream a failure was observed. Records ordering, not a cause.
+ */
+export const zStreamFailurePhase = z.enum([
+  'first-token',
+  'inter-chunk',
+  'provider_disconnect',
+  'provider_eof',
+  'provider_load_eof'
+]);
+
+/**
  * SystemMediaCleanupPolicy
  *
  * Administrator-owned policy, which cannot inherit another policy.
@@ -3820,16 +3840,6 @@ export const zTokenUsage = z.object({
   prompt_tokens: z.int().gte(0).transform((v) => v as TokenCount).nullish(),
   completion_tokens: z.int().gte(0).transform((v) => v as TokenCount).nullish(),
   total_tokens: z.int().gte(0).transform((v) => v as TokenCount).nullish()
-});
-
-/**
- * GenerationResult
- *
- * Summary of the generation result. Holds no observed timing.
- */
-export const zGenerationResult = z.object({
-  finish_reason: zFinishReason.nullish(),
-  token_usage: zTokenUsage.nullish()
 });
 
 /**
@@ -4445,6 +4455,32 @@ export const zErrorCode = z.union([
   zMediaErrorCode,
   zSetupErrorCode
 ]);
+
+/**
+ * GenerationFailure
+ *
+ * Diagnosis of a generation that ended in an application-visible failure.
+ *
+ * Kept apart from ``FinishReason``, which describes why a provider stopped generating.
+ * Provider detail text and raw error context are deliberately not part of this contract.
+ */
+export const zGenerationFailure = z.object({
+  source: zGenerationFailureSource,
+  error_id: z.uuid().transform((v) => v as ErrorId).nullish(),
+  error_code: zErrorCode.nullish(),
+  phase: zStreamFailurePhase.nullish()
+});
+
+/**
+ * GenerationResult
+ *
+ * Summary of the generation result. Holds no observed timing.
+ */
+export const zGenerationResult = z.object({
+  finish_reason: zFinishReason.nullish(),
+  token_usage: zTokenUsage.nullish(),
+  failure: zGenerationFailure.nullish()
+});
 
 /**
  * InvalidUserWorkflowResponse

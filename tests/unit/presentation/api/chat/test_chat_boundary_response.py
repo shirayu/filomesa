@@ -94,7 +94,7 @@ async def test_chat_message_response_preserves_canonical_parts_and_adds_image_re
         "prompt_length": None,
         "prefix_length": None,
     }
-    assert payload["generation_result"] == {"finish_reason": "stop", "token_usage": None}
+    assert payload["generation_result"] == {"finish_reason": "stop", "token_usage": None, "failure": None}
     assert payload["generation_telemetry"] == {
         "started_at": None,
         "completed_at": None,

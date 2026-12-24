@@ -10,6 +10,7 @@ from openai.types.chat import ChatCompletionChunk
 from filomesa.domain.errors.codes import ExternalApiErrorCode
 from filomesa.domain.errors.exceptions import AppException
 from filomesa.domain.value_objects.chat_stream_event import ModelLoadingEvent
+from filomesa.domain.value_objects.generation_record import StreamFailurePhase
 from filomesa.domain.value_objects.identifiers import ProviderModelId
 from filomesa.domain.value_objects.provider_type import ProviderType
 from filomesa.infrastructure.logging import get_logger
@@ -51,7 +52,7 @@ async def read_stream_chunk(
             except APITimeoutError:
                 raise
             except APIConnectionError as exc:
-                raise_stream_interrupted_error(exc, "provider_disconnect", chunk_count)
+                raise_stream_interrupted_error(exc, StreamFailurePhase.PROVIDER_DISCONNECT, chunk_count)
     except TimeoutError as exc:
         raise_stream_timeout_error(exc, model, chunk_count, timeout, current_timeout_kind)
 
@@ -71,12 +72,12 @@ def raise_stream_timeout_error(
     timeout_kind: str,
 ) -> Never:
     """Raise the domain error for an idle provider stream."""
-    phase = "first-token" if chunk_count == 0 else "inter-chunk"
+    phase = StreamFailurePhase.FIRST_TOKEN if chunk_count == 0 else StreamFailurePhase.INTER_CHUNK
     error = AppException(
         ExternalApiErrorCode.OPENAI_TIMEOUT,
         f"Stream stalled: no chunk received within {timeout}s ({phase})",
         context={
-            "phase": phase,
+            "phase": phase.value,
             "timeout_kind": timeout_kind,
             "timeout_seconds": timeout,
             "chunk_count": chunk_count,
@@ -88,14 +89,14 @@ def raise_stream_timeout_error(
 
 def raise_stream_interrupted_error(
     exc: APIConnectionError | None,
-    phase: str,
+    phase: StreamFailurePhase,
     chunk_count: int,
 ) -> Never:
     """Raise a typed error when the provider stream ends before its completion marker."""
     error = AppException(
         ExternalApiErrorCode.OPENAI_STREAM_INTERRUPTED,
         "Provider stream ended before completion.",
-        context={"phase": phase, "chunk_count": chunk_count},
+        context={"phase": phase.value, "chunk_count": chunk_count},
     )
     log_stream_error(logger, f"OpenAI-compatible provider stream interrupted ({phase})", error)
     if exc is not None:
@@ -112,5 +113,9 @@ def require_completion_marker(
 ) -> None:
     """Reject provider EOF unless a finish_reason chunk has been received."""
     if not completion_marker_received:
-        phase = "provider_load_eof" if loading_progress_received and not generation_output_started else "provider_eof"
+        phase = (
+            StreamFailurePhase.PROVIDER_LOAD_EOF
+            if loading_progress_received and not generation_output_started
+            else StreamFailurePhase.PROVIDER_EOF
+        )
         raise_stream_interrupted_error(None, phase, chunk_count)

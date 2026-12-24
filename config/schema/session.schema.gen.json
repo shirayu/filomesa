@@ -1532,6 +1532,59 @@
       "title": "GenerationContextSelection",
       "type": "object"
     },
+    "GenerationFailure": {
+      "description": "Diagnosis of a generation that ended in an application-visible failure.\n\nKept apart from ``FinishReason``, which describes why a provider stopped generating.\nProvider detail text and raw error context are deliberately not part of this contract.",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/GenerationFailureSource"
+        },
+        "error_id": {
+          "anyOf": [
+            {
+              "description": "Unique error occurrence identifier",
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Error Id"
+        },
+        "error_code": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ErrorCode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "phase": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/StreamFailurePhase"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": ["source"],
+      "title": "GenerationFailure",
+      "type": "object"
+    },
+    "GenerationFailureSource": {
+      "description": "Who observed a generation failure. Assigned by the server, never chosen by a client.",
+      "enum": ["server_observed", "client_reported"],
+      "title": "GenerationFailureSource",
+      "type": "string"
+    },
     "GenerationRequestSnapshot": {
       "description": "Snapshot of what was generated and with which settings.",
       "properties": {
@@ -1643,6 +1696,18 @@
             }
           ],
           "default": null
+        },
+        "failure": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/GenerationFailure"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Failure diagnosis; absent when the generation did not fail."
         }
       },
       "title": "GenerationResult",
@@ -2440,6 +2505,12 @@
         "error.setup.requestOriginRejected"
       ],
       "title": "SetupErrorCode",
+      "type": "string"
+    },
+    "StreamFailurePhase": {
+      "description": "Where in the provider stream a failure was observed. Records ordering, not a cause.",
+      "enum": ["first-token", "inter-chunk", "provider_disconnect", "provider_eof", "provider_load_eof"],
+      "title": "StreamFailurePhase",
       "type": "string"
     },
     "SystemOneChoiceAnswer": {

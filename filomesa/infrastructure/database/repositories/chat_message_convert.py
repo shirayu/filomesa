@@ -1,29 +1,48 @@
-from typing import Any
+from typing import Any, cast
 
 from filomesa.domain.entities.chat_message import ChatMessage as DomainChatMessage
+from filomesa.domain.errors.codes import is_error_code
 from filomesa.domain.value_objects.content_part import ContentPart
 from filomesa.domain.value_objects.content_part_operations import normalize_part_ids, parse_content_part
 from filomesa.domain.value_objects.generation_record import (
     GenerationRequestSnapshot,
     GenerationResult,
     GenerationTelemetry,
+    StreamFailurePhase,
     normalize_finish_reason,
 )
 from filomesa.domain.value_objects.message_role import MessageRole as DomainMessageRole
 from filomesa.domain.value_objects.source_delete_replay import SourceDeleteContinuationReplaySnapshot
 from filomesa.infrastructure.database.models import ChatMessage as InfraChatMessage
 
+_STREAM_FAILURE_PHASES = frozenset(phase.value for phase in StreamFailurePhase)
+
+
+def _failure_from_json(raw: object) -> dict[str, object] | None:
+    """Drop only the diagnostics whose vocabulary has moved on, so the message stays readable as failed."""
+    if not isinstance(raw, dict):
+        return None
+    failure = cast("dict[str, object]", raw)
+    error_code = failure.get("error_code")
+    phase = failure.get("phase")
+    return {
+        **failure,
+        "error_code": error_code if is_error_code(error_code) else None,
+        "phase": phase if phase in _STREAM_FAILURE_PHASES else None,
+    }
+
 
 def _generation_result_from_json(raw: dict[str, Any] | None) -> GenerationResult | None:
-    """Read a persisted generation_result, mapping out-of-vocabulary finish reasons to ``other``.
+    """Read a persisted generation_result, tolerating closed-vocabulary values this version does not know.
 
-    The input dict is not mutated and nothing is written back.
+    Out-of-vocabulary finish reasons become ``other``; an unreadable failure diagnostic becomes absent
+    while the failure itself is kept. The input dict is not mutated and nothing is written back.
     """
     if not raw:
         return None
     finish_reason = raw.get("finish_reason")
     normalized = normalize_finish_reason(finish_reason) if isinstance(finish_reason, str) else None
-    return GenerationResult(**{**raw, "finish_reason": normalized})  # pyright: ignore[reportArgumentType]  # dict unpacked from JSONB is compatible at runtime
+    return GenerationResult(**{**raw, "finish_reason": normalized, "failure": _failure_from_json(raw.get("failure"))})  # pyright: ignore[reportArgumentType]  # dict unpacked from JSONB is compatible at runtime
 
 
 def convert_message_to_domain_entity(infra_message: InfraChatMessage) -> DomainChatMessage:
