@@ -184,6 +184,9 @@ const executeResolvedStream = async (input: {
     executeStreamLifecycle,
     recoverSessionRevision ? () => recoverSessionRevision(persistedSessionId) : undefined,
     async (error) => {
+      // A persisted provider failure reports its new revision before the error frame. Committing it here,
+      // inside the session queue, keeps the next mutation from starting against the pre-failure revision.
+      commitRevisionFromStreamMetadata(persistedSessionId, input.accumulatedData.session_revision);
       const { partialContent, partialReasoning, streamError, hasNewContent } = resolveStreamFailurePayload(
         error,
         initialContent,

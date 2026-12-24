@@ -57,11 +57,13 @@ def test_stream_backed_acceptance_error_keeps_partial_copyable(
     expect(copy_action).to_be_enabled()
     expect_visible(page.get_by_test_id("chat-send-button"), "non-streaming send control")
     if is_saved_session:
-        expect_visible(page.get_by_test_id("remote-change-indicator"), "fallback history pending notice")
-        expect_visible(viewport.get_by_text(partial_answer, exact=True), "partial answer after fallback history")
+        page.reload()
+        expect_visible(viewport.get_by_text(prompt, exact=True), "sent user message after reload")
+        expect_visible(viewport.get_by_text(partial_answer, exact=True), "persisted partial answer after reload")
+        expect(copy_action).to_be_enabled()
     else:
-        expect(page.get_by_test_id("remote-change-indicator")).not_to_be_attached()
         assert "temp=true" in page.url
+    expect(page.get_by_test_id("remote-change-indicator")).not_to_be_attached()
     page.evaluate(
         """() => {
             window.retainedPartialCopies = [];

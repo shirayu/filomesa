@@ -15,8 +15,8 @@ initial graph.
 
 History-blocking actions advance the session once when opening the user-side
 graph change. Tree-stable actions open under the current graph and revision.
-Only terminal assistant persistence advances the revision after open. Fallback,
-failure, and expiry settlement use the opened action's stored fallback instead
+Only terminal assistant persistence, including a persisted provider failure,
+advances the revision after open. Fallback and expiry settlement use the opened action's stored fallback instead
 of inventing a new selection.
 
 Target binding is validated against the canonical session graph before the open
@@ -57,11 +57,18 @@ header atomically, only with active proof and an unsettled header generation. It
 buffers after process loss, or display-query results.
 
 Provider completion and valid stopped partials persist an assistant message,
-select it, and advance the opened revision once. No-content stop, provider
-failure, departure without valid content, and expiry settle to the post-open
-graph plus stored fallback for history-blocking actions, or leave the
-tree-stable graph unchanged. Terminal persistence failure keeps recovery
+select it, and advance the opened revision once. No-content stop, departure
+without valid content, and expiry settle to the post-open graph plus stored
+fallback for history-blocking actions, or leave the tree-stable graph
+unchanged. Terminal persistence failure keeps recovery
 authority with the active action until lease expiry can settle deterministically.
+
+A provider failure persists its assistant message the same way, with the output
+received so far (possibly none) and the failure diagnosis, in the transaction
+that closes the action. It never deletes a continuation source, even when the
+request asked for deletion after success. When that message cannot be saved, the
+action settles to the stored fallback instead and the history records no
+failure. A failure observed before a stop or disconnect stays a failure.
 
 Fallback is revalidated while the recovery owner holds the graph lock. A
 mismatch in an existing session's terminal proof is a fatal runtime cause. If
@@ -80,8 +87,8 @@ The canonical settlement header (see
 [Runtime History](runtime-history.md#durable-action-settlement-cause)) binds a
 nullable direct reference to the durable action that produced the current
 settlement, scoped to the same session by a composite foreign key. Every
-durable terminal write -- persisted success, provider failure fallback,
-expiry, and stopped partial -- sets this reference atomically with the action
+durable terminal write -- persisted success, persisted or fallback provider
+failure, expiry, and stopped partial -- sets this reference atomically with the action
 close; admission of a new action and every non-durable settlement transition
 (metadata-only revision, initial-selection sync, normal graph mutation) clear
 it in the same transaction. The reference is a correlation identifier, never

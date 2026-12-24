@@ -28,7 +28,7 @@ from filomesa.domain.value_objects.chat_stream_event import (
 from filomesa.domain.value_objects.durable_action_contract import ContinueActionTarget, SendActionTarget
 from filomesa.domain.value_objects.durable_action_target import edited_content_digest
 from filomesa.domain.value_objects.durable_runtime_contract import DurableActionKind
-from filomesa.domain.value_objects.identifiers import MessageId, SessionId, UserId
+from filomesa.domain.value_objects.identifiers import MessageId, SessionId, SessionRevision, UserId
 from filomesa.domain.value_objects.message_role import MessageRole
 from filomesa.domain.value_objects.model_identifier import ModelIdentifier
 from filomesa.domain.value_objects.streaming_error import StreamingErrorType
@@ -124,7 +124,7 @@ class FailureEnv:
         *,
         content: str = "question",
         parent_id: MessageId | None = None,
-        revision: int = 1,
+        revision: SessionRevision = 1,
         supervisor: BackgroundTaskSupervisorInterface | None = None,
     ) -> AsyncGenerator[ChatStreamEvent]:
         self.provider.stream_chat_from_messages.side_effect = stream

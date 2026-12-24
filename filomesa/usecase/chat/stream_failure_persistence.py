@@ -42,7 +42,7 @@ class FailedStreamContext(Protocol):
     heartbeat: DurableActionHeartbeat | None
     resource_supervisor: RuntimeResourceSupervisorInterface | None
 
-    def begin_terminalization(self) -> None: ...
+    def begin_terminalization(self) -> None: ...  # pragma: no cover
 
 
 async def _settle_provider_failure(
