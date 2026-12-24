@@ -12,9 +12,16 @@ The canonical storage shape is the three separate fields on ``ChatMessage``.
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Self
+from typing import Annotated, Self
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SerializerFunctionWrapHandler,
+    WrapSerializer,
+    model_validator,
+)
 
 from filomesa.domain.errors.codes import ErrorCode
 from filomesa.domain.value_objects.chat_params import ChatParams
@@ -54,6 +61,10 @@ class GenerationRequestSnapshot(BaseModel):
     prompt_length: int | None = None
     prefix_length: int | None = None
 
+    def to_record(self) -> dict[str, object]:
+        """Return the recorded form: what storage keeps and API outputs carry, without unset keys."""
+        return self.model_dump(mode="json", exclude_none=True)
+
     def with_context_provenance(
         self,
         *,
@@ -91,6 +102,14 @@ class GenerationRequestSnapshot(BaseModel):
             if len(selection.message_ids) > history_message_count:
                 raise ValueError("saved context message IDs must not exceed history_message_count")
         return self
+
+
+def _serialize_recorded(value: GenerationRequestSnapshot, _handler: SerializerFunctionWrapHandler):
+    return value.to_record()
+
+
+RecordedGenerationRequest = Annotated[GenerationRequestSnapshot, WrapSerializer(_serialize_recorded)]
+"""A snapshot in an API output, serialized in its recorded form."""
 
 
 class TokenUsage(BaseModel):

@@ -29,7 +29,7 @@ export const MessageInfoButton = ({ children }: MessageInfoButtonProps) => {
       </PopoverTrigger>
       <PopoverContent
         side="right"
-        className="max-h-[min(32rem,var(--radix-popover-content-available-height,32rem))] w-96 max-w-md overflow-y-auto"
+        className="max-h-[min(32rem,var(--radix-popover-content-available-height,32rem))] w-[36rem] max-w-[calc(100vw-2rem)] overflow-y-auto"
         data-prevent-edit
       >
         <PopoverCloseButton closeLabel={t("common.actions.close")} />

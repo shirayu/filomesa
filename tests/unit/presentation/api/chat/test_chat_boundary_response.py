@@ -85,15 +85,7 @@ async def test_chat_message_response_preserves_canonical_parts_and_adds_image_re
         "download_url": f"/api/media/assets/{media_asset_id}/content?representation=download",
         "export_relative_path": None,
     }
-    assert payload["generation_request"] == {
-        "model": "openai/gpt-4o",
-        "chat_params": None,
-        "chat_prompt_config": None,
-        "provider_request_options": None,
-        "context_selection": None,
-        "prompt_length": None,
-        "prefix_length": None,
-    }
+    assert payload["generation_request"] == {"model": "openai/gpt-4o"}
     assert payload["generation_result"] == {"finish_reason": "stop", "token_usage": None, "failure": None}
     assert payload["generation_telemetry"] == {
         "started_at": None,
