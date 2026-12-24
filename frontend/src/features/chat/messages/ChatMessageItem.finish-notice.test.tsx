@@ -138,6 +138,58 @@ describe("ChatMessageItem finish notice", () => {
   });
 });
 
+describe("ChatMessageItem failed and interrupted answers", () => {
+  const failedMessage = (text: string) =>
+    createTestMessage({
+      id: "msg-failed",
+      role: "assistant",
+      text,
+      generation_result: { failure: { source: "server_observed" } },
+    });
+
+  it("retries or continues a failed answer with partial text through the existing commands", async () => {
+    const user = userEvent.setup();
+    const onRegenerate = vi.fn();
+    const onContinue = vi.fn();
+    const message = failedMessage("partial");
+    renderItem(message, { onRegenerate, onContinue });
+
+    expect(screen.getByTestId("generation-outcome-badge")).toHaveTextContent("chat.generationOutcome.failed");
+    expect(screen.getByText("chat.finishNotice.failed")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "chat.finishNotice.retry" }));
+    expect(onRegenerate).toHaveBeenCalledExactlyOnceWith(message.id);
+    expect(onContinue).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "chat.finishNotice.continue" }));
+    expect(onContinue).toHaveBeenCalledWith(expect.objectContaining({ messageId: message.id }));
+  });
+
+  it("offers only retry when the failure left no answer text", () => {
+    renderItem(failedMessage(" "));
+
+    expect(screen.getByRole("button", { name: "chat.finishNotice.retry" })).toBeEnabled();
+    expect(screen.queryByRole("button", { name: "chat.finishNotice.continue" })).not.toBeInTheDocument();
+  });
+
+  it("disables retry while another generation is loading", () => {
+    renderItem(failedMessage(""), { isLoading: true });
+
+    expect(screen.getByRole("button", { name: "chat.finishNotice.retry" })).toBeDisabled();
+  });
+
+  it("marks an interrupted answer with the badge alone", () => {
+    renderItem(assistantMessage(FINISH_REASON.ABORTED, "partial"));
+
+    expect(screen.getByTestId("generation-outcome-badge")).toHaveTextContent("chat.generationOutcome.interrupted");
+    expect(screen.queryByTestId("message-finish-notice")).not.toBeInTheDocument();
+  });
+
+  it("shows no badge for a completed answer", () => {
+    renderItem(assistantMessage(FINISH_REASON.STOP, "answer"));
+
+    expect(screen.queryByTestId("generation-outcome-badge")).not.toBeInTheDocument();
+  });
+});
+
 describe("ChatMessageItem finish notice with structured output", () => {
   const continueName = "chat.finishNotice.continue";
   const reasonPrefix = "chat.parameters.generation.structuredOutput.continueUnavailable";

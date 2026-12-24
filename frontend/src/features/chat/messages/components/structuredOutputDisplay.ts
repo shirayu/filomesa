@@ -39,6 +39,7 @@ export const resolveStructuredOutputDisplay = (message: Message, rawText: string
   if (!isStructuredResponseFormat(message.generation_request?.chat_params?.response_format)) return null;
   if (rawText.length > STRUCTURED_OUTPUT_FORMAT_MAX_CHARS) return null;
 
+  if (message.generation_result?.failure) return { kind: STRUCTURED_OUTPUT_DISPLAY_KIND.UNPARSEABLE };
   const finishReason = message.generation_result?.finish_reason;
   if (finishReason !== undefined && finishReason !== null && INCOMPLETE_FINISH_REASONS.has(finishReason)) {
     return { kind: STRUCTURED_OUTPUT_DISPLAY_KIND.UNPARSEABLE };

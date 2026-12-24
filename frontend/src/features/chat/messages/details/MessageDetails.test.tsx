@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildMessageId, buildSessionId, buildUserId } from "@/test/utils/semantic-type-builders";
 import { HISTORY_MESSAGE_SELECTION } from "@/types/api/contracts.gen";
 import type { ChatTree, Message } from "@/types/chat";
-import { trustedDurationMilliseconds, trustedTokenCount } from "@/types/semantic-types.gen";
+import { parseErrorId, trustedDurationMilliseconds, trustedTokenCount } from "@/types/semantic-types.gen";
 import { MessageContextSelectionBadge } from "../components/MessageContextSelectionBadge";
 import { MessageDetails } from "./MessageDetails";
 
@@ -132,6 +132,29 @@ describe("MessageDetails", () => {
       within(screen.getByRole("dialog")).getByRole("button", { name: "chat.messageDetails.viewDetails" }),
     );
     expect(screen.getByText("system prompt")).toBeInTheDocument();
+  });
+
+  it("shows the recorded failure diagnosis and omits what was not recorded", async () => {
+    mockFindNodeById.mockReturnValue(null);
+    mockFindParentNode.mockReturnValue(null);
+    const message = createMessage({
+      generation_result: {
+        failure: {
+          source: "client_reported",
+          error_id: parseErrorId("0190f3f0-0000-7000-8000-000000000001"),
+          error_code: "error.externalApi.openaiStreamInterrupted",
+        },
+      },
+    });
+
+    const user = userEvent.setup();
+    render(<MessageDetails message={message} chatTree={chatTree} />);
+    await user.click(screen.getByRole("button", { name: "chat.messageDetails.viewDetails" }));
+
+    expect(screen.getByText("chat.messageDetails.failureClientReported")).toBeInTheDocument();
+    expect(screen.getByText("0190f3f0-0000-7000-8000-000000000001")).toBeInTheDocument();
+    expect(screen.getByText("error.externalApi.openaiStreamInterrupted")).toBeInTheDocument();
+    expect(screen.queryByText("chat.messageDetails.failurePhase:")).not.toBeInTheDocument();
   });
 
   it("shows unavailableAborted for token usage when aborted without usage data", async () => {

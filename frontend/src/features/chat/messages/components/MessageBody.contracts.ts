@@ -21,7 +21,7 @@ export type MessageBodyProps = {
   reasoning: MessageReasoningDisplay;
   editing: MessageEditingState;
   editingActions: MessageEditingActions;
-  actions: Pick<MessageActionCommands, "onContinue" | "onCopyMessage">;
+  actions: Pick<MessageActionCommands, "onContinue" | "onCopyMessage" | "onRegenerate">;
 };
 
 export function resolveMessageBodyContracts(props: MessageBodyProps) {

@@ -7,6 +7,7 @@ import decision from "./decision.json";
 import deleteMsg from "./delete.json";
 import edit from "./edit.json";
 import finishNotice from "./finishNotice.json";
+import generationOutcome from "./generationOutcome.json";
 import messageDetails from "./messageDetails.json";
 import messageNavigation from "./messageNavigation.json";
 import messageSearch from "./messageSearch.json";
@@ -35,6 +36,7 @@ export default {
   attachment,
   edit,
   finishNotice,
+  generationOutcome,
   structuredOutput,
   decision,
   delete: deleteMsg,

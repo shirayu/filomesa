@@ -62,6 +62,18 @@ describe("resolveMessageFinishNotice", () => {
     ).toBeNull();
   });
 
+  it.each([
+    { finish_reason: null, text: "" },
+    { finish_reason: FINISH_REASON.ABORTED, text: "partial" },
+    { finish_reason: FINISH_REASON.LENGTH, text: "partial" },
+  ])("reports a recorded failure over finish reason $finish_reason", ({ finish_reason, text }) => {
+    const message = createAssistant({
+      parts: [{ type: "text", text }],
+      generation_result: { finish_reason, failure: { source: "server_observed" } },
+    });
+    expect(resolveMessageFinishNotice(message)).toBe("failed");
+  });
+
   it("stays silent while streaming", () => {
     expect(
       resolveMessageFinishNotice(

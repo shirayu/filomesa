@@ -103,6 +103,9 @@ def test_failure_without_output_stays_and_the_next_send_succeeds(
     stream_response_start_after(page, lambda: send_button.click(), r"/api/sessions/.+/messages$")
     expect_visible(page.get_by_test_id("chat-send-button"), "non-streaming send control")
     expect(messages).to_have_count(initial_count + 2)
+    failed_answer = messages.last
+    expect_visible(failed_answer.get_by_test_id("generation-outcome-badge"), "failed answer badge")
+    expect_visible(failed_answer.get_by_role("button", name="Retry", exact=True), "failed answer retry")
 
     composer(page).fill(next_prompt)
     expect(send_button).to_be_enabled(timeout=20_000)
@@ -112,3 +115,4 @@ def test_failure_without_output_stays_and_the_next_send_succeeds(
     expect(page.get_by_test_id("remote-change-indicator")).not_to_be_attached()
     page.reload()
     expect(messages).to_have_count(initial_count + 4)
+    expect(messages.get_by_test_id("generation-outcome-badge")).to_have_count(1)
