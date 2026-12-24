@@ -9,6 +9,7 @@ describe("classifyStreamFailure", () => {
       classifyStreamFailure({
         streamError: new Error("network"),
         persistedFailure: false,
+        isOnlyRecord: false,
         wasAborted: false,
         abortPolicy: "commit-partial",
         partialContent: "partial",
@@ -30,6 +31,7 @@ describe("classifyStreamFailure", () => {
       classifyStreamFailure({
         streamError: new Error("network"),
         persistedFailure: false,
+        isOnlyRecord: false,
         wasAborted: false,
         abortPolicy: "commit-partial",
         partialContent: "",
@@ -41,6 +43,7 @@ describe("classifyStreamFailure", () => {
       classifyStreamFailure({
         streamError: new StreamingProtocolError(new Error("malformed SSE")),
         persistedFailure: false,
+        isOnlyRecord: false,
         wasAborted: false,
         abortPolicy: "commit-partial",
         partialContent: "partial",
@@ -52,6 +55,7 @@ describe("classifyStreamFailure", () => {
       classifyStreamFailure({
         streamError: { error_code: CHAT_ERROR_CODE.SESSION_REVISION_CONFLICT },
         persistedFailure: false,
+        isOnlyRecord: false,
         wasAborted: false,
         abortPolicy: "commit-partial",
         partialContent: "",
@@ -73,6 +77,7 @@ describe("classifyStreamFailure", () => {
       classifyStreamFailure({
         streamError: { error_code: CHAT_ERROR_CODE.SESSION_REVISION_CONFLICT },
         persistedFailure: false,
+        isOnlyRecord: false,
         wasAborted: false,
         abortPolicy: "commit-partial",
         partialContent: "partial",
@@ -94,6 +99,7 @@ describe("classifyStreamFailure", () => {
       classifyStreamFailure({
         streamError: new Error("aborted"),
         persistedFailure: false,
+        isOnlyRecord: false,
         wasAborted: true,
         abortPolicy: "commit-partial",
         partialContent: "partial",
@@ -115,6 +121,7 @@ describe("classifyStreamFailure", () => {
       classifyStreamFailure({
         streamError: new Error("discarded"),
         persistedFailure: false,
+        isOnlyRecord: false,
         wasAborted: true,
         abortPolicy: "discard-partial",
         partialContent: "partial",
@@ -142,6 +149,7 @@ describe("classifyStreamFailure", () => {
       classifyStreamFailure({
         streamError: new Error("provider failed"),
         persistedFailure: true,
+        isOnlyRecord: false,
         wasAborted,
         abortPolicy: "commit-partial",
         partialContent,
@@ -165,11 +173,29 @@ describe("classifyStreamFailure", () => {
       classifyStreamFailure({
         streamError: new Error("aborted"),
         persistedFailure: true,
+        isOnlyRecord: false,
         wasAborted: true,
         abortPolicy: "discard-partial",
         partialContent: "partial",
         partialReasoning: "",
       }).kind,
     ).toBe("discard-partial-abort");
+  });
+
+  it.each([
+    { failure: "an ordinary error", streamError: new Error("network"), action: "finalize-partial" },
+    { failure: "a malformed frame", streamError: new StreamingProtocolError(new Error("bad")), action: "remove" },
+  ])("handles $failure without output when the page holds the only record", ({ streamError, action }) => {
+    expect(
+      classifyStreamFailure({
+        streamError,
+        persistedFailure: false,
+        isOnlyRecord: true,
+        wasAborted: false,
+        abortPolicy: "commit-partial",
+        partialContent: "",
+        partialReasoning: "",
+      }).terminalAction,
+    ).toEqual({ assistantAction: action, shouldNotifyError: true, shouldBuildWorkflowMessage: false });
   });
 });

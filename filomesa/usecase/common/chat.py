@@ -5,6 +5,7 @@ from filomesa.domain.repositories.chat_session_query import ChatSessionQueryRepo
 from filomesa.domain.repositories.unit_of_work import UnitOfWorkInterface
 from filomesa.domain.value_objects.chat_session import ChatSession
 from filomesa.domain.value_objects.content_part import TextAttachmentPart, TextPart
+from filomesa.domain.value_objects.generation_record import GenerationFailureSource
 from filomesa.domain.value_objects.identifiers import MessageId, SessionId, UserId
 from filomesa.domain.value_objects.system_config import MediaSettings
 from filomesa.usecase.common.chat_message_ordering import build_adjacency as _build_adjacency
@@ -120,9 +121,17 @@ async def save_prepared_messages(
     session_id: SessionId,
     prepared_messages: list[ChatMessage],
 ) -> list[ChatMessage]:
-    """Persist prepared chat messages in batch-local self-FK dependency order."""
+    """Persist messages taken from a caller's document in batch-local self-FK dependency order.
+
+    A document is never proof that the server observed a failure, so its claimed source is replaced.
+    """
     persisted_messages: list[ChatMessage] = []
     for prepared_message in _order_messages_for_persistence(prepared_messages):
-        persisted = await uow.chat_message_command.add_session_message(session_id, prepared_message)
+        result = prepared_message.generation_result
+        if result is not None:
+            result = result.with_failure_source(GenerationFailureSource.CLIENT_REPORTED)
+        persisted = await uow.chat_message_command.add_session_message(
+            session_id, prepared_message.model_copy(update={"generation_result": result})
+        )
         persisted_messages.append(persisted)
     return persisted_messages

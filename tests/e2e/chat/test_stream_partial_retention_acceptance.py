@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 import pytest
 from playwright.sync_api import Page, expect
 
@@ -116,3 +118,30 @@ def test_failure_without_output_stays_and_the_next_send_succeeds(
     page.reload()
     expect(messages).to_have_count(initial_count + 4)
     expect(messages.get_by_test_id("generation-outcome-badge")).to_have_count(1)
+
+
+@pytest.mark.e2e
+def test_first_turn_failure_without_output_is_saved_with_the_new_session(
+    page: Page,
+    frontend_url: str,
+    worker_test_user_credentials: dict[str, str],
+    configured_e2e_openai_provider: E2EOpenAIProvider,
+) -> None:
+    provider = configured_e2e_openai_provider
+    prompt = "t05 first turn failure prompt"
+    provider.set_script(prompt, [ScriptDisconnect()])
+
+    login_as_user(page, frontend_url, worker_test_user_credentials)
+    page.goto(f"{frontend_url}/chat?model={provider.wire_model_id}")
+    ensure_model_selected(page, provider.wire_model_id)
+    composer(page).fill(prompt)
+    send_button = expect_visible(page.get_by_test_id("chat-send-button"), "send button")
+    expect(send_button).to_be_enabled(timeout=20_000)
+    stream_response_start_after(page, lambda: send_button.click(), r"/api/chat/completions$")
+
+    expect(page).to_have_url(re.compile(r"/chat/[0-9a-f-]{36}"), timeout=20_000)
+    messages = page.get_by_test_id("message-list-viewport").locator("[data-message-id]")
+    expect(messages).to_have_count(2)
+    page.reload()
+    expect(messages).to_have_count(2)
+    expect_visible(messages.last.get_by_test_id("generation-outcome-badge"), "saved first-turn failure badge")

@@ -24,6 +24,7 @@ const buildFinalState = (persistedFailure: boolean) =>
     classification: classifyStreamFailure({
       streamError: new Error("provider failed"),
       persistedFailure,
+      isOnlyRecord: false,
       wasAborted: false,
       abortPolicy: "commit-partial",
       partialContent: "partial",

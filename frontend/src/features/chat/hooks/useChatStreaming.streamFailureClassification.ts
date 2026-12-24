@@ -1,6 +1,7 @@
 import { isSessionRevisionConflictError } from "@/features/chat/sessions/chatSaveCoordinator";
 import { FINISH_REASON } from "@/types/api/contracts.gen";
 import { StreamingProtocolError } from "../streaming/chatStream.errors";
+import { toClientReportedFailure } from "./clientReportedFailure";
 import type { StreamingGenerationData, StreamOptions } from "./useChatStreaming";
 import { isStreamIdleTimeoutError } from "./useChatStreaming.loop";
 
@@ -59,6 +60,8 @@ const hasPersistedFailure = (data: StreamingGenerationData): boolean =>
 export const classifyStreamFailure = (input: {
   streamError: unknown;
   persistedFailure: boolean;
+  /** The stream had started and no session exists, so this page holds the only record of the failure. */
+  isOnlyRecord: boolean;
   wasAborted: boolean;
   abortPolicy: "commit-partial" | "discard-partial";
   partialContent: string;
@@ -110,14 +113,15 @@ export const classifyStreamFailure = (input: {
   }
 
   // A malformed frame makes the received output untrustworthy, so none of it is retained.
-  const retainsPartial = hasPartial && !(input.streamError instanceof StreamingProtocolError);
+  const isTrustworthy = !(input.streamError instanceof StreamingProtocolError);
+  const retainsAnswer = isTrustworthy && (hasPartial || input.isOnlyRecord);
   return {
     kind: "provider-or-transport-failure",
     streamStatus: "error",
     terminalAction: {
-      assistantAction: retainsPartial ? "finalize-partial" : "remove",
+      assistantAction: retainsAnswer ? "finalize-partial" : "remove",
       shouldNotifyError: true,
-      shouldBuildWorkflowMessage: retainsPartial,
+      shouldBuildWorkflowMessage: isTrustworthy && hasPartial,
     },
     localActionFailureDisposition: "retain-until-history-apply",
     shouldRecoverSessionRevision: false,
@@ -127,6 +131,7 @@ export const classifyStreamFailure = (input: {
 export const classifyStreamFailureForExecution = (input: {
   streamError: unknown;
   accumulatedData: StreamingGenerationData;
+  isOnlyRecord: boolean;
   abortController: AbortController;
   abortPolicy: StreamOptions["abortPolicy"];
   partialContent: string;
@@ -136,6 +141,7 @@ export const classifyStreamFailureForExecution = (input: {
   classifyStreamFailure({
     streamError: input.streamError,
     persistedFailure: hasPersistedFailure(input.accumulatedData),
+    isOnlyRecord: input.isOnlyRecord,
     wasAborted: input.abortController.signal.aborted && !isStreamIdleTimeoutError(input.streamError),
     abortPolicy: input.abortPolicy ?? "commit-partial",
     partialContent: input.partialContent,
@@ -148,9 +154,17 @@ export const applyClassifiedFailureData = (
   classification: StreamFailureClassification,
   partialContent: string,
   partialReasoning: string,
+  streamError: unknown,
+  isOnlyRecord: boolean,
 ): void => {
   accumulatedData.final_content = partialContent;
   accumulatedData.final_reasoning = partialReasoning;
+  if (isOnlyRecord && classification.terminalAction.assistantAction === "finalize-partial") {
+    accumulatedData.generation_result = {
+      ...accumulatedData.generation_result,
+      failure: toClientReportedFailure(streamError),
+    };
+  }
   if (classification.terminalAction.assistantAction !== "finalize-aborted-partial") return;
   accumulatedData.generation_result = {
     ...accumulatedData.generation_result,

@@ -58,7 +58,9 @@ generating, so a failed message normally has no finish reason. An absent `failur
 as failed"; results written before the field existed read that way.
 
 - `source` says who observed the failure. It grades how far the diagnosis can be trusted; display,
-  retry, continuation, and history rules do not depend on it.
+  retry, continuation, and history rules do not depend on it. Only server stream finalization records
+  `server_observed`. Saving or importing a new message always records `client_reported`, whatever the
+  document claims. Replaying an already saved message ignores a differing source and keeps the stored one.
 - `error_id`, `error_code`, and `phase` are optional, typed observations. Provider detail text, raw
   error context, and HTTP status are never stored.
 - `StreamFailurePhase` is the closed vocabulary for the position of the failure in the provider

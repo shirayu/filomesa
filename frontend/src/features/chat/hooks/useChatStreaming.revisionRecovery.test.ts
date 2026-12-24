@@ -4,8 +4,7 @@ import {
   getExpectedSessionRevision,
   resetChatSaveCoordinatorForTest,
 } from "@/features/chat/sessions/chatSaveCoordinator";
-import { StreamingError } from "@/features/chat/streaming/chatStream.errors";
-import { createMockStreamGenerator, createTestMessage } from "@/features/chat/test-utils";
+import { createMockStreamGenerator, createProviderStreamingError, createTestMessage } from "@/features/chat/test-utils";
 import { buildMessageId, buildSessionId, buildSessionRevision, buildUserId } from "@/test/utils/semantic-type-builders";
 import { trustedWireModelId } from "@/types/semantic-types.gen";
 import { type StreamingCallbacks, useChatStreaming } from "./useChatStreaming";
@@ -124,7 +123,7 @@ describe("useChatStreaming revision recovery", () => {
     vi.mocked(createChatStream).mockResolvedValue(
       (async function* () {
         yield* createMockStreamGenerator(["metadata"]);
-        throw new StreamingError({ message: "Provider failed" });
+        throw createProviderStreamingError();
       })(),
     );
     vi.mocked(processStreamChunk).mockReturnValueOnce({ content: "", session_revision: buildSessionRevision(8) });
