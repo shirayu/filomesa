@@ -39,8 +39,9 @@ position, and error ID when they were recorded.
 
 A subdued badge marks a failed answer and an interrupted (`aborted`) one, from
 the same persisted record. An interruption is the user's own action, so it gets
-the badge without a notice or extra actions. Neither depends on who observed
-the failure. Token usage of either never feeds the context usage indicator.
+the badge without a notice or extra actions. Token usage of either never feeds
+the context usage indicator. [Generation Failure](../../../backend/architecture/providers/stream-wire-contract.md#generation-failure)
+owns the failure record and the meaning of its source.
 
 ## Structured Output Display
 
