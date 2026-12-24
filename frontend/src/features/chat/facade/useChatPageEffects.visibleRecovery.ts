@@ -8,6 +8,7 @@ import { cancelReconciliation } from "@/features/chat/sessions/runtimeReconcilia
 import { useOptionalSessionDepartureManager } from "@/features/chat/sessions/sessionDepartureManager";
 import { recoverAuthThenRetry } from "@/hooks/api/authRecovery";
 import { useAuthRecoveryService } from "@/hooks/auth/authRecoveryContext";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { createVisibleRecoveryAuthPauseState } from "./useChatPageEffects.visibleRecovery.auth";
 import { createLocalStreamRecoveryDeferral } from "./useChatPageEffects.visibleRecovery.local";
 import {
@@ -30,8 +31,7 @@ export const useVisibleHistoryRecoveryEffect = ({
 }: UseVisibleHistoryRecoveryEffectParams) => {
   const authRecoveryService = useAuthRecoveryService();
   const departureCommand = useOptionalSessionDepartureManager()?.command;
-  const isStreamingRef = useRef(isStreaming);
-  isStreamingRef.current = isStreaming;
+  const isStreamingRef = useLatestRef(isStreaming);
   const localRecoveryPendingUntilIdleRef = useRef(false);
   const localRecoveryWhenIdleRef = useRef<(() => void) | null>(null);
   const activePersistedSessionId =
@@ -262,9 +262,7 @@ export const useVisibleHistoryRecoveryEffect = ({
     const unsubscribeAuthPause = authPauseState.subscribe({ pause, resume: () => scheduleRecovery() });
     const handleFocus = () => scheduleRecovery();
 
-    localRecoveryWhenIdleRef.current = () => {
-      scheduleLocalRecoveryWhenIdle();
-    };
+    localRecoveryWhenIdleRef.current = scheduleLocalRecoveryWhenIdle;
 
     // lint: singleton-effect-owner - chat page effects own visible recovery for the active persisted session
     document.addEventListener("visibilitychange", handleVisibilityChange);
@@ -289,6 +287,7 @@ export const useVisibleHistoryRecoveryEffect = ({
     lastAppliedSettlementGenerationRef,
     localStreamLifecycle,
     queryClient,
+    isStreamingRef,
   ]);
 
   useEffect(() => {

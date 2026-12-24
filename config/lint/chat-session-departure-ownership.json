@@ -6,6 +6,10 @@
     },
     {
       "path": "frontend/src/features/chat/sessions/useChatSessionDeparture.ts",
+      "required_symbols": ["useSessionDepartureCommand"]
+    },
+    {
+      "path": "frontend/src/features/chat/sessions/useSessionDepartureCommand.ts",
       "required_symbols": ["createSessionDepartureCommand"]
     }
   ],
@@ -15,5 +19,5 @@
     "frontend/src/features/chat/sessions/useChatSessionQueries.ts",
     "frontend/src/features/chat/sessions/useChatCrossTabSessionSync.ts"
   ],
-  "forbidden_symbols": ["useChatSessionDeparture", "createSessionDepartureCommand"]
+  "forbidden_symbols": ["useChatSessionDeparture", "createSessionDepartureCommand", "useSessionDepartureCommand"]
 }

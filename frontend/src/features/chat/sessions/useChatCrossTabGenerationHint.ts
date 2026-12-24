@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { GENERATION_HINT_EXPIRY_MS } from "@/features/chat/sessions/chatSessionGenerationEvents";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { crossTabEventService } from "@/services/crossTabEventBus";
 import { CHAT_SESSION_GENERATION_PHASE, CROSS_TAB_EVENT_TYPE } from "@/services/crossTabEvents";
 import type { GenerationEpisodeId, SessionId } from "@/types/semantic-types.gen";
@@ -38,7 +39,7 @@ export const useChatCrossTabGenerationHint = ({
   currentSessionId,
 }: UseChatCrossTabGenerationHintParams): ChatCrossTabGenerationHintState => {
   const episodesRef = useRef(new Map<SessionId, TrackedGenerationEpisodes>());
-  const currentSessionIdRef = useRef(currentSessionId);
+  const currentSessionIdRef = useLatestRef(currentSessionId);
   const previousSessionIdRef = useRef<SessionId | undefined>(currentSessionId);
   const [isRemoteGenerationActive, setIsRemoteGenerationActive] = useState(false);
 
@@ -47,7 +48,7 @@ export const useChatCrossTabGenerationHint = ({
     setIsRemoteGenerationActive(
       visibleSessionId !== undefined && (episodesRef.current.get(visibleSessionId)?.size ?? 0) > 0,
     );
-  }, []);
+  }, [currentSessionIdRef]);
 
   const dropEpisode = useCallback(
     (sessionId: SessionId, episodeId: GenerationEpisodeId): void => {
@@ -113,10 +114,6 @@ export const useChatCrossTabGenerationHint = ({
     },
     [refreshHintState],
   );
-
-  if (currentSessionIdRef.current !== currentSessionId) {
-    currentSessionIdRef.current = currentSessionId;
-  }
 
   // Leaving a session drops its hint entry: the hint is only consumed for the visible session,
   // and a still-active episode is re-announced by its next heartbeat when the user returns.

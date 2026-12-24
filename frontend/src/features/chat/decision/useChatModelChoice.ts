@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CHAT_BOUNDARY_KEYS } from "@/features/chat/shared/chatBoundaryKey";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { ModelResponse } from "@/types/api/types.gen";
 import type { Message } from "@/types/chat";
 import type { ChatBoundaryKey, WireModelId } from "@/types/semantic-types.gen";
@@ -59,8 +60,7 @@ export const useChatModelChoice = ({
   const [decisionModelId, setDecisionModelId] = useState<WireModelId | null>(null);
   const [pending, setPending] = useState<PendingKindSwitch | null>(null);
   const lastBranchRef = useRef<{ boundaryKey: ChatBoundaryKey; ids: string[] } | null>(null);
-  const branchRef = useRef(branchMessages);
-  branchRef.current = branchMessages;
+  const branchRef = useLatestRef(branchMessages);
 
   const contentKind = contentReady ? classifyLoadedContent(allMessages) : null;
   const intentKind = intent.boundaryKey === boundaryKey ? intent.kind : COMPOSER_KIND.CHAT;

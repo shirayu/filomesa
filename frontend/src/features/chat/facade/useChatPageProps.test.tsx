@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { useChatModelChoice } from "@/features/chat/decision/useChatModelChoice";
 import { CHAT_BOUNDARY_KEYS } from "@/features/chat/shared/chatBoundaryKey";
@@ -88,14 +88,23 @@ interface NoticeHarnessProps {
 const NoticeHarness = ({ onApply, clearPendingOnApply = false, nextPendingSnapshot }: NoticeHarnessProps) => {
   const [hasPending, setHasPending] = useState(true);
   const [activePendingSnapshot, setActivePendingSnapshot] = useState(pendingSnapshot);
-  const stateRef = useRef(createChatPageStateFixture());
-  const state = stateRef.current;
-  state.meta.pendingRemotePresentation.pendingSnapshot = hasPending ? activePendingSnapshot : null;
-  state.session.applyPendingRemoteChange = async () => {
+  const [fixture] = useState(createChatPageStateFixture);
+  const applyPendingRemoteChange = async () => {
     const result = await onApply();
     if (nextPendingSnapshot) setActivePendingSnapshot(nextPendingSnapshot);
     if (clearPendingOnApply) setHasPending(false);
     return result;
+  };
+  const state = {
+    ...fixture,
+    meta: {
+      ...fixture.meta,
+      pendingRemotePresentation: {
+        ...fixture.meta.pendingRemotePresentation,
+        pendingSnapshot: hasPending ? activePendingSnapshot : null,
+      },
+    },
+    session: { ...fixture.session, applyPendingRemoteChange },
   };
 
   const handlers = useChatPageHandlers(state);
@@ -166,8 +175,7 @@ describe("useChatPageProps remote change notice", () => {
 });
 
 const TitleActionsHarness = ({ sessionId, allMessages = [] }: { sessionId?: SessionId; allMessages?: Message[] }) => {
-  const stateRef = useRef(createChatPageStateFixture());
-  const fixture = stateRef.current;
+  const [fixture] = useState(createChatPageStateFixture);
   const state = {
     ...fixture,
     session: { ...fixture.session, currentSessionId: sessionId },

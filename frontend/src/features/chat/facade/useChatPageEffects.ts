@@ -5,6 +5,7 @@ import type { ActivityLogEntry } from "@/features/chat/activityLog/types";
 import type { NotifyUserDescriptor } from "@/features/chat/automation/executor.notify";
 import type { SessionOpenedAutomationResult } from "@/features/chat/automation/runtime";
 import type { WorkflowDefinition } from "@/features/chat/automation/types";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { ChatSessionChangedMutation } from "@/services/crossTabEvents";
 import type { ChatMessageResponse, UserSettingResponse } from "@/types/api/types.gen";
 import type { Message } from "@/types/chat";
@@ -144,12 +145,9 @@ export const useChatPageEffects = (params: UseChatPageEffectsParams) => {
   const loggedErrorRef = useRef<OperationError | null>(null);
   const localSessionIdentityStateRef = useRef<SessionIdentityState>(createSessionIdentityState(sessionId));
   const sessionIdentityStateRef = providedSessionIdentityStateRef ?? localSessionIdentityStateRef;
-  const clearActivityLogsRef = useRef(clearActivityLogs);
-  clearActivityLogsRef.current = clearActivityLogs;
-  const clearErrorRef = useRef(clearError);
-  clearErrorRef.current = clearError;
-  const clearWorkflowInteractionsRef = useRef(clearWorkflowInteractions);
-  clearWorkflowInteractionsRef.current = clearWorkflowInteractions;
+  const clearActivityLogsRef = useLatestRef(clearActivityLogs);
+  const clearErrorRef = useLatestRef(clearError);
+  const clearWorkflowInteractionsRef = useLatestRef(clearWorkflowInteractions);
   const fallbackDirtySaveBoundaryKeyRef = useRef<ChatBoundaryKey | null>(null);
   const dirtySaveBoundaryKeyRef = providedDirtySaveBoundaryKeyRef ?? fallbackDirtySaveBoundaryKeyRef;
 

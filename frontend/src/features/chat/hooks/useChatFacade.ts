@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { triggerChatHistoryReconciliation } from "@/features/chat/sessions/chatHistoryReconciliationTrigger";
 import { createLocalStreamLifecycle } from "@/features/chat/sessions/localStreamLifecycle";
 import { createChatBoundaryKeyForSessionState } from "@/features/chat/shared/chatBoundaryKey";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { ModelLoadingStreamEvent } from "@/types/api/types.gen";
 import { shouldTriggerStreamTerminalReconciliation } from "./streamTerminalReconciliationPolicy";
 import { useExecuteAssistantStream } from "./useChatFacade.executeAssistantStream";
@@ -75,9 +76,8 @@ export const useChatFacade = ({
     messageOperationState,
     setMessageOperationState,
   } = chatState;
-  const currentBoundaryKeyRef = useRef(createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId }));
-  currentBoundaryKeyRef.current = createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId });
-  const getCurrentBoundaryKey = useCallback(() => currentBoundaryKeyRef.current, []);
+  const currentBoundaryKeyRef = useLatestRef(createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId }));
+  const getCurrentBoundaryKey = useCallback(() => currentBoundaryKeyRef.current, [currentBoundaryKeyRef]);
   const finishStreamingAndReconcile = useCallback(
     (messageId: Parameters<typeof finishStreaming>[0], data: Parameters<typeof finishStreaming>[1]) => {
       finishStreaming(messageId, data);

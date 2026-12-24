@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DecisionPairSaveResult } from "@/features/chat/hooks/useChatFacade.decisionSave";
 import { CHAT_BOUNDARY_KEYS } from "@/features/chat/shared/chatBoundaryKey";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { DecisionInputPart, ModelResponse } from "@/types/api/types.gen";
 import type { Message, RenderableImagePart } from "@/types/chat";
 import type { ChatBoundaryKey, SessionId, WireModelId } from "@/types/semantic-types.gen";
@@ -100,13 +101,11 @@ export const useDecisionAction = ({
   const [issues, setIssues] = useState<DraftIssue[]>([]);
   const [hasUnsavedResult, setHasUnsavedResult] = useState(false);
   const [reuseImages, setReuseImages] = useState<RenderableImagePart[]>([]);
-  const phaseRef = useRef(phase);
-  phaseRef.current = phase;
+  const phaseRef = useLatestRef(phase);
   const heldRef = useRef<HeldDecisionResult | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const boundaryRef = useRef(boundaryKey);
-  boundaryRef.current = boundaryKey;
-  const latestRef = useRef({
+  const boundaryRef = useLatestRef(boundaryKey);
+  const latestRef = useLatestRef({
     activeBranchMessages,
     isTempMode,
     currentSessionId,
@@ -116,16 +115,6 @@ export const useDecisionAction = ({
     mutationUnavailableReason,
     isContentLoading,
   });
-  latestRef.current = {
-    activeBranchMessages,
-    isTempMode,
-    currentSessionId,
-    saveDecisionPair,
-    onError,
-    isChatBusy,
-    mutationUnavailableReason,
-    isContentLoading,
-  };
 
   // Navigation never retargets an operation: leaving the initiating session or temporary chat drops the
   // in-flight request and any unsaved result instead of saving it somewhere else.
@@ -162,21 +151,24 @@ export const useDecisionAction = ({
   const unavailableReason = mutationUnavailableReason;
   const isBusy = isActivePhase(phase) || isChatBusy;
 
-  const finishSave = useCallback((result: DecisionPairSaveResult, onAdmitted?: () => void) => {
-    if (result.status === "saved") {
-      heldRef.current = null;
-      setHasUnsavedResult(false);
-      setPhase(DECISION_PHASE.IDLE);
-      onAdmitted?.();
-      return;
-    }
-    if (result.status === "blocked") {
-      setPhase(DECISION_PHASE.SAVE_BLOCKED);
-      return;
-    }
-    setPhase(DECISION_PHASE.SAVE_FAILED);
-    latestRef.current.onError(result.error);
-  }, []);
+  const finishSave = useCallback(
+    (result: DecisionPairSaveResult, onAdmitted?: () => void) => {
+      if (result.status === "saved") {
+        heldRef.current = null;
+        setHasUnsavedResult(false);
+        setPhase(DECISION_PHASE.IDLE);
+        onAdmitted?.();
+        return;
+      }
+      if (result.status === "blocked") {
+        setPhase(DECISION_PHASE.SAVE_BLOCKED);
+        return;
+      }
+      setPhase(DECISION_PHASE.SAVE_FAILED);
+      latestRef.current.onError(result.error);
+    },
+    [latestRef],
+  );
 
   const save = useCallback(
     async (held: HeldDecisionResult, onAdmitted?: () => void) => {
@@ -187,7 +179,7 @@ export const useDecisionAction = ({
       if (heldRef.current !== held) return;
       finishSave(result, onAdmitted);
     },
-    [finishSave],
+    [finishSave, latestRef],
   );
 
   const run = useCallback(
@@ -241,14 +233,14 @@ export const useDecisionAction = ({
         latestRef.current.onError(error);
       }
     },
-    [effectiveDraft, modelId, selectedModel, save],
+    [effectiveDraft, modelId, selectedModel, save, boundaryRef, latestRef, phaseRef],
   );
 
   const retrySave = useCallback(async () => {
     const held = heldRef.current;
     if (!held || phaseRef.current === DECISION_PHASE.SAVING) return;
     await save(held);
-  }, [save]);
+  }, [save, phaseRef]);
 
   const discardResult = useCallback(() => {
     heldRef.current = null;
@@ -267,7 +259,7 @@ export const useDecisionAction = ({
       setIssues([]);
       setPhase(DECISION_PHASE.IDLE);
     },
-    [onModelChange],
+    [onModelChange, phaseRef],
   );
 
   const clearInputs = useCallback(() => {

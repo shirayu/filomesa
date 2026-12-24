@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useInsertionEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useAutomationContext } from "@/features/chat/automation/hooks/useAutomationContext";
@@ -39,7 +39,9 @@ import { useChatSessionSavedHandler } from "./useChatSessionSavedHandler";
 import { useChatUiState } from "./useChatUiState";
 import { useChatWorkflowDebugHandler } from "./useChatWorkflowDebugHandler";
 import { useChatWorkflowState } from "./useChatWorkflowState";
+import { useMessageEditDraftFlag } from "./useMessageEditDraftFlag";
 import { useStopSaveStatus } from "./useStopPersistedActionSaveStatus";
+import { useStreamFinishedEffects } from "./useStreamFinishedEffects";
 export const useChatPageState = () => {
   const sessionId = useChatRouteSessionId();
   const navigate = useNavigate();
@@ -101,11 +103,8 @@ export const useChatPageState = () => {
     applyStreamFinishedInteractions,
     showWorkflowNotification,
   } = workflowState;
-  const fillComposerTextRef = useRef<((text: string) => void) | null>(null);
-  const hasMessageEditDraftRef = useRef(false);
-  const onMessageEditDraftStateChange = useCallback((hasMessageEditDraft: boolean) => {
-    hasMessageEditDraftRef.current = hasMessageEditDraft;
-  }, []);
+  const { fillComposerTextRef, onStreamFinished } = useStreamFinishedEffects(applyStreamFinishedInteractions);
+  const { hasMessageEditDraftRef, onMessageEditDraftStateChange } = useMessageEditDraftFlag();
   const chatExportState = useChatPageExportState();
   const {
     data: historyData,
@@ -137,11 +136,7 @@ export const useChatPageState = () => {
     automationWorkflows: workflowSession.runtimeWorkflows,
     onWorkflowDebug: handleWorkflowDebug,
     onNotification: showWorkflowNotification,
-    onStreamFinished: ({ interactionStates, composerActions }) => {
-      applyStreamFinishedInteractions(interactionStates ?? []);
-      const lastComposerAction = composerActions.at(-1);
-      if (lastComposerAction) fillComposerTextRef.current?.(lastComposerAction.text);
-    },
+    onStreamFinished,
     onSessionSaved,
     onStopPersistedActionOutcome: applyStopPersistedActionOutcome,
     onSessionGone,
@@ -151,7 +146,7 @@ export const useChatPageState = () => {
     localStreamLifecycle,
     runWithModelLease: modelsState.runWithModelLease,
   });
-  registerClearChat(chatFeature.clearChat);
+  useInsertionEffect(() => registerClearChat(chatFeature.clearChat), [registerClearChat, chatFeature.clearChat]);
   const { handleImportFromFile, handleImportFromData, isImporting } = useChatImport(handleSuccess, handleError, {
     destination: isTempMode
       ? createTemporaryChatImportDestination(chatFeature.loadMessages, setTempChatTitle)
@@ -235,29 +230,31 @@ export const useChatPageState = () => {
     openMessageSearch,
   });
   const uiStateSnapshot = buildChatUiStateSnapshot(uiState, controls.registerModelSelectToggle);
-  const sessionState = buildChatSessionStateSnapshot({
-    sessionId,
-    currentSessionId,
-    isTempMode,
-    tempChatTitle,
-    setTempChatTitle,
-    saveStatusController,
-    jumpToMessageId: chatUrlParams.messageId ? parseMessageId(chatUrlParams.messageId) : null,
-    clearJumpToMessageId: () => clearChatParams(["messageId"]),
-    departureCommand,
+  const sessionState = {
+    ...buildChatSessionStateSnapshot({
+      sessionId,
+      currentSessionId,
+      isTempMode,
+      tempChatTitle,
+      setTempChatTitle,
+      saveStatusController,
+      jumpToMessageId: chatUrlParams.messageId ? parseMessageId(chatUrlParams.messageId) : null,
+      clearJumpToMessageId: () => clearChatParams(["messageId"]),
+      departureCommand,
+      mutationAvailability,
+      mutationUnavailableReason,
+      recoveryStatus,
+      autoTitleGeneration,
+      lifecycle: {
+        retryDirtySave,
+        saveTempChat,
+        isSavingTempChat,
+        applyPendingRemoteChange,
+      },
+    }),
+    pendingActiveMessageIdAfterDelete,
     onMessageEditDraftStateChange,
-    mutationAvailability,
-    mutationUnavailableReason,
-    recoveryStatus,
-    autoTitleGeneration,
-    lifecycle: {
-      retryDirtySave,
-      pendingActiveMessageIdAfterDelete,
-      saveTempChat,
-      isSavingTempChat,
-      applyPendingRemoteChange,
-    },
-  });
+  };
   const { chatData, chatActions } = buildChatDataAndActionsSnapshot(chatFeature, allMessages);
   const modelStateSnapshot = buildChatModelStateSnapshot(modelsState, modelPreferences);
   return {
@@ -265,19 +262,21 @@ export const useChatPageState = () => {
     session: sessionState,
     chat: { data: chatData, actions: chatActions },
     models: modelStateSnapshot,
-    params: buildChatWorkflowParamsSnapshot({
-      chatParams,
-      modelCapabilities,
-      reasoningEffortSelection,
-      setReasoningEffortDefault,
-      generationParameters,
-      structuredOutput,
-      workingPromptConfig,
-      workflowManager,
-      workflowSession,
-      workflowState,
+    params: {
+      ...buildChatWorkflowParamsSnapshot({
+        chatParams,
+        modelCapabilities,
+        reasoningEffortSelection,
+        setReasoningEffortDefault,
+        generationParameters,
+        structuredOutput,
+        workingPromptConfig,
+        workflowManager,
+        workflowSession,
+        workflowState,
+      }),
       fillComposerTextRef,
-    }),
+    },
     io: {
       ...chatExportState,
       handleImportFromFile,

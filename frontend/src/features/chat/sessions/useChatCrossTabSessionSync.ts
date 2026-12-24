@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useInsertionEffect, useRef } from "react";
 import type { NavigateFunction } from "react-router";
 import { CACHE_KEYS } from "@/constants/cache";
 import { crossTabEventService } from "@/services/crossTabEventBus";
@@ -98,15 +98,18 @@ export const useChatCrossTabSessionSync = ({
     [crossTabSessionChangeHintsRef],
   );
 
-  if (currentSessionIdRef.current !== currentSessionId) {
-    // A hint recorded for the session being left behind is never consumed by that session's own
-    // history sync again (its own useSessionHistoryEffect instance tears down on navigation) and
-    // would otherwise leak: reopening the same session later would spuriously prefer the latest
-    // leaf on the very next load, which is a plain same-tab session open, not a cross-tab hint.
-    crossTabSessionChangeHintsRef.current.clear();
-  }
-  currentSessionIdRef.current = currentSessionId;
-  isStreamingRef.current = isStreaming;
+  // An insertion effect, so the hints are cleared before any effect of the new session reads them.
+  useInsertionEffect(() => {
+    if (currentSessionIdRef.current !== currentSessionId) {
+      // A hint recorded for the session being left behind is never consumed by that session's own
+      // history sync again (its own useSessionHistoryEffect instance tears down on navigation) and
+      // would otherwise leak: reopening the same session later would spuriously prefer the latest
+      // leaf on the very next load, which is a plain same-tab session open, not a cross-tab hint.
+      crossTabSessionChangeHintsRef.current.clear();
+    }
+    currentSessionIdRef.current = currentSessionId;
+    isStreamingRef.current = isStreaming;
+  }, [currentSessionId, isStreaming, crossTabSessionChangeHintsRef]);
 
   useEffect(() => {
     if (isStreaming) {
