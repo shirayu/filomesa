@@ -43,6 +43,10 @@ remains canonical. `stream_finished` does not carry the projection; rebuild it f
 `stream_finished` is the terminal trigger for success, abort, or error and is
 the right place for final-message and telemetry-dependent automation.
 
+An error is reported through `event.stream.status` and `event.stream.error_message` only. The failure
+diagnosis stored with the message (`GenerationResult.failure`) is not part of the trigger payload or
+the `when` vocabulary, and a failed message does not add a value to `finish_reason`.
+
 ## UI Action Semantics
 
 `workflow_ui_action` payloads are scoped to the interaction owner workflow.
