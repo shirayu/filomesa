@@ -133,8 +133,8 @@ async def test_llama_cpp_list_projects_props_once_to_every_model() -> None:
     ]
     signals = [extract_provider_capability_signals(model) for model in models]
     assert [(signal.reasoning_supported, signal.reasoning_efforts) for signal in signals] == [
-        (True, (ReasoningEffort.MINIMAL, ReasoningEffort.LOW)),
-        (True, (ReasoningEffort.MINIMAL, ReasoningEffort.LOW)),
+        (True, (ReasoningEffort.NONE, ReasoningEffort.MINIMAL, ReasoningEffort.LOW)),
+        (True, (ReasoningEffort.NONE, ReasoningEffort.MINIMAL, ReasoningEffort.LOW)),
     ]
     httpx_client.get.assert_awaited_once_with(
         "https://llama.test/props",

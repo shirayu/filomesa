@@ -76,7 +76,7 @@ def test_llama_swap_upstream_effort_fixture_reaches_provider_signals() -> None:
     signals = extract_provider_capability_signals(model)
 
     assert signals.reasoning_supported is True
-    assert signals.reasoning_efforts == ("low", "medium", "high")
+    assert signals.reasoning_efforts == ("none", "low", "medium", "high")
 
 
 @pytest.mark.parametrize(
@@ -84,10 +84,10 @@ def test_llama_swap_upstream_effort_fixture_reaches_provider_signals() -> None:
     [
         ({"supported": True}, True, None),
         ({"supported": True, "efforts": []}, True, ()),
-        ({"supported": True, "efforts": ["low", "medium", "high"]}, True, ("low", "medium", "high")),
-        ({"supported": True, "efforts": ["low", "low"]}, True, ("low",)),
-        ({"supported": True, "efforts": ["minimal", "xhigh"]}, True, ("minimal", "xhigh")),
-        ({"supported": True, "efforts": ["low", "future"]}, True, ("low",)),
+        ({"supported": True, "efforts": ["low", "medium", "high"]}, True, ("none", "low", "medium", "high")),
+        ({"supported": True, "efforts": ["low", "low"]}, True, ("none", "low")),
+        ({"supported": True, "efforts": ["minimal", "xhigh"]}, True, ("none", "minimal", "xhigh")),
+        ({"supported": True, "efforts": ["low", "future"]}, True, ("none", "low")),
         ({"supported": True, "efforts": ["future"]}, True, None),
         ({"supported": False, "efforts": ["low"]}, False, None),
         ({"supported": True, "efforts": "low"}, True, None),
@@ -133,6 +133,48 @@ def test_reasoning_provider_fields_normalize_independently(
 
     assert signals.reasoning_supported is expected_supported
     assert not hasattr(signals, "reasoning_mode")
+
+
+@pytest.mark.parametrize(
+    ("extensions", "expected_efforts"),
+    [
+        pytest.param(
+            {
+                "reasoning": {"mandatory": False, "supported_efforts": ["low", "high", "xhigh"]},
+                "meta": {"llamaswap": {"reasoning": {"supported": True, "efforts": ["low", "high", "xhigh"]}}},
+            },
+            ("none", "low", "high", "xhigh"),
+            id="llama-swap-qwen4-shape",
+        ),
+        pytest.param({"reasoning": {"supported_efforts": ["low"]}}, ("none", "low"), id="standard-block"),
+        pytest.param(
+            {"reasoning_options": [{"type": "effort", "values": ["low"]}]}, ("none", "low"), id="effort-option"
+        ),
+        pytest.param({"reasoning": {"supported_efforts": ["low", "none"]}}, ("low", "none"), id="already-declared"),
+        pytest.param({"reasoning": {"mandatory": True, "supported_efforts": ["low"]}}, ("low",), id="mandatory"),
+        pytest.param(
+            {
+                "reasoning": {"mandatory": True},
+                "meta": {"llamaswap": {"reasoning": {"efforts": ["low"]}}},
+            },
+            ("low",),
+            id="mandatory-standard-block-with-llama-swap-efforts",
+        ),
+        pytest.param(
+            {"meta": {"llamaswap": {"reasoning": {"mandatory": True, "efforts": ["low"]}}}},
+            ("low",),
+            id="mandatory-llama-swap",
+        ),
+        pytest.param({"reasoning": {"supported_efforts": []}}, (), id="empty-list"),
+    ],
+)
+def test_declared_efforts_offer_none_unless_reasoning_is_mandatory(
+    extensions: dict[str, object],
+    expected_efforts: tuple[str, ...],
+) -> None:
+    signals = extract_provider_capability_signals(_model(**extensions))
+
+    assert signals.reasoning_efforts == expected_efforts
 
 
 def test_missing_modality_lists_remain_valid_and_empty() -> None:
@@ -324,7 +366,7 @@ async def test_provider_reasoning_metadata_wins_over_litellm_fallback() -> None:
     )
 
     assert resolved.capabilities.reasoning is CapabilitySupport.SUPPORTED
-    assert resolved.capabilities.reasoning_efforts == ("low", "high")
+    assert resolved.capabilities.reasoning_efforts == ("none", "low", "high")
     assert catalog.lookups == ["model-a"]
 
 
@@ -337,13 +379,13 @@ def test_standard_llama_swap_reasoning_response_fields_are_normalized() -> None:
     )
 
     assert signals.reasoning_supported is True
-    assert signals.reasoning_efforts == ("medium", "xhigh")
+    assert signals.reasoning_efforts == ("none", "medium", "xhigh")
 
 
 @pytest.mark.parametrize(
     ("reasoning_options", "expected_supported", "expected_efforts"),
     [
-        ([{"type": "effort", "values": ["low", "high"]}], True, ("low", "high")),
+        ([{"type": "effort", "values": ["low", "high"]}], True, ("none", "low", "high")),
         ([{"type": "other", "values": ["low"]}], None, None),
         ([{"type": "effort", "values": ["future"]}], True, None),
         ([{"type": 1}, {"type": "effort"}], True, None),
