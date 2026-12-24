@@ -52,13 +52,17 @@ describe("toStreamOperationError provider detail projection", () => {
       context: { phase: "provider_load_eof", chunk_count: 0 },
       timestamp: "2026-01-01T00:00:00Z",
     });
-    const projected = toStreamOperationError(error, (key) => key, () => ({
-      source: "api",
-      code: EXTERNAL_API_ERROR_CODE.OPENAI_STREAM_INTERRUPTED,
-      message: "translated summary",
-      detail: "Provider stream ended before completion.",
-      retryable: false,
-    }));
+    const projected = toStreamOperationError(
+      error,
+      (key) => key,
+      () => ({
+        source: "api",
+        code: EXTERNAL_API_ERROR_CODE.OPENAI_STREAM_INTERRUPTED,
+        message: "translated summary",
+        detail: "Provider stream ended before completion.",
+        retryable: false,
+      }),
+    );
 
     expect(projected.detail).toBe("error.externalApi.openaiStreamInterruptedAfterLoad");
   });
