@@ -9,6 +9,7 @@ import type {
   CrossTabEventFor,
   CrossTabEventType,
 } from "@/services/crossTabEvents";
+import { renderDiscardableHook } from "@/test/utils/discarded-render";
 import { buildSessionId } from "@/test/utils/semantic-type-builders";
 import { parseCrossTabEventId, parseCrossTabSourceId } from "@/types/semantic-types.gen";
 import {
@@ -398,5 +399,18 @@ describe("useChatCrossTabSessionSync", () => {
     act(() => publishChanged("session-1"));
 
     expect(params.queryClient.invalidateQueries).not.toHaveBeenCalled();
+  });
+
+  it("drops the departed session's change hints only when the session switch commits", async () => {
+    const params = createParams();
+    const hook = renderDiscardableHook(useChatCrossTabSessionSync, params);
+    hook.result.current.current.set(params.currentSessionId, "saved");
+
+    await hook.startSuspendedTransition({ ...params, currentSessionId: buildSessionId("session-2") });
+    await hook.interruptWithUrgentUpdate();
+    expect(hook.result.current.current.size).toBe(1);
+    await hook.finishTransition();
+
+    expect(hook.result.current.current.size).toBe(0);
   });
 });

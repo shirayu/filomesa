@@ -9,6 +9,7 @@ import {
   useNavigate,
 } from "react-router";
 import { ROUTES } from "@/constants/routes.gen";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { parseSessionId, type SessionId } from "@/types/semantic-types.gen";
 import { createSessionDepartureCommand, type SessionDepartureCommand } from "./sessionDeparture";
 
@@ -40,10 +41,8 @@ export const SessionDepartureProvider = ({ children }: { children: ReactNode }) 
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const routeSessionId = resolveActiveRouteSessionId(pathname);
-  const routeSessionIdRef = useRef(routeSessionId);
-  routeSessionIdRef.current = routeSessionId;
-  const navigateRef = useRef(navigate);
-  navigateRef.current = navigate;
+  const routeSessionIdRef = useLatestRef(routeSessionId);
+  const navigateRef = useLatestRef(navigate);
   const ownerRef = useRef<SessionDepartureOwner | null>(null);
   const stableNavigate = useCallback<NavigateFunction>(
     ((to: To | number, options?: NavigateOptions) =>

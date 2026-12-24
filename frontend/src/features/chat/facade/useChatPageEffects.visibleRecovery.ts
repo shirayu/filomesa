@@ -8,6 +8,7 @@ import { cancelReconciliation } from "@/features/chat/sessions/runtimeReconcilia
 import { useOptionalSessionDepartureManager } from "@/features/chat/sessions/sessionDepartureManager";
 import { recoverAuthThenRetry } from "@/hooks/api/authRecovery";
 import { useAuthRecoveryService } from "@/hooks/auth/authRecoveryContext";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { createVisibleRecoveryAuthPauseState } from "./useChatPageEffects.visibleRecovery.auth";
 import { createLocalStreamRecoveryDeferral } from "./useChatPageEffects.visibleRecovery.local";
 import {
@@ -30,8 +31,7 @@ export const useVisibleHistoryRecoveryEffect = ({
 }: UseVisibleHistoryRecoveryEffectParams) => {
   const authRecoveryService = useAuthRecoveryService();
   const departureCommand = useOptionalSessionDepartureManager()?.command;
-  const isStreamingRef = useRef(isStreaming);
-  isStreamingRef.current = isStreaming;
+  const isStreamingRef = useLatestRef(isStreaming);
   const localRecoveryPendingUntilIdleRef = useRef(false);
   const localRecoveryWhenIdleRef = useRef<(() => void) | null>(null);
   const activePersistedSessionId =

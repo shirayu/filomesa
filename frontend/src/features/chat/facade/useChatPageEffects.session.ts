@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useInsertionEffect, useRef } from "react";
 import type { ActivityLogEntry } from "@/features/chat/activityLog/types";
 import type { NotifyUserDescriptor } from "@/features/chat/automation/executor.notify";
 import type { applySessionOpenedAutomation } from "@/features/chat/automation/runtime";
 import type { WorkflowDefinition } from "@/features/chat/automation/types";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { ChatSessionChangedMutation } from "@/services/crossTabEvents";
 import type { ChatMessageResponse } from "@/types/api/types.gen";
 import type { Message } from "@/types/chat";
@@ -117,17 +118,18 @@ export const useSessionHistoryEffect = ({
   const justFinishedAwaitingReconciliationRef =
     providedJustFinishedAwaitingReconciliationRef ?? localJustFinishedAwaitingReconciliationRef;
   const prevIsLoadingRef = useRef(isLoading);
-  if (prevIsLoadingRef.current !== isLoading) {
+  // Recorded at commit, so a discarded render cannot report a completion. An insertion effect runs
+  // before every effect that reads the flag.
+  useInsertionEffect(() => {
     if (prevIsLoadingRef.current && !isLoading) {
       justFinishedAwaitingReconciliationRef.current = true;
     }
     prevIsLoadingRef.current = isLoading;
-  }
+  }, [isLoading, justFinishedAwaitingReconciliationRef]);
   // Read via ref (not a dependency) so this effect does not re-run on every message content change
   // (e.g. streaming token updates); the title-only equivalence check only needs the latest snapshot
   // at the moment a new settled runtime history response is being synced.
-  const visibleMessagesRef = useRef(visibleMessages);
-  visibleMessagesRef.current = visibleMessages;
+  const visibleMessagesRef = useLatestRef(visibleMessages);
 
   useSessionHistoryApplyOwner(sessionId, {
     isLoading,
@@ -137,7 +139,7 @@ export const useSessionHistoryEffect = ({
     lastSyncedSessionKeyRef,
     onSessionHistorySyncMarkChange,
     crossTabSessionChangeHints,
-    visibleMessages: visibleMessagesRef.current,
+    visibleMessages,
     activeMessageId,
     lastAppliedSettlementGenerationRef,
     isFollowingRef,

@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback } from "react";
 import {
   type DecisionExecutionSnapshot,
   type DecisionPairMessages,
@@ -7,6 +7,7 @@ import {
 import { isSessionMutationGateClosed, runSerializedChatSave } from "@/features/chat/sessions/chatSaveCoordinator";
 import { chatSessionService, type SaveSessionResult } from "@/features/chat/sessions/chatSessionService";
 import { createChatBoundaryKeyForSessionState } from "@/features/chat/shared/chatBoundaryKey";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { Message } from "@/types/chat";
 import type { MessageId, SessionId } from "@/types/semantic-types.gen";
 
@@ -71,8 +72,7 @@ export const useChatFacadeDecisionSave = ({
   onSessionSaved,
 }: UseChatFacadeDecisionSaveParams) => {
   const currentBoundaryKey = createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId });
-  const currentBoundaryKeyRef = useRef(currentBoundaryKey);
-  currentBoundaryKeyRef.current = currentBoundaryKey;
+  const currentBoundaryKeyRef = useLatestRef(currentBoundaryKey);
 
   return useCallback(
     async (

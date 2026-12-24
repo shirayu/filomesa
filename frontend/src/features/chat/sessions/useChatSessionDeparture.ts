@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { SessionId } from "@/types/semantic-types.gen";
 import { createSessionDepartureCommand, type SessionDepartureCommand } from "./sessionDeparture";
 import { useOptionalSessionDepartureManager } from "./sessionDepartureManager";
@@ -12,19 +13,20 @@ export const useChatSessionDeparture = (
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const manager = useOptionalSessionDepartureManager();
-  const currentSessionIdRef = useRef(currentSessionId);
-  currentSessionIdRef.current = currentSessionId;
+  const currentSessionIdRef = useLatestRef(currentSessionId);
   const clearChatRef = useRef<() => void>(() => undefined);
-  const departureRef = useRef<SessionDepartureCommand | null>(null);
-  if (departureRef.current === null && manager === null) {
-    departureRef.current = createSessionDepartureCommand({
-      queryClient,
-      getActiveSessionId: () => currentSessionIdRef.current,
-      clearChat: () => clearChatRef.current(),
-      setCurrentSessionId,
-      navigate,
-    });
-  }
+  // Pages rendered without the manager own their command for the lifetime of the component.
+  const [localCommand] = useState<SessionDepartureCommand | undefined>(() =>
+    manager === null
+      ? createSessionDepartureCommand({
+          queryClient,
+          getActiveSessionId: () => currentSessionIdRef.current,
+          clearChat: () => clearChatRef.current(),
+          setCurrentSessionId,
+          navigate,
+        })
+      : undefined,
+  );
 
   useEffect(() => {
     if (manager === null) return;
@@ -34,7 +36,7 @@ export const useChatSessionDeparture = (
     });
   }, [manager, setCurrentSessionId]);
 
-  const departureCommand = manager?.command ?? departureRef.current ?? undefined;
+  const departureCommand = manager?.command ?? localCommand;
   const onSessionGone = useCallback(
     (sessionId: SessionId) => {
       departureCommand?.(sessionId, "session-gone");

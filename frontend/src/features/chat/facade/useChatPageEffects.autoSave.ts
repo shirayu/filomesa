@@ -12,6 +12,7 @@ import {
 } from "@/features/chat/sessions/sessionCacheSync";
 import type { ChatBoundaryKey } from "@/features/chat/shared/chatBoundaryKey";
 import { CHAT_BOUNDARY_KEYS, createSessionChatBoundaryKey } from "@/features/chat/shared/chatBoundaryKey";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { UserSettingResponse } from "@/types/api/types.gen";
 import type { Message } from "@/types/chat";
 import {
@@ -75,7 +76,6 @@ export const useAutoSaveEffect = ({
   const lastSavedGenerationVersionRef = useRef(generationFinalizedVersion);
   const dirtySaveJobRef = useRef<DirtySaveJob | null>(null);
   const retryInFlightSequenceRef = useRef<SaveSequence | null>(null);
-  const latestBoundaryKeyRef = useRef<ChatBoundaryKey>(CHAT_BOUNDARY_KEYS.new);
   const { markError, markOffline, markSaved, markSaving, resetForBoundaryChange } = saveStatusController;
 
   const boundaryKey = currentSessionId
@@ -83,7 +83,7 @@ export const useAutoSaveEffect = ({
     : isTempMode
       ? CHAT_BOUNDARY_KEYS.temp
       : CHAT_BOUNDARY_KEYS.new;
-  latestBoundaryKeyRef.current = boundaryKey;
+  const latestBoundaryKeyRef = useLatestRef<ChatBoundaryKey>(boundaryKey);
 
   useEffect(() => {
     const dirtyJob = dirtySaveJobRef.current;

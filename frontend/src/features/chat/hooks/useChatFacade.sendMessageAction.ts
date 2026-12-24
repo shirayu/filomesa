@@ -5,6 +5,7 @@ import { triggerChatHistoryReconciliation } from "@/features/chat/sessions/chatH
 import { runSerializedChatSave } from "@/features/chat/sessions/chatSaveCoordinator";
 import { chatSessionService } from "@/features/chat/sessions/chatSessionService";
 import { createChatBoundaryKeyForSessionState } from "@/features/chat/shared/chatBoundaryKey";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import { MESSAGE_ROLE, type MessageRole } from "@/types/api/contracts.gen";
 import type { Message } from "@/types/chat";
 import type { ChatBoundaryKey, MessageId, SessionId } from "@/types/semantic-types.gen";
@@ -142,10 +143,8 @@ export const useChatFacadeSendMessage = ({
 }: UseChatFacadeSendMessageParams) => {
   const saveOnlyInFlightRef = useRef(false);
   const currentBoundaryKey = createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId });
-  const currentBoundaryKeyRef = useRef(currentBoundaryKey);
-  currentBoundaryKeyRef.current = currentBoundaryKey;
-  const activeMessageIdRef = useRef(activeMessageId);
-  activeMessageIdRef.current = activeMessageId;
+  const currentBoundaryKeyRef = useLatestRef(currentBoundaryKey);
+  const activeMessageIdRef = useLatestRef(activeMessageId);
   const mountedRef = useRef(true);
   const activeSendRef = useRef<{
     boundaryKey: ChatBoundaryKey;

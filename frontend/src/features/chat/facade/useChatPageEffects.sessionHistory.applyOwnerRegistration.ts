@@ -1,8 +1,9 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useState } from "react";
 import {
   type RuntimeHistoryApplyContext,
   registerRuntimeHistoryApplyOwner,
 } from "@/features/chat/sessions/runtimeHistoryApplyOwner";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { SessionId } from "@/types/semantic-types.gen";
 import {
   commitSettledHistoryForApplyOwner,
@@ -12,20 +13,23 @@ import {
 
 type CurrentSessionHistoryApplyOwnerParams = Omit<SessionHistoryApplyOwnerParams, "sessionId" | "ownerToken">;
 
+const createOwner = (sessionId: SessionId | undefined) => ({
+  sessionId,
+  token: Symbol("chat-history-apply-owner") as SessionHistoryApplyOwnerToken,
+});
+
 /** Keeps the mounted session identity attached to the mutable latest-render owner params. */
 export const useSessionHistoryApplyOwner = (
   sessionId: SessionId | undefined,
   params: CurrentSessionHistoryApplyOwnerParams,
 ): void => {
-  const ownerSessionIdRef = useRef<SessionId | undefined>(sessionId);
-  const ownerTokenRef = useRef<SessionHistoryApplyOwnerToken>(Symbol("chat-history-apply-owner"));
-  if (ownerSessionIdRef.current !== sessionId) {
-    ownerSessionIdRef.current = sessionId;
-    ownerTokenRef.current = Symbol("chat-history-apply-owner");
+  // State, not refs: a discarded render must not invalidate the displayed session's owner token.
+  const [owner, setOwner] = useState(() => createOwner(sessionId));
+  if (owner.sessionId !== sessionId) {
+    setOwner(createOwner(sessionId));
   }
-  const ownerToken = ownerTokenRef.current;
-  const applyOwnerParamsRef = useRef<SessionHistoryApplyOwnerParams>({ sessionId, ownerToken, ...params });
-  applyOwnerParamsRef.current = { sessionId, ownerToken, ...params };
+  const ownerToken = owner.token;
+  const applyOwnerParamsRef = useLatestRef<SessionHistoryApplyOwnerParams>({ sessionId, ownerToken, ...params });
 
   useEffect(() => {
     if (sessionId === undefined) return;

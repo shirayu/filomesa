@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useInsertionEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 import { useAutomationContext } from "@/features/chat/automation/hooks/useAutomationContext";
@@ -151,7 +151,7 @@ export const useChatPageState = () => {
     localStreamLifecycle,
     runWithModelLease: modelsState.runWithModelLease,
   });
-  registerClearChat(chatFeature.clearChat);
+  useInsertionEffect(() => registerClearChat(chatFeature.clearChat), [registerClearChat, chatFeature.clearChat]);
   const { handleImportFromFile, handleImportFromData, isImporting } = useChatImport(handleSuccess, handleError, {
     destination: isTempMode
       ? createTemporaryChatImportDestination(chatFeature.loadMessages, setTempChatTitle)

@@ -1,6 +1,7 @@
 import { type Dispatch, type MutableRefObject, type SetStateAction, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { PendingSavedTitleIntent } from "./useAutoChatTitleGeneration.saved";
 
 export interface AutoTitleRun {
@@ -104,10 +105,8 @@ export const useAutoTitleRunControl = ({
 export const useStableTitleErrorReporter = () => {
   const { t } = useTranslation();
   const { handleError } = useApiErrorHandler("chat");
-  const tRef = useRef(t);
-  tRef.current = t;
-  const handleErrorRef = useRef(handleError);
-  handleErrorRef.current = handleError;
+  const tRef = useLatestRef(t);
+  const handleErrorRef = useLatestRef(handleError);
   return useCallback((error: unknown) => {
     handleErrorRef.current(error, tRef.current("chat.sessions.titleGenerateError"), undefined, "client-coded");
   }, []);

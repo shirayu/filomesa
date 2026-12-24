@@ -48,7 +48,11 @@
       "correctness": {
         "noUnusedImports": "error",
         "noUnusedVariables": "error",
-        "noUnusedFunctionParameters": "error"
+        "noUnusedFunctionParameters": "error",
+        "useExhaustiveDependencies": {
+          "level": "error",
+          "options": { "hooks": [{ "name": "useLatestRef", "stableResult": true }] }
+        }
       },
       "style": {
         "noParameterAssign": "error",

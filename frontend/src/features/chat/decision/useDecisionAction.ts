@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { DecisionPairSaveResult } from "@/features/chat/hooks/useChatFacade.decisionSave";
 import { CHAT_BOUNDARY_KEYS } from "@/features/chat/shared/chatBoundaryKey";
+import { useLatestRef } from "@/hooks/useLatestRef";
 import type { DecisionInputPart, ModelResponse } from "@/types/api/types.gen";
 import type { Message, RenderableImagePart } from "@/types/chat";
 import type { ChatBoundaryKey, SessionId, WireModelId } from "@/types/semantic-types.gen";
@@ -100,13 +101,11 @@ export const useDecisionAction = ({
   const [issues, setIssues] = useState<DraftIssue[]>([]);
   const [hasUnsavedResult, setHasUnsavedResult] = useState(false);
   const [reuseImages, setReuseImages] = useState<RenderableImagePart[]>([]);
-  const phaseRef = useRef(phase);
-  phaseRef.current = phase;
+  const phaseRef = useLatestRef(phase);
   const heldRef = useRef<HeldDecisionResult | null>(null);
   const abortRef = useRef<AbortController | null>(null);
-  const boundaryRef = useRef(boundaryKey);
-  boundaryRef.current = boundaryKey;
-  const latestRef = useRef({
+  const boundaryRef = useLatestRef(boundaryKey);
+  const latestRef = useLatestRef({
     activeBranchMessages,
     isTempMode,
     currentSessionId,
@@ -116,16 +115,6 @@ export const useDecisionAction = ({
     mutationUnavailableReason,
     isContentLoading,
   });
-  latestRef.current = {
-    activeBranchMessages,
-    isTempMode,
-    currentSessionId,
-    saveDecisionPair,
-    onError,
-    isChatBusy,
-    mutationUnavailableReason,
-    isContentLoading,
-  };
 
   // Navigation never retargets an operation: leaving the initiating session or temporary chat drops the
   // in-flight request and any unsaved result instead of saving it somewhere else.
