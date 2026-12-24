@@ -7,12 +7,12 @@ import { findLatestLeafId } from "../messages/tree/selectors/traversal";
 import type { SettledSessionHistoryView } from "../sessions/chatHistoryQueryTypes";
 import {
   advanceToSession,
+  convergePendingSnapshot,
   type PendingPresentationState,
   type PendingRemotePresentationSnapshot,
   selectPendingSnapshot,
 } from "./pendingRemotePresentationState";
 import {
-  compareAcceptedRemotePresentationIdentity,
   isRemotePresentationPendingProvenance,
   REMOTE_PRESENTATION_UNSAFE_REASON_KINDS,
   type RemotePresentationIdentity,
@@ -213,15 +213,7 @@ export const useChatPendingRemotePresentation = ({
   }, []);
 
   const clearIfConverged = useCallback((appliedIdentity: RemotePresentationIdentity) => {
-    setState((current) => ({
-      ...current,
-      lastConvergedIdentity: appliedIdentity,
-      pendingSnapshot:
-        current.pendingSnapshot !== null &&
-        compareAcceptedRemotePresentationIdentity(current.pendingSnapshot.identity, appliedIdentity) === "accepted"
-          ? null
-          : current.pendingSnapshot,
-    }));
+    setState((current) => convergePendingSnapshot(current, appliedIdentity));
   }, []);
 
   useEffect(() => {

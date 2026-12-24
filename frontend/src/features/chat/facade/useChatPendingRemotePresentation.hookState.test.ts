@@ -397,4 +397,20 @@ describe("useChatPendingRemotePresentation - session/self clear matrix", () => {
 
     expect(hook.result.current.pendingSnapshot).toEqual(snapshot());
   });
+
+  it("does not rerender when an already recorded identity converges again", () => {
+    let renders = 0;
+    const { result } = renderHook(() => {
+      renders += 1;
+      return useChatPendingRemotePresentation({ sessionId });
+    });
+    const converge = () => act(() => result.current.clearIfConverged({ ...snapshot().identity }));
+    converge();
+    converge();
+    const settledRenders = renders;
+
+    converge();
+
+    expect(renders).toBe(settledRenders);
+  });
 });

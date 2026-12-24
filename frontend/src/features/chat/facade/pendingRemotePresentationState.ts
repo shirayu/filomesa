@@ -78,3 +78,18 @@ export const selectPendingSnapshot = (
   // updates such as title changes.
   return isPendingSnapshotNewer(snapshot, current) ? snapshot : current;
 };
+
+/** Records the converged identity, returning `current` unchanged when there is nothing to record. */
+export const convergePendingSnapshot = (
+  current: PendingPresentationState,
+  appliedIdentity: RemotePresentationIdentity,
+): PendingPresentationState => {
+  const isConverged = (identity: RemotePresentationIdentity) =>
+    compareAcceptedRemotePresentationIdentity(identity, appliedIdentity) === "accepted";
+  const pendingSnapshot =
+    current.pendingSnapshot !== null && isConverged(current.pendingSnapshot.identity) ? null : current.pendingSnapshot;
+  const isRecorded = current.lastConvergedIdentity !== null && isConverged(current.lastConvergedIdentity);
+  return isRecorded && pendingSnapshot === current.pendingSnapshot
+    ? current
+    : { ...current, pendingSnapshot, lastConvergedIdentity: appliedIdentity };
+};
