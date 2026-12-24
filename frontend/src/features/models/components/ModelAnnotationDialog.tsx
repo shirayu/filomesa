@@ -56,8 +56,7 @@ export const ModelAnnotationPopover = ({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [labelReloadStatus, setLabelReloadStatus] = useState<"idle" | "reloading" | "error">("idle");
   // State, not a ref: the comparison below is read during render.
-  // lint: primitive-type-exempt - subject identity; callers pass a model ID or a library display name
-  const [activeModelId, setActiveModelId] = useState<typeof modelId>(modelId);
+  const [activeSubject, setActiveSubject] = useState<Pick<typeof subject, "modelId">>(subject);
   const activePreferenceKeyRef = useRef<ModelAnnotationKey | null>(preferenceKey ?? null);
 
   const nextPreference: ModelSettingUpdate = {
@@ -68,7 +67,7 @@ export const ModelAnnotationPopover = ({
   };
   const hasLocalChanges = JSON.stringify(nextPreference) !== JSON.stringify(lastSaved);
   const hasLocalChangesRef = useRef(hasLocalChanges);
-  const modelChanged = activeModelId !== modelId;
+  const modelChanged = activeSubject.modelId !== modelId;
 
   const onSaveRef = useLatestRef(onSave);
   const nextPreferenceRef = useLatestRef(nextPreference);
@@ -86,7 +85,7 @@ export const ModelAnnotationPopover = ({
           () => undefined,
         );
       }
-      setActiveModelId(modelId);
+      setActiveSubject({ modelId });
       activePreferenceKeyRef.current = preferenceKey ?? null;
     } else if (hasLocalChangesRef.current) {
       return;
