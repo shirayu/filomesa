@@ -10,7 +10,10 @@ import {
   buildSessionId,
   buildSessionRevision,
   buildSettlementGeneration,
+  buildUserId,
 } from "@/test/utils/semantic-type-builders";
+import type { Message } from "@/types/chat";
+import type { SessionId } from "@/types/semantic-types.gen";
 import { createChatPageStateFixture } from "./__tests__/chatPageStateFixture";
 import type { PendingRemotePresentationApplyResult } from "./remotePresentationApply";
 import { REMOTE_PRESENTATION_PROVENANCE } from "./remotePresentationContract";
@@ -162,9 +165,14 @@ describe("useChatPageProps remote change notice", () => {
   });
 });
 
-const TitleActionsHarness = () => {
+const TitleActionsHarness = ({ sessionId, allMessages = [] }: { sessionId?: SessionId; allMessages?: Message[] }) => {
   const stateRef = useRef(createChatPageStateFixture());
-  const state = stateRef.current;
+  const fixture = stateRef.current;
+  const state = {
+    ...fixture,
+    session: { ...fixture.session, currentSessionId: sessionId },
+    chat: { ...fixture.chat, data: { ...fixture.chat.data, allMessages } },
+  };
   const handlers = useChatPageHandlers(state);
   const choice = useChatModelChoice({
     boundaryKey: CHAT_BOUNDARY_KEYS.new,
@@ -192,6 +200,38 @@ describe("useChatPageProps titleActions", () => {
     );
 
     expect((await screen.findAllByTitle("Save to Chat")).length).toBeGreaterThan(0);
+  });
+
+  it("counts a failure outside the visible branch in the session information", async () => {
+    const sessionId = buildSessionId("page-props-info");
+    const failed: Message = {
+      id: buildMessageId("page-props-failed"),
+      session_id: sessionId,
+      user_id: buildUserId("page-props-user"),
+      parent_chat_message_id: null,
+      role: "assistant",
+      parts: [],
+      created_at: "2026-12-24T00:00:00Z",
+      generation_result: { failure: { source: "server_observed" } },
+    };
+    render(
+      <TempChatSaveActionProvider>
+        <TitleActionsHarness sessionId={sessionId} allMessages={[failed]} />
+      </TempChatSaveActionProvider>,
+    );
+
+    fireEvent.click(screen.getByTestId("session-info-trigger"));
+    expect(screen.getByTestId("session-info-failure-count")).toHaveTextContent(/^1$/);
+  });
+
+  it("offers no session information before a session exists", () => {
+    render(
+      <TempChatSaveActionProvider>
+        <TitleActionsHarness />
+      </TempChatSaveActionProvider>,
+    );
+
+    expect(screen.queryByTestId("session-info-trigger")).not.toBeInTheDocument();
   });
 });
 

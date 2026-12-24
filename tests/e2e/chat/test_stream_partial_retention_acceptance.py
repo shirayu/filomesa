@@ -145,3 +145,7 @@ def test_first_turn_failure_without_output_is_saved_with_the_new_session(
     page.reload()
     expect(messages).to_have_count(2)
     expect_visible(messages.last.get_by_test_id("generation-outcome-badge"), "saved first-turn failure badge")
+
+    expect_visible(page.get_by_test_id("session-info-trigger"), "session information trigger").click()
+    expect(page.get_by_test_id("session-info-failure-count")).to_have_text("1")
+    expect(page.get_by_test_id("session-info-content")).to_contain_text("Reported by the browser or an import")

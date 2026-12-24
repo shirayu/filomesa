@@ -15,6 +15,7 @@ import { SaveStatusIndicator } from "@/features/chat/components/SaveStatusIndica
 import { useChatDecisionAction } from "@/features/chat/decision/useChatDecisionAction";
 import type { ChatModelChoice } from "@/features/chat/decision/useChatModelChoice";
 import { ExportDropdown } from "@/features/chat/import-export/ExportDropdown";
+import { SessionInfoButton } from "@/features/chat/sessions/SessionInfoButton";
 import { useChatCrossTabGenerationHint } from "@/features/chat/sessions/useChatCrossTabGenerationHint";
 import { modelDetailInfoFromChatModel } from "@/utils/modelDetailInfo";
 import type { useChatPageHandlers } from "./useChatPageHandlers";
@@ -98,6 +99,7 @@ export const useChatPageProps = (state: ChatPageState, handlers: ChatPageHandler
   const titleActions = (
     <>
       <TempChatSaveButton />
+      {currentSessionId ? <SessionInfoButton messages={allMessages} /> : null}
       <ExportDropdown
         exportFormat={exportFormat}
         onFormatChange={handleFormatChange}

@@ -43,6 +43,14 @@ the badge without a notice or extra actions. Token usage of either never feeds
 the context usage indicator. [Generation Failure](../../../backend/architecture/providers/stream-wire-contract.md#generation-failure)
 owns the failure record and the meaning of its source.
 
+## Session Information
+
+The chat header opens a panel about the whole session, available once the
+session is persisted. It reports the failed answers on every branch, because a
+retried failure leaves the visible branch, and details the newest one with the
+same rows as the message details table. The panel derives this from the loaded
+messages and owns no query or stored state; its content mounts only while open.
+
 ## Structured Output Display
 
 An assistant message whose persisted generation record (`generation_request.chat_params.response_format`)
