@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import type { VisibleMessageRange } from "@/features/chat/messages/display/MessageList/useVisibleMessageRange";
 import type { ChatTreeNode } from "@/types/chat";
 import type { MessageId } from "@/types/semantic-types.gen";
@@ -14,21 +14,12 @@ export const useBranchNavigatorVisibleRangeSnapshot = (
   visibleMessageRange: VisibleMessageRange | null,
   branchNodes: ChatTreeNode[],
 ): Set<MessageId> | null => {
-  const wasOpenRef = useRef(false);
   const [snapshot, setSnapshot] = useState<VisibleMessageRange | null>(null);
 
-  useEffect(() => {
-    const wasOpen = wasOpenRef.current;
-    wasOpenRef.current = open;
-
-    if (!open) {
-      if (wasOpen) setSnapshot(null);
-      return;
-    }
-
-    if (visibleMessageRange === null) return;
-    setSnapshot(visibleMessageRange);
-  }, [open, visibleMessageRange]);
+  const nextSnapshot = open ? (visibleMessageRange ?? snapshot) : null;
+  if (nextSnapshot !== snapshot) {
+    setSnapshot(nextSnapshot);
+  }
 
   if (snapshot === null) return null;
 

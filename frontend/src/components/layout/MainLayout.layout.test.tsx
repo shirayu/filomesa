@@ -103,12 +103,15 @@ describe("MainLayout layout", () => {
       }
     });
     const removeEventListenerMock = vi.fn();
+    let isDesktop = false; // Starts as mobile
 
     Object.defineProperty(window, "matchMedia", {
       writable: true,
       configurable: true,
       value: vi.fn().mockImplementation((query: string) => ({
-        matches: false, // Starts as mobile
+        get matches() {
+          return isDesktop;
+        },
         media: query,
         onchange: null,
         addEventListener: addEventListenerMock,
@@ -128,6 +131,7 @@ describe("MainLayout layout", () => {
     // Trigger media query change event to match desktop (matches: true)
     expect(changeHandler).toBeTypeOf("function");
     act(() => {
+      isDesktop = true;
       changeHandler!(createMediaQueryListEvent(true));
     });
 

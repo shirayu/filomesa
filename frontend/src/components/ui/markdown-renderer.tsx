@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { type Components, defaultRehypePlugins, Streamdown, useIsCodeFenceIncomplete } from "streamdown";
 import { Button } from "@/components/ui/button";
 import { MARKDOWN_COPY_FEEDBACK_DURATION_MS } from "@/constants/ui";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { useTimeoutScheduler } from "@/hooks/useTimeoutScheduler";
 import { copyToClipboard } from "@/utils/clipboard";
 import { getMarkdownNodeStart, highlightMarkdownChildren } from "@/utils/highlightMarkdown";
@@ -54,11 +55,13 @@ const CodeBlock = ({
     }
   };
 
+  const canHighlight = Boolean(language) && !isIncomplete && !highlightQuery;
+  useAdjustStateOnChange(canHighlight, () => {
+    if (!canHighlight) setHighlightedHtml("");
+  });
+
   useEffect(() => {
-    if (!language || isIncomplete || highlightQuery) {
-      setHighlightedHtml("");
-      return;
-    }
+    if (!language || isIncomplete || highlightQuery) return;
 
     let cancelled = false;
 

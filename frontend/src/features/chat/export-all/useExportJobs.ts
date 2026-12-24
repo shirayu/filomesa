@@ -63,11 +63,9 @@ export const useExportJobs = () => {
   const jobs = listQuery.data?.items ?? [];
   const totalCount = listQuery.data?.total_count ?? 0;
   const totalPages = Math.max(Math.ceil(totalCount / EXPORT_JOBS_PAGE_LIMIT), 1);
-  useEffect(() => {
-    if (!listQuery.isPlaceholderData && !listQuery.isFetching && pageIndex >= totalPages) {
-      setPageIndex(totalPages - 1);
-    }
-  }, [listQuery.isFetching, listQuery.isPlaceholderData, pageIndex, totalPages]);
+  if (!listQuery.isPlaceholderData && !listQuery.isFetching && pageIndex >= totalPages) {
+    setPageIndex(totalPages - 1);
+  }
   const resetToFirstPage = useCallback(() => {
     setPageIndex(0);
   }, []);

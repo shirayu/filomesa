@@ -119,6 +119,7 @@ export const ChatBranchNavigator = ({
 
   useEffect(() => {
     if (open && !hasContent) {
+      // biome-ignore lint/nursery/useReactCompiler: closing must notify the owner through onOpenChange, which cannot run during render
       setOpen(false);
     }
   }, [open, hasContent, setOpen]);

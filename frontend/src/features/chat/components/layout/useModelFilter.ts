@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo } from "react";
 import type { ModelLabelDefinition, ModelResponse, ModelSetting } from "@/types/api/types.gen";
 import type { ModelAnnotationKey, WireModelId } from "@/types/semantic-types.gen";
 import { groupModels } from "@/utils/modelGrouping";
@@ -9,6 +9,7 @@ import {
   DEFAULT_MODEL_SELECTOR_FILTER_SORT_STATE,
   type ModelSelectorFilterSortState,
 } from "@/utils/modelSelectorView";
+import { useCollapsedModelGroups } from "./useCollapsedModelGroups";
 
 export interface ModelCatalogProps {
   sortedModels: ModelResponse[];
@@ -35,7 +36,6 @@ export function useModelFilter({
   currentFilterSortState,
 }: UseModelFilterProps) {
   const { sortedModels, runningModels, modelLabelDefinitions, getModelPreference } = modelCatalog;
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
 
   const displayedModels = useMemo(
     () =>
@@ -98,54 +98,24 @@ export function useModelFilter({
   );
 
   const isGroupingActive = effectiveSettings.groupingMode !== "none";
-
-  const previousGroupStateRef = useRef<{ groupKeys: string; selectedGroupKey: string | null }>({
-    groupKeys: "",
-    selectedGroupKey: null,
+  const [collapsedGroups, setCollapsedGroups] = useCollapsedModelGroups({
+    modelGroups,
+    isGroupingActive,
+    selectedModel,
+    modelFilter,
   });
-  useEffect(() => {
-    if (!isGroupingActive) {
-      setCollapsedGroups((previous) => (previous.size === 0 ? previous : new Set()));
-      return;
-    }
-    const groupKeys = modelGroups.map((g) => g.key).join(",");
-    const selectedGroupKey = modelGroups.find((g) => g.models.some((m) => m.id === selectedModel))?.key ?? null;
-    const previousGroupState = previousGroupStateRef.current;
-    const groupKeysChanged = previousGroupState.groupKeys !== groupKeys;
-    const selectedGroupBecameAvailable =
-      previousGroupState.groupKeys === groupKeys &&
-      previousGroupState.selectedGroupKey === null &&
-      selectedGroupKey !== null;
-    previousGroupStateRef.current = { groupKeys, selectedGroupKey };
 
-    if (!groupKeysChanged && !selectedGroupBecameAvailable) return;
-    if (selectedGroupBecameAvailable) {
-      setCollapsedGroups((previous) => {
-        if (selectedGroupKey === null || !previous.has(selectedGroupKey)) return previous;
-        const next = new Set(previous);
-        next.delete(selectedGroupKey);
+  const handleToggleGroup = useCallback(
+    (groupKey: string) => {
+      setCollapsedGroups((prev) => {
+        const next = new Set(prev);
+        if (next.has(groupKey)) next.delete(groupKey);
+        else next.add(groupKey);
         return next;
       });
-      return;
-    }
-    setCollapsedGroups(new Set(modelGroups.map((g) => g.key).filter((k) => k !== selectedGroupKey)));
-  }, [modelGroups, isGroupingActive, selectedModel]);
-
-  // Expand all groups when filter text is active so results are never hidden.
-  useEffect(() => {
-    if (modelFilter.trim()) {
-      setCollapsedGroups((previous) => (previous.size === 0 ? previous : new Set()));
-    }
-  }, [modelFilter]);
-
-  const handleToggleGroup = useCallback((groupKey: string) => {
-    setCollapsedGroups((prev) => {
-      const next = new Set(prev);
-      if (next.has(groupKey)) next.delete(groupKey);
-      else next.add(groupKey);
-      return next;
-    });
-  }, []);
+    },
+    [setCollapsedGroups],
+  );
 
   const areAllExpanded = modelGroups.length > 0 && collapsedGroups.size === 0;
 
@@ -155,7 +125,7 @@ export function useModelFilter({
     } else {
       setCollapsedGroups(new Set());
     }
-  }, [areAllExpanded, modelGroups]);
+  }, [areAllExpanded, modelGroups, setCollapsedGroups]);
 
   return {
     displayedModels,

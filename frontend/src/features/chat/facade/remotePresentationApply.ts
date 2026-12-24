@@ -165,7 +165,7 @@ export const applyPendingRemotePresentation = (
     sessionId: pendingSnapshot.sessionId,
     historyData,
     crossTabSessionChangeHints: undefined,
-    pendingActiveMessageIdAfterDelete: { current: undefined },
+    pendingActiveMessageIdAfterDeleteRef: { current: undefined },
     visibleMessages: params.visibleMessages,
     activeMessageId: params.activeMessageId,
     previousSettlementGeneration: params.lastAppliedSettlementGenerationRef.current,

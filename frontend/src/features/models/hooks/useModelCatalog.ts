@@ -111,6 +111,7 @@ const useModelCatalogState = (): ModelCatalogContextValue => {
   }, []);
 
   useEffect(() => {
+    // biome-ignore lint/nursery/useReactCompiler: starts an asynchronous load on mount, which sets its loading state before awaiting
     void refreshCatalog();
   }, [refreshCatalog]);
 

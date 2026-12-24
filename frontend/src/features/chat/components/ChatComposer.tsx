@@ -24,6 +24,7 @@ import type { MediaAssetId } from "@/types/semantic-types.gen";
 import type { ChatComposerHandle, ChatComposerProps } from "./ChatComposer.types";
 import { getComposerMessageStatus } from "./composerMessageTextLimit";
 import { useChatComposerDropTarget } from "./useChatComposerDropTarget";
+import { useComposerDirtyPublication } from "./useComposerDirtyPublication";
 import { useComposerTextDraftPersistence } from "./useComposerTextDraftPersistence";
 import { useStructuredOutputInvalidMessage } from "./useStructuredOutputInvalidMessage";
 
@@ -143,17 +144,7 @@ export const ChatComposer = forwardRef<ChatComposerHandle, ChatComposerProps>(
     useEffect(() => {
       return registerDraftDiscardHandler(discardComposerDraft);
     }, [registerDraftDiscardHandler, discardComposerDraft]);
-    useEffect(() => {
-      setDirty({
-        hasText: inputValue !== "",
-        hasImages: orderedAttachments.length > 0,
-      });
-    }, [inputValue, orderedAttachments.length, setDirty]);
-    useEffect(() => {
-      return () => {
-        setDirty({ hasText: false, hasImages: false });
-      };
-    }, [setDirty]);
+    useComposerDirtyPublication(setDirty, inputValue !== "", orderedAttachments.length > 0);
     useEffect(() => {
       const flushPendingMedia = () => {
         flushPendingDeleteKeys(getPendingKeys());

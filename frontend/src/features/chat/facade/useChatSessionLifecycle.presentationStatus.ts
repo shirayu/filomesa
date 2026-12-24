@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import type { SessionId } from "@/types/semantic-types.gen";
 import type { ChatHistoryResponse } from "../sessions/chatHistoryQueryTypes";
 import { classifySessionIdentityTransition, type SessionIdentityState } from "./useChatPageEffects.helpers";
@@ -161,11 +162,11 @@ export const useChatSessionPresentationStatus = ({
 export const useSwitchIndicatorVisible = (historyIsFetching: boolean): boolean => {
   const [visible, setVisible] = useState(false);
 
+  useAdjustStateOnChange(historyIsFetching, () => {
+    if (!historyIsFetching) setVisible(false);
+  });
   useEffect(() => {
-    if (!historyIsFetching) {
-      setVisible(false);
-      return;
-    }
+    if (!historyIsFetching) return;
 
     const timer = window.setTimeout(() => setVisible(true), SWITCH_INDICATOR_REVEAL_DELAY_MS);
     return () => window.clearTimeout(timer);

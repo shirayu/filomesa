@@ -59,25 +59,20 @@ export const useChatPageFacade = () => {
 
   const [pageTitle, setPageTitle] = useState<string>(() => t("chat.actions.newChat"));
 
-  useEffect(() => {
-    if (isTempMode) {
-      // Temp chats must never leak content into document.title, since browser
-      // history records the title at each change and temp chats are not persisted.
-      setPageTitle(allMessages.length > 0 ? t("chat.actions.tempChatInProgress") : t("chat.actions.newTempChat"));
-      return;
-    }
-    if (!sessionId) {
-      setPageTitle(t("chat.actions.newChat"));
-      return;
-    }
-    if (resolvedSessionTitle === undefined) {
-      // The session just switched (or is loading for the first time) and its title has not
-      // resolved yet. Keep showing whatever title was on screen instead of falling back to a
-      // generic label, so document.title never flashes through an intermediate value.
-      return;
-    }
-    setPageTitle(resolvedSessionTitle);
-  }, [allMessages.length, isTempMode, resolvedSessionTitle, sessionId, t]);
+  // Temp chats must never leak content into document.title, since browser history records the title
+  // at each change and temp chats are not persisted. An undefined title means the session just
+  // switched and has not resolved: keep the current one so document.title never flashes.
+  let nextPageTitle: string | undefined;
+  if (isTempMode) {
+    nextPageTitle = allMessages.length > 0 ? t("chat.actions.tempChatInProgress") : t("chat.actions.newTempChat");
+  } else if (!sessionId) {
+    nextPageTitle = t("chat.actions.newChat");
+  } else {
+    nextPageTitle = resolvedSessionTitle;
+  }
+  if (nextPageTitle !== undefined && nextPageTitle !== pageTitle) {
+    setPageTitle(nextPageTitle);
+  }
 
   useEffect(() => {
     return registerResetHandler(() => {
@@ -102,6 +97,7 @@ export const useChatPageFacade = () => {
       return;
     }
 
+    // biome-ignore lint/nursery/useReactCompiler: publishes form actions to the page header context, an external store for this component
     setSaveAction({
       isVisible: allMessages.length > 0,
       isDisabled: isLoading || allMessages.length === 0 || isSavingTempChat,

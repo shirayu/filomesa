@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormModalTemplate, ModalActions, ModalFormBody } from "@/components/layout/modal-templates";
 import { ROUTES } from "@/constants/routes.gen";
@@ -38,7 +38,7 @@ export const EditProviderDialog = ({ open, onOpenChange, provider, onSuccess }: 
     handleSubmit,
     reset,
     formState: { isSubmitting },
-    watch,
+    getValues,
   } = useForm<UpdateProviderFormData>({
     resolver: zodResolver(providerSchema),
     defaultValues: getEmptyProviderFormValues(),
@@ -47,6 +47,7 @@ export const EditProviderDialog = ({ open, onOpenChange, provider, onSuccess }: 
   const resetDraftFromSource = useCallback(() => {
     reset(buildProviderFormValues(provider));
   }, [provider, reset]);
+  // biome-ignore lint/nursery/useReactCompiler: the rule cannot preserve this memoization although useExhaustiveDependencies accepts the list as complete
   const resetTransientState = useCallback(() => {
     setModelTestState({ status: "idle" });
   }, []);
@@ -58,10 +59,13 @@ export const EditProviderDialog = ({ open, onOpenChange, provider, onSuccess }: 
     onOpenChange,
   });
 
-  const providerType = watch("provider_type");
+  const providerType = useWatch({ control, name: "provider_type" });
   const isLlamaSwap = providerType === LLAMA_SWAP_PROVIDER_TYPE;
   const collectChangedFields = buildChangedFieldsCollector(provider);
-  const watchedConnection = watch(["provider_type", "base_url", "model_management_url", "api_key", "timeout_seconds"]);
+  const watchedConnection = useWatch({
+    control,
+    name: ["provider_type", "base_url", "model_management_url", "api_key", "timeout_seconds"],
+  });
   const { handleTestModels } = useProviderModelTest({
     open,
     sessionVersion,
@@ -74,7 +78,7 @@ export const EditProviderDialog = ({ open, onOpenChange, provider, onSuccess }: 
       timeoutSeconds: parseDurationSeconds(watchedConnection[4]),
     },
     buildRequest: () => {
-      const draft = watch();
+      const draft = getValues();
       return buildProviderDraftModelTestRequest(
         {
           provider_type: draft.provider_type,

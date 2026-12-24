@@ -109,7 +109,7 @@ describe("useChatPageEffects - session history - cross-tab convergence", () => {
     // Tab A's edit-and-submit terminal appends a new sibling branch (edited user message plus a
     // newly generated assistant response) under a new revision. assistant-1 (this tab's own,
     // pre-convergence active leaf) remains a leaf in the converged tree too, so a same-tab refetch
-    // would ordinarily keep it active via preservedActiveMessageId. Tab B only learns about tab A's
+    // would ordinarily keep it active via preservedActiveMessageIdRef. Tab B only learns about tab A's
     // change through the cross-tab CHAT_SESSION_CHANGED hint, which must override that same-tab
     // preservation and converge to the newly generated branch instead.
     const convergedMessages = [
@@ -145,7 +145,7 @@ describe("useChatPageEffects - session history - cross-tab convergence", () => {
       rerender({
         ...params,
         isLoading: false,
-        preservedActiveMessageId: { current: buildMessageId("assistant-1") },
+        preservedActiveMessageIdRef: { current: buildMessageId("assistant-1") },
         historyData: buildChatHistoryResponse(
           buildSessionResponse(buildSessionId("session-1"), { revision: buildSessionRevision(4) }),
           convergedMessages,
@@ -177,12 +177,12 @@ describe("useChatPageEffects - session history - cross-tab convergence", () => {
     const crossTabEventService = createFakeCrossTabEventService();
     const unregister = registerCrossTabEventService(crossTabEventService);
     try {
-      const pendingActiveMessageIdAfterDelete: { current: MessageId | null | undefined } = { current: undefined };
+      const pendingActiveMessageIdAfterDeleteRef: { current: MessageId | null | undefined } = { current: undefined };
       const params = createParams({
         isLoading: false,
         sessionId,
         currentSessionId: sessionId,
-        pendingActiveMessageIdAfterDelete,
+        pendingActiveMessageIdAfterDeleteRef,
         historyData: buildChatHistoryResponse(
           buildSessionResponse(buildSessionId("session-1"), { revision: buildSessionRevision(3) }),
           originalMessages,
@@ -200,11 +200,11 @@ describe("useChatPageEffects - session history - cross-tab convergence", () => {
       act(() => publishSessionChangedFromAnotherTab(crossTabEventService, sessionId));
 
       // A same-tab delete happens to race in before the cross-tab refetch resolves.
-      pendingActiveMessageIdAfterDelete.current = buildMessageId("assistant-1");
+      pendingActiveMessageIdAfterDeleteRef.current = buildMessageId("assistant-1");
       rerender({
         ...params,
         isLoading: false,
-        pendingActiveMessageIdAfterDelete,
+        pendingActiveMessageIdAfterDeleteRef,
         historyData: buildChatHistoryResponse(
           buildSessionResponse(buildSessionId("session-1"), { revision: buildSessionRevision(3) }),
           originalMessages,
@@ -221,7 +221,7 @@ describe("useChatPageEffects - session history - cross-tab convergence", () => {
       rerender({
         ...params,
         isLoading: false,
-        pendingActiveMessageIdAfterDelete: { current: undefined },
+        pendingActiveMessageIdAfterDeleteRef: { current: undefined },
         historyData: buildChatHistoryResponse(
           buildSessionResponse(buildSessionId("session-1"), { revision: buildSessionRevision(4) }),
           convergedMessages,
@@ -239,7 +239,7 @@ describe("useChatPageEffects - session history - cross-tab convergence", () => {
     // Distinguishes this from "keeps a pending cross-tab hint alive across an unrelated same-tab
     // delete sync..." above: there historyData stayed stale (revision 3) while the delete was
     // pending. Here the delete's own invalidate+refetch resolves with genuinely new data (revision
-    // 4, a different syncKey) in the very same pass pendingActiveMessageIdAfterDelete is set. Both
+    // 4, a different syncKey) in the very same pass pendingActiveMessageIdAfterDeleteRef is set. Both
     // the pending-delete trigger and the "genuinely new data" gate on preferLatestLeaf are
     // satisfied simultaneously, but loadHistoryWithPreferredActiveId still gives the pending
     // delete priority, so preferLatestLeaf's effect (latest-leaf selection) is never actually
@@ -258,12 +258,12 @@ describe("useChatPageEffects - session history - cross-tab convergence", () => {
     const crossTabEventService = createFakeCrossTabEventService();
     const unregister = registerCrossTabEventService(crossTabEventService);
     try {
-      const pendingActiveMessageIdAfterDelete: { current: MessageId | null | undefined } = { current: undefined };
+      const pendingActiveMessageIdAfterDeleteRef: { current: MessageId | null | undefined } = { current: undefined };
       const params = createParams({
         isLoading: false,
         sessionId,
         currentSessionId: sessionId,
-        pendingActiveMessageIdAfterDelete,
+        pendingActiveMessageIdAfterDeleteRef,
         historyData: buildChatHistoryResponse(
           buildSessionResponse(buildSessionId("session-1"), { revision: buildSessionRevision(3) }),
           originalMessages,
@@ -282,11 +282,11 @@ describe("useChatPageEffects - session history - cross-tab convergence", () => {
 
       // A same-tab delete's own invalidate+refetch resolves with new data (revision 4) in the same
       // pass the pending delete id is set. This is NOT the other tab's convergence data.
-      pendingActiveMessageIdAfterDelete.current = buildMessageId("assistant-1");
+      pendingActiveMessageIdAfterDeleteRef.current = buildMessageId("assistant-1");
       rerender({
         ...params,
         isLoading: false,
-        pendingActiveMessageIdAfterDelete,
+        pendingActiveMessageIdAfterDeleteRef,
         historyData: buildChatHistoryResponse(
           buildSessionResponse(buildSessionId("session-1"), { revision: buildSessionRevision(4) }),
           afterDeleteMessages,
@@ -302,7 +302,7 @@ describe("useChatPageEffects - session history - cross-tab convergence", () => {
       rerender({
         ...params,
         isLoading: false,
-        pendingActiveMessageIdAfterDelete: { current: undefined },
+        pendingActiveMessageIdAfterDeleteRef: { current: undefined },
         historyData: buildChatHistoryResponse(
           buildSessionResponse(buildSessionId("session-1"), { revision: buildSessionRevision(5) }),
           convergedMessages,
@@ -363,7 +363,7 @@ describe("useChatPageEffects - session history - cross-tab convergence", () => {
       rerender({
         ...params,
         isLoading: false,
-        preservedActiveMessageId: { current: buildMessageId("assistant-local") },
+        preservedActiveMessageIdRef: { current: buildMessageId("assistant-local") },
         historyData: buildChatHistoryResponse(
           buildSessionResponse(buildSessionId("session-1"), { revision: buildSessionRevision(4) }),
           convergedMessages,

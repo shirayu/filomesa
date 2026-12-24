@@ -60,7 +60,7 @@ interface UseChatDeletionHandlersParams {
   allMessages: Message[];
   activeMessageId: MessageId | null;
   chatTree: ChatTree;
-  pendingActiveMessageIdAfterDelete: RefObject<MessageId | null | undefined>;
+  pendingActiveMessageIdAfterDeleteRef: RefObject<MessageId | null | undefined>;
   removeMessage: (messageId: MessageId) => void;
   removeMessageWithSiblings: (messageId: MessageId) => void;
   queryClient: QueryClient;
@@ -76,7 +76,7 @@ export const useChatDeletionHandlers = (params: UseChatDeletionHandlersParams) =
     allMessages,
     activeMessageId,
     chatTree,
-    pendingActiveMessageIdAfterDelete,
+    pendingActiveMessageIdAfterDeleteRef,
     removeMessage,
     removeMessageWithSiblings,
     queryClient,
@@ -102,7 +102,7 @@ export const useChatDeletionHandlers = (params: UseChatDeletionHandlersParams) =
 
         if (activeWillBeDeleted) {
           // Find the best active message after deletion (latest leaf among remaining siblings or parent)
-          pendingActiveMessageIdAfterDelete.current = findActiveMessageAfterDeletion(
+          pendingActiveMessageIdAfterDeleteRef.current = findActiveMessageAfterDeletion(
             chatTree,
             messageId,
             parentChatMessageId,
@@ -117,7 +117,7 @@ export const useChatDeletionHandlers = (params: UseChatDeletionHandlersParams) =
         handleSuccess(t("chat.delete.success"));
       } catch (error) {
         handleError(error, t("chat.delete.failed"));
-        pendingActiveMessageIdAfterDelete.current = undefined;
+        pendingActiveMessageIdAfterDeleteRef.current = undefined;
       }
     },
     [
@@ -130,7 +130,7 @@ export const useChatDeletionHandlers = (params: UseChatDeletionHandlersParams) =
       handleError,
       removeMessage,
       t,
-      pendingActiveMessageIdAfterDelete,
+      pendingActiveMessageIdAfterDeleteRef,
       isTempMode,
     ],
   );
@@ -149,7 +149,7 @@ export const useChatDeletionHandlers = (params: UseChatDeletionHandlersParams) =
 
         // After deleting all siblings, parent will have no children
         // Navigate to parent itself (it becomes a leaf)
-        pendingActiveMessageIdAfterDelete.current = parentChatMessageId;
+        pendingActiveMessageIdAfterDeleteRef.current = parentChatMessageId;
 
         await chatSessionService.deleteBranch(currentSessionId, messageId);
 
@@ -159,7 +159,7 @@ export const useChatDeletionHandlers = (params: UseChatDeletionHandlersParams) =
         handleSuccess(t("chat.delete.success"));
       } catch (error) {
         handleError(error, t("chat.delete.failed"));
-        pendingActiveMessageIdAfterDelete.current = undefined;
+        pendingActiveMessageIdAfterDeleteRef.current = undefined;
       }
     },
     [
@@ -170,7 +170,7 @@ export const useChatDeletionHandlers = (params: UseChatDeletionHandlersParams) =
       handleError,
       removeMessageWithSiblings,
       t,
-      pendingActiveMessageIdAfterDelete,
+      pendingActiveMessageIdAfterDeleteRef,
       isTempMode,
     ],
   );

@@ -1,4 +1,5 @@
 import { type Dispatch, type MutableRefObject, type SetStateAction, useEffect } from "react";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import type { Message } from "@/types/chat";
 import type { SessionId } from "@/types/semantic-types.gen";
 import type { PendingSavedTitleIntent } from "./useAutoChatTitleGeneration.saved";
@@ -43,12 +44,14 @@ export const useAutoChatTitleGenerationLifecycle = ({
     [pendingSavedTitleIntentRef],
   );
 
+  useAdjustStateOnChange(isTempMode, () => {
+    if (!isTempMode) setIsGeneratingTempTitle(false);
+  });
   useEffect(() => {
     if (!isTempMode) {
       hasGeneratedTempRef.current = false;
-      setIsGeneratingTempTitle(false);
     }
-  }, [isTempMode, hasGeneratedTempRef, setIsGeneratingTempTitle]);
+  }, [isTempMode, hasGeneratedTempRef]);
 
   useEffect(() => {
     if (tempTitle !== null) hasGeneratedTempRef.current = true;

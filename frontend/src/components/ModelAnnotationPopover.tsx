@@ -14,5 +14,6 @@ export const ModelAnnotationPopoverProvider = ({
 export const ModelAnnotationPopover = (props: ModelAnnotationPopoverProps) => {
   const Component = useContext(ModelAnnotationPopoverContext);
   if (!Component) throw new Error("Model annotation UI is unavailable outside application composition");
+  // biome-ignore lint/nursery/useReactCompiler: the component is injected once by application composition and keeps its identity
   return <Component {...props} />;
 };

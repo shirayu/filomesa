@@ -1,11 +1,12 @@
 import type { TFunction } from "i18next";
 import { Workflow } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ModalState, PickerModalTemplate } from "@/components/layout/modal-templates";
 import { ClearableSearchInput } from "@/components/ui/clearable-search-input";
 import type { WorkflowDefinition } from "@/features/chat/automation/types";
 import { useImportWorkflowPreset, useWorkflowPresets } from "@/hooks/api/useWorkflowPresets";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import type { WorkflowPresetSummary } from "@/types/api/types.gen";
 import type { WorkflowId, WorkflowPresetId } from "@/types/semantic-types.gen";
 import { highlightText } from "@/utils/highlight";
@@ -47,11 +48,9 @@ export const WorkflowPresetDialog = ({
   const [importingId, setImportingId] = useState<WorkflowPresetId | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
-  useEffect(() => {
-    if (!open) {
-      setSearchQuery("");
-    }
-  }, [open]);
+  useAdjustStateOnChange(open, () => {
+    if (!open) setSearchQuery("");
+  });
 
   const importMutation = useImportWorkflowPreset(() => {
     setImportingId(null);

@@ -126,6 +126,7 @@ export const useApiErrorHandler = (source: NotificationSource) => {
   const normalizeErrorForOwner = useCallback(
     (error: unknown, defaultMessage: string, translate: (key: string) => string = t) =>
       normalizeError(error, defaultMessage, translate),
+    // biome-ignore lint/nursery/useReactCompiler: Biome 2.6.11 misses a dependency read by a default parameter
     [t],
   );
 

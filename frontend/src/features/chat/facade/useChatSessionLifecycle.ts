@@ -124,8 +124,8 @@ export const useChatSessionLifecycle = (params: UseChatSessionLifecycleParams): 
   const pendingRemotePresentation = useChatPendingRemotePresentation({ sessionId: currentSessionId });
   const presentationState = useChatSessionHistoryPresentationState();
   const sessionIdentityStateRef = useRef<SessionIdentityState>(createSessionIdentityState(sessionId));
-  const pendingActiveMessageIdAfterDelete = useRef<MessageId | null | undefined>(null);
-  const preservedActiveMessageId = useRef<MessageId | null | undefined>(null);
+  const pendingActiveMessageIdAfterDeleteRef = useRef<MessageId | null | undefined>(null);
+  const preservedActiveMessageIdRef = useRef<MessageId | null | undefined>(null);
   const dirtySaveBoundaryKeyRef = useRef<ChatBoundaryKey | null>(null);
   const dirtySaveRetryRef = useRef<(() => void) | null>(null);
   const {
@@ -187,8 +187,8 @@ export const useChatSessionLifecycle = (params: UseChatSessionLifecycleParams): 
     applySessionOpenedInteractions,
     clearWorkflowInteractions,
     loadChatHistory,
-    pendingActiveMessageIdAfterDelete,
-    preservedActiveMessageId,
+    pendingActiveMessageIdAfterDeleteRef,
+    preservedActiveMessageIdRef,
     isLoading,
     isTempMode,
     allMessages,
@@ -282,7 +282,7 @@ export const useChatSessionLifecycle = (params: UseChatSessionLifecycleParams): 
     },
     saveTempChat,
     isSavingTempChat,
-    pendingActiveMessageIdAfterDelete,
+    pendingActiveMessageIdAfterDeleteRef,
     retryDirtySave,
     dirtySaveBoundaryKeyRef,
     pendingRemotePresentation,

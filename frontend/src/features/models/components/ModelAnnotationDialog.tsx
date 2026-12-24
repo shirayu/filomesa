@@ -85,6 +85,7 @@ export const ModelAnnotationPopover = ({
           () => undefined,
         );
       }
+      // biome-ignore lint/nursery/useReactCompiler: the field reset must follow flushing the previous model's unsaved edits, which is a side effect
       setActiveSubject({ modelId });
       activePreferenceKeyRef.current = preferenceKey ?? null;
     } else if (hasLocalChangesRef.current) {

@@ -96,7 +96,7 @@ describe("useChatPageHandlers deletion flows", () => {
       session: {
         currentSessionId: buildSessionId("session-1"),
         isTempMode: false,
-        pendingActiveMessageIdAfterDelete: pendingRef,
+        pendingActiveMessageIdAfterDeleteRef: pendingRef,
       },
       chat: {
         data: { allMessages: [parentMessage, message], activeMessageId: buildMessageId("msg-1"), chatTree },
@@ -168,7 +168,7 @@ describe("useChatPageHandlers deletion flows", () => {
       session: {
         currentSessionId: buildSessionId("session-1"),
         isTempMode: false,
-        pendingActiveMessageIdAfterDelete: pendingRef,
+        pendingActiveMessageIdAfterDeleteRef: pendingRef,
       },
       chat: {
         data: {
@@ -205,7 +205,7 @@ describe("useChatPageHandlers deletion flows", () => {
       session: {
         currentSessionId: buildSessionId("session-1"),
         isTempMode: false,
-        pendingActiveMessageIdAfterDelete: pendingRef,
+        pendingActiveMessageIdAfterDeleteRef: pendingRef,
       },
       chat: {
         data: {
@@ -273,7 +273,7 @@ describe("useChatPageHandlers deletion flows", () => {
       session: {
         currentSessionId: buildSessionId("session-1"),
         isTempMode: false,
-        pendingActiveMessageIdAfterDelete: pendingRef,
+        pendingActiveMessageIdAfterDeleteRef: pendingRef,
       },
       chat: {
         data: {
@@ -314,7 +314,7 @@ describe("useChatPageHandlers deletion flows", () => {
       session: {
         currentSessionId: buildSessionId("session-1"),
         isTempMode: false,
-        pendingActiveMessageIdAfterDelete: pendingRef,
+        pendingActiveMessageIdAfterDeleteRef: pendingRef,
       },
       chat: {
         data: {
@@ -347,7 +347,7 @@ describe("useChatPageHandlers deletion flows", () => {
       session: {
         currentSessionId: buildSessionId("session-1"),
         isTempMode: false,
-        pendingActiveMessageIdAfterDelete: pendingRef,
+        pendingActiveMessageIdAfterDeleteRef: pendingRef,
       },
       chat: { data: { allMessages: [message] } },
     });

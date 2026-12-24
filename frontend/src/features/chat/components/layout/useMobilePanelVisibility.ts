@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { MEDIA_QUERIES } from "@/constants/breakpoints";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 /**
@@ -11,10 +12,7 @@ export function useMobilePanelVisibility() {
   const isDesktopViewport = useMediaQuery(MEDIA_QUERIES.md);
   const [isVisible, setIsVisible] = useState(false);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: isDesktopViewport is the reset trigger, not a value read in the body
-  useEffect(() => {
-    setIsVisible(false);
-  }, [isDesktopViewport]);
+  useAdjustStateOnChange(isDesktopViewport, () => setIsVisible(false));
 
   const show = useCallback(() => setIsVisible(true), []);
   const hide = useCallback(() => setIsVisible(false), []);

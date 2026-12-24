@@ -4,6 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
 import { PageSection, PageState } from "@/components/layout/body";
 import { ListPageTemplate, PageTemplateSection } from "@/components/layout/page-templates";
+import { RouteDisplayIcon } from "@/components/RouteDisplayIcon";
 import { Button } from "@/components/ui/button";
 import { getRouteDisplayIcon, getRouteDisplayTone } from "@/constants/route-meta";
 import { ROUTES } from "@/constants/routes.gen";
@@ -39,7 +40,6 @@ export const ChatHistoryPage = () => {
   const { formatDisplay } = useDateTime();
   const HistoryIcon = getRouteDisplayIcon(ROUTES.CHAT_HISTORY);
   const historyTone = getRouteDisplayTone(ROUTES.CHAT_HISTORY);
-  const MediaIcon = getRouteDisplayIcon(ROUTES.MEDIA);
 
   const handleLinkClick = (event: MouseEvent<HTMLAnchorElement>, target: string) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -63,6 +63,7 @@ export const ChatHistoryPage = () => {
 
   useEffect(() => {
     if (!isLoading && page > lastAvailablePage) {
+      // biome-ignore lint/nursery/useReactCompiler: clamps the page through the router URL, which cannot be updated during render
       updateUrlState({ page: lastAvailablePage }, true);
     }
   }, [isLoading, lastAvailablePage, page, updateUrlState]);
@@ -118,7 +119,7 @@ export const ChatHistoryPage = () => {
           </Button>
           <Button asChild variant="outline">
             <Link to={ROUTES.MEDIA}>
-              <MediaIcon className="mr-2 h-4 w-4" />
+              <RouteDisplayIcon route={ROUTES.MEDIA} className="mr-2 h-4 w-4" />
               {t("navigation.myMedia")}
             </Link>
           </Button>

@@ -85,7 +85,7 @@ describe("Delete branch with siblings - Integration Test", () => {
     });
 
     // Should set pending active to assistant-1 (latest sibling)
-    expect(state.session.pendingActiveMessageIdAfterDelete.current).toBe(buildMessageId("assistant-1"));
+    expect(state.session.pendingActiveMessageIdAfterDeleteRef.current).toBe(buildMessageId("assistant-1"));
   });
 
   it("should navigate to sibling's leaf when sibling has descendants", async () => {
@@ -152,7 +152,7 @@ describe("Delete branch with siblings - Integration Test", () => {
     });
 
     // Should set pending active to assistant-3 (latest leaf of sibling branch)
-    expect(state.session.pendingActiveMessageIdAfterDelete.current).toBe(buildMessageId("assistant-3"));
+    expect(state.session.pendingActiveMessageIdAfterDeleteRef.current).toBe(buildMessageId("assistant-3"));
   });
 
   it("should navigate to parent when deleting the last child", async () => {
@@ -191,7 +191,7 @@ describe("Delete branch with siblings - Integration Test", () => {
     });
 
     // Should set pending active to user-1 (parent)
-    expect(state.session.pendingActiveMessageIdAfterDelete.current).toBe(buildMessageId("user-1"));
+    expect(state.session.pendingActiveMessageIdAfterDeleteRef.current).toBe(buildMessageId("user-1"));
   });
 
   it("should not change active message when deleting non-active sibling", async () => {
@@ -239,6 +239,6 @@ describe("Delete branch with siblings - Integration Test", () => {
     });
 
     // Should NOT set pending active (active message is not being deleted)
-    expect(state.session.pendingActiveMessageIdAfterDelete.current).toBeUndefined();
+    expect(state.session.pendingActiveMessageIdAfterDeleteRef.current).toBeUndefined();
   });
 });

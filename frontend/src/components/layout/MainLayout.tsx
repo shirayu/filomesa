@@ -260,6 +260,7 @@ export const MainLayout = ({
               <MobileNavigationProvider>
                 <MobileParametersProvider>
                   <MobileModelSelectProvider>
+                    {/* biome-ignore lint/nursery/useReactCompiler: the component is injected once by application composition and keeps its identity */}
                     <Composition>
                       <MainLayoutContent>{children}</MainLayoutContent>
                     </Composition>

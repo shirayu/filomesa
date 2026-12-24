@@ -60,8 +60,8 @@ export interface SyncSessionHistoryStateParams {
   clearChat: () => void;
   setCurrentSessionId: (id: SessionId | undefined) => void;
   loadChatHistory: (messages: ChatMessageResponse[], activeId?: MessageId | null) => void;
-  pendingActiveMessageIdAfterDelete: React.RefObject<MessageId | null | undefined>;
-  preservedActiveMessageId: React.RefObject<MessageId | null | undefined>;
+  pendingActiveMessageIdAfterDeleteRef: React.RefObject<MessageId | null | undefined>;
+  preservedActiveMessageIdRef: React.RefObject<MessageId | null | undefined>;
   historyLoadFrameRef: React.RefObject<number | null>;
   lastSyncedSessionKeyRef: React.RefObject<SessionHistorySyncMark | null>;
   onSessionHistorySyncMarkChange?: SessionHistorySyncMarkChangeHandler;
@@ -97,14 +97,14 @@ interface ShouldSyncSessionHistoryParams {
   sessionId: SessionId | undefined;
   historyData: SettledSessionHistoryView | undefined;
   lastSyncedSessionKeyRef: React.RefObject<SessionHistorySyncMark | null>;
-  pendingActiveMessageIdAfterDelete: React.RefObject<MessageId | null | undefined>;
+  pendingActiveMessageIdAfterDeleteRef: React.RefObject<MessageId | null | undefined>;
 }
 
 export const shouldSyncSessionHistory = ({
   sessionId,
   historyData,
   lastSyncedSessionKeyRef,
-  pendingActiveMessageIdAfterDelete,
+  pendingActiveMessageIdAfterDeleteRef,
 }: ShouldSyncSessionHistoryParams) => {
   if (!sessionId) {
     return lastSyncedSessionKeyRef.current?.kind !== "temp";
@@ -121,7 +121,7 @@ export const shouldSyncSessionHistory = ({
   }
 
   const outcome = compareAcceptedRemotePresentationIdentity(identity, currentIdentity);
-  return outcome === "newer" || pendingActiveMessageIdAfterDelete.current !== undefined;
+  return outcome === "newer" || pendingActiveMessageIdAfterDeleteRef.current !== undefined;
 };
 
 /**
@@ -165,8 +165,8 @@ export const syncSessionHistoryState = ({
   clearChat,
   setCurrentSessionId,
   loadChatHistory,
-  pendingActiveMessageIdAfterDelete,
-  preservedActiveMessageId,
+  pendingActiveMessageIdAfterDeleteRef,
+  preservedActiveMessageIdRef,
   historyLoadFrameRef,
   lastSyncedSessionKeyRef,
   onSessionHistorySyncMarkChange,
@@ -201,7 +201,7 @@ export const syncSessionHistoryState = ({
     sessionId,
     historyData,
     lastSyncedSessionKeyRef,
-    pendingActiveMessageIdAfterDelete,
+    pendingActiveMessageIdAfterDeleteRef,
   });
 
   if (!sessionId) {
@@ -254,8 +254,8 @@ export const syncSessionHistoryState = ({
           activeMessageId,
           lastSyncedSessionKeyRef,
           loadChatHistory,
-          pendingActiveMessageIdAfterDelete,
-          preservedActiveMessageId,
+          pendingActiveMessageIdAfterDeleteRef,
+          preservedActiveMessageIdRef,
           crossTabSessionChangeHints,
           visibleMessages,
           lastAppliedSettlementGenerationRef,

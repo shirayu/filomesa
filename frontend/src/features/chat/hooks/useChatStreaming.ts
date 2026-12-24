@@ -199,6 +199,7 @@ export const useChatStreaming = (callbacks: StreamingCallbacks) => {
         localStreamEpisode?.end();
       }
     },
+    // biome-ignore lint/nursery/useReactCompiler: Biome 2.6.11 misreads the dependencies of a callback that contains try/finally
     [callbacks, extractErrorMessage, normalizeError, recoverSessionRevision, t],
   );
 

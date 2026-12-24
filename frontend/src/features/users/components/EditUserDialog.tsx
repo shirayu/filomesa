@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormModalTemplate, ModalActions, ModalFormBody, ModalFormSection } from "@/components/layout/modal-templates";
 import { FormField } from "@/components/ui/form-field";
@@ -35,7 +35,6 @@ export const EditUserDialog = ({ open, onOpenChange, user, onSuccess }: EditUser
     handleSubmit,
     reset,
     setValue,
-    watch,
     formState: { isSubmitting },
   } = useForm<UpdateUserRequest>({
     resolver: zodResolver(zUpdateUserRequest),
@@ -58,7 +57,7 @@ export const EditUserDialog = ({ open, onOpenChange, user, onSuccess }: EditUser
     resetTransientState,
     onOpenChange,
   });
-  const expiresAt = watch("expires_at");
+  const expiresAt = useWatch({ control, name: "expires_at" });
 
   const hasUsernameChanged = (data: UpdateUserRequest): boolean => {
     return Boolean(data.username && data.username !== user.username);

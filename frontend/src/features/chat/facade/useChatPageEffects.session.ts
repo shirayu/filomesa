@@ -1,8 +1,9 @@
-import { useEffect, useInsertionEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { ActivityLogEntry } from "@/features/chat/activityLog/types";
 import type { NotifyUserDescriptor } from "@/features/chat/automation/executor.notify";
 import type { applySessionOpenedAutomation } from "@/features/chat/automation/runtime";
 import type { WorkflowDefinition } from "@/features/chat/automation/types";
+import { useFallbackRef } from "@/hooks/useFallbackRef";
 import { useLatestRef } from "@/hooks/useLatestRef";
 import type { ChatSessionChangedMutation } from "@/services/crossTabEvents";
 import type { ChatMessageResponse } from "@/types/api/types.gen";
@@ -25,6 +26,7 @@ import {
 } from "./useChatPageEffects.sessionHistory.syncMark";
 import { queueSessionOpenedAutomation } from "./useChatPageEffects.sessionOpened";
 import type { ChatPendingRemotePresentationState } from "./useChatPendingRemotePresentation";
+import { useLoadingCompletionLatch } from "./useLoadingCompletionLatch";
 
 interface UseSessionHistoryEffectParams {
   sessionId: SessionId | undefined;
@@ -37,8 +39,8 @@ interface UseSessionHistoryEffectParams {
   setCurrentSessionId: (id: SessionId | undefined) => void;
   setTempChatTitle: (title: string | null) => void;
   loadChatHistory: (messages: ChatMessageResponse[], activeId?: MessageId | null) => void;
-  pendingActiveMessageIdAfterDelete: React.RefObject<MessageId | null | undefined>;
-  preservedActiveMessageId: React.RefObject<MessageId | null | undefined>;
+  pendingActiveMessageIdAfterDeleteRef: React.RefObject<MessageId | null | undefined>;
+  preservedActiveMessageIdRef: React.RefObject<MessageId | null | undefined>;
   applySessionOpenedInteractions: (result: Awaited<ReturnType<typeof applySessionOpenedAutomation>>) => void;
   appendActivityLog: (entry: ActivityLogEntry) => void;
   sessionIdentityStateRef: React.RefObject<SessionIdentityState>;
@@ -72,8 +74,8 @@ export const useSessionHistoryEffect = ({
   setCurrentSessionId,
   setTempChatTitle,
   loadChatHistory,
-  pendingActiveMessageIdAfterDelete,
-  preservedActiveMessageId,
+  pendingActiveMessageIdAfterDeleteRef,
+  preservedActiveMessageIdRef,
   applySessionOpenedInteractions,
   appendActivityLog,
   sessionIdentityStateRef,
@@ -104,28 +106,18 @@ export const useSessionHistoryEffect = ({
   const enabledSessionOpenedWorkflowSignatureRef = useRef("");
   const sessionOpenedPendingRef = useRef(false);
   const needsRefireRef = useRef(false);
-  const localLastSyncedSessionKeyRef = useRef<SessionHistorySyncMark | null>(null);
-  const lastSyncedSessionKeyRef = providedLastSyncedSessionKeyRef ?? localLastSyncedSessionKeyRef;
-  const localLastAppliedSettlementGenerationRef = useRef<SettlementGeneration | null>(null);
-  const lastAppliedSettlementGenerationRef =
-    providedLastAppliedSettlementGenerationRef ?? localLastAppliedSettlementGenerationRef;
+  const lastSyncedSessionKeyRef = useFallbackRef<SessionHistorySyncMark | null>(providedLastSyncedSessionKeyRef, null);
+  const lastAppliedSettlementGenerationRef = useFallbackRef<SettlementGeneration | null>(
+    providedLastAppliedSettlementGenerationRef,
+    null,
+  );
   const historyStateSessionIdRef = useRef<SessionId | undefined>(sessionId);
   // True from the instant a stream completes (isLoading true -> false) until this tab's own
   // settled runtime history for that completion actually applies. Distinct from isLoading itself:
   // this covers the just-finished window where a remote tab's settled snapshot could otherwise
   // land on top of a not-yet-reconciled local completion.
-  const localJustFinishedAwaitingReconciliationRef = useRef(false);
-  const justFinishedAwaitingReconciliationRef =
-    providedJustFinishedAwaitingReconciliationRef ?? localJustFinishedAwaitingReconciliationRef;
-  const prevIsLoadingRef = useRef(isLoading);
-  // Recorded at commit, so a discarded render cannot report a completion. An insertion effect runs
-  // before every effect that reads the flag.
-  useInsertionEffect(() => {
-    if (prevIsLoadingRef.current && !isLoading) {
-      justFinishedAwaitingReconciliationRef.current = true;
-    }
-    prevIsLoadingRef.current = isLoading;
-  }, [isLoading, justFinishedAwaitingReconciliationRef]);
+  const justFinishedAwaitingReconciliationRef = useFallbackRef(providedJustFinishedAwaitingReconciliationRef, false);
+  useLoadingCompletionLatch(isLoading, justFinishedAwaitingReconciliationRef);
   // Read via ref (not a dependency) so this effect does not re-run on every message content change
   // (e.g. streaming token updates); the title-only equivalence check only needs the latest snapshot
   // at the moment a new settled runtime history response is being synced.
@@ -134,8 +126,8 @@ export const useSessionHistoryEffect = ({
   useSessionHistoryApplyOwner(sessionId, {
     isLoading,
     loadChatHistory,
-    pendingActiveMessageIdAfterDelete,
-    preservedActiveMessageId,
+    pendingActiveMessageIdAfterDeleteRef,
+    preservedActiveMessageIdRef,
     lastSyncedSessionKeyRef,
     onSessionHistorySyncMarkChange,
     crossTabSessionChangeHints,
@@ -208,8 +200,8 @@ export const useSessionHistoryEffect = ({
       clearChat,
       setCurrentSessionId,
       loadChatHistory,
-      pendingActiveMessageIdAfterDelete,
-      preservedActiveMessageId,
+      pendingActiveMessageIdAfterDeleteRef,
+      preservedActiveMessageIdRef,
       historyLoadFrameRef,
       lastSyncedSessionKeyRef,
       onSessionHistorySyncMarkChange,
@@ -252,9 +244,9 @@ export const useSessionHistoryEffect = ({
     loggedErrorRef,
     notifyError,
     onNotification,
-    pendingActiveMessageIdAfterDelete,
+    pendingActiveMessageIdAfterDeleteRef,
     pendingRemotePresentation,
-    preservedActiveMessageId,
+    preservedActiveMessageIdRef,
     sessionIdentityStateRef,
     sessionId,
     setCurrentSessionId,

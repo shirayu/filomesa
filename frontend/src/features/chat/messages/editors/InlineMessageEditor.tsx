@@ -89,10 +89,12 @@ export const InlineMessageEditor = ({
   };
   const registerFieldset = editing.boundary.registerFieldset;
   const registerEditorFieldset = useCallback(
+    // biome-ignore lint/nursery/useReactCompiler: the rule cannot preserve this memoization although useExhaustiveDependencies accepts the list as complete
     (node: HTMLFieldSetElement | null) => {
       registerFieldset(node);
       editingTargetRef?.(node);
     },
+    // biome-ignore lint/nursery/useReactCompiler: the rule cannot preserve this memoization although useExhaustiveDependencies accepts the list as complete
     [editingTargetRef, registerFieldset],
   );
   const resolvedEditAttachments = attachments.imageState;

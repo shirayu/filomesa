@@ -2,8 +2,9 @@ import { ChevronRight } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { RouteDisplayIcon } from "@/components/RouteDisplayIcon";
 import { Button } from "@/components/ui/button";
-import { getRouteDisplayIcon, getRouteDisplayTone } from "@/constants/route-meta";
+import { getRouteDisplayTone } from "@/constants/route-meta";
 import { ROUTES } from "@/constants/routes.gen";
 import { useAuth } from "@/hooks/auth/useAuth";
 import { useNavigationActive } from "@/hooks/useNavigationActive";
@@ -44,7 +45,6 @@ const SidebarFooterActions = ({
   logoutLabel,
 }: SidebarFooterActionsProps) => {
   const AdminIcon = adminNavigationItem?.icon;
-  const SettingsIcon = getRouteDisplayIcon(ROUTES.SETTINGS_ROOT);
   const settingsTone = getRouteDisplayTone(ROUTES.SETTINGS_ROOT);
   const adminHref = adminNavigationItem?.href ?? ROUTES.ADMIN_ROOT;
   const adminState = getSidebarLinkState(Boolean(adminNavigationItem && isActive(adminHref)));
@@ -74,7 +74,10 @@ const SidebarFooterActions = ({
         title={settingsLabel}
       >
         <Link to={ROUTES.SETTINGS_ROOT} aria-label={settingsLabel} aria-current={settingsState.ariaCurrent}>
-          <SettingsIcon className={cn("h-4 w-4", !settingsState.ariaCurrent && settingsTone.icon)} />
+          <RouteDisplayIcon
+            route={ROUTES.SETTINGS_ROOT}
+            className={cn("h-4 w-4", !settingsState.ariaCurrent && settingsTone.icon)}
+          />
         </Link>
       </Button>
       <LogoutButton className="text-muted-foreground hover:text-foreground" title={logoutLabel} />

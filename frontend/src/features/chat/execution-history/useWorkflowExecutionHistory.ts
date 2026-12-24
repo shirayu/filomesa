@@ -24,17 +24,14 @@ export const useWorkflowExecutionHistory = ({
   limit = DEFAULT_WORKFLOW_EXECUTION_HISTORY_LIMIT,
   filters,
 }: UseWorkflowExecutionHistoryOptions) => {
+  const { status, workflowId, runId } = filters ?? {};
   const normalizedFilters = useMemo(
     () => ({
-      ...(filters?.status ? { status: filters.status } : {}),
-      ...(filters?.workflowId ? { workflowId: filters.workflowId } : {}),
-      ...(filters?.runId
-        ? {
-            runId: filters.runId,
-          }
-        : {}),
+      ...(status ? { status } : {}),
+      ...(workflowId ? { workflowId } : {}),
+      ...(runId ? { runId } : {}),
     }),
-    [filters?.runId, filters?.status, filters?.workflowId],
+    [runId, status, workflowId],
   );
 
   const enabled = Boolean(sessionId) && !isTempMode;

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { downloadBlob } from "@/lib/downloadFile";
 import { CLIENT_ERROR_CODE, ClientCodedError } from "@/types/errors";
 import type { WorkflowId } from "@/types/semantic-types.gen";
@@ -63,17 +64,19 @@ export const useWorkflowEditor = (
   const [vm, setVm] = useState<WorkflowEditorViewModel>(() =>
     initial ? definitionToViewModel(initial) : createEmptyViewModel(),
   );
-  const [jsonValue, setJsonValue] = useState(() => serializeDraftWorkflow(viewModelToDefinitionInput(vm)));
-  const [activeTab, setActiveTab] = useState<"form" | "json">("form");
+  const [jsonValue, setJsonValue] = useState(
+    () => initialInvalid?.raw_workflow_json ?? serializeDraftWorkflow(viewModelToDefinitionInput(vm)),
+  );
+  const [activeTab, setActiveTab] = useState<"form" | "json">(initialInvalid ? "json" : "form");
   const [showUnsaved, setShowUnsaved] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
   // Track original JSON for dirty comparison (avoids false-positives from QueryBuilder mount events)
-  const [originalJson, setOriginalJson] = useState(() => serializeDraftWorkflow(viewModelToDefinitionInput(vm)));
+  const [originalJson, setOriginalJson] = useState(() => jsonValue);
 
   const isDirty = jsonValue !== originalJson;
 
-  useEffect(() => {
+  const resetDraft = () => {
     if (!open) return;
     const nextVm = initial ? definitionToViewModel(initial) : createEmptyViewModel();
     const nextJson = initialInvalid?.raw_workflow_json ?? serializeDraftWorkflow(viewModelToDefinitionInput(nextVm));
@@ -82,7 +85,10 @@ export const useWorkflowEditor = (
     setOriginalJson(nextJson);
     setActiveTab(initialInvalid ? "json" : "form");
     setValidationErrors([]);
-  }, [open, initial, initialInvalid]);
+  };
+  useAdjustStateOnChange(open, resetDraft);
+  useAdjustStateOnChange(initial, resetDraft);
+  useAdjustStateOnChange(initialInvalid, resetDraft);
 
   const updateVm = useCallback((updater: (prev: WorkflowEditorViewModel) => WorkflowEditorViewModel) => {
     setVm((prev) => {

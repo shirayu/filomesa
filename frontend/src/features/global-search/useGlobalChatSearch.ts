@@ -68,6 +68,7 @@ export const useGlobalChatSearch = (query: string): UseGlobalChatSearchResult =>
 
     const trimmedQuery = debouncedQuery.trim();
     if (!trimmedQuery) {
+      // biome-ignore lint/nursery/useReactCompiler: owns a remote search request and its loading, result and pagination lifecycle
       setResults((previous) => (previous.length === 0 ? previous : []));
       setTotalCount((previous) => (previous === 0 ? previous : 0));
       setIsSearching((previous) => (previous ? false : previous));

@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import type { MediaCleanupPolicySettingsValues } from "@/features/settings/user/components/MediaCleanupPolicySettings";
 import { useUpdateMediaCleanupPolicy } from "@/hooks/resources/useSettings";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import type { SystemSettingsResponse } from "@/types/api/types.gen";
 import { zMediaCleanupMode, zSystemMediaCleanupPolicy } from "@/types/api/zod.gen";
 import { parseDurationSeconds } from "@/types/semantic-types.gen";
@@ -35,12 +36,14 @@ export const useAdminMediaCleanupPolicyForm = (settings: SystemSettingsResponse,
     : validation.error.issues.find((issue) => issue.path[0] === "delayed_seconds")?.message;
   const allowedModes = zMediaCleanupMode.options.filter((mode) => mode !== "inherit");
 
-  useEffect(() => {
+  const adoptSettingsWhenClean = () => {
     if (!isDirty) {
       setBaseline(initialValues);
       setValues(initialValues);
     }
-  }, [initialValues, isDirty]);
+  };
+  useAdjustStateOnChange(initialValues, adoptSettingsWhenClean);
+  useAdjustStateOnChange(isDirty, adoptSettingsWhenClean);
 
   const save = useCallback(() => {
     if (!isDirty || !validation.success) return;

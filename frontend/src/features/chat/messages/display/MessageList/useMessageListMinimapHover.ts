@@ -1,4 +1,5 @@
 import { type PointerEvent, type RefObject, useCallback, useEffect, useRef } from "react";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 
 const OVERLAY_SCROLLBAR_HOVER_WIDTH_PX = 16;
 
@@ -119,14 +120,17 @@ export const useMessageListMinimapHover = ({
     };
   }, [getScrollOwner, isDesktop, scheduleClose, scrollbarInsideRef, updateScrollbarHover]);
 
+  // setOpen is the owning component's own state setter.
+  useAdjustStateOnChange(isDesktop, () => {
+    if (!isDesktop) setOpen(false);
+  });
   useEffect(() => {
     if (isDesktop) return;
     clearCloseTimeout();
     scrollbarInsideRef.current = false;
     contentInsideRef.current = false;
     pointerInteractionRef.current = false;
-    setOpen(false);
-  }, [clearCloseTimeout, contentInsideRef, isDesktop, pointerInteractionRef, scrollbarInsideRef, setOpen]);
+  }, [clearCloseTimeout, contentInsideRef, isDesktop, pointerInteractionRef, scrollbarInsideRef]);
 
   const openPopover = useCallback(() => {
     const minimapRect = minimapRef.current?.getBoundingClientRect();

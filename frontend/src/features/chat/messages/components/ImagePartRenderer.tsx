@@ -1,8 +1,9 @@
 import { ImageOff } from "lucide-react";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ImageLightboxOverlay } from "@/components/ui/image-lightbox-overlay";
 import { useRegisterModalActivity } from "@/components/ui/modal-activity";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { cn } from "@/lib/utils";
 import type { RenderableImagePart } from "@/types/chat";
 import {
@@ -35,10 +36,10 @@ export const ImagePartRenderer = memo(
     const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
     const failedPartIdsRef = useRef<Record<string, true>>({});
 
-    useEffect(() => {
+    useAdjustStateOnChange(part, () => {
       setCurrentUrl(part.display_url ?? null);
       setIsUnavailable(false);
-    }, [part]);
+    });
 
     const handleImageError = useCallback(() => {
       const partId = part.id;

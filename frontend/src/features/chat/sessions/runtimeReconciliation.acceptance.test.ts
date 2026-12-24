@@ -128,8 +128,8 @@ const createPageEffectHarness = (options?: { pendingDelete?: MessageId | null | 
       loadedMessages = messages;
       activeId = nextActiveId;
     }),
-    pendingActiveMessageIdAfterDelete: { current: pendingDelete },
-    preservedActiveMessageId: { current: preservedMessageId },
+    pendingActiveMessageIdAfterDeleteRef: { current: pendingDelete },
+    preservedActiveMessageIdRef: { current: preservedMessageId },
     historyLoadFrameRef: { current: null },
     lastSyncedSessionKeyRef: { current: null },
     crossTabSessionChangeHints: { current: new Map([[sessionId, CHAT_SESSION_CHANGED_MUTATION.SAVED]]) },
@@ -148,8 +148,8 @@ const pageEffectSnapshot = (harness: PageEffectHarness) => ({
   crossTabHintPending: harness.crossTabSessionChangeHints.current.has(sessionId),
   gateClosed: harness.state().gateClosed,
   loadedMessages: harness.state().loadedMessages,
-  pendingDeleteId: harness.pendingActiveMessageIdAfterDelete.current,
-  preservedId: harness.preservedActiveMessageId.current,
+  pendingDeleteId: harness.pendingActiveMessageIdAfterDeleteRef.current,
+  preservedId: harness.preservedActiveMessageIdRef.current,
 });
 
 /**
@@ -177,8 +177,8 @@ const runProductionReconciliationAndSyncPageState = async (
     clearChat: harness.clearChat,
     setCurrentSessionId: harness.setCurrentSessionId,
     loadChatHistory: harness.loadChatHistory,
-    pendingActiveMessageIdAfterDelete: harness.pendingActiveMessageIdAfterDelete,
-    preservedActiveMessageId: harness.preservedActiveMessageId,
+    pendingActiveMessageIdAfterDeleteRef: harness.pendingActiveMessageIdAfterDeleteRef,
+    preservedActiveMessageIdRef: harness.preservedActiveMessageIdRef,
     historyLoadFrameRef: harness.historyLoadFrameRef,
     lastSyncedSessionKeyRef: harness.lastSyncedSessionKeyRef,
     crossTabSessionChangeHints: harness.crossTabSessionChangeHints,
@@ -352,8 +352,8 @@ describe("frontend.late-result: late settled result after abort has no page-effe
     expect(result.committed).toBe(true);
     expect(getExpectedSessionRevision(sessionId)).toBe(trustedSessionRevision(7));
     expect(harness.loadChatHistory).toHaveBeenCalledWith([historyMessageFor(7)], null);
-    expect(harness.pendingActiveMessageIdAfterDelete.current).toBeUndefined();
-    expect(harness.preservedActiveMessageId.current).toBeUndefined();
+    expect(harness.pendingActiveMessageIdAfterDeleteRef.current).toBeUndefined();
+    expect(harness.preservedActiveMessageIdRef.current).toBeUndefined();
     expect(harness.crossTabSessionChangeHints.current.has(sessionId)).toBe(false);
     expect(isPersistedMutationGateClosed()).toBe(false);
   });
@@ -377,7 +377,7 @@ describe("frontend.late-result: late settled result after abort has no page-effe
 
     expect(result.committed).toBe(true);
     expect(harness.loadChatHistory).toHaveBeenCalledWith([historyMessageFor(8)], terminalMessageId);
-    expect(harness.preservedActiveMessageId.current).toBeUndefined();
+    expect(harness.preservedActiveMessageIdRef.current).toBeUndefined();
     expect(harness.crossTabSessionChangeHints.current.has(sessionId)).toBe(true);
   });
 

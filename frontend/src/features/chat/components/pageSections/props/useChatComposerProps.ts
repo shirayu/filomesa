@@ -95,6 +95,7 @@ export const useChatComposerProps = ({
         currentModel,
         isGenerationPending,
       }),
+    // biome-ignore lint/nursery/useReactCompiler: generationFinalizedVersion is an intentional recompute trigger (see above)
     [activeBranchMessages, selectedModel, currentModel, isGenerationPending, generationFinalizedVersion],
   );
 

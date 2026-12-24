@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { REASONING_EFFORT_VALUES, type ReasoningEffort } from "@/types/api/contracts.gen";
 import type { ModelCapabilities } from "@/types/api/types.gen";
 
@@ -23,9 +23,9 @@ export const useReasoningEffortSelection = (
     return null;
   }, [selectedModel, support]);
 
-  useEffect(() => {
-    if (!isSupported) setOverride(null);
-  }, [isSupported]);
+  if (!isSupported && override !== null) {
+    setOverride(null);
+  }
 
   const setValidatedOverride = useCallback((value: ReasoningEffort | null) => {
     setOverride(value === null || REASONING_EFFORT_VALUES.includes(value) ? value : null);

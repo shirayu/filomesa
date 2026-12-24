@@ -50,6 +50,7 @@ export const useChatComposerScope = (routeSessionId: SessionId | undefined, isTe
   }
 
   const markSessionPromoted = useCallback(
+    // biome-ignore lint/nursery/useReactCompiler: the rule cannot preserve this memoization although useExhaustiveDependencies accepts the list as complete
     (sessionId: SessionId) => {
       if (!isTempMode) setScope((current) => ({ ...current, promotedSessionId: sessionId }));
     },

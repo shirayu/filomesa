@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MEDIA_QUERIES } from "@/constants/breakpoints";
 import { MODEL_SELECTOR_GROUP_LONG_PRESS_DURATION_MS } from "@/constants/ui";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { useLatestRef } from "@/hooks/useLatestRef";
 import { useMediaQuery } from "@/hooks/useMediaQuery";
 import type { ModelSelectorStateInput, ModelSelectorStateResult } from "@/types/modelSelector";
@@ -84,10 +85,7 @@ export function useModelSelectorState({
   const isModelSelectOpenRef = useLatestRef(isModelSelectOpen);
   const isDesktopViewportRef = useLatestRef(isDesktopViewport);
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: isDesktopViewport is the reset trigger, not a value read in the body
-  useEffect(() => {
-    setIsModelSelectOpen(false);
-  }, [isDesktopViewport]);
+  useAdjustStateOnChange(isDesktopViewport, () => setIsModelSelectOpen(false));
 
   const handleToggleModelSelect = useCallback(() => {
     const nextOpenState = !isModelSelectOpenRef.current;

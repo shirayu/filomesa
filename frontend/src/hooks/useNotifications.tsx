@@ -12,4 +12,5 @@ const useNotificationPort = (): NotificationPort => {
 export const useNotificationActions = (): NotificationActions => useNotificationPort().actions;
 export const useOptionalNotificationActions = (): NotificationActions | null =>
   useOptionalNotificationPort()?.actions ?? null;
+// biome-ignore lint/nursery/useReactCompiler: hooks are injected through the composition port and stay the same for its lifetime
 export const useChatNotificationScope = () => useNotificationPort().useChatNotificationScope();

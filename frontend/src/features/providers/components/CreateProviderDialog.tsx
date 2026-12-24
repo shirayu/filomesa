@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormModalTemplate, ModalActions, ModalFormBody, ModalFormSection } from "@/components/layout/modal-templates";
 import { ROUTES } from "@/constants/routes.gen";
@@ -39,7 +39,7 @@ export const CreateProviderDialog = ({ open, onOpenChange, onSuccess }: CreatePr
     handleSubmit,
     reset,
     setValue,
-    watch,
+    getValues,
     formState: { isSubmitting },
   } = useForm<CreateProviderFormInput, unknown, CreateProviderFormData>({
     resolver: zodResolver(providerSchema),
@@ -58,6 +58,7 @@ export const CreateProviderDialog = ({ open, onOpenChange, onSuccess }: CreatePr
     },
   });
 
+  // biome-ignore lint/nursery/useReactCompiler: the rule cannot preserve this memoization although useExhaustiveDependencies accepts the list as complete
   const resetTransientState = useCallback(() => {
     setModelTestState({ status: "idle" });
   }, []);
@@ -109,7 +110,7 @@ export const CreateProviderDialog = ({ open, onOpenChange, onSuccess }: CreatePr
     close();
   };
 
-  const providerType = watch("provider_type");
+  const providerType = useWatch({ control, name: "provider_type" });
   const isLlamaSwap = providerType === LLAMA_SWAP_PROVIDER_TYPE;
   const presetUrl = providerType ? getProviderPreset(providerType)?.baseUrl : undefined;
   const providerOptions: { value: ProviderType; label: string }[] = buildProviderOptions({
@@ -117,7 +118,10 @@ export const CreateProviderDialog = ({ open, onOpenChange, onSuccess }: CreatePr
     llamaSwap: t("providers.providerTypes.llamaSwap"),
     llamaCpp: t("providers.providerTypes.llamaCpp"),
   });
-  const watchedConnection = watch(["provider_type", "base_url", "model_management_url", "api_key", "timeout_seconds"]);
+  const watchedConnection = useWatch({
+    control,
+    name: ["provider_type", "base_url", "model_management_url", "api_key", "timeout_seconds"],
+  });
   const { handleTestModels } = useProviderModelTest({
     open,
     sessionVersion,
@@ -130,7 +134,7 @@ export const CreateProviderDialog = ({ open, onOpenChange, onSuccess }: CreatePr
       timeoutSeconds: parseDurationSeconds(watchedConnection[4]),
     },
     buildRequest: () => {
-      const draft = watch();
+      const draft = getValues();
       if (!draft.provider_type) {
         throw new Error(t("providers.validation.providerTypeRequired"));
       }

@@ -1,9 +1,10 @@
 import { List, ListChecks, ScrollText, Workflow } from "lucide-react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { WorkflowExecutionPanel } from "@/features/chat/execution-history/WorkflowExecutionPanel";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import type { MobileParametersTab } from "@/hooks/useMobileParameters";
 import type { ParametersPanelTabs } from "../panel/ParametersPanel";
 import { ActivityLogPanel } from "./ActivityLogPanel";
@@ -38,9 +39,7 @@ export const ParametersSidebarContent = ({
   const invalidWorkflows = workflow?.invalidWorkflows ?? [];
   const activityLogs = activity?.logs ?? [];
 
-  useEffect(() => {
-    setActiveTab(defaultTab);
-  }, [defaultTab]);
+  useAdjustStateOnChange(defaultTab, () => setActiveTab(defaultTab));
 
   return (
     <div className="flex min-h-0 flex-1 flex-col px-4">

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { CHAT_BOUNDARY_KEYS } from "@/features/chat/shared/chatBoundaryKey";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { useLatestRef } from "@/hooks/useLatestRef";
 import type { ModelResponse } from "@/types/api/types.gen";
 import type { Message } from "@/types/chat";
@@ -56,7 +57,10 @@ export const useChatModelChoice = ({
   selectChatModel,
   moveToNewConversation,
 }: ChatModelChoiceDeps) => {
-  const [intent, setIntent] = useState<KindIntent>({ boundaryKey, kind: COMPOSER_KIND.CHAT });
+  const [intent, setIntent] = useState<KindIntent>(() => ({
+    boundaryKey,
+    kind: (contentReady ? classifyLoadedContent(allMessages) : null) ?? COMPOSER_KIND.CHAT,
+  }));
   const [decisionModelId, setDecisionModelId] = useState<WireModelId | null>(null);
   const [pending, setPending] = useState<PendingKindSwitch | null>(null);
   const lastBranchRef = useRef<{ boundaryKey: ChatBoundaryKey; ids: string[] } | null>(null);
@@ -67,14 +71,16 @@ export const useChatModelChoice = ({
   const kind: ComposerKind = contentKind ?? intentKind;
 
   // Once content exists it owns the kind; the intent mirrors it so emptying the session keeps the last use.
-  useEffect(() => {
+  const mirrorContentKind = () => {
     if (contentKind === null) return;
     setIntent((current) =>
       current.boundaryKey === boundaryKey && current.kind === contentKind
         ? current
         : { boundaryKey, kind: contentKind },
     );
-  }, [contentKind, boundaryKey]);
+  };
+  useAdjustStateOnChange(contentKind, mirrorContentKind);
+  useAdjustStateOnChange(boundaryKey, mirrorContentKind);
 
   // The Decision model is initialized on session open or active-branch change only; appends, explicit
   // choices and catalog refreshes never re-run it.

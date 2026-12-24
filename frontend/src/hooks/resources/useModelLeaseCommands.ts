@@ -97,6 +97,7 @@ export const useModelLeaseCommands = ({
           requestGeneration,
         );
         if (!acceptedModelIds.has(modelId)) return { outcome: "failed" };
+        // biome-ignore lint/nursery/useReactCompiler: Biome 2.6.11 misreads the dependencies of a callback that contains try/finally
         leaseIntentsRef.current.set(modelId, response.data.control_revision);
         crossTabEventService.publish({ type: CROSS_TAB_EVENT_TYPE.MODEL_LEASES_CHANGED, payload: { modelId } });
         return { outcome: "acquired", lease: response.data };
@@ -175,6 +176,7 @@ export const useModelLeaseCommands = ({
   const releaseCurrentTabLease = useCallback(
     async (modelId: WireModelId, lease: ModelLeaseResponse) => {
       releaseSuppressedModelsRef.current.add(modelId);
+      // biome-ignore lint/nursery/useReactCompiler: Biome 2.6.11 misreads the dependencies of a callback that contains try/finally
       leaseIntentsRef.current.delete(modelId);
       markModelMutation(modelId);
       pendingLeaseModelsRef.current.add(modelId);
@@ -266,6 +268,7 @@ export const useModelLeaseCommands = ({
         requestGeneration,
       );
     },
+    // biome-ignore lint/nursery/useReactCompiler: Biome 2.6.11 misses a dependency read by a default parameter
     [applyProjection, leaseMutationGenerationRef],
   );
   const getControlRevision = useCallback(

@@ -54,8 +54,8 @@ export interface ApplySettledHistoryParams {
   lastSyncedSessionKeyRef: React.RefObject<SessionHistorySyncMark | null>;
   onSessionHistorySyncMarkChange?: SessionHistorySyncMarkChangeHandler;
   loadChatHistory: (messages: ChatMessageResponse[], activeId?: MessageId | null) => void;
-  pendingActiveMessageIdAfterDelete: React.RefObject<MessageId | null | undefined>;
-  preservedActiveMessageId: React.RefObject<MessageId | null | undefined>;
+  pendingActiveMessageIdAfterDeleteRef: React.RefObject<MessageId | null | undefined>;
+  preservedActiveMessageIdRef: React.RefObject<MessageId | null | undefined>;
   crossTabSessionChangeHints?: React.RefObject<Map<SessionId, ChatSessionChangedMutation>>;
   visibleMessages?: Message[];
   lastAppliedSettlementGenerationRef?: React.RefObject<SettlementGeneration | null>;
@@ -89,8 +89,8 @@ export const applySettledHistory = (
     lastSyncedSessionKeyRef,
     onSessionHistorySyncMarkChange,
     loadChatHistory,
-    pendingActiveMessageIdAfterDelete,
-    preservedActiveMessageId,
+    pendingActiveMessageIdAfterDeleteRef,
+    preservedActiveMessageIdRef,
     crossTabSessionChangeHints,
     visibleMessages,
     lastAppliedSettlementGenerationRef,
@@ -125,7 +125,7 @@ export const applySettledHistory = (
     sessionId,
     historyData,
     crossTabSessionChangeHints,
-    pendingActiveMessageIdAfterDelete,
+    pendingActiveMessageIdAfterDeleteRef,
     visibleMessages,
     activeMessageId,
     previousSettlementGeneration: lastAppliedSettlementGenerationRef?.current,
@@ -234,8 +234,8 @@ export const applySettledHistory = (
     nextIdentity,
     {
       loadChatHistory,
-      pendingActiveMessageIdAfterDelete,
-      preservedActiveMessageId,
+      pendingActiveMessageIdAfterDeleteRef,
+      preservedActiveMessageIdRef,
       crossTabSessionChangeHints,
       lastSyncedSessionKeyRef,
       lastAppliedSettlementGenerationRef,

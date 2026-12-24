@@ -64,8 +64,8 @@ const createHarness = (overrides: { isLoading?: boolean; historyMessages?: typeo
   const lastAppliedSettlementGenerationRef: { current: SettlementGeneration | null } = {
     current: settlementGeneration,
   };
-  const pendingActiveMessageIdAfterDelete: { current: MessageId | null | undefined } = { current: undefined };
-  const preservedActiveMessageId: { current: MessageId | null | undefined } = { current: undefined };
+  const pendingActiveMessageIdAfterDeleteRef: { current: MessageId | null | undefined } = { current: undefined };
+  const preservedActiveMessageIdRef: { current: MessageId | null | undefined } = { current: undefined };
   const justFinishedAwaitingReconciliationRef: { current: boolean } = { current: false };
   const dirtySaveBoundaryKeyRef: { current: ChatBoundaryKey | null } = { current: null };
   const historyData = {
@@ -97,8 +97,8 @@ const createHarness = (overrides: { isLoading?: boolean; historyMessages?: typeo
       activeMessageId: buildMessageId("child1"),
       lastSyncedSessionKeyRef,
       loadChatHistory: vi.fn(),
-      pendingActiveMessageIdAfterDelete,
-      preservedActiveMessageId,
+      pendingActiveMessageIdAfterDeleteRef,
+      preservedActiveMessageIdRef,
       crossTabSessionChangeHints,
       visibleMessages: messages,
       lastAppliedSettlementGenerationRef,

@@ -1,5 +1,6 @@
 import { type RefObject, useCallback, useLayoutEffect, useMemo, useRef } from "react";
 import type { VListHandle } from "virtua";
+import { retryEachFrame } from "@/utils/animationFrameRetry";
 import { FOLLOW_RESTORE_RETRY_FRAMES } from "./useMessageScroll.helpers";
 
 type UsePausedScrollRestoreOptions = {
@@ -60,19 +61,16 @@ export const usePausedScrollRestore = ({ shouldFollowRef, vListRef }: UsePausedS
     if (restoreRafIdRef.current !== null) return;
     if (restoreFramesRef.current <= 0) restoreFramesRef.current = FOLLOW_RESTORE_RETRY_FRAMES;
 
-    const retry = () => {
-      restoreRafIdRef.current = null;
+    retryEachFrame(restoreRafIdRef, null, () => {
       if (shouldFollowRef.current || pausedScrollOffsetRef.current === null) {
         restoreFramesRef.current = 0;
-        return;
+        return false;
       }
 
       restoreNow();
       restoreFramesRef.current -= 1;
-      if (restoreFramesRef.current > 0) restoreRafIdRef.current = requestAnimationFrame(retry);
-    };
-
-    restoreRafIdRef.current = requestAnimationFrame(retry);
+      return restoreFramesRef.current > 0;
+    });
   }, [restoreNow, shouldFollowRef]);
 
   const restoreAfterUpdate = useCallback(() => {

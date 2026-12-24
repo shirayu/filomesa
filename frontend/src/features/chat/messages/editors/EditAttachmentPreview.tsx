@@ -87,6 +87,7 @@ export const EditAttachmentPreview = (props: EditAttachmentPreviewProps) => {
   };
 
   const openRetainedTextAttachment = useCallback(
+    // biome-ignore lint/nursery/useReactCompiler: the rule cannot preserve this memoization although useExhaustiveDependencies accepts the list as complete
     (part: TextAttachmentPart, identity: TextAttachmentIdentity) => {
       currentIdentityRef.current.set(identity, identity);
       const item = { filename: part.filename, text: part.text };
@@ -105,6 +106,7 @@ export const EditAttachmentPreview = (props: EditAttachmentPreviewProps) => {
         },
       });
     },
+    // biome-ignore lint/nursery/useReactCompiler: the rule cannot preserve this memoization although useExhaustiveDependencies accepts the list as complete
     [onEditRetainedTextAttachment, requestOpenEditor],
   );
 

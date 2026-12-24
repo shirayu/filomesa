@@ -44,7 +44,7 @@ describe("useChatPageEffects - session history", () => {
     teardownDomEffectTestEnv();
   });
 
-  it("falls back to latest leaf when preservedActiveMessageId is no longer a leaf", async () => {
+  it("falls back to latest leaf when preservedActiveMessageIdRef is no longer a leaf", async () => {
     const params = createParams();
     const { rerender } = renderHook((nextParams: EffectParams) => useChatPageEffects(nextParams), {
       initialProps: params,
@@ -70,8 +70,8 @@ describe("useChatPageEffects - session history", () => {
     expect(params.loadChatHistory).toHaveBeenCalledWith(historyMessages, null);
   });
 
-  it("keeps preservedActiveMessageId when it remains a leaf", async () => {
-    const params = createParams({ preservedActiveMessageId: { current: buildMessageId("child1") } });
+  it("keeps preservedActiveMessageIdRef when it remains a leaf", async () => {
+    const params = createParams({ preservedActiveMessageIdRef: { current: buildMessageId("child1") } });
     const { rerender } = renderHook((nextParams: EffectParams) => useChatPageEffects(nextParams), {
       initialProps: params,
     });
@@ -92,7 +92,7 @@ describe("useChatPageEffects - session history", () => {
     expect(params.loadChatHistory).toHaveBeenCalledWith(historyMessages, null);
   });
 
-  it("prioritizes pendingActiveMessageIdAfterDelete and clears stale preserved id", () => {
+  it("prioritizes pendingActiveMessageIdAfterDeleteRef and clears stale preserved id", () => {
     const pendingRef: { current: MessageId | null | undefined } = { current: buildMessageId("delete-target") };
     const preservedRef: { current: MessageId | null | undefined } = { current: buildMessageId("stale-preserved") };
     const historyMessages = [
@@ -103,8 +103,8 @@ describe("useChatPageEffects - session history", () => {
     const params = createParams({
       isLoading: false,
       historyData: buildChatHistoryResponse({ id: buildSessionId("session-1"), title: null }, historyMessages),
-      pendingActiveMessageIdAfterDelete: pendingRef,
-      preservedActiveMessageId: preservedRef,
+      pendingActiveMessageIdAfterDeleteRef: pendingRef,
+      preservedActiveMessageIdRef: preservedRef,
     });
 
     renderHook((nextParams: EffectParams) => useChatPageEffects(nextParams), {
@@ -253,7 +253,7 @@ describe("useChatPageEffects - session history", () => {
         { id: buildSessionId("session-1"), title: null, revision: buildSessionRevision(1) },
         initialMessages,
       ),
-      preservedActiveMessageId: { current: buildMessageId("assistant-1") },
+      preservedActiveMessageIdRef: { current: buildMessageId("assistant-1") },
     });
     const { rerender } = renderHook((nextParams: EffectParams) => useChatPageEffects(nextParams), {
       initialProps: params,
@@ -332,8 +332,8 @@ describe("useChatPageEffects - session history", () => {
     (rawSessionId) => {
       const sessionId = buildSessionId(rawSessionId);
       const lastSyncedSessionKeyRef: { current: SessionHistorySyncMark | null } = { current: null };
-      const pendingActiveMessageIdAfterDelete: { current: MessageId | null | undefined } = { current: undefined };
-      const preservedActiveMessageId: { current: MessageId | null | undefined } = { current: undefined };
+      const pendingActiveMessageIdAfterDeleteRef: { current: MessageId | null | undefined } = { current: undefined };
+      const preservedActiveMessageIdRef: { current: MessageId | null | undefined } = { current: undefined };
       const historyLoadFrameRef: { current: number | null } = { current: null };
       const onSessionHistorySyncMarkChange = vi.fn();
       const sessionMessages = [buildMessage("root", null, "user", `history for ${rawSessionId}`)];
@@ -342,8 +342,8 @@ describe("useChatPageEffects - session history", () => {
         clearChat: vi.fn(),
         setCurrentSessionId: vi.fn(),
         loadChatHistory: vi.fn(),
-        pendingActiveMessageIdAfterDelete,
-        preservedActiveMessageId,
+        pendingActiveMessageIdAfterDeleteRef,
+        preservedActiveMessageIdRef,
         historyLoadFrameRef,
         lastSyncedSessionKeyRef,
         onSessionHistorySyncMarkChange,

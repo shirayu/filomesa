@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import type { VListHandle } from "virtua";
+import { useAdjustStateOnChange } from "@/hooks/useAdjustStateOnChange";
 import { focusReplacementControl, getVirtualizedTabNavigation } from "./modelSelectKeyboard";
 import type { ModelSelectRow } from "./modelSelectRows";
 
@@ -9,7 +10,9 @@ export const useModelSelectVirtualization = (rows: ModelSelectRow[]) => {
   const previousRowsRef = useRef<ModelSelectRow[]>(rows);
   const focusedRowKeyRef = useRef<string | null>(null);
   const pendingFocusRef = useRef<{ rowKey: string; reverse: boolean } | null>(null);
-  const [activeGroupKey, setActiveGroupKey] = useState<string | null>(null);
+  const firstGroupKey = rows.find((row) => row.kind === "group-header")?.groupKey ?? null;
+  const [activeGroupKey, setActiveGroupKey] = useState<string | null>(() => firstGroupKey);
+  useAdjustStateOnChange(rows, () => setActiveGroupKey(firstGroupKey));
 
   const focusPendingRow = useCallback(() => {
     const pendingFocus = pendingFocusRef.current;
@@ -44,7 +47,6 @@ export const useModelSelectVirtualization = (rows: ModelSelectRow[]) => {
   useLayoutEffect(() => {
     const previousRows = previousRowsRef.current;
     previousRowsRef.current = rows;
-    setActiveGroupKey(rows.find((row) => row.kind === "group-header")?.groupKey ?? null);
 
     const focusedRowKey = focusedRowKeyRef.current;
     const activeElement = document.activeElement;

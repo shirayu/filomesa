@@ -63,6 +63,7 @@ export const useWorkflowManager = (rawUserId?: string | null): UseWorkflowManage
   }, [userId]);
 
   useEffect(() => {
+    // biome-ignore lint/nursery/useReactCompiler: starts an asynchronous load on mount, which sets its loading state before awaiting
     void reloadWorkflows();
   }, [reloadWorkflows]);
 

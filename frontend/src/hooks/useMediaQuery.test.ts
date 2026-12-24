@@ -6,7 +6,7 @@ type MediaQueryListener = (event: Pick<MediaQueryListEvent, "matches">) => void;
 
 const createMediaQueryList = (matches: boolean) => {
   const listeners: MediaQueryListener[] = [];
-  return {
+  const list = {
     matches,
     media: "(min-width: 768px)",
     onchange: null,
@@ -21,11 +21,14 @@ const createMediaQueryList = (matches: boolean) => {
     }),
     dispatchEvent: vi.fn(),
     dispatchChange: (nextMatches: boolean) => {
+      // Like a real MediaQueryList, matches is updated before the change event fires.
+      list.matches = nextMatches;
       for (const listener of listeners) {
         listener({ matches: nextMatches });
       }
     },
   };
+  return list;
 };
 
 describe("useMediaQuery", () => {

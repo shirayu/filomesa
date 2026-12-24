@@ -29,18 +29,15 @@ export const useMessageListSearch = ({
     },
     [onProgrammaticNavigationIntent, vListRef],
   );
-  const goToNext = useCallback(
-    () => navigateToMatch(messageSearch.goToNext()),
-    [messageSearch.goToNext, navigateToMatch],
-  );
-  const goToPrevious = useCallback(
-    () => navigateToMatch(messageSearch.goToPrevious()),
-    [messageSearch.goToPrevious, navigateToMatch],
-  );
+  const goToNextMatch = messageSearch.goToNext;
+  const goToNext = useCallback(() => navigateToMatch(goToNextMatch()), [goToNextMatch, navigateToMatch]);
+  const goToPreviousMatch = messageSearch.goToPrevious;
+  const goToPrevious = useCallback(() => navigateToMatch(goToPreviousMatch()), [goToPreviousMatch, navigateToMatch]);
+  const openMessageSearch = messageSearch.open;
   const open = useCallback(() => {
     globalSearch?.closeSearch();
-    messageSearch.open();
-  }, [globalSearch, messageSearch.open]);
+    openMessageSearch();
+  }, [globalSearch, openMessageSearch]);
 
   useEffect(() => {
     onOpenReady?.(open);

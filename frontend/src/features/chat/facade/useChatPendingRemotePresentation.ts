@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { isPersistedMutationInFlight } from "@/features/chat/sessions/chatSaveCoordinator";
 import type { Message } from "@/types/chat";
 import type { ChatBoundaryKey, MessageId, SessionId } from "@/types/semantic-types.gen";
@@ -216,11 +216,9 @@ export const useChatPendingRemotePresentation = ({
     setState((current) => convergePendingSnapshot(current, appliedIdentity));
   }, []);
 
-  useEffect(() => {
-    if (sessionId === undefined && pendingSnapshot !== null) {
-      setState((current) => ({ ...current, pendingSnapshot: null }));
-    }
-  }, [sessionId, pendingSnapshot]);
+  if (sessionId === undefined && pendingSnapshot !== null) {
+    setState((current) => ({ ...current, pendingSnapshot: null }));
+  }
 
   return useMemo(
     () => ({ pendingSnapshot, setPendingSnapshot, clearIfConverged }),

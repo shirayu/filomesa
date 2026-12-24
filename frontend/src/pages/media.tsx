@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { ListPageTemplate, PageTemplateSection } from "@/components/layout/page-templates";
+import { RouteDisplayIcon } from "@/components/RouteDisplayIcon";
 import { Button } from "@/components/ui/button";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { getRouteDisplayIcon, getRouteDisplayTone } from "@/constants/route-meta";
@@ -41,7 +42,6 @@ export function MyMediaPage() {
   const { notify } = useNotificationActions();
   const MediaIcon = getRouteDisplayIcon(ROUTES.MEDIA);
   const mediaTone = getRouteDisplayTone(ROUTES.MEDIA);
-  const AdminMediaIcon = getRouteDisplayIcon(ROUTES.ADMIN_MEDIA_ROOT);
   const adminMediaTone = getRouteDisplayTone(ROUTES.ADMIN_MEDIA_ROOT);
 
   const [status, setStatus] = useState<UserMediaItemStatus | null>(null);
@@ -144,7 +144,7 @@ export function MyMediaPage() {
           {user?.role === "admin" && (
             <Button variant="outline" size="sm" asChild>
               <Link to={ROUTES.ADMIN_MEDIA_ROOT}>
-                <AdminMediaIcon className={`h-4 w-4 mr-1 ${adminMediaTone.icon}`} />
+                <RouteDisplayIcon route={ROUTES.ADMIN_MEDIA_ROOT} className={`h-4 w-4 mr-1 ${adminMediaTone.icon}`} />
                 {t("media.adminMediaLink")}
               </Link>
             </Button>

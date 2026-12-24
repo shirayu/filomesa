@@ -77,7 +77,8 @@
       },
       "nursery": {
         "noDuplicateMapKeys": "error",
-        "noYamlBooleanKeys": "error"
+        "noYamlBooleanKeys": "error",
+        "useReactCompiler": "info"
       },
       "complexity": {
         "noExcessiveCognitiveComplexity": {

@@ -3,6 +3,7 @@ import type { VListHandle } from "virtua";
 import { useLatestRef } from "@/hooks/useLatestRef";
 import type { Message } from "@/types/chat";
 import { type MessageId, trustedDurationMilliseconds } from "@/types/semantic-types.gen";
+import { retryEachFrame } from "@/utils/animationFrameRetry";
 
 const MEASURE_RETRY_TIMEOUT_MS = trustedDurationMilliseconds(2000);
 
@@ -109,20 +110,13 @@ export const useVisibleMessageRange = (
       retryDeadlineRef.current = Date.now() + MEASURE_RETRY_TIMEOUT_MS;
     }
 
-    const tryMeasure = () => {
-      retryRafIdRef.current = 0;
-      if (measure()) {
+    retryEachFrame(retryRafIdRef, 0, () => {
+      if (measure() || Date.now() >= retryDeadlineRef.current) {
         retryDeadlineRef.current = 0;
-        return;
+        return false;
       }
-      if (Date.now() >= retryDeadlineRef.current) {
-        retryDeadlineRef.current = 0;
-        return;
-      }
-      retryRafIdRef.current = requestAnimationFrame(tryMeasure);
-    };
-
-    retryRafIdRef.current = requestAnimationFrame(tryMeasure);
+      return true;
+    });
   }, [cancelRetry, measure]);
 
   const handleScroll = useCallback(() => {

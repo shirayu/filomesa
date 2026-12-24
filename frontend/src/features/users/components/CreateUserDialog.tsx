@@ -1,5 +1,5 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { FormModalTemplate, ModalActions, ModalFormBody, ModalFormSection } from "@/components/layout/modal-templates";
 import { FormField } from "@/components/ui/form-field";
@@ -24,7 +24,6 @@ export const CreateUserDialog = ({ open, onOpenChange, onSuccess }: CreateUserDi
     handleSubmit,
     reset,
     setValue,
-    watch,
     formState: { isSubmitting },
   } = useForm<CreateUserRequestWritable>({
     resolver: zodResolver(zCreateUserRequestWritable, {
@@ -50,7 +49,7 @@ export const CreateUserDialog = ({ open, onOpenChange, onSuccess }: CreateUserDi
     },
   });
 
-  const expiresAt = watch("expires_at");
+  const expiresAt = useWatch({ control, name: "expires_at" });
 
   const onSubmit = (data: CreateUserRequestWritable) => {
     const userData: CreateUserRequestWritable = {

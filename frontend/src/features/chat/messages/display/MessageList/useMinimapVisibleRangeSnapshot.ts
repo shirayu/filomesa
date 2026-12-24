@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type MessageId, trustedDurationMilliseconds } from "@/types/semantic-types.gen";
+import { retryEachFrame } from "@/utils/animationFrameRetry";
 import type { VisibleMessageRange } from "./useVisibleMessageRange";
 
 const SCROLL_RETRY_TIMEOUT_MS = trustedDurationMilliseconds(2000);
@@ -19,7 +20,6 @@ export const useMinimapVisibleRangeSnapshot = (
   visibleMessageRange: VisibleMessageRange | null,
   outlineEntries: OutlineEntryLike[],
 ) => {
-  const wasOpenRef = useRef(false);
   const [visibleRangeSnapshot, setVisibleRangeSnapshot] = useState<VisibleMessageRange | null>(null);
   const snapshotStartMessageIdRef = useRef<MessageId | null>(null);
   const anchorRowRef = useRef<HTMLElement | null>(null);
@@ -38,59 +38,47 @@ export const useMinimapVisibleRangeSnapshot = (
     cancelScrollRetry();
     scrollRetryDeadlineRef.current = Date.now() + SCROLL_RETRY_TIMEOUT_MS;
 
-    const tryScroll = () => {
-      scrollRetryRafIdRef.current = 0;
-      if (anchorScrolledRef.current) return;
+    retryEachFrame(scrollRetryRafIdRef, 0, () => {
+      if (anchorScrolledRef.current) return false;
       const node = anchorRowRef.current;
       if (node) {
         node.scrollIntoView({ block: "center" });
         anchorScrolledRef.current = true;
-        return;
+        return false;
       }
-      if (Date.now() >= scrollRetryDeadlineRef.current) return;
-      scrollRetryRafIdRef.current = requestAnimationFrame(tryScroll);
-    };
-
-    scrollRetryRafIdRef.current = requestAnimationFrame(tryScroll);
+      return Date.now() < scrollRetryDeadlineRef.current;
+    });
   }, [cancelScrollRetry]);
 
   const registerAnchorRow = useCallback(
     (messageId: MessageId) => (node: HTMLElement | null) => {
       if (visibleRangeSnapshot?.startMessageId !== messageId) return;
+      // Ref callbacks run before passive effects, so the latch for a new leading row is reset here:
+      // let scrollAnchorIntoView fire again instead of staying latched to the previous one.
+      if (node && snapshotStartMessageIdRef.current !== messageId) {
+        snapshotStartMessageIdRef.current = messageId;
+        anchorScrolledRef.current = false;
+      }
       anchorRowRef.current = node;
       if (node && !anchorScrolledRef.current) scrollAnchorIntoView();
     },
     [visibleRangeSnapshot, scrollAnchorIntoView],
   );
 
+  // While open, follow the latest measured range (including a measurement that only arrives after
+  // open); leaving it unset until a value exists avoids falling back to a range from a previous open.
+  const nextSnapshot = open ? (visibleMessageRange ?? visibleRangeSnapshot) : null;
+  if (nextSnapshot !== visibleRangeSnapshot) {
+    setVisibleRangeSnapshot(nextSnapshot);
+  }
+
   useEffect(() => {
-    const wasOpen = wasOpenRef.current;
-    wasOpenRef.current = open;
-
-    if (!open) {
-      if (wasOpen) {
-        setVisibleRangeSnapshot(null);
-        snapshotStartMessageIdRef.current = null;
-        anchorRowRef.current = null;
-        anchorScrolledRef.current = false;
-        cancelScrollRetry();
-      }
-      return;
-    }
-
-    // While open, follow the latest measured range (including a measurement
-    // that only arrives after open); leaving it unset until a value exists
-    // avoids ever falling back to a stale range from a previous open.
-    if (visibleMessageRange === null) return;
-    if (snapshotStartMessageIdRef.current !== visibleMessageRange.startMessageId) {
-      // The leading row changed: let scrollAnchorIntoView fire again for the
-      // new row instead of staying latched to the previous one.
-      snapshotStartMessageIdRef.current = visibleMessageRange.startMessageId;
-      anchorRowRef.current = null;
-      anchorScrolledRef.current = false;
-    }
-    setVisibleRangeSnapshot(visibleMessageRange);
-  }, [open, cancelScrollRetry, visibleMessageRange]);
+    if (open) return;
+    snapshotStartMessageIdRef.current = null;
+    anchorRowRef.current = null;
+    anchorScrolledRef.current = false;
+    cancelScrollRetry();
+  }, [open, cancelScrollRetry]);
 
   useEffect(() => cancelScrollRetry, [cancelScrollRetry]);
 

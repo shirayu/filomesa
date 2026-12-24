@@ -71,20 +71,23 @@ export function useMessageEditSaveActions({
   const [isSavingEdit, setIsSavingEdit] = useState(false);
   const activeOperationRef = useRef<MessageEditOperation | null>(null);
 
+  const editingMessageId = editingMessage?.id;
+  const attachmentActions = editAttachments.actions;
+  const audioAttachmentActions = editAudioAttachments.actions;
   const beginOperation = useCallback((): MessageEditOperation | null => {
-    if (!editingMessage?.id || activeOperationRef.current) return null;
+    if (!editingMessageId || activeOperationRef.current) return null;
     const operation = {
       token: Symbol("message-edit-operation"),
       boundaryKey,
-      messageId: editingMessage.id,
-      attachmentGeneration: editAttachments.actions.getGeneration(),
-      audioAttachmentGeneration: editAudioAttachments.actions.getGeneration(),
+      messageId: editingMessageId,
+      attachmentGeneration: attachmentActions.getGeneration(),
+      audioAttachmentGeneration: audioAttachmentActions.getGeneration(),
       abortController: new AbortController(),
     };
     activeOperationRef.current = operation;
     setIsSavingEdit(true);
     return operation;
-  }, [boundaryKey, editAttachments.actions, editAudioAttachments.actions, editingMessage?.id]);
+  }, [boundaryKey, attachmentActions, audioAttachmentActions, editingMessageId]);
 
   const isCurrentOperation = useCallback((operation: MessageEditOperation): boolean => {
     const current = activeOperationRef.current;
@@ -228,6 +231,7 @@ export function useMessageEditSaveActions({
       editTextAttachments.actions,
       editedContent,
       editingMessage,
+      // biome-ignore lint/nursery/useReactCompiler: Biome 2.6.11 misreads the dependencies of a callback that contains try/finally
       finishOperation,
       isCurrentOperation,
       onEditMessage,

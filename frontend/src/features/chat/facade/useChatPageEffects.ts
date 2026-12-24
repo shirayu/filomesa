@@ -44,8 +44,8 @@ export interface UseChatPageEffectsParams {
   applySessionOpenedInteractions: (result: SessionOpenedAutomationResult) => void;
   clearWorkflowInteractions: () => void;
   loadChatHistory: (messages: ChatMessageResponse[], activeId?: MessageId | null) => void;
-  pendingActiveMessageIdAfterDelete: React.RefObject<MessageId | null | undefined>;
-  preservedActiveMessageId: React.RefObject<MessageId | null | undefined>;
+  pendingActiveMessageIdAfterDeleteRef: React.RefObject<MessageId | null | undefined>;
+  preservedActiveMessageIdRef: React.RefObject<MessageId | null | undefined>;
   isLoading: boolean;
   isTempMode: boolean;
   allMessages: Message[];
@@ -98,8 +98,8 @@ export const useChatPageEffects = (params: UseChatPageEffectsParams) => {
     appendActivityLog,
     clearWorkflowInteractions,
     loadChatHistory,
-    pendingActiveMessageIdAfterDelete,
-    preservedActiveMessageId,
+    pendingActiveMessageIdAfterDeleteRef,
+    preservedActiveMessageIdRef,
     isLoading,
     isTempMode,
     allMessages,
@@ -196,8 +196,8 @@ export const useChatPageEffects = (params: UseChatPageEffectsParams) => {
     applySessionOpenedInteractions,
     appendActivityLog,
     loadChatHistory,
-    pendingActiveMessageIdAfterDelete,
-    preservedActiveMessageId,
+    pendingActiveMessageIdAfterDeleteRef,
+    preservedActiveMessageIdRef,
     sessionIdentityStateRef,
     clearActivityLogsRef,
     clearErrorRef,
@@ -229,7 +229,7 @@ export const useChatPageEffects = (params: UseChatPageEffectsParams) => {
     currentSessionId,
     selectedModel,
     setting,
-    preservedActiveMessageId,
+    preservedActiveMessageIdRef,
     saveStatusController,
     setCurrentSessionId,
     onSessionPromoted,

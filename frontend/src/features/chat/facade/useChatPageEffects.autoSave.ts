@@ -34,7 +34,7 @@ interface UseAutoSaveEffectParams {
   currentSessionId: SessionId | undefined;
   selectedModel: WireModelId | null;
   setting: UserSettingResponse;
-  preservedActiveMessageId: React.RefObject<MessageId | null | undefined>;
+  preservedActiveMessageIdRef: React.RefObject<MessageId | null | undefined>;
   saveStatusController: ChatSaveStatusController;
   setCurrentSessionId: (id: SessionId | undefined) => void;
   onSessionPromoted?: (id: SessionId) => void;
@@ -60,7 +60,7 @@ export const useAutoSaveEffect = ({
   currentSessionId,
   selectedModel,
   setting,
-  preservedActiveMessageId,
+  preservedActiveMessageIdRef,
   saveStatusController,
   setCurrentSessionId,
   onSessionPromoted,
@@ -262,7 +262,7 @@ export const useAutoSaveEffect = ({
       onlineAutoRetryAttempted: false,
     };
 
-    preservedActiveMessageId.current = saveTargetActiveId;
+    preservedActiveMessageIdRef.current = saveTargetActiveId;
     markSaving();
 
     const handleSaveSuccess = (result: SaveSessionResult) => {

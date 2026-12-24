@@ -45,8 +45,8 @@ export type SessionHistoryApplyOwnerParams = Pick<
   SyncSessionHistoryStateParams,
   | "isLoading"
   | "loadChatHistory"
-  | "pendingActiveMessageIdAfterDelete"
-  | "preservedActiveMessageId"
+  | "pendingActiveMessageIdAfterDeleteRef"
+  | "preservedActiveMessageIdRef"
   | "lastSyncedSessionKeyRef"
   | "onSessionHistorySyncMarkChange"
   | "crossTabSessionChangeHints"
@@ -96,8 +96,8 @@ export const commitSettledHistoryForApplyOwner = (
   const {
     isLoading,
     loadChatHistory,
-    pendingActiveMessageIdAfterDelete,
-    preservedActiveMessageId,
+    pendingActiveMessageIdAfterDeleteRef,
+    preservedActiveMessageIdRef,
     lastSyncedSessionKeyRef,
     onSessionHistorySyncMarkChange,
     crossTabSessionChangeHints,
@@ -132,7 +132,7 @@ export const commitSettledHistoryForApplyOwner = (
     sessionId,
     historyData,
     lastSyncedSessionKeyRef,
-    pendingActiveMessageIdAfterDelete,
+    pendingActiveMessageIdAfterDeleteRef,
   });
   if (!shouldSync) {
     const currentIdentity =
@@ -168,8 +168,8 @@ export const commitSettledHistoryForApplyOwner = (
       lastSyncedSessionKeyRef,
       onSessionHistorySyncMarkChange,
       loadChatHistory,
-      pendingActiveMessageIdAfterDelete,
-      preservedActiveMessageId,
+      pendingActiveMessageIdAfterDeleteRef,
+      preservedActiveMessageIdRef,
       crossTabSessionChangeHints,
       visibleMessages,
       lastAppliedSettlementGenerationRef,

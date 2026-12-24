@@ -158,9 +158,10 @@ export function useComposerAttachments({
       ingestImages,
     ],
   );
+  const attachText = text.attachText;
   const attachPastedText = useCallback(
-    (value: string) => reportIngestion(text.attachText(value)),
-    [reportIngestion, text.attachText],
+    (value: string) => reportIngestion(attachText(value)),
+    [reportIngestion, attachText],
   );
   const getPendingKeys = useCallback(
     (): MediaAssetId[] =>
