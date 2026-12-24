@@ -10,6 +10,7 @@ import { runCheck as runCrossTabEventProviderComposition } from "../architecture
 import { runCheck as runCrossTabSingletonExport } from "../architecture/check-cross-tab-singleton-export";
 import { runCheck as runDomainModelSpread } from "../architecture/check-domain-model-spread";
 import { runCheck as runForbiddenUsageFrontend } from "../architecture/check-forbidden-usage-frontend";
+import { runCheck as runFormResetEffect } from "../architecture/check-form-reset-effect";
 import { runCheck as runFrontendArchitecture } from "../architecture/check-frontend-architecture";
 import { runCheck as runFrontendHiddenQuery } from "../architecture/check-frontend-hidden-query";
 import { runCheck as runFrontendNotificationPreferenceUsage } from "../architecture/check-frontend-notification-preference-usage";
@@ -123,6 +124,7 @@ const runnerByScript: Record<string, CheckRunner> = {
   "scripts/lint/ts/ux/check-frontend-button-size-override.ts": () => runFrontendButtonSizeOverride(rootDir),
   "scripts/lint/ts/ux/check-frontend-composer-trigger-size.ts": () => runFrontendComposerTriggerSize(rootDir),
   "scripts/lint/ts/architecture/check-frontend-architecture.ts": () => runFrontendArchitecture(rootDir),
+  "scripts/lint/ts/architecture/check-form-reset-effect.ts": () => runFormResetEffect(rootDir),
   "scripts/lint/ts/contracts/check-frontend-contract-duplicates.ts": () => runFrontendContractDuplicates(rootDir),
   "scripts/lint/ts/architecture/check-frontend-hidden-query.ts": () => runFrontendHiddenQuery(rootDir),
   "scripts/lint/ts/architecture/check-frontend-notification-preference-usage.ts": () =>

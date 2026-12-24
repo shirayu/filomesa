@@ -201,6 +201,7 @@ vars:
   FILE_SCRIPT_ARCHITECTURE_CHECKER: "{{.DIR_SCRIPTS}}/lint/py/architecture/check_architecture.py"
   FILE_SCRIPT_CHECK_FRONTEND_ARCH: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-frontend-architecture.ts"
   FILE_SCRIPT_CHECK_FRONTEND_SINGLETON_EFFECTS: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-frontend-singleton-effects.ts"
+  FILE_SCRIPT_CHECK_FORM_RESET_EFFECT: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-form-reset-effect.ts"
   FILE_SCRIPT_CHECK_FRONTEND_STATIC_CONTRACT_TESTS: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-frontend-static-contract-tests.ts"
   FILE_SCRIPT_CHECK_FRONTEND_PRODUCTION_TEST_IMPORTS: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-frontend-production-test-imports.ts"
   FILE_SCRIPT_CHECK_CROSS_TAB_EVENT_PROVIDER_COMPOSITION: "{{.DIR_SCRIPTS}}/lint/ts/architecture/check-cross-tab-event-provider-composition.ts"

@@ -50,6 +50,7 @@ export const ResetUserPasswordDialog = ({ open, onOpenChange, user, onSuccess }:
 
   useEffect(() => {
     if (open) {
+      // lint: form-reset-effect-exempt - opening the dialog starts a fresh credential entry session
       reset({ password: "", confirm_password: "" });
     }
   }, [open, reset]);
