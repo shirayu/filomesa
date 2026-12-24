@@ -1,5 +1,6 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+import { renderDiscardableHook } from "@/test/utils/discarded-render";
 import { buildSessionId } from "@/test/utils/semantic-type-builders";
 import type { SessionId } from "@/types/semantic-types.gen";
 import { CHAT_BOUNDARY_KEYS, createSessionChatBoundaryKey } from "../shared/chatBoundaryKey";
@@ -102,5 +103,21 @@ describe("useChatComposerScope", () => {
     rerender({ routeSessionId: sessionId, isTempMode: false });
 
     expect(result.current.sessionScopeKey).toBe(createSessionChatBoundaryKey(sessionId));
+  });
+
+  it("keeps the composer scope when an urgent update discards the promotion render", async () => {
+    const sessionId = buildSessionId("10000000-0000-4000-8000-000000000008");
+    const hook = renderDiscardableHook(
+      (routeSessionId: SessionId | undefined) => useChatComposerScope(routeSessionId, false),
+      noRouteSessionId(),
+    );
+    act(() => hook.result.current.markSessionPromoted(sessionId));
+
+    await hook.startSuspendedTransition(sessionId);
+    await hook.interruptWithUrgentUpdate();
+    expect(hook.result.current.sessionScopeKey).toBe(CHAT_BOUNDARY_KEYS.new);
+    await hook.finishTransition();
+
+    expect(hook.result.current.sessionScopeKey).toBe(CHAT_BOUNDARY_KEYS.new);
   });
 });

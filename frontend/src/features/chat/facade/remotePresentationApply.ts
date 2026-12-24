@@ -13,6 +13,7 @@ import {
   trustedReconciliationEpisodeGeneration,
 } from "@/types/semantic-types.gen";
 import type { ChatHistoryResponse } from "../sessions/chatHistoryQueryTypes";
+import type { PendingRemotePresentationSnapshot } from "./pendingRemotePresentationState";
 import {
   type AcceptedRemotePresentationIdentity,
   compareAcceptedRemotePresentationIdentity,
@@ -31,7 +32,6 @@ import {
   isSettledHistoryEquivalent,
   type TitleOnlyEquivalenceParams,
 } from "./useChatPageEffects.sessionHistory.titleOnlyEquivalence";
-import type { PendingRemotePresentationSnapshot } from "./useChatPendingRemotePresentation";
 import {
   type evaluateHistoryForPresentation,
   getUnsafeHistoryForPresentationReasonKind,

@@ -1,6 +1,6 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { useParams } from "react-router";
-import { parseSessionId, type SessionId } from "@/types/semantic-types.gen";
+import { type ChatBoundaryKey, parseSessionId, type SessionId } from "@/types/semantic-types.gen";
 import { CHAT_BOUNDARY_KEYS, createChatBoundaryKeyForSessionState } from "../shared/chatBoundaryKey";
 
 export const useChatRouteSessionId = () => {
@@ -9,36 +9,52 @@ export const useChatRouteSessionId = () => {
   return rawSessionId ? parseSessionId(rawSessionId) : undefined;
 };
 
+interface ComposerScopeState {
+  readonly routeScopeKey: ChatBoundaryKey;
+  readonly sessionScopeKey: ChatBoundaryKey;
+  readonly promotedSessionId: SessionId | undefined;
+}
+
+const advanceComposerScope = (
+  { sessionScopeKey, promotedSessionId }: ComposerScopeState,
+  routeScopeKey: ChatBoundaryKey,
+  routeSessionId: SessionId | undefined,
+): ComposerScopeState => {
+  if (promotedSessionId && promotedSessionId === routeSessionId) {
+    return { routeScopeKey, sessionScopeKey, promotedSessionId };
+  }
+  const isLeavingPromotedSession = routeScopeKey === CHAT_BOUNDARY_KEYS.new && promotedSessionId;
+  return {
+    routeScopeKey,
+    sessionScopeKey: isLeavingPromotedSession
+      ? sessionScopeKey === CHAT_BOUNDARY_KEYS.new
+        ? CHAT_BOUNDARY_KEYS.empty
+        : CHAT_BOUNDARY_KEYS.new
+      : routeScopeKey,
+    promotedSessionId: undefined,
+  };
+};
+
 /** Owns in-memory composer scope across route changes and initial session creation. */
 export const useChatComposerScope = (routeSessionId: SessionId | undefined, isTempMode: boolean) => {
   const routeScopeKey = createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId: routeSessionId });
-  const [sessionScopeKey, setSessionScopeKey] = useState(routeScopeKey);
-  const lastRouteScopeKey = useRef(routeScopeKey);
-  const promotedSessionId = useRef<SessionId | undefined>(undefined);
+  // State, not refs: React drops the updates of a discarded render, but not its ref writes.
+  const [scope, setScope] = useState<ComposerScopeState>({
+    routeScopeKey,
+    sessionScopeKey: routeScopeKey,
+    promotedSessionId: undefined,
+  });
 
-  if (lastRouteScopeKey.current !== routeScopeKey) {
-    const promotedId = promotedSessionId.current;
-    const isInitialSavePromotion = promotedId && promotedId === routeSessionId;
-    const isLeavingPromotedSession = routeScopeKey === CHAT_BOUNDARY_KEYS.new && promotedId;
-    lastRouteScopeKey.current = routeScopeKey;
-    if (!isInitialSavePromotion) {
-      promotedSessionId.current = undefined;
-      setSessionScopeKey(
-        isLeavingPromotedSession
-          ? sessionScopeKey === CHAT_BOUNDARY_KEYS.new
-            ? CHAT_BOUNDARY_KEYS.empty
-            : CHAT_BOUNDARY_KEYS.new
-          : routeScopeKey,
-      );
-    }
+  if (scope.routeScopeKey !== routeScopeKey) {
+    setScope(advanceComposerScope(scope, routeScopeKey, routeSessionId));
   }
 
   const markSessionPromoted = useCallback(
     (sessionId: SessionId) => {
-      if (!isTempMode) promotedSessionId.current = sessionId;
+      if (!isTempMode) setScope((current) => ({ ...current, promotedSessionId: sessionId }));
     },
     [isTempMode],
   );
 
-  return { sessionScopeKey, markSessionPromoted };
+  return { sessionScopeKey: scope.sessionScopeKey, markSessionPromoted };
 };

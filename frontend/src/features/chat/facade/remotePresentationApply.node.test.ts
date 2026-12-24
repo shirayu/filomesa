@@ -19,10 +19,10 @@ import {
 } from "@/test/utils/semantic-type-builders";
 import type { ChatMessageResponse } from "@/types/api/types.gen";
 import type { ChatBoundaryKey, SessionId, SettlementGeneration } from "@/types/semantic-types.gen";
+import type { PendingRemotePresentationSnapshot } from "./pendingRemotePresentationState";
 import { applyPendingRemotePresentation } from "./remotePresentationApply";
 import { REMOTE_PRESENTATION_PROVENANCE } from "./remotePresentationContract";
 import { buildChatHistoryResponse, buildMessage } from "./useChatPageEffects.testUtils";
-import type { PendingRemotePresentationSnapshot } from "./useChatPendingRemotePresentation";
 
 const sessionId: SessionId = buildSessionId("apply-session");
 const boundaryKey: ChatBoundaryKey = createSessionChatBoundaryKey(sessionId);
