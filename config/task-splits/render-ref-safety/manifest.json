@@ -17,46 +17,32 @@
     },
     {
       "task_id": "01-02",
-      "dependencies": [
-        "01-01"
-      ],
+      "dependencies": ["01-01"],
       "integration_only": false
     },
     {
       "task_id": "01-03",
-      "dependencies": [
-        "01-02"
-      ],
+      "dependencies": ["01-02"],
       "integration_only": false
     },
     {
       "task_id": "01-04",
-      "dependencies": [
-        "01-03"
-      ],
+      "dependencies": ["01-03"],
       "integration_only": false
     },
     {
       "task_id": "01-05",
-      "dependencies": [
-        "01-04"
-      ],
+      "dependencies": ["01-04"],
       "integration_only": false
     },
     {
       "task_id": "integration",
-      "dependencies": [
-        "01-05"
-      ],
+      "dependencies": ["01-05"],
       "integration_only": true
     }
   ],
-  "item_parts": [
-    "items.json"
-  ],
-  "source_assignment_parts": [
-    "source-assignments.json"
-  ],
+  "item_parts": ["items.json"],
+  "source_assignment_parts": ["source-assignments.json"],
   "integration_criteria": [
     {
       "criterion_id": "acceptance.render-ref-safety",

@@ -1,11 +1,11 @@
 import type { QueryClient } from "@tanstack/react-query";
 import { triggerVisibleChatHistoryReconciliation } from "@/features/chat/sessions/chatHistoryReconciliationTrigger";
+import type { PendingRemotePresentationSnapshot } from "./pendingRemotePresentationState";
 import {
   type ApplyPendingRemotePresentationParams,
   applyPendingRemotePresentation,
   type PendingRemotePresentationApplyResult,
 } from "./remotePresentationApply";
-import type { PendingRemotePresentationSnapshot } from "./useChatPendingRemotePresentation";
 
 export interface ReconcilePendingRemotePresentationParams
   extends Omit<ApplyPendingRemotePresentationParams, "pendingSnapshot"> {

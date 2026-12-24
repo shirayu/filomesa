@@ -40,7 +40,13 @@ const Harness = <Props, Result>({ useHook, initialProps, onCommit, onRender }: H
  * out of a discarded render. `result.current` only ever holds a committed value.
  */
 export const renderDiscardableHook = <Props, Result>(useHook: (props: Props) => Result, initialProps: Props) => {
-  const result = {} as { current: Result };
+  let committed: { readonly value: Result } | undefined;
+  const result = {
+    get current(): Result {
+      if (!committed) throw new Error("The hook has not committed yet.");
+      return committed.value;
+    },
+  };
   let controls: Controls<Props>;
   let release: () => void;
 
@@ -50,7 +56,7 @@ export const renderDiscardableHook = <Props, Result>(useHook: (props: Props) => 
         useHook={useHook}
         initialProps={initialProps}
         onCommit={(value) => {
-          result.current = value;
+          committed = { value };
         }}
         onRender={(next) => {
           controls = next;

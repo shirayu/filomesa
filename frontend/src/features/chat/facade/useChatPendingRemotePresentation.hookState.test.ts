@@ -7,8 +7,8 @@ import {
   buildSessionRevision,
   buildSettlementGeneration,
 } from "@/test/utils/semantic-type-builders";
+import type { PendingRemotePresentationSnapshot } from "./pendingRemotePresentationState";
 import { REMOTE_PRESENTATION_PROVENANCE } from "./remotePresentationContract";
-import type { PendingRemotePresentationSnapshot } from "./useChatPendingRemotePresentation";
 import { useChatPendingRemotePresentation } from "./useChatPendingRemotePresentation";
 
 const sessionId = buildSessionId("session-1");
