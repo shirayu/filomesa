@@ -86,8 +86,9 @@ body shows its raw text with the notice rather than keeping the provisional stru
 text and bodies above the size limit stay raw. The workflow trigger integration is a separate consumer of
 the same parser API.
 
-The generation popover previews a valid JSON Schema pretty-printed; the message details already show the
-recorded `response_format`, including the schema, from the generation record.
+The generation popover edits the JSON Schema in the shared JSON editor, which highlights while typing and
+reformats only on request; the message details show the recorded `response_format`, including the schema,
+from the generation record.
 
 ## Message Identity Across Boundaries
 

@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { JsonCode } from "@/components/ui/json-code";
+import { JsonEditor } from "@/components/ui/json-editor";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Textarea } from "@/components/ui/textarea";
 import { STRUCTURED_OUTPUT_MODE, type StructuredOutputMode } from "../parameters/structuredOutput/structuredOutput";
 import {
   getStructuredOutputInvalidText,
@@ -27,11 +26,6 @@ export const StructuredOutputSection = ({ selection }: { selection: StructuredOu
   const invalidMessage =
     isSchemaMode && resolution.status === "invalid" ? getStructuredOutputInvalidText(resolution.reason, t) : null;
 
-  const schemaPreview =
-    isSchemaMode && resolution.status === "ok" && resolution.responseFormat?.type === STRUCTURED_OUTPUT_MODE.JSON_SCHEMA
-      ? JSON.stringify(resolution.responseFormat.json_schema.schema, null, 2)
-      : null;
-
   return (
     <div className="space-y-2 py-2" data-testid="structured-output-section">
       <span id="structured-output-label" className="text-sm font-medium text-foreground">
@@ -53,29 +47,17 @@ export const StructuredOutputSection = ({ selection }: { selection: StructuredOu
       </RadioGroup>
       {isSchemaMode ? (
         <div className="space-y-1">
-          <Label htmlFor="structured-output-schema">
+          <span className="text-sm font-medium text-foreground">
             {t("chat.parameters.generation.structuredOutput.schemaLabel")}
-          </Label>
-          <Textarea
-            id="structured-output-schema"
+          </span>
+          <JsonEditor
             value={draft.schemaText}
-            onChange={(event) => selection.setSchemaText(event.target.value)}
+            onChange={selection.setSchemaText}
             placeholder={t("chat.parameters.generation.structuredOutput.schemaPlaceholder")}
-            spellCheck={false}
-            className="min-h-[120px] font-mono text-xs"
-            aria-invalid={invalidMessage !== null}
-            aria-describedby={invalidMessage !== null ? "structured-output-schema-error" : undefined}
+            ariaLabel={t("chat.parameters.generation.structuredOutput.schemaLabel")}
+            isInvalid={invalidMessage !== null}
+            describedBy={invalidMessage !== null ? "structured-output-schema-error" : undefined}
           />
-          {schemaPreview !== null ? (
-            <div className="space-y-1">
-              <span className="text-xs text-muted-foreground">
-                {t("chat.parameters.generation.structuredOutput.schemaPreview")}
-              </span>
-              <div data-testid="structured-output-schema-preview">
-                <JsonCode code={schemaPreview} className="max-h-48 text-xs" />
-              </div>
-            </div>
-          ) : null}
           {invalidMessage !== null ? (
             <p id="structured-output-schema-error" role="alert" className="text-sm text-destructive">
               {invalidMessage}

@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { JsonEditor } from "@/components/ui/json-editor";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { Textarea } from "@/components/ui/textarea";
 import { asObject, safeParse } from "./stepParamsEditorUtils";
 
 interface Props {
@@ -101,11 +101,12 @@ const JsonSection = ({
     </div>
     {enabled && (
       <div className="space-y-1">
-        <Textarea
-          className="min-h-[96px] font-mono text-xs"
+        <JsonEditor
           value={value}
           placeholder={placeholder}
-          onChange={(event) => onValueChange(event.target.value)}
+          onChange={onValueChange}
+          ariaLabel={label}
+          isInvalid={error !== null}
         />
         {error ? <p className="text-xs text-destructive">{error}</p> : null}
       </div>

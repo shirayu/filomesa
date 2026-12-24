@@ -1,4 +1,5 @@
 import { RotateCcw, Settings } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -10,7 +11,7 @@ import {
 } from "@/features/chat/parameters/inputs/ParameterInput";
 import { CHAT_PARAM_CONSTRAINTS } from "@/types/api/contracts.gen";
 import { CHAT_PARAM_FORM_HINTS } from "../chatParamFormHints";
-import { asObject, safeParse, serializePatch } from "./stepParamsEditorUtils";
+import { asObject, asOptionalObject, safeParse, serializePatch } from "./stepParamsEditorUtils";
 
 interface Props {
   paramsJson: string;
@@ -123,8 +124,12 @@ export const SetChatParamsForm = ({ paramsJson, onChange }: Props) => {
 
   // logit_bias state
   const logitBiasVisible = "logit_bias" in patch;
+  // Holds the typed text, which is not valid JSON while the object is being written.
+  const [logitBiasDraft, setLogitBiasDraft] = useState<string | null>(null);
   const logitBiasStr =
-    patch.logit_bias !== undefined && patch.logit_bias !== null ? JSON.stringify(patch.logit_bias) : "";
+    logitBiasDraft ??
+    (patch.logit_bias !== undefined && patch.logit_bias !== null ? JSON.stringify(patch.logit_bias) : "");
+  const isLogitBiasInvalid = logitBiasDraft !== null && asOptionalObject(safeParse(logitBiasDraft)) === null;
 
   return (
     <div className="space-y-2">
@@ -195,24 +200,31 @@ export const SetChatParamsForm = ({ paramsJson, onChange }: Props) => {
           labelKey: "chat.parameters.logitBias",
           descriptionKey: "chat.parameters.logitBiasDescription",
           visible: logitBiasVisible,
-          onToggleVisibility: () => toggleKey("logit_bias", {}),
+          onToggleVisibility: () => {
+            setLogitBiasDraft(null);
+            toggleKey("logit_bias", {});
+          },
           type: "textarea",
           value: logitBiasStr,
           onChange: (value) => {
             if (value.trim() === "") {
+              setLogitBiasDraft(null);
               updatePatch("logit_bias", undefined);
               return;
             }
-            try {
-              updatePatch("logit_bias", JSON.parse(value));
-            } catch {
-              // keep raw text while user types; don't update patch until valid JSON
-            }
+            setLogitBiasDraft(value);
+            const parsed = asOptionalObject(safeParse(value));
+            if (parsed !== null) updatePatch("logit_bias", parsed);
           },
           placeholder: "chat.parameters.logitBiasPlaceholder",
         };
         return <ParameterInput config={config} />;
       })()}
+      {isLogitBiasInvalid ? (
+        <p role="alert" className="text-xs text-destructive">
+          {t("chat.parameters.workflows.dialog.logitBiasInvalid")}
+        </p>
+      ) : null}
     </div>
   );
 };

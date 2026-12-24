@@ -6,6 +6,7 @@
     "login": "Login",
     "logout": "Logout",
     "cancel": "Cancel",
+    "formatJson": "Format JSON",
     "openNavigation": "Open navigation",
     "save": "Save",
     "delete": "Delete",

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +18,8 @@ export const SetVarForm = ({ paramsJson, onChange }: Props) => {
   const name = typeof parsed.name === "string" ? parsed.name : "";
   const fromObj = asOptionalObject(parsed.from);
   const mode: "value" | "from" = fromObj ? "from" : "value";
-  const valueStr = parsed.value !== undefined ? JSON.stringify(parsed.value) : "";
+  // The typed text is kept as is: rebuilding it from the parsed value would requote a partly typed literal.
+  const [valueText, setValueText] = useState(() => (parsed.value !== undefined ? JSON.stringify(parsed.value) : ""));
   const fromVar = typeof fromObj?.var === "string" ? fromObj.var : "";
 
   const serialize = (newName: string, newMode: "value" | "from", newValue: string, newFromVar: string) => {
@@ -49,7 +51,7 @@ export const SetVarForm = ({ paramsJson, onChange }: Props) => {
             className="h-7 text-xs flex-1"
             placeholder={t("chat.parameters.workflows.dialog.varNamePlaceholder")}
             value={name}
-            onChange={(e) => serialize(e.target.value, mode, valueStr, fromVar)}
+            onChange={(e) => serialize(e.target.value, mode, valueText, fromVar)}
           />
         </div>
         <p className="text-xs text-muted-foreground/70">{t("chat.parameters.workflows.dialog.varNameDescription")}</p>
@@ -62,7 +64,7 @@ export const SetVarForm = ({ paramsJson, onChange }: Props) => {
           <TypedSelect
             allowedValues={["value", "from"] as const}
             value={mode}
-            onValueChange={(nextMode) => serialize(name, nextMode, valueStr, fromVar)}
+            onValueChange={(nextMode) => serialize(name, nextMode, valueText, fromVar)}
           >
             <SelectTrigger className="h-7 text-xs flex-1">
               <SelectValue />
@@ -85,8 +87,11 @@ export const SetVarForm = ({ paramsJson, onChange }: Props) => {
           <Textarea
             className="min-h-[60px] font-mono text-xs"
             placeholder={t("chat.parameters.workflows.dialog.varValuePlaceholder")}
-            value={valueStr}
-            onChange={(e) => serialize(name, "value", e.target.value, fromVar)}
+            value={valueText}
+            onChange={(e) => {
+              setValueText(e.target.value);
+              serialize(name, "value", e.target.value, fromVar);
+            }}
           />
           <p className="text-xs text-muted-foreground/70">
             {t("chat.parameters.workflows.dialog.varValueDescription")}
@@ -102,7 +107,7 @@ export const SetVarForm = ({ paramsJson, onChange }: Props) => {
               className="h-7 text-xs flex-1"
               placeholder={t("chat.parameters.workflows.dialog.varFromPathPlaceholder")}
               value={fromVar}
-              onChange={(e) => serialize(name, "from", valueStr, e.target.value)}
+              onChange={(e) => serialize(name, "from", valueText, e.target.value)}
             />
           </div>
           <p className="text-xs text-muted-foreground/70">

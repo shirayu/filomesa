@@ -1,4 +1,5 @@
-import { Textarea } from "@/components/ui/textarea";
+import { useTranslation } from "react-i18next";
+import { JsonEditor } from "@/components/ui/json-editor";
 import { WORKFLOW_STEP_TYPE } from "@/types/workflow/contracts.gen";
 import { AppendRequestMessageForm } from "./AppendRequestMessageForm";
 import { ControlPauseGenerationForm } from "./ControlPauseGenerationForm";
@@ -26,6 +27,7 @@ interface StepParamsEditorProps {
 }
 
 export const StepParamsEditor = ({ type, paramsJson, onChange, workflowStepTypes }: StepParamsEditorProps) => {
+  const { t } = useTranslation();
   switch (type) {
     case WORKFLOW_STEP_TYPE.SET_CHAT_PARAMS:
       return <SetChatParamsForm paramsJson={paramsJson} onChange={onChange} />;
@@ -63,11 +65,11 @@ export const StepParamsEditor = ({ type, paramsJson, onChange, workflowStepTypes
       return <NotifyUserForm paramsJson={paramsJson} onChange={onChange} />;
     default:
       return (
-        <Textarea
-          className="min-h-[80px] font-mono text-xs"
+        <JsonEditor
           value={paramsJson}
           placeholder="{}"
-          onChange={(e) => onChange(e.target.value)}
+          onChange={onChange}
+          ariaLabel={t("chat.parameters.workflows.dialog.stepParams")}
         />
       );
   }
