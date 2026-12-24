@@ -93,35 +93,45 @@ class JsonSchemaType(StrEnum):
     STRING = "string"
 
 
-def _validate_json_schema(schema: object, path: str = "schema") -> None:
-    """Reject common malformed schema structures without claiming full meta-schema validation."""
+def _validate_json_schema(schema: object, path: str = "schema") -> str | None:
+    """Return the first common structural error without claiming full meta-schema validation."""
     if isinstance(schema, bool):
-        return
+        return None
     if not isinstance(schema, dict):
-        raise ValueError(f"{path} must be an object")
+        return f"{path} must be an object"
 
     schema_type = schema.get("type")
     if schema_type is not None:
         types = schema_type if isinstance(schema_type, list) else [schema_type]
-        if not types or any(not isinstance(item, str) or item not in {kind.value for kind in JsonSchemaType} for item in types):
-            raise ValueError(f"{path}.type must use JSON Schema type values")
+        schema_type_values = {kind.value for kind in JsonSchemaType}
+        if not types or any(
+            not isinstance(item, str) or item not in schema_type_values for item in types
+        ):
+            return f"{path}.type must use JSON Schema type values"
 
     properties = schema.get("properties")
     if properties is not None:
         if not isinstance(properties, dict):
-            raise ValueError(f"{path}.properties must be an object")
+            return f"{path}.properties must be an object"
         for name, child in properties.items():
-            _validate_json_schema(child, f"{path}.properties.{name}")
+            error = _validate_json_schema(child, f"{path}.properties.{name}")
+            if error is not None:
+                return error
 
     if "items" in schema:
-        _validate_json_schema(schema["items"], f"{path}.items")
+        error = _validate_json_schema(schema["items"], f"{path}.items")
+        if error is not None:
+            return error
 
     if "anyOf" in schema:
         alternatives = schema["anyOf"]
         if not isinstance(alternatives, list) or not alternatives:
-            raise ValueError(f"{path}.anyOf must be a non-empty array")
+            return f"{path}.anyOf must be a non-empty array"
         for index, child in enumerate(alternatives):
-            _validate_json_schema(child, f"{path}.anyOf[{index}]")
+            error = _validate_json_schema(child, f"{path}.anyOf[{index}]")
+            if error is not None:
+                return error
+    return None
 
 
 class ChatParams(BaseModel):
@@ -172,7 +182,9 @@ class ChatParams(BaseModel):
         if value is not None and value["type"] == "json_schema" and "schema" not in value["json_schema"]:
             raise ValueError("response_format json_schema requires a schema")
         if value is not None and value["type"] == "json_schema":
-            _validate_json_schema(value["json_schema"]["schema"])
+            schema_error = _validate_json_schema(value["json_schema"]["schema"])
+            if schema_error is not None:
+                raise ValueError(schema_error)
         return value
 
     @property

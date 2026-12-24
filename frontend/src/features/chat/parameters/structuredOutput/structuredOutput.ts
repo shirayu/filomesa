@@ -1,5 +1,6 @@
 import type { ResponseFormatJsonObject, ResponseFormatJsonSchema } from "@/types/api/types.gen";
-import { JSON_SCHEMA_TYPE, zResponseFormatJsonSchema } from "@/types/api/contracts.gen";
+import { zResponseFormatJsonSchema } from "@/types/api/zod.gen";
+import { JSON_SCHEMA_TYPE } from "@/types/api/contracts.gen";
 
 /**
  * Composer-side structured output selection. `response_format` is not a member of the
