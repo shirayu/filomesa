@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -116,10 +116,6 @@ const JsonSection = ({
 export const SetRequestContextForm = ({ paramsJson, onChange }: Props) => {
   const { t } = useTranslation();
   const [state, setState] = useState<RequestContextDraftState>(() => parseParamsJson(paramsJson));
-
-  useEffect(() => {
-    setState(parseParamsJson(paramsJson));
-  }, [paramsJson]);
 
   const requestMessagesError =
     state.requestMessagesEnabled && !isValidJsonArray(state.requestMessagesText)
