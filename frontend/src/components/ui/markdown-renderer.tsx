@@ -9,7 +9,6 @@ import { useTimeoutScheduler } from "@/hooks/useTimeoutScheduler";
 import { copyToClipboard } from "@/utils/clipboard";
 import { getMarkdownNodeStart, highlightMarkdownChildren } from "@/utils/highlightMarkdown";
 import { normalizeProtocolRelativeImageSources, withMarkdownImagePolicy } from "@/utils/markdownImage";
-import { sanitizeMathDelimiters } from "@/utils/sanitizeMath";
 import { splitOnWhitespace } from "@/utils/whitespace";
 
 export interface MarkdownProps {
@@ -245,7 +244,7 @@ const MarkdownRenderer = ({ children, isStreaming, highlightQuery, highlightActi
       components={components}
       rehypePlugins={rehypePlugins}
     >
-      {normalizeProtocolRelativeImageSources(sanitizeMathDelimiters(children), window.location.protocol)}
+      {normalizeProtocolRelativeImageSources(children, window.location.protocol)}
     </Streamdown>
   );
 };
