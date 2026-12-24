@@ -8,6 +8,7 @@ export const useComposerDirtyPublication = (
   hasImages: boolean,
 ): void => {
   useEffect(() => {
+    // biome-ignore lint/nursery/useReactCompiler: publishes composer dirtiness to the owning context
     setDirty({ hasText, hasImages });
   }, [hasText, hasImages, setDirty]);
   useEffect(() => {
