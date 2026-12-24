@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { AdminSettingsPageFormActions } from "@/components/layout/admin-settings-page-template";
 import { SettingsFormRow, SettingsGroup, SettingsSection, settingsDefaultShown } from "@/components/layout/body";
@@ -41,15 +41,14 @@ export function AdminExportSettingsForm({
     reset,
     getValues,
     setValue,
-    watch,
     handleSubmit,
     formState: { dirtyFields, errors, isDirty, isSubmitting },
   } = useForm<ExportLimitSettingsFormData, unknown, ExportLimitSettingsSubmitData>({
     resolver: zodResolver(exportLimitSettingsSchema),
     defaultValues: formValuesFromExportLimits(exportSettings),
   });
-  const currentValues = watch();
-  const defaultHint = useDefaultHint({ watch, setValue }, exportLimitDefaults);
+  const currentValues = useWatch({ control });
+  const defaultHint = useDefaultHint({ control, setValue }, exportLimitDefaults);
   const isSaving = isSubmitting || isPending;
   const hasErrors = Object.keys(errors).length > 0;
   const savedValues = useMemo(() => formValuesFromExportLimits(exportSettings), [exportSettings]);
@@ -68,6 +67,7 @@ export function AdminExportSettingsForm({
   );
 
   useEffect(() => {
+    // biome-ignore lint/nursery/useReactCompiler: publishes form actions to the page header context, an external store for this component
     setPageFormActions({
       isDirty,
       isSaving,

@@ -15,6 +15,7 @@ export const TestApplicationComposition = ({ children }: { children: ReactNode }
   <ModelAnnotationPopoverProvider component={ModelAnnotationPopoverFixture}>
     <ApplicationSidebarSlotsProvider value={{ renderSessionList: () => null, renderQuickActions: () => null }}>
       <ModelSelectorPortProvider
+        // biome-ignore lint/nursery/useReactCompiler: hooks are injected through the composition port and stay the same for its lifetime
         value={{ ModelSelect: ChatModelSelect, useModelSelectorState: useChatModelSelectorState }}
       >
         <GlobalSearchContext.Provider value={{ openSearch: () => undefined, closeSearch: () => undefined }}>

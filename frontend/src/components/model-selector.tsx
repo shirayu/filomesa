@@ -24,4 +24,5 @@ export const ModelSelect = (props: ModelSelectProps) => {
 };
 
 export const useModelSelectorState = (input: ModelSelectorStateInput): ModelSelectorStateResult =>
+  // biome-ignore lint/nursery/useReactCompiler: hooks are injected through the composition port and stay the same for its lifetime
   useModelSelectorPort().useModelSelectorState(input);

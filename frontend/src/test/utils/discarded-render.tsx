@@ -27,6 +27,7 @@ const Harness = <Props, Result>({ useHook, initialProps, onCommit, onRender }: H
   const [input, setInput] = useState<Input<Props>>({ props: initialProps, gate: null });
   const [, setInterruptions] = useState(0);
   onRender({ setInput, interrupt: () => setInterruptions((count) => count + 1) });
+  // biome-ignore lint/nursery/useReactCompiler: the harness runs the hook under test, which is constant for each render
   const value = useHook(input.props);
   useLayoutEffect(() => {
     onCommit(value);

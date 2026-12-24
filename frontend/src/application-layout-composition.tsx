@@ -92,6 +92,7 @@ const ApplicationLayoutCompositionContent = ({
         }}
       >
         <ModelSelectorPortProvider
+          // biome-ignore lint/nursery/useReactCompiler: hooks are injected through the composition port and stay the same for its lifetime
           value={{ ModelSelect: ChatModelSelect, useModelSelectorState: useChatModelSelectorState }}
         >
           <GlobalSearchProvider chatSearchPort={globalChatSearchPort}>{children}</GlobalSearchProvider>

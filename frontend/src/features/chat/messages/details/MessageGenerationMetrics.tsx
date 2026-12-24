@@ -83,31 +83,22 @@ const computeReasoningTotalMs = (
 export const MessageGenerationMetrics = ({ message }: MessageGenerationMetricsProps) => {
   const { t } = useTranslation();
   const { formatDisplay } = useDateTime();
+  const startedAt = message.generation_telemetry?.started_at;
+  const completedAt = message.generation_telemetry?.completed_at;
+  const completionTokens = message.generation_result?.token_usage?.completion_tokens;
   const { generationDurationMs, tokensPerSecond } = useMemo<{
     generationDurationMs: DurationMilliseconds | null;
     tokensPerSecond: string | null;
   }>(() => {
-    if (
-      !message.generation_telemetry?.started_at ||
-      !message.generation_telemetry?.completed_at ||
-      !message.generation_result?.token_usage?.completion_tokens
-    ) {
+    if (!startedAt || !completedAt || !completionTokens) {
       return { generationDurationMs: noDuration(), tokensPerSecond: null };
     }
 
-    const duration = parseDurationMilliseconds(
-      new Date(message.generation_telemetry.completed_at).getTime() -
-        new Date(message.generation_telemetry.started_at).getTime(),
-    );
-    const tps =
-      duration > 0 ? (message.generation_result.token_usage.completion_tokens / (duration / 1000)).toFixed(2) : null;
+    const duration = parseDurationMilliseconds(new Date(completedAt).getTime() - new Date(startedAt).getTime());
+    const tps = duration > 0 ? (completionTokens / (duration / 1000)).toFixed(2) : null;
 
     return { generationDurationMs: duration, tokensPerSecond: tps };
-  }, [
-    message.generation_result?.token_usage?.completion_tokens,
-    message.generation_telemetry?.completed_at,
-    message.generation_telemetry?.started_at,
-  ]);
+  }, [completionTokens, completedAt, startedAt]);
 
   const partMetrics = useMemo(() => {
     const partTelemetry = message.generation_telemetry?.part_telemetry;

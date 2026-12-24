@@ -39,13 +39,12 @@ export function AdminChatStreamingSettingsForm({
     reset,
     getValues,
     setValue,
-    watch,
     formState: { dirtyFields, errors, isDirty, isSubmitting },
   } = useForm<ChatStreamingFormData, unknown, ChatStreamingSubmitData>({
     resolver: zodResolver(zChatStreamingSettings),
     defaultValues: { abort_persist_timeout_seconds: abortPersistTimeoutSeconds },
   });
-  const defaultHint = useDefaultHint({ watch, setValue }, chatStreamingDefaults);
+  const defaultHint = useDefaultHint({ control, setValue }, chatStreamingDefaults);
   const isSaving = isSubmitting || isPending;
   const savedValues = useMemo(
     () => ({ abort_persist_timeout_seconds: abortPersistTimeoutSeconds }),

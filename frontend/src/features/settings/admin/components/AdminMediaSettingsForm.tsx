@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useCallback, useEffect, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import type { AdminSettingsPageFormActions } from "@/components/layout/admin-settings-page-template";
 import type { VisualCategory } from "@/constants/visual-categories";
@@ -56,14 +56,13 @@ export function AdminMediaSettingsForm({
     handleSubmit,
     reset,
     getValues,
-    watch,
     setValue,
     formState: { dirtyFields, errors, isDirty, isSubmitting },
   } = useForm<MediaSettingsFormData, unknown, MediaSettingsSubmitData>({
     resolver: zodResolver(mediaSettingsSchema),
     defaultValues: formValuesFromMedia(media),
   });
-  const defaultHint = useDefaultHint({ watch, setValue }, mediaSettingsDefaults);
+  const defaultHint = useDefaultHint({ control, setValue }, mediaSettingsDefaults);
   const isSaving = isSubmitting || isPending || cleanupPolicy.isSaving;
   const hasErrors = Object.keys(errors).length > 0 || cleanupPolicy.hasErrors;
   const savedValues = useMemo(() => formValuesFromMedia(media), [media]);
@@ -94,6 +93,7 @@ export function AdminMediaSettingsForm({
   );
 
   useEffect(() => {
+    // biome-ignore lint/nursery/useReactCompiler: publishes form actions to the page header context, an external store for this component
     setPageFormActions({
       isDirty: isDirty || cleanupPolicy.isDirty,
       isSaving,
@@ -108,6 +108,10 @@ export function AdminMediaSettingsForm({
 
   useEffect(() => () => setPageFormActions(null), [setPageFormActions]);
 
+  const [resizeMaxBytes, smallImageThresholdBytes, messageTextBytes] = useWatch({
+    control,
+    name: ["client_image_resize_max_bytes", "small_image_quality_threshold_bytes", "message_text_max_bytes"],
+  });
   return (
     <AdminMediaSettingsSections
       media={media}
@@ -117,9 +121,9 @@ export function AdminMediaSettingsForm({
         dirtyFields,
         errors,
         values: {
-          maxBytes: parseByteSizeForDisplay(watch("client_image_resize_max_bytes")),
-          smallImageThreshold: parseByteSizeForDisplay(watch("small_image_quality_threshold_bytes")),
-          messageTextMaxBytes: parseByteSizeForDisplay(watch("message_text_max_bytes")),
+          maxBytes: parseByteSizeForDisplay(resizeMaxBytes),
+          smallImageThreshold: parseByteSizeForDisplay(smallImageThresholdBytes),
+          messageTextMaxBytes: parseByteSizeForDisplay(messageTextBytes),
         },
       }}
       cleanupPolicy={cleanupPolicy}

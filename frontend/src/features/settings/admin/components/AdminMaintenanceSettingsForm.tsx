@@ -30,7 +30,7 @@ export function AdminMaintenanceSettingsForm({
 }) {
   const { t } = useTranslation();
   const { isPending, mutateAsync } = useUpdateMaintenanceSettings();
-  const { control, handleSubmit, reset, getValues, setValue, watch, formState } = useForm<
+  const { control, handleSubmit, reset, getValues, setValue, formState } = useForm<
     MaintenanceExecutionFormData,
     unknown,
     MaintenanceExecutionSubmitData
@@ -39,7 +39,7 @@ export function AdminMaintenanceSettingsForm({
     defaultValues: formValuesFromMaintenanceSettings(settings),
   });
   const { dirtyFields, errors, isDirty, isSubmitting } = formState;
-  const defaultHint = useDefaultHint({ watch, setValue }, maintenanceSettingsDefaults);
+  const defaultHint = useDefaultHint({ control, setValue }, maintenanceSettingsDefaults);
   const isSaving = isSubmitting || isPending;
   const savedValues = useMemo(() => formValuesFromMaintenanceSettings(settings), [settings]);
   const { discard, save } = useSynchronizedFormDraft({ values: savedValues, getValues, reset });

@@ -1,12 +1,15 @@
-import { type FieldValues, get, type Path, type PathValue, type UseFormReturn } from "react-hook-form";
+import { type FieldValues, get, type Path, type PathValue, type UseFormReturn, useWatch } from "react-hook-form";
 import { DefaultValueHint } from "@/components/layout/body";
 
 /**
  * Builds per-field "Default: X / Reset to default" hints for a react-hook-form form.
  * `defaults` must come from generated contract defaults; resetting only edits the input.
  */
-export function useDefaultHint<T extends FieldValues>(form: Pick<UseFormReturn<T>, "watch" | "setValue">, defaults: T) {
-  const currentValues = form.watch();
+export function useDefaultHint<T extends FieldValues>(
+  form: Pick<UseFormReturn<T>, "control" | "setValue">,
+  defaults: T,
+) {
+  const currentValues = useWatch({ control: form.control });
   return (name: Path<T>, formatValue?: (value: number) => string, defaultLabel?: string) => {
     // `get` resolves nested names such as "group.field"; a missing default means "not set" (null).
     // react-hook-form ignores `undefined`, so an unset default is applied as an explicit null.
