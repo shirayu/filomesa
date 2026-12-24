@@ -72,6 +72,12 @@ describe("resolveStructuredOutputDisplay", () => {
     },
   );
 
+  it("treats a failed generation as incomplete even when the text parses", () => {
+    const message = build({ responseFormat: JSON_OBJECT });
+    message.generation_result = { failure: { source: "server_observed" } };
+    expect(resolveStructuredOutputDisplay(message, '{"a":1}')).toEqual(unparseable);
+  });
+
   it.each([
     ["no generation record", undefined],
     ["text format", { type: "text" }],

@@ -148,6 +148,29 @@ describe("deriveContextUsageDisplay", () => {
       reasonKey: "usageUnavailable",
     });
   });
+  it("does not fall back to an earlier generation when the last assistant message failed", () => {
+    const result = deriveContextUsageDisplay({
+      activeBranchMessages: [
+        completedAssistant(),
+        baseMessage({
+          generation_request: { model: selectedModel },
+          generation_result: {
+            failure: { source: "server_observed" },
+            token_usage: { total_tokens: buildTokenCount(4000) },
+          },
+        }),
+      ],
+      selectedModel,
+      currentModel: { context_window_tokens: buildTokenCount(8000), context_window_source: "provider_reported" },
+    });
+
+    expect(result).toEqual({
+      status: "window-only",
+      windowTokens: 8000,
+      sourceKey: "provider_reported",
+      reasonKey: "usageUnavailable",
+    });
+  });
 
   it("does not use a sibling-branch or different-model last generation", () => {
     const result = deriveContextUsageDisplay({

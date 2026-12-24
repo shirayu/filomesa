@@ -20,6 +20,7 @@ import {
 import { ReasoningBlock } from "./MessageBodyReasoningBlock";
 import { MessageContextSelectionBadge } from "./MessageContextSelectionBadge";
 import { MessageFinishNotice } from "./MessageFinishNotice";
+import { MessageGenerationOutcomeBadge } from "./MessageGenerationOutcomeBadge";
 import { MessageTextBody } from "./MessageTextBody";
 import { resolveMessageFinishNotice } from "./messageFinishNotice";
 import {
@@ -55,7 +56,11 @@ function MessageBodyImpl(props: MessageBodyProps) {
   const continueUnavailableReason = useContinueUnavailableReason(message);
   const { resolvedActions, resolvedReasoning, resolvedEditing, resolvedEditingActions } =
     resolveMessageBodyContracts(props);
-  const { onContinue: resolvedOnContinue, onCopyMessage: resolvedOnCopyMessage } = resolvedActions;
+  const {
+    onContinue: resolvedOnContinue,
+    onCopyMessage: resolvedOnCopyMessage,
+    onRegenerate: resolvedOnRegenerate,
+  } = resolvedActions;
   const { isExpanded: resolvedIsReasoningExpanded, onExpandedChange: resolvedOnReasoningExpandedChange } =
     resolvedReasoning;
   const {
@@ -230,14 +235,15 @@ function MessageBodyImpl(props: MessageBodyProps) {
           {finishNotice && (
             <MessageFinishNotice
               notice={finishNotice}
-              messageId={message.id}
+              message={message}
+              onRegenerate={resolvedOnRegenerate}
+              generationBlocked={isGenerationBusy || Boolean(persistedMutationUnavailableReason)}
+              generationBlockedReason={persistedMutationUnavailableReason}
               onContinue={resolvedOnContinue}
-              continueDisabled={
-                isGenerationBusy || Boolean(persistedMutationUnavailableReason) || Boolean(continueUnavailableReason)
-              }
-              continueDisabledReason={persistedMutationUnavailableReason ?? continueUnavailableReason}
+              continueUnavailableReason={continueUnavailableReason}
             />
           )}
+          <MessageGenerationOutcomeBadge message={message} />
           <MessageContextSelectionBadge message={message} isVisible={!isEditing} />
         </>
       )}

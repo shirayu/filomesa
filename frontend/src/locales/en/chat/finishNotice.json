@@ -2,5 +2,7 @@
   "length": "The response was cut off because it reached the token limit.",
   "contentFilter": "The response was stopped by the provider's content filter.",
   "empty": "The model returned an empty response.",
+  "failed": "The response failed before it was complete.",
+  "retry": "Retry",
   "continue": "Continue generating"
 }

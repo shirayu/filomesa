@@ -1,7 +1,9 @@
+import { Fragment } from "react";
 import { useTranslation } from "react-i18next";
-import { FINISH_REASON } from "@/types/api/contracts.gen";
+import { GENERATION_FAILURE_SOURCE } from "@/types/api/contracts.gen";
 import type { Message } from "@/types/chat";
 import { formatNumber } from "@/utils/formatNumber";
+import { GENERATION_OUTCOME, resolveGenerationOutcome } from "../generationOutcome";
 
 interface MessageMetadataTableProps {
   message: Message;
@@ -24,7 +26,13 @@ export const MessageMetadataTable = ({
 }: MessageMetadataTableProps) => {
   const { t } = useTranslation();
   const hasMetadata = message.generation_request?.model != null;
-  const isAborted = message.generation_result?.finish_reason === FINISH_REASON.ABORTED;
+  const failure = message.generation_result?.failure;
+  const isAborted = resolveGenerationOutcome(message) === GENERATION_OUTCOME.INTERRUPTED;
+  const failureRows = [
+    { label: t("chat.messageDetails.failureErrorCode"), value: failure?.error_code ? t(failure.error_code) : null },
+    { label: t("chat.messageDetails.failurePhase"), value: failure?.phase },
+    { label: t("chat.messageDetails.failureErrorId"), value: failure?.error_id },
+  ];
   const formatTokenMetric = (value: number | null | undefined) => {
     if (value !== undefined && value !== null) return value.toLocaleString();
     return isAborted ? t("chat.messageDetails.unavailableAborted") : "-";
@@ -48,6 +56,25 @@ export const MessageMetadataTable = ({
 
         <span className="font-medium">{t("chat.messageDetails.finishReason")}:</span>
         <span className="text-muted-foreground">{message.generation_result?.finish_reason || "-"}</span>
+
+        {failure && (
+          <>
+            <span className="font-medium">{t("chat.messageDetails.failureSource")}:</span>
+            <span className="text-muted-foreground">
+              {failure.source === GENERATION_FAILURE_SOURCE.SERVER_OBSERVED
+                ? t("chat.messageDetails.failureServerObserved")
+                : t("chat.messageDetails.failureClientReported")}
+            </span>
+            {failureRows
+              .filter((row) => row.value)
+              .map((row) => (
+                <Fragment key={row.label}>
+                  <span className="font-medium">{row.label}:</span>
+                  <span className="text-muted-foreground font-mono text-[10px] break-all">{row.value}</span>
+                </Fragment>
+              ))}
+          </>
+        )}
 
         <span className="font-medium">{t("chat.messageDetails.timestamp")}:</span>
         <span className="text-muted-foreground">{formatDisplay(message.created_at || new Date().toISOString())}</span>

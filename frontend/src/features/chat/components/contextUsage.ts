@@ -1,7 +1,8 @@
-import { FINISH_REASON, MESSAGE_ROLE } from "@/types/api/contracts.gen";
+import { MESSAGE_ROLE } from "@/types/api/contracts.gen";
 import type { ContextWindowSource, InputLimitSource, ModelResponse } from "@/types/api/types.gen";
 import type { Message } from "@/types/chat";
 import type { WireModelId } from "@/types/semantic-types.gen";
+import { resolveGenerationOutcome } from "../messages/generationOutcome";
 
 export type ContextUsageDisplay =
   | {
@@ -45,13 +46,12 @@ const isEligibleAssistantGeneration = (message: Message, selectedModel: WireMode
   if (message.isStreaming) return false;
   if (!selectedModel) return false;
   if (message.generation_request?.model !== selectedModel) return false;
-  if (message.generation_result?.finish_reason === FINISH_REASON.ABORTED) return false;
-  return true;
+  return resolveGenerationOutcome(message) === null;
 };
 
 /**
  * Evaluates only the last assistant message on the active branch, never falling back to
- * an earlier generation. A streaming, aborted, or model-mismatched last assistant message
+ * an earlier generation. A streaming, aborted, failed, or model-mismatched last assistant message
  * must surface as unknown rather than resurrecting a stale earlier snapshot.
  */
 const findLastAssistantGeneration = (
@@ -81,7 +81,7 @@ const isNextTurnPending = (lastMessage: Message | undefined, isGenerationPending
 /**
  * When the active branch's last message indicates a pending next turn (streaming, or a fresh
  * response-generating user message), looks back for the most recent completed, model-matching,
- * non-aborted assistant generation. Its total_tokens is a strict lower bound for the pending
+ * non-aborted, non-failed assistant generation. Its total_tokens is a strict lower bound for the pending
  * turn's context usage, since the same branch only accumulates context between turns.
  */
 const findPreviousCompletedAssistantGeneration = (
@@ -148,7 +148,7 @@ export const getUsageColor = (percentage: number): string => {
  * Only the last assistant message on the branch is eligible, and only when it is a completed
  * generation matching the currently selected model; a streaming last message falls back to
  * the previous completed generation's total_tokens as a lower bound (known-streaming) when
- * available; aborted, model-mismatched, or usage-missing messages surface as window-only
+ * available; aborted, failed, model-mismatched, or usage-missing messages surface as window-only
  * instead of reusing an earlier snapshot.
  */
 const deriveContextWindowUsage = (

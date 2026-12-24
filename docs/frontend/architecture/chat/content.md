@@ -24,14 +24,23 @@ than weakening the domain invariant.
 ## Finish Notices
 
 A finished assistant message that did not complete normally shows a subdued
-notice row under its body: a `length` cut-off, a `content_filter` stop, or an
-empty response (no visible text or reasoning, and not `aborted`). The notice is
+notice row under its body: a recorded failure, a `length` cut-off, a
+`content_filter` stop, or an empty response (no visible text or reasoning, and
+not `aborted`). A recorded failure takes precedence. The notice is
 derived only from the message's persisted data by one pure function, so a
 message that just finished streaming and the same message reloaded from storage
 resolve identically; it adds no state. The function compares finish reasons
 through the generated `FINISH_REASON` constants only. The `length` notice
 offers the existing continue command and is disabled whenever generation starters
-are; no new action exists. The metadata details table stays the full record.
+are. The failure notice offers the existing regenerate command as a retry, plus
+continue when the answer has text; no new action exists. The metadata details
+table stays the full record, including the failure's source, error code, stream
+position, and error ID when they were recorded.
+
+A subdued badge marks a failed answer and an interrupted (`aborted`) one, from
+the same persisted record. An interruption is the user's own action, so it gets
+the badge without a notice or extra actions. Neither depends on who observed
+the failure. Token usage of either never feeds the context usage indicator.
 
 ## Structured Output Display
 
@@ -39,7 +48,7 @@ An assistant message whose persisted generation record (`generation_request.chat
 is `json_object` or `json_schema` is shown as formatted JSON once it has finished and its whole text
 parses as JSON. The decision comes from one pure function over persisted data only, so a message that
 just finished streaming and the same message reloaded resolve identically; message appearance is never
-used to guess that output is JSON. A `length`, `aborted`, or `content_filter` finish, or text that is empty or does
+used to guess that output is JSON. A recorded failure, a `length`, `aborted`, or `content_filter` finish, or text that is empty or does
 not parse, keeps the raw text and adds a subdued "could not be read as complete JSON" notice; nothing is
 repaired or completed.
 
