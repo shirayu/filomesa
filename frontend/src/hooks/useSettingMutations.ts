@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useCallback } from "react";
 import { recoverAuthThenRetry } from "@/hooks/api/authRecovery";
 import { useAuthRecoveryService } from "@/hooks/auth/authRecoveryContext";
+import { mapSettingResponse } from "@/hooks/userSettingState";
 import { useUserSetting } from "@/hooks/useUserSetting";
 import { apiClient } from "@/lib/api-client";
 import { crossTabEventService } from "@/services/crossTabEventBus";
@@ -50,7 +51,7 @@ export const useSettingMutations = () => {
           payload: {},
         });
       }
-      return response.data;
+      return response.data ? mapSettingResponse(response.data) : undefined;
     },
     [syncSetting],
   );
@@ -68,7 +69,7 @@ export const useSettingMutations = () => {
             }),
           { mode: "authenticated-only" },
         );
-        syncSavedSetting(response);
+        return syncSavedSetting(response);
       },
       [authRecoveryService, queryClient, syncSavedSetting],
     ),
@@ -100,7 +101,7 @@ export const useSettingMutations = () => {
             }),
           { mode: "authenticated-only" },
         );
-        syncSavedSetting(response);
+        return syncSavedSetting(response);
       },
       [authRecoveryService, queryClient, syncSavedSetting],
     ),
@@ -116,7 +117,7 @@ export const useSettingMutations = () => {
             }),
           { mode: "authenticated-only" },
         );
-        syncSavedSetting(response);
+        return syncSavedSetting(response);
       },
       [authRecoveryService, queryClient, syncSavedSetting],
     ),
@@ -148,7 +149,7 @@ export const useSettingMutations = () => {
             }),
           { mode: "authenticated-only" },
         );
-        syncSavedSetting(response);
+        return syncSavedSetting(response);
       },
       [authRecoveryService, queryClient, syncSavedSetting],
     ),
@@ -164,7 +165,7 @@ export const useSettingMutations = () => {
             }),
           { mode: "authenticated-only" },
         );
-        syncSavedSetting(response);
+        return syncSavedSetting(response);
       },
       [authRecoveryService, queryClient, syncSavedSetting],
     ),

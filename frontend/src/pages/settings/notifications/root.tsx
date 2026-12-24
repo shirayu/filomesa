@@ -53,6 +53,7 @@ export function SettingsNotificationsPage() {
     buildDraft,
     schema: zUpdateNotificationsSettingRequest,
     save: updateNotificationsSetting,
+    savedDraftFromResult: (result, submitted) => (result ? buildDraft(result) : submitted),
   });
   const settings = form.draft.notification_settings ?? defaults;
   const header = {

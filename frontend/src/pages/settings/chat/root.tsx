@@ -48,6 +48,7 @@ export function SettingsChatPage() {
     buildDraft,
     schema: zUpdateChatSettingRequest,
     save: updateChatSetting,
+    savedDraftFromResult: (result, submitted) => (result ? buildDraft(result) : submitted),
   });
   const sessionDisplay = form.draft.session_display ?? USER_SETTING_DEFAULTS.settings.chat.session_display;
   const updateSessionDisplay = (update: Partial<typeof sessionDisplay>) => {

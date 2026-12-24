@@ -36,6 +36,18 @@ describe("synchronizeFormDraft", () => {
 
     expect(result).toEqual({ a: 2, b: 2, items: ["draft"], policy: { mode: "keep", delay: 20 } });
   });
+
+  it("preserves sibling fields as a group when any member is edited", () => {
+    const result = synchronizeFormDraft(
+      { enabled: true, threshold: 100, resize: true },
+      { enabled: true, threshold: 200, resize: true },
+      { enabled: false, threshold: 300, resize: false },
+      [],
+      [["enabled", "threshold"]],
+    );
+
+    expect(result).toEqual({ enabled: true, threshold: 200, resize: false });
+  });
 });
 
 describe("useSynchronizedFormDraft", () => {

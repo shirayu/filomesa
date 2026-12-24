@@ -45,6 +45,7 @@ export function SettingsDisplayPage() {
     buildDraft,
     schema: zUpdateDisplaySettingRequest,
     save: updateDisplaySetting,
+    savedDraftFromResult: (result, submitted) => (result ? buildDraft(result) : submitted),
   });
 
   const header = {
