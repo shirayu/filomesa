@@ -17,6 +17,7 @@ import parameters from "./parameters.json";
 import parametersGeneration from "./parametersGeneration.json";
 import roles from "./roles.json";
 import save from "./save.json";
+import sessionInfo from "./sessionInfo.json";
 import sessions from "./sessions.json";
 import shortcuts from "./shortcuts.json";
 import structuredOutput from "./structuredOutput.json";
@@ -41,6 +42,7 @@ export default {
   decision,
   delete: deleteMsg,
   save,
+  sessionInfo,
   sessions,
   parameters: {
     ...parameters,
