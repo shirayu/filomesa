@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -18,11 +18,6 @@ export const WorkflowEditorInputsSection = ({ vm, updateVm }: WorkflowEditorInpu
   const [inputsJson, setInputsJson] = useState(() => formatInputs(vm.inputs));
   const [inputsError, setInputsError] = useState<string | null>(null);
   const [modelIdAliases, setModelIdAliases] = useState((vm.composer_visibility?.model_id_contains ?? []).join("\n"));
-
-  useEffect(() => setInputsJson(formatInputs(vm.inputs)), [vm.inputs]);
-  useEffect(() => {
-    setModelIdAliases((vm.composer_visibility?.model_id_contains ?? []).join("\n"));
-  }, [vm.composer_visibility]);
 
   const changeInputs = (value: string) => {
     setInputsJson(value);

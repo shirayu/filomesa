@@ -47,6 +47,8 @@ export interface EventViewModel {
 }
 
 export interface WorkflowEditorViewModel {
+  /** UI-only key: preserved by form edits, renewed when the whole view model is replaced */
+  _uiKey: string;
   id: WorkflowId;
   name: string;
   description: string;
@@ -81,6 +83,7 @@ const eventToViewModel = (event: WorkflowEventDefinition): EventViewModel => ({
 });
 
 export const definitionToViewModel = (def: WorkflowDefinition): WorkflowEditorViewModel => ({
+  _uiKey: genKey(),
   id: def.id,
   name: def.name,
   description: def.description ?? "",
@@ -162,6 +165,7 @@ const createDefaultEventViewModel = (id = "main"): EventViewModel => ({
 });
 
 export const createEmptyViewModel = (): WorkflowEditorViewModel => ({
+  _uiKey: genKey(),
   id: createWorkflowId(),
   name: "",
   description: "",
