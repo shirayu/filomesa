@@ -83,6 +83,14 @@ export const mockMaintenanceSettingsResponse = (): MaintenanceSettingsResponse =
     timeout_seconds: trustedDurationSeconds(600),
     batch_size: 100,
   },
+  cleanup_expired_runtime_records: {
+    enabled: false,
+    interval_seconds: trustedDurationSeconds(3600),
+    startup_delay_seconds: trustedDurationSeconds(240),
+    timeout_seconds: trustedDurationSeconds(300),
+    batch_limit: 500,
+    device_info_retention_days: null,
+  },
   model_lease_scheduler: {
     enabled: true,
     interval_seconds: trustedDurationSeconds(60),

@@ -58,6 +58,21 @@ deployment-owned scheduler controls exposed as read-only maintenance settings.
 Its batch size is a database-owned execution limit that administrators edit
 with the other maintenance execution limits.
 
+## Expired Runtime Records
+
+One job, `cleanup_expired_runtime_records`, owns deletion of runtime rows that
+outlive their purpose. Each target has its own database-owned retention setting
+and is left untouched while that setting is unset, which is the shipped state:
+deletion is irreversible, so an operator opts in per target. The job also has to
+be enabled in the deployment environment.
+
+Device labels (`auth_session_device_info`) have no user column or foreign key,
+so they survive the deletion of their sessions, including the cascade from user
+deletion. A label is deleted once no refresh session and no access session
+carries its token family and it is older than the retention. A label and its
+sessions are written in one transaction, and token family ids are never reused,
+so a live session cannot lose its label.
+
 ## Scheduler Contract
 
 The in-process scheduler owns interval execution, startup delay, per-job timeout,

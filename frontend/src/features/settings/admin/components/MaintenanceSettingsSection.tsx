@@ -187,6 +187,25 @@ export function MaintenanceSettingsSection({ settings, category, t }: Maintenanc
         />
       </SettingsReadOnlyGroup>
 
+      <SettingsReadOnlyGroup title={t("settings.sections.maintenanceCleanupExpiredRuntimeRecords")} category={category}>
+        <SettingsReadOnlyRow
+          label={t("settings.fields.maintenanceEnabled")}
+          value={maintenance.cleanup_expired_runtime_records.enabled}
+        />
+        <SettingsReadOnlyRow
+          label={t("settings.fields.maintenanceIntervalSeconds")}
+          value={maintenance.cleanup_expired_runtime_records.interval_seconds}
+        />
+        <SettingsReadOnlyRow
+          label={t("settings.fields.maintenanceStartupDelaySeconds")}
+          value={maintenance.cleanup_expired_runtime_records.startup_delay_seconds}
+        />
+        <SettingsReadOnlyRow
+          label={t("settings.fields.maintenanceTimeoutSeconds")}
+          value={maintenance.cleanup_expired_runtime_records.timeout_seconds}
+        />
+      </SettingsReadOnlyGroup>
+
       <SettingsReadOnlyGroup title={t("settings.sections.maintenanceModelLeaseScheduler")} category={category}>
         <SettingsReadOnlyRow
           label={t("settings.fields.maintenanceEnabled")}

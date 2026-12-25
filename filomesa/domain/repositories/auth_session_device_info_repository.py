@@ -1,5 +1,6 @@
 """Repository interfaces for auth session device information."""
 
+from datetime import datetime
 from typing import Protocol, runtime_checkable
 
 from filomesa.domain.value_objects.auth_session_device_info import AuthSessionDeviceInfo
@@ -18,4 +19,8 @@ class AuthSessionDeviceInfoRepositoryInterface(Protocol):
         self, token_family_ids: list[RefreshTokenFamilyId]
     ) -> list[AuthSessionDeviceInfo]:
         """List device information for the requested token families."""
+        ...  # pragma: no cover
+
+    async def delete_orphaned(self, *, created_before: datetime, limit: int) -> int:
+        """Delete up to ``limit`` old rows whose token family has no session, returning the count."""
         ...  # pragma: no cover

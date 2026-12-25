@@ -124,6 +124,7 @@ def test_maintenance_execution_settings_have_database_defaults() -> None:
     assert settings.cleanup_orphaned_media.claim_batch_limit == 200
     assert settings.cleanup_expired_temporary_assets.batch_size == 200
     assert settings.cleanup_expired_browser_check_users.batch_size == 100
+    assert settings.cleanup_expired_runtime_records.device_info_retention_days is None
 
 
 def test_cleanup_old_sessions_job_settings_rejects_invalid_limits() -> None:

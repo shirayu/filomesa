@@ -31,6 +31,7 @@ from filomesa.infrastructure.config.bounded_offload import ImageTransformerSetti
 from filomesa.infrastructure.config.maintenance import (
     CleanupExpiredBrowserCheckUsersJobSettings,
     CleanupExpiredPendingMediaJobSettings,
+    CleanupExpiredRuntimeRecordsJobSettings,
     CleanupExpiredTemporaryAssetsJobSettings,
     CleanupOldSessionsJobSettings,
     CleanupOrphanedMediaJobSettings,
@@ -173,6 +174,14 @@ def test_build_maintenance_settings_response_maps_every_public_field() -> None:
             timeout_seconds=17,
             batch_size=18,
         ),
+        cleanup_expired_runtime_records=CleanupExpiredRuntimeRecordsJobSettings(
+            enabled=True,
+            interval_seconds=131,
+            startup_delay_seconds=31,
+            timeout_seconds=32,
+            batch_limit=33,
+            device_info_retention_days=34,
+        ),
         model_lease_scheduler=ModelLeaseSchedulerJobSettings(
             enabled=True,
             interval_seconds=121,
@@ -249,6 +258,14 @@ def test_build_maintenance_settings_response_maps_every_public_field() -> None:
             "startup_delay_seconds": 16,
             "timeout_seconds": 17,
             "batch_size": 18,
+        },
+        "cleanup_expired_runtime_records": {
+            "enabled": True,
+            "interval_seconds": 131,
+            "startup_delay_seconds": 31,
+            "timeout_seconds": 32,
+            "batch_limit": 33,
+            "device_info_retention_days": 34,
         },
         "model_lease_scheduler": {
             "enabled": True,

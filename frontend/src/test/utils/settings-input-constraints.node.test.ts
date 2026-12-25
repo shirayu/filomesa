@@ -6,6 +6,7 @@ import {
   zChatTitleGenerationSettings,
   zCleanupExpiredBrowserCheckUsersExecutionSettings,
   zCleanupExpiredPendingMediaExecutionSettings,
+  zCleanupExpiredRuntimeRecordsExecutionSettings,
   zCleanupExpiredTemporaryAssetsExecutionSettings,
   zCleanupOldSessionsExecutionSettings,
   zCleanupOrphanedMediaExecutionSettings,
@@ -39,6 +40,9 @@ const maintenanceFieldSchemas: Record<string, ZodType> = {
     zCleanupOrphanedMediaExecutionSettings.shape.orphaned_warning_threshold,
   "cleanup_expired_temporary_assets.batch_size": zCleanupExpiredTemporaryAssetsExecutionSettings.shape.batch_size,
   "cleanup_expired_browser_check_users.batch_size": zCleanupExpiredBrowserCheckUsersExecutionSettings.shape.batch_size,
+  "cleanup_expired_runtime_records.batch_limit": zCleanupExpiredRuntimeRecordsExecutionSettings.shape.batch_limit,
+  "cleanup_expired_runtime_records.device_info_retention_days":
+    zCleanupExpiredRuntimeRecordsExecutionSettings.shape.device_info_retention_days,
 };
 
 const fieldSchemasByContract: Record<string, Record<string, ZodType>> = {
@@ -93,7 +97,7 @@ describe("settings input constraint fixture", () => {
 
   it("keeps the reviewed target and exclusion inventories closed", () => {
     const fields = settingsInputConstraintFixtures.map(({ surface, field }) => `${surface}.${field}`);
-    expect(fields).toHaveLength(33);
+    expect(fields).toHaveLength(35);
     expect(new Set(fields)).toHaveLength(fields.length);
     const excludedFields = new Set<string>(settingsInputConstraintExcludedFields);
     expect(fields.some((field) => excludedFields.has(field))).toBe(false);

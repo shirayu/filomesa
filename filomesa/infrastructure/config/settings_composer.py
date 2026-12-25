@@ -8,6 +8,7 @@ from filomesa.infrastructure.config.environment_settings import EnvironmentSetti
 from filomesa.infrastructure.config.maintenance import (
     CleanupExpiredBrowserCheckUsersJobSettings,
     CleanupExpiredPendingMediaJobSettings,
+    CleanupExpiredRuntimeRecordsJobSettings,
     CleanupExpiredTemporaryAssetsJobSettings,
     CleanupOldSessionsJobSettings,
     CleanupOrphanedMediaJobSettings,
@@ -196,6 +197,14 @@ class SettingsComposer:
                 startup_delay_seconds=source.cleanup_expired_browser_check_users.startup_delay_seconds,
                 timeout_seconds=source.cleanup_expired_browser_check_users.timeout_seconds,
                 batch_size=execution.cleanup_expired_browser_check_users.batch_size,
+            ),
+            cleanup_expired_runtime_records=CleanupExpiredRuntimeRecordsJobSettings(
+                enabled=source.cleanup_expired_runtime_records.enabled,
+                interval_seconds=source.cleanup_expired_runtime_records.interval_seconds,
+                startup_delay_seconds=source.cleanup_expired_runtime_records.startup_delay_seconds,
+                timeout_seconds=source.cleanup_expired_runtime_records.timeout_seconds,
+                batch_limit=execution.cleanup_expired_runtime_records.batch_limit,
+                device_info_retention_days=execution.cleanup_expired_runtime_records.device_info_retention_days,
             ),
             model_lease_scheduler=ModelLeaseSchedulerJobSettings(
                 enabled=source.model_lease_scheduler.enabled,

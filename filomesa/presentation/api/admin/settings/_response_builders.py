@@ -26,6 +26,7 @@ from filomesa.presentation.schemas.responses.admin import (
 from filomesa.presentation.schemas.responses.maintenance import (
     CleanupExpiredBrowserCheckUsersJobSettingsResponse,
     CleanupExpiredPendingMediaJobSettingsResponse,
+    CleanupExpiredRuntimeRecordsJobSettingsResponse,
     CleanupExpiredTemporaryAssetsJobSettingsResponse,
     CleanupOldSessionsJobSettingsResponse,
     CleanupOrphanedMediaJobSettingsResponse,
@@ -239,6 +240,14 @@ def build_maintenance_settings_response(settings: Settings) -> MaintenanceSettin
             startup_delay_seconds=maintenance.cleanup_expired_browser_check_users.startup_delay_seconds,
             timeout_seconds=maintenance.cleanup_expired_browser_check_users.timeout_seconds,
             batch_size=maintenance.cleanup_expired_browser_check_users.batch_size,
+        ),
+        cleanup_expired_runtime_records=CleanupExpiredRuntimeRecordsJobSettingsResponse(
+            enabled=maintenance.cleanup_expired_runtime_records.enabled,
+            interval_seconds=maintenance.cleanup_expired_runtime_records.interval_seconds,
+            startup_delay_seconds=maintenance.cleanup_expired_runtime_records.startup_delay_seconds,
+            timeout_seconds=maintenance.cleanup_expired_runtime_records.timeout_seconds,
+            batch_limit=maintenance.cleanup_expired_runtime_records.batch_limit,
+            device_info_retention_days=maintenance.cleanup_expired_runtime_records.device_info_retention_days,
         ),
         model_lease_scheduler=ModelLeaseSchedulerJobSettingsResponse(
             enabled=maintenance.model_lease_scheduler.enabled,

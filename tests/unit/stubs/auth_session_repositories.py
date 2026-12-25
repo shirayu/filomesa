@@ -25,6 +25,9 @@ class StubAuthSessionDeviceInfoRepository(AuthSessionDeviceInfoRepositoryInterfa
     ) -> list[AuthSessionDeviceInfo]:
         return [self.device_infos[family_id] for family_id in token_family_ids if family_id in self.device_infos]
 
+    async def delete_orphaned(self, *, created_before: datetime, limit: int) -> int:
+        raise NotImplementedError("orphan detection needs the session tables; use an integration test or a mock")
+
 
 class StubAuthSessionRepository(AuthSessionRepositoryInterface):
     """In-memory auth session repository."""

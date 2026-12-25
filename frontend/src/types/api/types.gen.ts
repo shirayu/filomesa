@@ -1954,6 +1954,64 @@ export type CleanupExpiredPendingMediaJobSettingsResponse = {
 };
 
 /**
+ * CleanupExpiredRuntimeRecordsExecutionSettings
+ *
+ * Execution limits for expired and orphaned runtime record cleanup.
+ */
+export type CleanupExpiredRuntimeRecordsExecutionSettings = {
+  /**
+   * Batch Limit
+   *
+   * Maximum rows deleted per target in one cleanup run
+   */
+  batch_limit?: number;
+  /**
+   * Device Info Retention Days
+   *
+   * Delete orphaned device labels older than this many days; unset keeps them
+   */
+  device_info_retention_days?: number | null;
+};
+
+/**
+ * CleanupExpiredRuntimeRecordsJobSettingsResponse
+ *
+ * Response schema for expired and orphaned runtime record cleanup.
+ */
+export type CleanupExpiredRuntimeRecordsJobSettingsResponse = {
+  /**
+   * Enabled
+   */
+  enabled: boolean;
+  /**
+   * Interval Seconds
+   *
+   * Duration in seconds
+   */
+  interval_seconds: DurationSeconds;
+  /**
+   * Startup Delay Seconds
+   *
+   * Duration in seconds
+   */
+  startup_delay_seconds: DurationSeconds;
+  /**
+   * Timeout Seconds
+   *
+   * Duration in seconds
+   */
+  timeout_seconds: DurationSeconds;
+  /**
+   * Batch Limit
+   */
+  batch_limit: number;
+  /**
+   * Device Info Retention Days
+   */
+  device_info_retention_days: number | null;
+};
+
+/**
  * CleanupExpiredTemporaryAssetsExecutionSettings
  *
  * Execution limits for expired temporary media cleanup.
@@ -4414,6 +4472,7 @@ export type MaintenanceExecutionSettings = {
   cleanup_orphaned_media?: CleanupOrphanedMediaExecutionSettings;
   cleanup_expired_temporary_assets?: CleanupExpiredTemporaryAssetsExecutionSettings;
   cleanup_expired_browser_check_users?: CleanupExpiredBrowserCheckUsersExecutionSettings;
+  cleanup_expired_runtime_records?: CleanupExpiredRuntimeRecordsExecutionSettings;
 };
 
 /**
@@ -4458,6 +4517,7 @@ export type MaintenanceSettingsResponse = {
   cleanup_orphaned_media: CleanupOrphanedMediaJobSettingsResponse;
   cleanup_expired_temporary_assets: CleanupExpiredTemporaryAssetsJobSettingsResponse;
   cleanup_expired_browser_check_users: CleanupExpiredBrowserCheckUsersJobSettingsResponse;
+  cleanup_expired_runtime_records: CleanupExpiredRuntimeRecordsJobSettingsResponse;
   model_lease_scheduler: ModelLeaseSchedulerJobSettingsResponse;
 };
 
