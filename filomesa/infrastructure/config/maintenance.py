@@ -6,6 +6,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from filomesa.domain.value_objects.identifiers import DurationSeconds, RetentionDays
 from filomesa.infrastructure.config.bounded_offload import ImageTransformerSettings, PasswordHasherSettings
+from filomesa.infrastructure.config.maintenance_runtime_records import CleanupExpiredRuntimeRecordsJobSettings
 
 DEFAULT_SHUTDOWN_GRACE_SECONDS: Final[int] = 10
 
@@ -280,6 +281,9 @@ class MaintenanceSettings(BaseModel):
     )
     cleanup_expired_browser_check_users: CleanupExpiredBrowserCheckUsersJobSettings = Field(
         ..., description="Expired browser-check user cleanup job settings"
+    )
+    cleanup_expired_runtime_records: CleanupExpiredRuntimeRecordsJobSettings = Field(
+        ..., description="Expired and orphaned runtime record cleanup job settings"
     )
     model_lease_scheduler: ModelLeaseSchedulerJobSettings = Field(
         ...,

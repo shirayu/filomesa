@@ -33,6 +33,10 @@ export const formValuesFromMaintenanceSettings = (settings: SystemSettingsRespon
     cleanup_expired_browser_check_users: {
       batch_size: maintenance.cleanup_expired_browser_check_users.batch_size,
     },
+    cleanup_expired_runtime_records: {
+      batch_limit: maintenance.cleanup_expired_runtime_records.batch_limit,
+      device_info_retention_days: maintenance.cleanup_expired_runtime_records.device_info_retention_days,
+    },
   };
 };
 
@@ -44,4 +48,5 @@ export const maintenanceSettingsDefaults: MaintenanceExecutionFormData = zMainte
   cleanup_orphaned_media: {},
   cleanup_expired_temporary_assets: {},
   cleanup_expired_browser_check_users: {},
+  cleanup_expired_runtime_records: {},
 });

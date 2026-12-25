@@ -38,6 +38,7 @@ _UPDATED_MAINTENANCE = {
     },
     "cleanup_expired_temporary_assets": {"batch_size": 45},
     "cleanup_expired_browser_check_users": {"batch_size": 46},
+    "cleanup_expired_runtime_records": {"batch_limit": 47, "device_info_retention_days": 48},
 }
 
 

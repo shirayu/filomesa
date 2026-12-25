@@ -15,6 +15,7 @@ _EXECUTION_JOB_NAMES = (
     "cleanup_orphaned_media",
     "cleanup_expired_temporary_assets",
     "cleanup_expired_browser_check_users",
+    "cleanup_expired_runtime_records",
 )
 
 

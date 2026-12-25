@@ -110,6 +110,7 @@ def test_legacy_maintenance_execution_environment_values_are_ignored(
         },
         "cleanup_expired_temporary_assets": {"batch_size": 200},
         "cleanup_expired_browser_check_users": {"batch_size": 100},
+        "cleanup_expired_runtime_records": {"batch_limit": 500, "device_info_retention_days": None},
     }
     assert settings.chat_streaming.abort_persist_timeout_seconds == 5
 

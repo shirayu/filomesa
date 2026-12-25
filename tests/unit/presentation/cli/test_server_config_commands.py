@@ -145,6 +145,14 @@ def _sample_response(*, api_key: str | None = None) -> SystemSettingsResponse:
                     "timeout_seconds": 600,
                     "batch_size": 100,
                 },
+                "cleanup_expired_runtime_records": {
+                    "enabled": False,
+                    "interval_seconds": 3600,
+                    "startup_delay_seconds": 240,
+                    "timeout_seconds": 300,
+                    "batch_limit": 500,
+                    "device_info_retention_days": None,
+                },
                 "model_lease_scheduler": {
                     "enabled": True,
                     "interval_seconds": 60,

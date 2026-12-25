@@ -108,6 +108,14 @@ export const settings: SystemSettingsResponse = {
       timeout_seconds: trustedDurationSeconds(1),
       batch_size: 10,
     },
+    cleanup_expired_runtime_records: {
+      enabled: true,
+      interval_seconds: trustedDurationSeconds(1),
+      startup_delay_seconds: trustedDurationSeconds(1),
+      timeout_seconds: trustedDurationSeconds(1),
+      batch_limit: 10,
+      device_info_retention_days: null,
+    },
     model_lease_scheduler: {
       enabled: true,
       interval_seconds: trustedDurationSeconds(1),

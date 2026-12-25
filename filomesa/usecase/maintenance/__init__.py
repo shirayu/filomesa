@@ -1,6 +1,7 @@
 """Maintenance job use cases."""
 # lint: compat-export-ok - usecase package API; presentation layer imports multiple use cases per feature at once
 
+from filomesa.usecase.maintenance.cleanup_expired_runtime_records import CleanupExpiredRuntimeRecordsJob
 from filomesa.usecase.maintenance.cleanup_old_sessions import (
     CleanupOldSessionsJob,
 )
@@ -19,6 +20,7 @@ __all__ = [
     "CleanupExpiredPendingMediaJob",
     "CleanupExpiredTemporaryAssetsJob",
     "CleanupExpiredBrowserCheckUsersJob",
+    "CleanupExpiredRuntimeRecordsJob",
     "CleanupOldSessionsJob",
     "CleanupOrphanedMediaJob",
     "ModelLeaseKeepAliveJob",

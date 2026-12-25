@@ -746,6 +746,30 @@ export const zCleanupExpiredPendingMediaJobSettingsResponse = z.object({
 });
 
 /**
+ * CleanupExpiredRuntimeRecordsExecutionSettings
+ *
+ * Execution limits for expired and orphaned runtime record cleanup.
+ */
+export const zCleanupExpiredRuntimeRecordsExecutionSettings = z.strictObject({
+  batch_limit: z.int().gt(0).optional().default(500),
+  device_info_retention_days: z.int().gt(0).nullish()
+});
+
+/**
+ * CleanupExpiredRuntimeRecordsJobSettingsResponse
+ *
+ * Response schema for expired and orphaned runtime record cleanup.
+ */
+export const zCleanupExpiredRuntimeRecordsJobSettingsResponse = z.object({
+  enabled: z.boolean(),
+  interval_seconds: z.int().gte(0).transform((v) => v as DurationSeconds),
+  startup_delay_seconds: z.int().gte(0).transform((v) => v as DurationSeconds),
+  timeout_seconds: z.int().gte(0).transform((v) => v as DurationSeconds),
+  batch_limit: z.int(),
+  device_info_retention_days: z.int().gte(1).nullable()
+});
+
+/**
  * CleanupExpiredTemporaryAssetsExecutionSettings
  *
  * Execution limits for expired temporary media cleanup.
@@ -3299,7 +3323,8 @@ export const zMaintenanceExecutionSettings = z.strictObject({
   scan_media_integrity: zScanMediaIntegrityExecutionSettings.optional(),
   cleanup_orphaned_media: zCleanupOrphanedMediaExecutionSettings.optional(),
   cleanup_expired_temporary_assets: zCleanupExpiredTemporaryAssetsExecutionSettings.optional(),
-  cleanup_expired_browser_check_users: zCleanupExpiredBrowserCheckUsersExecutionSettings.optional()
+  cleanup_expired_browser_check_users: zCleanupExpiredBrowserCheckUsersExecutionSettings.optional(),
+  cleanup_expired_runtime_records: zCleanupExpiredRuntimeRecordsExecutionSettings.optional()
 });
 
 /**
@@ -3340,6 +3365,7 @@ export const zMaintenanceSettingsResponse = z.object({
   cleanup_orphaned_media: zCleanupOrphanedMediaJobSettingsResponse,
   cleanup_expired_temporary_assets: zCleanupExpiredTemporaryAssetsJobSettingsResponse,
   cleanup_expired_browser_check_users: zCleanupExpiredBrowserCheckUsersJobSettingsResponse,
+  cleanup_expired_runtime_records: zCleanupExpiredRuntimeRecordsJobSettingsResponse,
   model_lease_scheduler: zModelLeaseSchedulerJobSettingsResponse
 });
 

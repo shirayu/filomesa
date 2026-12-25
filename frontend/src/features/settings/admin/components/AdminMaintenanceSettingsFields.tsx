@@ -23,7 +23,9 @@ type FieldName =
   | "cleanup_orphaned_media.claim_retry_seconds"
   | "cleanup_orphaned_media.orphaned_warning_threshold"
   | "cleanup_expired_temporary_assets.batch_size"
-  | "cleanup_expired_browser_check_users.batch_size";
+  | "cleanup_expired_browser_check_users.batch_size"
+  | "cleanup_expired_runtime_records.batch_limit"
+  | "cleanup_expired_runtime_records.device_info_retention_days";
 
 type FieldDefinition = {
   name: FieldName;
@@ -155,6 +157,19 @@ export function AdminMaintenanceSettingsFields({
         {
           name: "cleanup_expired_browser_check_users.batch_size",
           label: t("settings.fields.maintenanceBatchSize"),
+        },
+      ],
+    },
+    {
+      title: t("settings.sections.maintenanceCleanupExpiredRuntimeRecords"),
+      fields: [
+        {
+          name: "cleanup_expired_runtime_records.batch_limit",
+          label: t("settings.fields.maintenanceTargetBatchLimit"),
+        },
+        {
+          name: "cleanup_expired_runtime_records.device_info_retention_days",
+          label: t("settings.fields.maintenanceDeviceInfoRetentionDays"),
         },
       ],
     },

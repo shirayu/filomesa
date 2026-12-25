@@ -3037,6 +3037,126 @@
       "value_exposure": "visible"
     },
     {
+      "path": "system_config.maintenance.cleanup_expired_runtime_records.batch_limit",
+      "owner": "database",
+      "reason": "Managed through the server configuration CLI; no browser write route exists.",
+      "access": [
+        {
+          "surface": "admin_api",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "filomesa/presentation/api/admin/settings/_router.py",
+              "symbol": "admin_settings_router"
+            }
+          ]
+        },
+        {
+          "surface": "admin_ui",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "frontend/src/features/settings/admin/components/AdminMaintenanceSettingsForm.tsx",
+              "symbol": "AdminMaintenanceSettingsForm"
+            }
+          ]
+        },
+        {
+          "surface": "admin_api",
+          "principal": "administrator",
+          "actions": ["update"],
+          "evidence": [
+            {
+              "source": "filomesa/presentation/schemas/requests/admin.py",
+              "symbol": "UpdateMaintenanceSettingsRequest"
+            }
+          ],
+          "apply": {
+            "timing": "after_save",
+            "ongoing_work": "unchanged"
+          }
+        },
+        {
+          "surface": "admin_ui",
+          "principal": "administrator",
+          "actions": ["update"],
+          "evidence": [
+            {
+              "source": "frontend/src/features/settings/admin/components/AdminMaintenanceSettingsForm.tsx",
+              "symbol": "AdminMaintenanceSettingsForm"
+            }
+          ],
+          "apply": {
+            "timing": "after_save",
+            "ongoing_work": "unchanged"
+          }
+        }
+      ],
+      "value_exposure": "visible"
+    },
+    {
+      "path": "system_config.maintenance.cleanup_expired_runtime_records.device_info_retention_days",
+      "owner": "database",
+      "reason": "Managed through the server configuration CLI; no browser write route exists.",
+      "access": [
+        {
+          "surface": "admin_api",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "filomesa/presentation/api/admin/settings/_router.py",
+              "symbol": "admin_settings_router"
+            }
+          ]
+        },
+        {
+          "surface": "admin_ui",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "frontend/src/features/settings/admin/components/AdminMaintenanceSettingsForm.tsx",
+              "symbol": "AdminMaintenanceSettingsForm"
+            }
+          ]
+        },
+        {
+          "surface": "admin_api",
+          "principal": "administrator",
+          "actions": ["update"],
+          "evidence": [
+            {
+              "source": "filomesa/presentation/schemas/requests/admin.py",
+              "symbol": "UpdateMaintenanceSettingsRequest"
+            }
+          ],
+          "apply": {
+            "timing": "after_save",
+            "ongoing_work": "unchanged"
+          }
+        },
+        {
+          "surface": "admin_ui",
+          "principal": "administrator",
+          "actions": ["update"],
+          "evidence": [
+            {
+              "source": "frontend/src/features/settings/admin/components/AdminMaintenanceSettingsForm.tsx",
+              "symbol": "AdminMaintenanceSettingsForm"
+            }
+          ],
+          "apply": {
+            "timing": "after_save",
+            "ongoing_work": "unchanged"
+          }
+        }
+      ],
+      "value_exposure": "visible"
+    },
+    {
       "path": "system_config.maintenance.cleanup_expired_pending_media.pending_retention_seconds",
       "owner": "database",
       "reason": "Managed through the server configuration CLI; no browser write route exists.",
@@ -4274,6 +4394,230 @@
     },
     {
       "path": "environment.maintenance.cleanup_old_sessions.timeout_seconds",
+      "owner": "environment",
+      "reason": "The browser admin settings surface displays scheduling values but does not edit them.",
+      "access": [
+        {
+          "surface": "deployment_config",
+          "principal": "deployment_operator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "containers/prod/compose.yaml",
+              "symbol": "services.environment"
+            }
+          ]
+        },
+        {
+          "surface": "deployment_config",
+          "principal": "deployment_operator",
+          "actions": ["update"],
+          "evidence": [
+            {
+              "source": "containers/prod/compose.yaml",
+              "symbol": "services.environment"
+            }
+          ],
+          "apply": {
+            "timing": "deployment_change",
+            "ongoing_work": "unchanged"
+          }
+        },
+        {
+          "surface": "admin_api",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "filomesa/presentation/api/admin/settings/_router.py",
+              "symbol": "admin_settings_router"
+            }
+          ]
+        },
+        {
+          "surface": "admin_ui",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "frontend/src/features/settings/admin/components/MaintenanceSettingsSection.tsx",
+              "symbol": "MaintenanceSettingsSection"
+            }
+          ]
+        }
+      ],
+      "value_exposure": "visible"
+    },
+    {
+      "path": "environment.maintenance.cleanup_expired_runtime_records.enabled",
+      "owner": "environment",
+      "reason": "The browser admin settings surface displays scheduling values but does not edit them.",
+      "access": [
+        {
+          "surface": "deployment_config",
+          "principal": "deployment_operator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "containers/prod/compose.yaml",
+              "symbol": "services.environment"
+            }
+          ]
+        },
+        {
+          "surface": "deployment_config",
+          "principal": "deployment_operator",
+          "actions": ["update"],
+          "evidence": [
+            {
+              "source": "containers/prod/compose.yaml",
+              "symbol": "services.environment"
+            }
+          ],
+          "apply": {
+            "timing": "deployment_change",
+            "ongoing_work": "unchanged"
+          }
+        },
+        {
+          "surface": "admin_api",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "filomesa/presentation/api/admin/settings/_router.py",
+              "symbol": "admin_settings_router"
+            }
+          ]
+        },
+        {
+          "surface": "admin_ui",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "frontend/src/features/settings/admin/components/MaintenanceSettingsSection.tsx",
+              "symbol": "MaintenanceSettingsSection"
+            }
+          ]
+        }
+      ],
+      "value_exposure": "visible"
+    },
+    {
+      "path": "environment.maintenance.cleanup_expired_runtime_records.interval_seconds",
+      "owner": "environment",
+      "reason": "The browser admin settings surface displays scheduling values but does not edit them.",
+      "access": [
+        {
+          "surface": "deployment_config",
+          "principal": "deployment_operator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "containers/prod/compose.yaml",
+              "symbol": "services.environment"
+            }
+          ]
+        },
+        {
+          "surface": "deployment_config",
+          "principal": "deployment_operator",
+          "actions": ["update"],
+          "evidence": [
+            {
+              "source": "containers/prod/compose.yaml",
+              "symbol": "services.environment"
+            }
+          ],
+          "apply": {
+            "timing": "deployment_change",
+            "ongoing_work": "unchanged"
+          }
+        },
+        {
+          "surface": "admin_api",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "filomesa/presentation/api/admin/settings/_router.py",
+              "symbol": "admin_settings_router"
+            }
+          ]
+        },
+        {
+          "surface": "admin_ui",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "frontend/src/features/settings/admin/components/MaintenanceSettingsSection.tsx",
+              "symbol": "MaintenanceSettingsSection"
+            }
+          ]
+        }
+      ],
+      "value_exposure": "visible"
+    },
+    {
+      "path": "environment.maintenance.cleanup_expired_runtime_records.startup_delay_seconds",
+      "owner": "environment",
+      "reason": "The browser admin settings surface displays scheduling values but does not edit them.",
+      "access": [
+        {
+          "surface": "deployment_config",
+          "principal": "deployment_operator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "containers/prod/compose.yaml",
+              "symbol": "services.environment"
+            }
+          ]
+        },
+        {
+          "surface": "deployment_config",
+          "principal": "deployment_operator",
+          "actions": ["update"],
+          "evidence": [
+            {
+              "source": "containers/prod/compose.yaml",
+              "symbol": "services.environment"
+            }
+          ],
+          "apply": {
+            "timing": "deployment_change",
+            "ongoing_work": "unchanged"
+          }
+        },
+        {
+          "surface": "admin_api",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "filomesa/presentation/api/admin/settings/_router.py",
+              "symbol": "admin_settings_router"
+            }
+          ]
+        },
+        {
+          "surface": "admin_ui",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "frontend/src/features/settings/admin/components/MaintenanceSettingsSection.tsx",
+              "symbol": "MaintenanceSettingsSection"
+            }
+          ]
+        }
+      ],
+      "value_exposure": "visible"
+    },
+    {
+      "path": "environment.maintenance.cleanup_expired_runtime_records.timeout_seconds",
       "owner": "environment",
       "reason": "The browser admin settings surface displays scheduling values but does not edit them.",
       "access": [

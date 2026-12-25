@@ -4,6 +4,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from filomesa.infrastructure.config.maintenance import (
     CleanupExpiredBrowserCheckUsersJobSettings,
+    CleanupExpiredRuntimeRecordsJobSettings,
     CleanupOldSessionsJobSettings,
     MaintenanceSettings,
 )
@@ -36,6 +37,7 @@ __all__ = [
     "AuthSettings",
     "CleanupOldSessionsJobSettings",
     "CleanupExpiredBrowserCheckUsersJobSettings",
+    "CleanupExpiredRuntimeRecordsJobSettings",
     "CorsSettings",
     "DatabaseSettings",
     "LLMProviderSettings",

@@ -25,6 +25,7 @@ from filomesa.usecase.maintenance import (
     CleanupExpiredBrowserCheckUsersJob,
     CleanupExpiredExportArchivesJob,
     CleanupExpiredPendingMediaJob,
+    CleanupExpiredRuntimeRecordsJob,
     CleanupExpiredTemporaryAssetsJob,
     CleanupOldSessionsJob,
     CleanupOrphanedMediaJob,
@@ -33,7 +34,7 @@ from filomesa.usecase.maintenance import (
 )
 from tests.settings_factory import make_test_settings
 
-_EXPECTED_JOB_COUNT = 8
+_EXPECTED_JOB_COUNT = 9
 
 
 def _make_app(maintenance: MaintenanceSettings | None = None) -> FastAPI:
@@ -82,6 +83,12 @@ def test_register_maintenance_jobs_registers_cleanup_old_sessions() -> None:
 
     assert scheduler.register.call_count == _EXPECTED_JOB_COUNT
     jobs = _registered_jobs(scheduler)
+    assert jobs[CleanupExpiredRuntimeRecordsJob] == {
+        "enabled": False,
+        "interval_seconds": 3600,
+        "startup_delay_seconds": 240,
+        "timeout_seconds": 300,
+    }
     assert CleanupOldSessionsJob in jobs
     assert jobs[CleanupOldSessionsJob] == {
         "enabled": True,

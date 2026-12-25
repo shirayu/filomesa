@@ -90,6 +90,17 @@ class CleanupExpiredBrowserCheckUsersJobSettingsResponse(BaseModel):
     batch_size: int
 
 
+class CleanupExpiredRuntimeRecordsJobSettingsResponse(BaseModel):
+    """Response schema for expired and orphaned runtime record cleanup."""
+
+    enabled: bool
+    interval_seconds: DurationSeconds
+    startup_delay_seconds: DurationSeconds
+    timeout_seconds: DurationSeconds
+    batch_limit: int
+    device_info_retention_days: RetentionDays | None
+
+
 class ModelLeaseSchedulerJobSettingsResponse(BaseModel):
     """Response schema for the backend model lease keep-alive scheduler job settings."""
 
@@ -121,4 +132,5 @@ class MaintenanceSettingsResponse(BaseModel):
     cleanup_orphaned_media: CleanupOrphanedMediaJobSettingsResponse
     cleanup_expired_temporary_assets: CleanupExpiredTemporaryAssetsJobSettingsResponse
     cleanup_expired_browser_check_users: CleanupExpiredBrowserCheckUsersJobSettingsResponse
+    cleanup_expired_runtime_records: CleanupExpiredRuntimeRecordsJobSettingsResponse
     model_lease_scheduler: ModelLeaseSchedulerJobSettingsResponse

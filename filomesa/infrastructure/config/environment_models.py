@@ -166,6 +166,15 @@ class EnvironmentCleanupOldSessionsJobSettings(BaseModel):
     timeout_seconds: DurationSeconds = Field(default=300, gt=0)
 
 
+class EnvironmentCleanupExpiredRuntimeRecordsJobSettings(BaseModel):
+    """Environment input for expired and orphaned runtime record cleanup."""
+
+    enabled: bool = False
+    interval_seconds: DurationSeconds = Field(default=3600, gt=0)
+    startup_delay_seconds: DurationSeconds = Field(default=4 * 60, ge=0)
+    timeout_seconds: DurationSeconds = Field(default=300, gt=0)
+
+
 class EnvironmentImageTransformerSettings(BaseModel):
     """Environment input for the bounded image transformation service."""
 
@@ -269,6 +278,9 @@ class EnvironmentMaintenanceSettings(BaseModel):
     )
     cleanup_expired_browser_check_users: EnvironmentCleanupExpiredBrowserCheckUsersJobSettings = Field(
         default_factory=EnvironmentCleanupExpiredBrowserCheckUsersJobSettings
+    )
+    cleanup_expired_runtime_records: EnvironmentCleanupExpiredRuntimeRecordsJobSettings = Field(
+        default_factory=EnvironmentCleanupExpiredRuntimeRecordsJobSettings
     )
     model_lease_scheduler: EnvironmentModelLeaseSchedulerJobSettings = Field(
         default_factory=EnvironmentModelLeaseSchedulerJobSettings

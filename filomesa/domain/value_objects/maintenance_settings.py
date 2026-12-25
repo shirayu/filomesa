@@ -84,6 +84,19 @@ class CleanupExpiredBrowserCheckUsersExecutionSettings(BaseModel):
     batch_size: int = Field(default=100, gt=0, description="Maximum users processed per run")
 
 
+class CleanupExpiredRuntimeRecordsExecutionSettings(BaseModel):
+    """Execution limits for expired and orphaned runtime record cleanup."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    batch_limit: int = Field(default=500, gt=0, description="Maximum rows deleted per target in one cleanup run")
+    device_info_retention_days: RetentionDays | None = Field(
+        default=None,
+        gt=0,
+        description="Delete orphaned device labels older than this many days; unset keeps them",
+    )
+
+
 class MaintenanceExecutionSettings(BaseModel):
     """Database-owned execution values for maintenance jobs."""
 
@@ -106,4 +119,7 @@ class MaintenanceExecutionSettings(BaseModel):
     )
     cleanup_expired_browser_check_users: CleanupExpiredBrowserCheckUsersExecutionSettings = Field(
         default_factory=CleanupExpiredBrowserCheckUsersExecutionSettings
+    )
+    cleanup_expired_runtime_records: CleanupExpiredRuntimeRecordsExecutionSettings = Field(
+        default_factory=CleanupExpiredRuntimeRecordsExecutionSettings
     )

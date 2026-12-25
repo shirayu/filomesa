@@ -28,6 +28,7 @@
     "maintenanceCleanupOrphanedMedia": "Orphaned Media Cleanup Job",
     "maintenanceCleanupExpiredTemporaryAssets": "Expired Temporary Asset Cleanup Job",
     "maintenanceCleanupExpiredBrowserCheckUsers": "Expired Browser-Check User Cleanup Job",
+    "maintenanceCleanupExpiredRuntimeRecords": "Expired Runtime Record Cleanup Job",
     "maintenanceModelLeaseScheduler": "Model Lease Keep-Alive Scheduler"
   },
   "groups": {
@@ -109,6 +110,8 @@
     "maintenanceClaimRetrySeconds": "Claim Retry (seconds)",
     "maintenanceOrphanedWarningThreshold": "Orphaned Warning Threshold",
     "maintenanceBatchSize": "Batch Size",
+    "maintenanceTargetBatchLimit": "Batch Limit per Target",
+    "maintenanceDeviceInfoRetentionDays": "Orphaned Device Label Retention (days)",
     "chatStreamingAbortPersistTimeoutSeconds": "Abort Persistence Timeout (seconds)"
   },
   "validation": {

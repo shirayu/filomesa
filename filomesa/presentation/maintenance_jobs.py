@@ -20,6 +20,7 @@ from filomesa.usecase.chat.load_model import LoadModelUseCase
 from filomesa.usecase.export.cleanup_expired_archives import CleanupExpiredExportArchivesUseCase
 from filomesa.usecase.maintenance import (
     CleanupExpiredExportArchivesJob,
+    CleanupExpiredRuntimeRecordsJob,
     CleanupOldSessionsJob,
     ModelLeaseKeepAliveJob,
 )
@@ -50,6 +51,7 @@ def register_maintenance_jobs(app: FastAPI, scheduler: object) -> None:
     _register_export_archive_cleanup(app, scheduler, generic_uow_factory)
     _register_model_lease_scheduler(app, scheduler, generic_uow_factory)
     _register_expired_browser_check_users(app, scheduler, browser_check_uow_factory)
+    _register_expired_runtime_records(app, scheduler, generic_uow_factory)
 
 
 def _register_expired_browser_check_users(
@@ -63,6 +65,24 @@ def _register_expired_browser_check_users(
             usecase_factory=lambda: CleanupExpiredBrowserCheckUsersUseCase(
                 uow_factory=uow_factory, storage=app.state.storage_service
             ),
+            execution_settings_factory=lambda: app.state.settings.maintenance_execution,
+        ),
+        enabled=settings.enabled,
+        interval_seconds=settings.interval_seconds,
+        startup_delay_seconds=settings.startup_delay_seconds,
+        timeout_seconds=settings.timeout_seconds,
+    )
+
+
+def _register_expired_runtime_records(
+    app: FastAPI,
+    scheduler: InProcessMaintenanceScheduler,
+    uow_factory: Callable[[], SqlAlchemyUnitOfWork],
+) -> None:
+    settings = app.state.settings.maintenance.cleanup_expired_runtime_records
+    scheduler.register(
+        CleanupExpiredRuntimeRecordsJob(
+            uow_factory=uow_factory,
             execution_settings_factory=lambda: app.state.settings.maintenance_execution,
         ),
         enabled=settings.enabled,
