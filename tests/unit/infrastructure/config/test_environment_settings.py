@@ -114,6 +114,7 @@ def test_legacy_maintenance_execution_environment_values_are_ignored(
             "batch_limit": 500,
             "device_info_retention_days": None,
             "model_lease_retention_days": None,
+            "auth_session_retention_days": None,
         },
     }
     assert settings.chat_streaming.abort_persist_timeout_seconds == 5

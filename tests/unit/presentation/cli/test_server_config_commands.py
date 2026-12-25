@@ -153,6 +153,7 @@ def _sample_response(*, api_key: str | None = None) -> SystemSettingsResponse:
                     "batch_limit": 500,
                     "device_info_retention_days": None,
                     "model_lease_retention_days": None,
+                    "auth_session_retention_days": None,
                 },
                 "model_lease_scheduler": {
                     "enabled": True,

@@ -77,6 +77,7 @@ REVIEWED_MAINTENANCE_FIELD_INVENTORY: dict[str, str] = {
     "cleanup_expired_runtime_records.batch_limit": "public",
     "cleanup_expired_runtime_records.device_info_retention_days": "public",
     "cleanup_expired_runtime_records.model_lease_retention_days": "public",
+    "cleanup_expired_runtime_records.auth_session_retention_days": "public",
     "model_lease_scheduler.enabled": "public",
     "model_lease_scheduler.interval_seconds": "public",
     "model_lease_scheduler.startup_delay_seconds": "public",

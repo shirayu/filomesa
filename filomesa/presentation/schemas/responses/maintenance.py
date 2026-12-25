@@ -100,6 +100,7 @@ class CleanupExpiredRuntimeRecordsJobSettingsResponse(BaseModel):
     batch_limit: int
     device_info_retention_days: RetentionDays | None
     model_lease_retention_days: RetentionDays | None
+    auth_session_retention_days: RetentionDays | None
 
 
 class ModelLeaseSchedulerJobSettingsResponse(BaseModel):

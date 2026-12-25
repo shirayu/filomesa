@@ -3,7 +3,9 @@
 from datetime import datetime
 from typing import Any, cast
 
+from sqlalchemy import delete, exists
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import select, update
 
@@ -11,6 +13,7 @@ from filomesa.domain.entities.refresh_session import RefreshSession as DomainRef
 from filomesa.domain.repositories.refresh_session_repository import RefreshSessionRepositoryInterface
 from filomesa.domain.value_objects.identifiers import RefreshSessionId, RefreshTokenFamilyId, UserId
 from filomesa.domain.value_objects.refresh_token import RefreshTokenHash
+from filomesa.infrastructure.database.models import AuthSession as AuthSessionModel
 from filomesa.infrastructure.database.models import RefreshSession as RefreshSessionModel
 
 
@@ -89,6 +92,40 @@ class RefreshSessionRepository(RefreshSessionRepositoryInterface):
         )
         result = await self.db.execute(stmt)
         await self.db.flush()
+        return cast("int", cast("Any", result).rowcount)
+
+    async def delete_dead_families(self, *, expired_before: datetime, limit: int) -> int:
+        """Delete up to ``limit`` rows of token families with no session expiring at or after the cutoff.
+
+        Reuse detection revokes a whole family when an old refresh token is
+        presented, expired or not, so a row stays for as long as anything in its
+        family could still be revoked.
+        """
+        family = cast("Any", RefreshSessionModel.token_family_id)
+        sibling = aliased(RefreshSessionModel)
+        retained_refresh = exists().where(
+            cast("Any", sibling.token_family_id) == family, cast("Any", sibling.expires_at) >= expired_before
+        )
+        retained_access = exists().where(
+            cast("Any", AuthSessionModel.token_family_id) == family,
+            cast("Any", AuthSessionModel.expires_at) >= expired_before,
+        )
+        candidates = await self.db.execute(
+            select(cast("Any", RefreshSessionModel.id))
+            .where(
+                cast("ColumnElement[bool]", RefreshSessionModel.expires_at < expired_before),
+                ~retained_refresh,
+                ~retained_access,
+            )
+            .order_by(cast("Any", RefreshSessionModel.expires_at))
+            .limit(limit)
+        )
+        expired: list[RefreshSessionId] = list(candidates.scalars().all())
+        if not expired:
+            return 0
+        result = await self.db.execute(
+            delete(RefreshSessionModel).where(cast("Any", RefreshSessionModel.id).in_(expired))
+        )
         return cast("int", cast("Any", result).rowcount)
 
     def _convert_to_domain_entity(self, model: RefreshSessionModel) -> DomainRefreshSession:

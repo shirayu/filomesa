@@ -91,3 +91,6 @@ class StubAuthSessionRepository(AuthSessionRepositoryInterface):
                 session.revoked_at = revoked_at
                 count += 1
         return count
+
+    async def delete_expired(self, *, expired_before: datetime, limit: int) -> int:
+        raise NotImplementedError("retention cleanup is covered by integration tests or mocks")

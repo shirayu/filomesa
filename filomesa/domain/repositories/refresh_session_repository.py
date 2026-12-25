@@ -55,3 +55,7 @@ class RefreshSessionRepositoryInterface(
     async def revoke_family(self, token_family_id: RefreshTokenFamilyId, revoked_at: datetime) -> int:
         """Revoke all active sessions in a token family."""
         ...  # pragma: no cover
+
+    async def delete_dead_families(self, *, expired_before: datetime, limit: int) -> int:
+        """Delete up to ``limit`` rows of token families with no session expiring at or after the cutoff."""
+        ...  # pragma: no cover

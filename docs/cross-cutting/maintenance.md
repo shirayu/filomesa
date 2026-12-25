@@ -81,6 +81,15 @@ a retried `command_id` replays its original result with no time limit, so no
 point exists after which deleting a snapshot is safe. Bounding that table needs
 a finite replay window in the lease protocol first.
 
+Expired access sessions (`auth_sessions`) are deleted once their expiry is
+older than the retention. Refresh sessions (`refresh_sessions`) are deleted per
+token family: only when no refresh or access session of the family expires at or
+after the cutoff. Reusing an old refresh token revokes its whole family even
+after that token expired, so its row is kept while anything remains to revoke.
+This holds for every retention value, so the setting needs no lower bound.
+Once a row is gone, presenting its token reports an invalid token rather than an
+expired one.
+
 ## Scheduler Contract
 
 The in-process scheduler owns interval execution, startup delay, per-job timeout,

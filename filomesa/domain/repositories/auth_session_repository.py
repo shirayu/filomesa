@@ -75,3 +75,7 @@ class AuthSessionRepositoryInterface(
     async def touch_last_seen(self, auth_session_id: AuthSessionId, last_seen_at: datetime) -> bool:
         """Persist an explicit last_seen_at observation."""
         ...  # pragma: no cover
+
+    async def delete_expired(self, *, expired_before: datetime, limit: int) -> int:
+        """Delete up to ``limit`` sessions that expired before the cutoff, returning the count."""
+        ...  # pragma: no cover

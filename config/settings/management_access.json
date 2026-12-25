@@ -3217,6 +3217,66 @@
       "value_exposure": "visible"
     },
     {
+      "path": "system_config.maintenance.cleanup_expired_runtime_records.auth_session_retention_days",
+      "owner": "database",
+      "reason": "Managed through the server configuration CLI; no browser write route exists.",
+      "access": [
+        {
+          "surface": "admin_api",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "filomesa/presentation/api/admin/settings/_router.py",
+              "symbol": "admin_settings_router"
+            }
+          ]
+        },
+        {
+          "surface": "admin_ui",
+          "principal": "administrator",
+          "actions": ["read"],
+          "evidence": [
+            {
+              "source": "frontend/src/features/settings/admin/components/AdminMaintenanceSettingsForm.tsx",
+              "symbol": "AdminMaintenanceSettingsForm"
+            }
+          ]
+        },
+        {
+          "surface": "admin_api",
+          "principal": "administrator",
+          "actions": ["update"],
+          "evidence": [
+            {
+              "source": "filomesa/presentation/schemas/requests/admin.py",
+              "symbol": "UpdateMaintenanceSettingsRequest"
+            }
+          ],
+          "apply": {
+            "timing": "after_save",
+            "ongoing_work": "unchanged"
+          }
+        },
+        {
+          "surface": "admin_ui",
+          "principal": "administrator",
+          "actions": ["update"],
+          "evidence": [
+            {
+              "source": "frontend/src/features/settings/admin/components/AdminMaintenanceSettingsForm.tsx",
+              "symbol": "AdminMaintenanceSettingsForm"
+            }
+          ],
+          "apply": {
+            "timing": "after_save",
+            "ongoing_work": "unchanged"
+          }
+        }
+      ],
+      "value_exposure": "visible"
+    },
+    {
       "path": "system_config.maintenance.cleanup_expired_pending_media.pending_retention_seconds",
       "owner": "database",
       "reason": "Managed through the server configuration CLI; no browser write route exists.",

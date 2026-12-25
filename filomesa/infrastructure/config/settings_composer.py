@@ -206,6 +206,7 @@ class SettingsComposer:
                 batch_limit=execution.cleanup_expired_runtime_records.batch_limit,
                 device_info_retention_days=execution.cleanup_expired_runtime_records.device_info_retention_days,
                 model_lease_retention_days=execution.cleanup_expired_runtime_records.model_lease_retention_days,
+                auth_session_retention_days=execution.cleanup_expired_runtime_records.auth_session_retention_days,
             ),
             model_lease_scheduler=ModelLeaseSchedulerJobSettings(
                 enabled=source.model_lease_scheduler.enabled,

@@ -91,6 +91,7 @@ export const mockMaintenanceSettingsResponse = (): MaintenanceSettingsResponse =
     batch_limit: 500,
     device_info_retention_days: null,
     model_lease_retention_days: null,
+    auth_session_retention_days: null,
   },
   model_lease_scheduler: {
     enabled: true,

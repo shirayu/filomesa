@@ -37,6 +37,7 @@ export const formValuesFromMaintenanceSettings = (settings: SystemSettingsRespon
       batch_limit: maintenance.cleanup_expired_runtime_records.batch_limit,
       device_info_retention_days: maintenance.cleanup_expired_runtime_records.device_info_retention_days,
       model_lease_retention_days: maintenance.cleanup_expired_runtime_records.model_lease_retention_days,
+      auth_session_retention_days: maintenance.cleanup_expired_runtime_records.auth_session_retention_days,
     },
   };
 };
