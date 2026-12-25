@@ -1,9 +1,4 @@
 {
   "schema_version": "1",
-  "splits": [
-    {
-      "manifest_path": "config/task-splits/render-ref-safety/manifest.json",
-      "adapter_id": "render-ref-safety"
-    }
-  ]
+  "splits": []
 }

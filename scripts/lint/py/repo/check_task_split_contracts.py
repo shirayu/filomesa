@@ -7,13 +7,12 @@ import sys
 from pathlib import Path
 
 from filomesa.infrastructure.console import rich_console
-from scripts.packages.task_split_adapters.render_ref_safety import ADAPTER_ID, RENDER_REF_SAFETY_ADAPTER
 from scripts.packages.task_split_contract.repository import check_registry
 
 
 def run_check(root: Path = Path(".")) -> list[str]:
     repository = root.resolve()
-    issues = check_registry(repository, {ADAPTER_ID: RENDER_REF_SAFETY_ADAPTER})
+    issues = check_registry(repository, {})
     return issues
 
 
