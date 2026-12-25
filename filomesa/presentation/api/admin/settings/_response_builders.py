@@ -248,6 +248,7 @@ def build_maintenance_settings_response(settings: Settings) -> MaintenanceSettin
             timeout_seconds=maintenance.cleanup_expired_runtime_records.timeout_seconds,
             batch_limit=maintenance.cleanup_expired_runtime_records.batch_limit,
             device_info_retention_days=maintenance.cleanup_expired_runtime_records.device_info_retention_days,
+            model_lease_retention_days=maintenance.cleanup_expired_runtime_records.model_lease_retention_days,
         ),
         model_lease_scheduler=ModelLeaseSchedulerJobSettingsResponse(
             enabled=maintenance.model_lease_scheduler.enabled,

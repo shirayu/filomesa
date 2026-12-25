@@ -1,7 +1,7 @@
 """Maintenance job for deleting expired and orphaned runtime records."""
 
-from collections.abc import Callable
-from datetime import timedelta
+from collections.abc import Awaitable, Callable
+from datetime import datetime, timedelta
 
 from filomesa.domain.repositories.unit_of_work import UnitOfWorkInterface
 from filomesa.domain.value_objects.maintenance import (
@@ -11,6 +11,14 @@ from filomesa.domain.value_objects.maintenance import (
     MaintenanceJobSummary,
 )
 from filomesa.domain.value_objects.maintenance_settings import MaintenanceExecutionSettings
+
+
+async def _delete_device_labels(uow: UnitOfWorkInterface, cutoff: datetime, limit: int) -> int:
+    return await uow.auth_session_device_info.delete_orphaned(created_before=cutoff, limit=limit)
+
+
+async def _delete_model_leases(uow: UnitOfWorkInterface, cutoff: datetime, limit: int) -> int:
+    return await uow.model_lease_cleanup.delete_expired(expired_before=cutoff, limit=limit)
 
 
 class CleanupExpiredRuntimeRecordsJob:
@@ -37,23 +45,30 @@ class CleanupExpiredRuntimeRecordsJob:
     async def run(self, context: MaintenanceJobContext) -> MaintenanceJobResult:
         """Run one cleanup batch per configured target."""
         execution = self._execution_settings_factory().cleanup_expired_runtime_records
-        if execution.device_info_retention_days is None:
+        targets: list[tuple[int | None, Callable[[UnitOfWorkInterface, datetime, int], Awaitable[int]]]] = [
+            (execution.device_info_retention_days, _delete_device_labels),
+            (execution.model_lease_retention_days, _delete_model_leases),
+        ]
+        configured = [(days, delete) for days, delete in targets if days is not None]
+        if not configured:
             return MaintenanceJobResult(
                 status=MaintenanceJobStatus.SKIPPED,
                 message="cleanup_expired_runtime_records has no retention configured",
             )
 
-        uow = self._uow_factory()
-        async with uow:
-            now = await uow.database_clock.get_now()
-            deleted_count = await uow.auth_session_device_info.delete_orphaned(
-                created_before=now - timedelta(days=execution.device_info_retention_days),
-                limit=execution.batch_limit,
-            )
-            await uow.commit()
+        deleted_count = 0
+        batch_limit_reached = False
+        for retention_days, delete in configured:
+            uow = self._uow_factory()
+            async with uow:
+                now = await uow.database_clock.get_now()
+                target_count = await delete(uow, now - timedelta(days=retention_days), execution.batch_limit)
+                await uow.commit()
+            deleted_count += target_count
+            batch_limit_reached = batch_limit_reached or target_count == execution.batch_limit
 
         message = None
-        if deleted_count == execution.batch_limit:
+        if batch_limit_reached:
             message = "batch limit reached; more expired records may remain"
 
         return MaintenanceJobResult(

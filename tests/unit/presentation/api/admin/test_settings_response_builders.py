@@ -181,6 +181,7 @@ def test_build_maintenance_settings_response_maps_every_public_field() -> None:
             timeout_seconds=32,
             batch_limit=33,
             device_info_retention_days=34,
+            model_lease_retention_days=35,
         ),
         model_lease_scheduler=ModelLeaseSchedulerJobSettings(
             enabled=True,
@@ -266,6 +267,7 @@ def test_build_maintenance_settings_response_maps_every_public_field() -> None:
             "timeout_seconds": 32,
             "batch_limit": 33,
             "device_info_retention_days": 34,
+            "model_lease_retention_days": 35,
         },
         "model_lease_scheduler": {
             "enabled": True,

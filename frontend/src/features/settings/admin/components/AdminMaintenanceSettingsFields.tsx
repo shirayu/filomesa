@@ -25,7 +25,8 @@ type FieldName =
   | "cleanup_expired_temporary_assets.batch_size"
   | "cleanup_expired_browser_check_users.batch_size"
   | "cleanup_expired_runtime_records.batch_limit"
-  | "cleanup_expired_runtime_records.device_info_retention_days";
+  | "cleanup_expired_runtime_records.device_info_retention_days"
+  | "cleanup_expired_runtime_records.model_lease_retention_days";
 
 type FieldDefinition = {
   name: FieldName;
@@ -170,6 +171,10 @@ export function AdminMaintenanceSettingsFields({
         {
           name: "cleanup_expired_runtime_records.device_info_retention_days",
           label: t("settings.fields.maintenanceDeviceInfoRetentionDays"),
+        },
+        {
+          name: "cleanup_expired_runtime_records.model_lease_retention_days",
+          label: t("settings.fields.maintenanceModelLeaseRetentionDays"),
         },
       ],
     },

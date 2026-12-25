@@ -73,6 +73,14 @@ carries its token family and it is older than the retention. A label and its
 sessions are written in one transaction, and token family ids are never reused,
 so a live session cannot lose its label.
 
+Model leases (`model_leases`) are deleted once their expiry is older than the
+retention; every lease operation already treats an expired lease as unusable.
+A row locked by a concurrent lease operation is skipped until a later run.
+Acquire command snapshots (`model_lease_commands`) are deliberately retained:
+a retried `command_id` replays its original result with no time limit, so no
+point exists after which deleting a snapshot is safe. Bounding that table needs
+a finite replay window in the lease protocol first.
+
 ## Scheduler Contract
 
 The in-process scheduler owns interval execution, startup delay, per-job timeout,

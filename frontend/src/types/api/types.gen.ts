@@ -1971,6 +1971,12 @@ export type CleanupExpiredRuntimeRecordsExecutionSettings = {
    * Delete orphaned device labels older than this many days; unset keeps them
    */
   device_info_retention_days?: number | null;
+  /**
+   * Model Lease Retention Days
+   *
+   * Delete leases expired for at least this many days; unset keeps them
+   */
+  model_lease_retention_days?: number | null;
 };
 
 /**
@@ -2009,6 +2015,10 @@ export type CleanupExpiredRuntimeRecordsJobSettingsResponse = {
    * Device Info Retention Days
    */
   device_info_retention_days: number | null;
+  /**
+   * Model Lease Retention Days
+   */
+  model_lease_retention_days: number | null;
 };
 
 /**

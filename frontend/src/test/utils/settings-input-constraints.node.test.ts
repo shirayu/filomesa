@@ -43,6 +43,8 @@ const maintenanceFieldSchemas: Record<string, ZodType> = {
   "cleanup_expired_runtime_records.batch_limit": zCleanupExpiredRuntimeRecordsExecutionSettings.shape.batch_limit,
   "cleanup_expired_runtime_records.device_info_retention_days":
     zCleanupExpiredRuntimeRecordsExecutionSettings.shape.device_info_retention_days,
+  "cleanup_expired_runtime_records.model_lease_retention_days":
+    zCleanupExpiredRuntimeRecordsExecutionSettings.shape.model_lease_retention_days,
 };
 
 const fieldSchemasByContract: Record<string, Record<string, ZodType>> = {
@@ -97,7 +99,7 @@ describe("settings input constraint fixture", () => {
 
   it("keeps the reviewed target and exclusion inventories closed", () => {
     const fields = settingsInputConstraintFixtures.map(({ surface, field }) => `${surface}.${field}`);
-    expect(fields).toHaveLength(35);
+    expect(fields).toHaveLength(36);
     expect(new Set(fields)).toHaveLength(fields.length);
     const excludedFields = new Set<string>(settingsInputConstraintExcludedFields);
     expect(fields.some((field) => excludedFields.has(field))).toBe(false);
