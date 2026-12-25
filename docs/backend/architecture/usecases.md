@@ -146,3 +146,13 @@ file whose `parent_chat_message_id` values do not correspond to any message
 actually present in the file (see
 [Chat Content](../../frontend/architecture/chat/content.md) for the import-side
 id remap and previous-message fallback that this validation backstops).
+
+## Session Generation Statistics
+
+`GetChatSessionStatisticsUseCase` computes totals over one owned session at read
+time from its saved messages; nothing is stored or cached. The scope is every
+branch, not the visible path, so switching branches does not change the result.
+Only messages that still exist count: deleting an answer lowers the totals, and
+a delete-source replay snapshot is never counted as a generation of its own.
+A value that no counted generation recorded is reported as absent rather than
+zero. `ChatSessionStatistics` owns the per-field definitions.

@@ -42,6 +42,7 @@ from tests.factories import make_typed_double
         ("get_list_chat_sessions_usecase", "ListChatSessionsUseCase", ("uow",)),
         ("get_get_chat_history_usecase", "GetChatHistoryUseCase", ("uow",)),
         ("get_get_chat_session_metadata_usecase", "GetChatSessionMetadataUseCase", ("chat_session_query",)),
+        ("get_get_chat_session_statistics_usecase", "GetChatSessionStatisticsUseCase", ("uow",)),
         ("get_delete_chat_session_usecase", "DeleteChatSessionUseCase", ("uow", "storage")),
         ("get_update_chat_session_title_usecase", "UpdateChatSessionTitleUseCase", ("uow",)),
         (
