@@ -41,7 +41,7 @@ export const ChatSearchTab = ({ query, onNavigateToResult }: ChatSearchTabProps)
       // result inside the session already open does not change the route param, so React
       // Query's queryKey-driven refetch would otherwise never run for that case.
       void reconcileSession(queryClient, sessionId);
-      navigate(href);
+      void navigate(href);
       onNavigateToResult();
     });
   };

@@ -292,5 +292,5 @@ export const runCheck = (rootDir: string = process.cwd()): Issue[] => {
 };
 
 if (isCli(import.meta.url)) {
-  runCli(runCheck, "Settings body UI uses approved layout body components.");
+  void runCli(runCheck, "Settings body UI uses approved layout body components.");
 }

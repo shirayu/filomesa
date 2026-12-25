@@ -23,7 +23,7 @@ function TrailingSlashRedirect() {
   useEffect(() => {
     if (location.pathname !== "/" && location.pathname.endsWith("/")) {
       const newPath = location.pathname.slice(0, -1) + location.search + location.hash;
-      navigate(newPath, { replace: true });
+      void navigate(newPath, { replace: true });
     }
   }, [location, navigate]);
 

@@ -81,5 +81,5 @@ export const runCheck = (rootDir: string = process.cwd()): Issue[] => {
 };
 
 if (isCli(import.meta.url)) {
-  runCli(runCheck, "Persistent positioning classes are owned by approved layout surfaces.");
+  void runCli(runCheck, "Persistent positioning classes are owned by approved layout surfaces.");
 }

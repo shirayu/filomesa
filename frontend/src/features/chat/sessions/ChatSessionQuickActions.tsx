@@ -30,7 +30,7 @@ export const ChatSessionQuickActions = ({ onNavigate, collapsed = false }: ChatS
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
     confirmNavigation(() => {
-      navigate(target);
+      void navigate(target);
       onNavigate?.();
     });
   };

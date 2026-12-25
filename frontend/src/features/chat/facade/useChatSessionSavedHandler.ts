@@ -24,12 +24,12 @@ export const useChatSessionSavedHandler = ({
   return useCallback(
     (result: SaveSessionResult) => {
       syncSavedSession(result);
-      queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_SESSIONS });
+      void queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_SESSIONS });
       const savedSessionId = result?.session?.id;
       if (!currentSessionId && savedSessionId) {
         onSessionPromoted?.(savedSessionId);
         setCurrentSessionId(savedSessionId);
-        navigate(`${ROUTES.CHAT}/${savedSessionId}`, { replace: false });
+        void navigate(`${ROUTES.CHAT}/${savedSessionId}`, { replace: false });
       }
     },
     [currentSessionId, navigate, onSessionPromoted, queryClient, setCurrentSessionId, syncSavedSession],

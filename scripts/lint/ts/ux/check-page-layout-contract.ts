@@ -148,5 +148,5 @@ export const runCheck = (rootDir: string = process.cwd()): Issue[] => {
 };
 
 if (isCli(import.meta.url)) {
-  runCli(runCheck, "Admin and Settings pages keep layout classes behind shared layout primitives.");
+  void runCli(runCheck, "Admin and Settings pages keep layout classes behind shared layout primitives.");
 }

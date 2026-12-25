@@ -119,5 +119,5 @@ export const runCheck = (rootDir: string = process.cwd()): Issue[] =>
   listFiles(rootDir, TARGET_ROOTS).flatMap((filePath) => collectPageStateIssues(rootDir, filePath));
 
 if (isCli(import.meta.url)) {
-  runCli(runCheck, "Page states use approved layout body components.");
+  void runCli(runCheck, "Page states use approved layout body components.");
 }

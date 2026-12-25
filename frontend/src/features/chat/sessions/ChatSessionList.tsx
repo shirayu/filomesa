@@ -82,7 +82,7 @@ export const ChatSessionList = ({
     event.preventDefault();
     if (editingSessionId === sessionId) return;
     confirmNavigation(() => {
-      navigate(`${ROUTES.CHAT}/${sessionId}`);
+      void navigate(`${ROUTES.CHAT}/${sessionId}`);
       onNavigate?.();
     });
   };

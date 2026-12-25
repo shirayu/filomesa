@@ -97,5 +97,5 @@ export const runCheck = (rootDir: string = process.cwd()): Issue[] => {
 };
 
 if (isCli(import.meta.url)) {
-  runCli(() => runCheck(), "Navigation leave guard usage passed.");
+  void runCli(() => runCheck(), "Navigation leave guard usage passed.");
 }

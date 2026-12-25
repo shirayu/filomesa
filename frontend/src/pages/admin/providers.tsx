@@ -62,7 +62,7 @@ export const ProvidersPage = () => {
   const handleProviderSaved = (provider: Provider) => {
     handleSuccess();
     const state: ProviderDetailsNavigationState = { backRoute: ROUTES.ADMIN_PROVIDERS };
-    navigate(getProviderDetailsPath(provider.id), { state });
+    void navigate(getProviderDetailsPath(provider.id), { state });
   };
 
   if (error) {

@@ -116,7 +116,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         scheduleTokenRefresh();
         if (redirectIfOnLoginRoute && location.pathname === ROUTES.LOGIN) {
           loginRouteActionRef.current = "redirected";
-          navigate(ROUTES.ROOT, { replace: true });
+          void navigate(ROUTES.ROOT, { replace: true });
         }
         return;
       }
@@ -157,7 +157,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       authRecoveryService.advanceGeneration();
       clearLocalAuthSession();
       authRecoveryService.setRecoveryEnabled(false);
-      navigate(ROUTES.LOGIN);
+      void navigate(ROUTES.LOGIN);
     });
 
     return () => {
@@ -210,7 +210,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
         return;
       }
       loginRouteActionRef.current = "redirected";
-      navigate(ROUTES.ROOT, { replace: true });
+      void navigate(ROUTES.ROOT, { replace: true });
       return;
     }
 
@@ -241,7 +241,7 @@ export const AuthProvider = ({ children }: AuthProviderProps) => {
       crossTabEventService.publish({ type: CROSS_TAB_EVENT_TYPE.AUTH_LOGIN, payload: {} });
       if (redirect) {
         loginRouteActionRef.current = "redirected";
-        navigate(resolveLoginRedirectTarget(loginOptionsRef.current));
+        void navigate(resolveLoginRedirectTarget(loginOptionsRef.current));
       }
     },
     onError: (error) => {

@@ -101,8 +101,8 @@ export const useUpdateChatSessionTitle = () => {
       restoreSessionQueries(queryClient, context?.previousData);
     },
     onSettled: (data, _error, { sessionId }) => {
-      queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_SESSIONS });
-      queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_HISTORY(sessionId) });
+      void queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_SESSIONS });
+      void queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_HISTORY(sessionId) });
       syncSessionMetaCache(queryClient, sessionId, data);
     },
   });

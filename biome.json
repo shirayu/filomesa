@@ -84,6 +84,7 @@
         "useExhaustiveSwitchCases": "error",
         "usePromiseRejectErrors": "error",
         "noUnmodifiedLoopCondition": "error",
+        "noFloatingPromises": "error",
         "useReactCompiler": "error"
       },
       "complexity": {

@@ -82,5 +82,5 @@ export const runCheck = (rootDir: string = process.cwd()): Issue[] => {
 };
 
 if (isCli(import.meta.url)) {
-  runCli(() => runCheck(), "Safe search params usage passed.");
+  void runCli(() => runCheck(), "Safe search params usage passed.");
 }

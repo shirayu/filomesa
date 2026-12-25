@@ -96,7 +96,7 @@ const MainLayoutContent = ({ children }: MainLayoutProps) => {
         if (isTempMode && !saveAction.isVisible) {
           triggerReset();
         }
-        navigate(buildChatUrl());
+        void navigate(buildChatUrl());
       });
     },
     [confirmNavigation, isTempMode, navigate, saveAction.isVisible, triggerReset],
@@ -112,7 +112,7 @@ const MainLayoutContent = ({ children }: MainLayoutProps) => {
         }
         triggerReset();
       } else {
-        navigate(
+        void navigate(
           buildChatUrl({
             temp: true,
             model: currentSearchParams.get("model") ?? undefined,

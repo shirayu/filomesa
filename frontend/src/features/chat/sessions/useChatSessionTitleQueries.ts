@@ -142,7 +142,7 @@ export const useGenerateChatSessionTitle = () => {
       restoreSessionQueries(queryClient, context?.previousData);
     },
     onSettled: (data, _error, { sessionId }) => {
-      queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_SESSIONS });
+      void queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_SESSIONS });
       void triggerChatHistoryReconciliation(queryClient, sessionId, "mutation-completion");
       syncSessionMetaCache(queryClient, sessionId, data);
     },

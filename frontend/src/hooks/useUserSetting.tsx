@@ -225,7 +225,7 @@ export function UserSettingProvider({ children }: { children: ReactNode }) {
       }
     };
 
-    loadInitialSetting();
+    void loadInitialSetting();
     return () => {
       cancelled = true;
     };

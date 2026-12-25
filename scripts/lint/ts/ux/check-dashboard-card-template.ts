@@ -127,5 +127,5 @@ export const runCheck = (rootDir: string = process.cwd()): Issue[] =>
   DASHBOARD_FILES.flatMap((relativeFile) => collectDashboardIssues(rootDir, relativeFile));
 
 if (isCli(import.meta.url)) {
-  runCli(runCheck, "Dashboard shortcut cards use approved layout body components.");
+  void runCli(runCheck, "Dashboard shortcut cards use approved layout body components.");
 }
