@@ -4,7 +4,7 @@ from datetime import datetime
 
 from filomesa.domain.entities.chat_message import ChatMessage
 from filomesa.domain.value_objects.chat_session_statistics import ChatSessionStatistics
-from filomesa.domain.value_objects.content_part import TextPart
+from filomesa.domain.value_objects.content_part import ContentPartType, TextPart
 from filomesa.domain.value_objects.generation_record import (
     FinishReason,
     GenerationFailure,
@@ -22,7 +22,10 @@ def _message(
     telemetry: GenerationTelemetry | None = None,
 ) -> ChatMessage:
     return ChatMessage(
-        role=role, parts=[TextPart(type="text", text="x")], generation_result=result, generation_telemetry=telemetry
+        role=role,
+        parts=[TextPart(type=ContentPartType.TEXT, text="x")],
+        generation_result=result,
+        generation_telemetry=telemetry,
     )
 
 
