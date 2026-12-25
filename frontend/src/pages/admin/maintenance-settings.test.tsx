@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { ROUTES } from "@/constants/routes.gen";
 import { useSystemSettings } from "@/hooks/resources/useSettings";
-import { adminSettingsInputConstraintFixtures } from "@/test/utils/settings-input-constraints.admin.fixture";
+import { maintenanceSettingsInputConstraintFixtures } from "@/test/utils/settings-input-constraints.maintenance.fixture";
 import { mockSystemSettingsResponse } from "@/test/utils/system-settings-fixture";
 import { createMockQueryError, createMockQueryLoading, createMockQuerySuccess, render } from "@/test/utils/test-utils";
 import type { HttpValidationError, MaintenanceSettingsResponse, SystemSettingsResponse } from "@/types/api/types.gen";
@@ -105,6 +105,7 @@ const maintenanceSettings: MaintenanceSettingsResponse = {
     batch_limit: 147,
     device_info_retention_days: 148,
     model_lease_retention_days: 149,
+    auth_session_retention_days: 150,
   },
   model_lease_scheduler: {
     enabled: true,
@@ -167,9 +168,7 @@ const settings: SystemSettingsResponse = {
   maintenance: maintenanceSettings,
 };
 
-const maintenanceInputFixtures = adminSettingsInputConstraintFixtures.filter(
-  (fixture) => fixture.surface === "admin-maintenance",
-);
+const maintenanceInputFixtures = maintenanceSettingsInputConstraintFixtures;
 
 function getInput(field: string) {
   const input = screen.getAllByRole("spinbutton").find((candidate) => candidate.getAttribute("id") === field);
@@ -202,7 +201,7 @@ describe("admin maintenance settings page", () => {
     expect(screen.getByRole("spinbutton", { name: "Batch Limit" })).toHaveValue(113);
     expect(screen.getByRole("spinbutton", { name: "Retention (days)" })).toHaveValue(114);
     expect(screen.getByRole("spinbutton", { name: "Pending Retention (seconds)" })).toHaveValue(118);
-    expect(screen.getAllByRole("spinbutton")).toHaveLength(16);
+    expect(screen.getAllByRole("spinbutton")).toHaveLength(17);
     expect(screen.getByRole("button", { name: /save/i })).toBeDisabled();
   });
 
@@ -259,6 +258,7 @@ describe("admin maintenance settings page", () => {
         batch_limit: 147,
         device_info_retention_days: 148,
         model_lease_retention_days: 149,
+        auth_session_retention_days: 150,
       },
     });
     expect(mockChatStreamingMutateAsync).not.toHaveBeenCalled();
@@ -303,13 +303,13 @@ describe("admin maintenance settings page", () => {
     expect(mockChatStreamingMutateAsync).not.toHaveBeenCalled();
   });
 
-  it("resets all 16 execution limits to the shipped defaults, leaving optional limits unset, without saving", async () => {
+  it("resets all 17 execution limits to the shipped defaults, leaving optional limits unset, without saving", async () => {
     const user = userEvent.setup();
     render(<AdminMaintenanceSettingsPage />);
 
     const resetButtons = screen.getAllByRole("button", { name: "Reset to default" });
-    expect(resetButtons).toHaveLength(16);
-    expect(screen.getAllByText("Default: not set")).toHaveLength(4);
+    expect(resetButtons).toHaveLength(17);
+    expect(screen.getAllByText("Default: not set")).toHaveLength(5);
 
     for (const button of resetButtons) {
       await user.click(button);
@@ -332,6 +332,7 @@ describe("admin maintenance settings page", () => {
       "cleanup_expired_runtime_records.batch_limit": 500,
       "cleanup_expired_runtime_records.device_info_retention_days": null,
       "cleanup_expired_runtime_records.model_lease_retention_days": null,
+      "cleanup_expired_runtime_records.auth_session_retention_days": null,
     };
     for (const [field, expected] of Object.entries(expectedDefaults)) {
       expect(getInput(field), field).toHaveValue(expected);

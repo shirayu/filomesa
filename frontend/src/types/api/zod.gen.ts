@@ -753,7 +753,8 @@ export const zCleanupExpiredPendingMediaJobSettingsResponse = z.object({
 export const zCleanupExpiredRuntimeRecordsExecutionSettings = z.strictObject({
   batch_limit: z.int().gt(0).optional().default(500),
   device_info_retention_days: z.int().gt(0).nullish(),
-  model_lease_retention_days: z.int().gt(0).nullish()
+  model_lease_retention_days: z.int().gt(0).nullish(),
+  auth_session_retention_days: z.int().gt(0).nullish()
 });
 
 /**
@@ -768,7 +769,8 @@ export const zCleanupExpiredRuntimeRecordsJobSettingsResponse = z.object({
   timeout_seconds: z.int().gte(0).transform((v) => v as DurationSeconds),
   batch_limit: z.int(),
   device_info_retention_days: z.int().gte(1).nullable(),
-  model_lease_retention_days: z.int().gte(1).nullable()
+  model_lease_retention_days: z.int().gte(1).nullable(),
+  auth_session_retention_days: z.int().gte(1).nullable()
 });
 
 /**

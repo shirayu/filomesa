@@ -42,6 +42,7 @@ _UPDATED_MAINTENANCE = {
         "batch_limit": 47,
         "device_info_retention_days": 48,
         "model_lease_retention_days": 49,
+        "auth_session_retention_days": 50,
     },
 }
 

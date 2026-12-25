@@ -13,6 +13,13 @@ from filomesa.domain.value_objects.maintenance import (
 from filomesa.domain.value_objects.maintenance_settings import MaintenanceExecutionSettings
 
 
+async def _delete_auth_sessions(uow: UnitOfWorkInterface, cutoff: datetime, limit: int) -> int:
+    # Access rows first: a token family's refresh rows are judged by what is left.
+    access_count = await uow.auth_session.delete_expired(expired_before=cutoff, limit=limit)
+    refresh_count = await uow.refresh_session.delete_dead_families(expired_before=cutoff, limit=limit)
+    return access_count + refresh_count
+
+
 async def _delete_device_labels(uow: UnitOfWorkInterface, cutoff: datetime, limit: int) -> int:
     return await uow.auth_session_device_info.delete_orphaned(created_before=cutoff, limit=limit)
 
@@ -46,6 +53,7 @@ class CleanupExpiredRuntimeRecordsJob:
         """Run one cleanup batch per configured target."""
         execution = self._execution_settings_factory().cleanup_expired_runtime_records
         targets: list[tuple[int | None, Callable[[UnitOfWorkInterface, datetime, int], Awaitable[int]]]] = [
+            (execution.auth_session_retention_days, _delete_auth_sessions),
             (execution.device_info_retention_days, _delete_device_labels),
             (execution.model_lease_retention_days, _delete_model_leases),
         ]
@@ -65,7 +73,7 @@ class CleanupExpiredRuntimeRecordsJob:
                 target_count = await delete(uow, now - timedelta(days=retention_days), execution.batch_limit)
                 await uow.commit()
             deleted_count += target_count
-            batch_limit_reached = batch_limit_reached or target_count == execution.batch_limit
+            batch_limit_reached = batch_limit_reached or target_count >= execution.batch_limit
 
         message = None
         if batch_limit_reached:

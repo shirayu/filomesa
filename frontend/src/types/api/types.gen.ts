@@ -1977,6 +1977,12 @@ export type CleanupExpiredRuntimeRecordsExecutionSettings = {
    * Delete leases expired for at least this many days; unset keeps them
    */
   model_lease_retention_days?: number | null;
+  /**
+   * Auth Session Retention Days
+   *
+   * Delete sessions expired for at least this many days; unset keeps them
+   */
+  auth_session_retention_days?: number | null;
 };
 
 /**
@@ -2019,6 +2025,10 @@ export type CleanupExpiredRuntimeRecordsJobSettingsResponse = {
    * Model Lease Retention Days
    */
   model_lease_retention_days: number | null;
+  /**
+   * Auth Session Retention Days
+   */
+  auth_session_retention_days: number | null;
 };
 
 /**

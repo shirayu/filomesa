@@ -100,6 +100,11 @@ class CleanupExpiredRuntimeRecordsExecutionSettings(BaseModel):
         gt=0,
         description="Delete leases expired for at least this many days; unset keeps them",
     )
+    auth_session_retention_days: RetentionDays | None = Field(
+        default=None,
+        gt=0,
+        description="Delete sessions expired for at least this many days; unset keeps them",
+    )
 
 
 class MaintenanceExecutionSettings(BaseModel):

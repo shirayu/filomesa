@@ -116,6 +116,7 @@ export const settings: SystemSettingsResponse = {
       batch_limit: 10,
       device_info_retention_days: null,
       model_lease_retention_days: null,
+      auth_session_retention_days: null,
     },
     model_lease_scheduler: {
       enabled: true,
