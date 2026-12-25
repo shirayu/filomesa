@@ -1,5 +1,17 @@
 {
   "title": "Session Information",
   "failedAnswers": "Failed Answers",
-  "latestFailure": "Latest Failure"
+  "latestFailure": "Latest Failure",
+  "statistics": {
+    "title": "Statistics (all branches)",
+    "answers": "Answers",
+    "stoppedAnswers": "Stopped Answers",
+    "inputTokens": "Input Tokens",
+    "outputTokens": "Output Tokens",
+    "totalTokens": "Total Tokens",
+    "answersWithoutTokenTotal": "Answers Without Token Total",
+    "generationTime": "Total Generation Time",
+    "averageTimeToFirstToken": "Average Time to First Token",
+    "loadError": "Statistics could not be loaded."
+  }
 }

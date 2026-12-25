@@ -48,8 +48,15 @@ owns the failure record and the meaning of its source.
 The chat header opens a panel about the whole session, available once the
 session is persisted. It reports the failed answers on every branch, because a
 retried failure leaves the visible branch, and details the newest one with the
-same rows as the message details table. The panel derives this from the loaded
-messages and owns no query or stored state; its content mounts only while open.
+same rows as the message details table. The panel derives the failure rows from
+the loaded messages; its content mounts only while open.
+
+The panel also shows the server's
+[generation statistics](../../../backend/architecture/usecases.md#session-generation-statistics),
+which cover every branch and only the messages that still exist. The frontend
+never recomputes them. Because the query lives in the panel content, a closed
+panel sends no request. An open panel reads them again when the session's
+canonical revision, settlement generation, or set of finished answers changes.
 
 ## Structured Output Display
 

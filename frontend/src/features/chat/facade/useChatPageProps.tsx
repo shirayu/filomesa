@@ -71,7 +71,7 @@ export const useChatPageProps = (state: ChatPageState, handlers: ChatPageHandler
       handleIncludeMediaChange,
       isExporting,
     },
-    meta: { sessionMeta, pendingRemotePresentation },
+    meta: { historyData, sessionMeta, pendingRemotePresentation },
     helpers: { t, handleSuccess, handleError },
     params: { fillComposerTextRef },
   } = state;
@@ -99,7 +99,17 @@ export const useChatPageProps = (state: ChatPageState, handlers: ChatPageHandler
   const titleActions = (
     <>
       <TempChatSaveButton />
-      {currentSessionId ? <SessionInfoButton messages={allMessages} /> : null}
+      {currentSessionId ? (
+        <SessionInfoButton
+          sessionId={currentSessionId}
+          versions={{
+            historyRevision: historyData?.runtime_history.revision,
+            settlementGeneration: historyData?.runtime_history.settlement_generation,
+            metadataRevision: sessionMeta?.revision,
+          }}
+          messages={allMessages}
+        />
+      ) : null}
       <ExportDropdown
         exportFormat={exportFormat}
         onFormatChange={handleFormatChange}

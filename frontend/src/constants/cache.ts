@@ -25,6 +25,8 @@ export const CACHE_KEYS = {
   EXPORT_JOBS: (userId: UserId) => ["exports", userId] as const,
   CHAT_SESSION_META: (sessionId: SessionId) => ["chat", "session-meta", sessionId] as const,
   CHAT_SESSION_META_NONE: ["chat", "session-meta", "none"] as const,
+  CHAT_SESSION_STATISTICS: (sessionId: SessionId, contentVersion: string) =>
+    ["chat", "session-statistics", sessionId, contentVersion] as const,
   CHAT_HISTORY: (sessionId: SessionId) => ["chat", "history", sessionId] as const,
   WORKFLOW_PRESETS: ["workflow", "presets"] as const,
   WORKFLOW_EXECUTION_HISTORY_BASE: (sessionId: SessionId) => ["workflow", "execution-history", sessionId] as const,

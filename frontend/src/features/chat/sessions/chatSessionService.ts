@@ -5,6 +5,7 @@ import {
   deleteChatMessageApiSessionsSessionIdMessagesMessageIdDelete,
   deleteChatSessionApiSessionsSessionIdDelete,
   getChatSessionMetadataApiSessionsSessionIdMetadataGet,
+  getChatSessionStatisticsApiSessionsSessionIdStatisticsGet,
   getRuntimeHistoryApiSessionsSessionIdRuntimeHistoryGet,
   listChatSessionsApiSessionsGet,
   probeRuntimeHistoryApiSessionsSessionIdRuntimeHistoryProbeGet,
@@ -17,6 +18,7 @@ import type {
   ChatSessionListResponse,
   ChatSessionResponse,
   ChatSessionSort,
+  ChatSessionStatisticsResponse,
   ProbeRuntimeHistoryApiSessionsSessionIdRuntimeHistoryProbeGetResponse,
   StopPending,
   TerminalActionSettlement,
@@ -122,6 +124,18 @@ export const chatSessionService = {
       path: { session_id: sessionId },
       signal,
     });
+    return response.data;
+  },
+
+  getSessionStatistics: async (sessionId: SessionId, signal?: AbortSignal): Promise<ChatSessionStatisticsResponse> => {
+    const response = await getChatSessionStatisticsApiSessionsSessionIdStatisticsGet({
+      client: apiClient,
+      path: { session_id: sessionId },
+      signal,
+    });
+    if (!response.data) {
+      throw new Error("Failed to fetch session statistics");
+    }
     return response.data;
   },
 

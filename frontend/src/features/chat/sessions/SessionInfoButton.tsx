@@ -4,15 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverCloseButton, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { useDateTime } from "@/lib/datetime";
 import type { Message } from "@/types/chat";
+import type { SessionId } from "@/types/semantic-types.gen";
 import { GenerationFailureRows } from "../messages/details/GenerationFailureRows";
+import { SessionStatistics, type SessionVersions } from "./SessionStatistics";
 import { summarizeSessionFailures } from "./sessionFailures";
 
 interface SessionInfoProps {
+  sessionId: SessionId;
+  versions: SessionVersions;
   /** Every message of the session, not only the visible branch. */
   messages: readonly Message[];
 }
 
-const SessionInfoContent = ({ messages }: SessionInfoProps) => {
+const SessionInfoContent = ({ sessionId, versions, messages }: SessionInfoProps) => {
   const { t } = useTranslation();
   const { formatDisplay } = useDateTime();
   const { count, latest } = summarizeSessionFailures(messages);
@@ -26,6 +30,7 @@ const SessionInfoContent = ({ messages }: SessionInfoProps) => {
           {count}
         </span>
       </div>
+      <SessionStatistics sessionId={sessionId} versions={versions} messages={messages} />
       {latest && (
         <section className="space-y-1 border-t border-border pt-2">
           <h3 className="text-xs font-semibold text-muted-foreground">{t("chat.sessionInfo.latestFailure")}</h3>
@@ -45,7 +50,7 @@ const SessionInfoContent = ({ messages }: SessionInfoProps) => {
 };
 
 /** Header entry to information about the whole session; the content exists only while the popover is open. */
-export const SessionInfoButton = ({ messages }: SessionInfoProps) => {
+export const SessionInfoButton = (props: SessionInfoProps) => {
   const { t } = useTranslation();
   const title = t("chat.sessionInfo.title");
 
@@ -70,7 +75,7 @@ export const SessionInfoButton = ({ messages }: SessionInfoProps) => {
         className="max-h-[min(32rem,var(--radix-popover-content-available-height,32rem))] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto"
       >
         <PopoverCloseButton closeLabel={t("common.actions.close")} />
-        <SessionInfoContent messages={messages} />
+        <SessionInfoContent {...props} />
       </PopoverContent>
     </Popover>
   );
