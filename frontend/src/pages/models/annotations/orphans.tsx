@@ -17,7 +17,7 @@ export const ModelOrphansAnnotationsPage = () => {
       // lint: closed-contract-boundary-exempt - DOM URLSearchParams API only accepts raw string values
       params.set("target", target);
     }
-    navigate(`${ROUTES.MODELS_ANNOTATIONS_ROOT}?${params.toString()}`);
+    void navigate(`${ROUTES.MODELS_ANNOTATIONS_ROOT}?${params.toString()}`);
   };
 
   return (

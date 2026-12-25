@@ -74,7 +74,7 @@ export const useChatImport = (
     const newSessionId = session.id;
     commitRevisionFromCreateResponse(session);
     publishChatSessionChanged(newSessionId, CHAT_SESSION_CHANGED_MUTATION.IMPORTED);
-    navigate(`${ROUTES.CHAT}/${newSessionId}`);
+    void navigate(`${ROUTES.CHAT}/${newSessionId}`);
 
     if (onSuccess) {
       onSuccess("Chat imported successfully");

@@ -18,7 +18,7 @@ export const ApiKeySuccessDialog = ({ open, onClose, apiKey }: ApiKeySuccessDial
   const { showApiKey, toggleApiKeyVisibility, copyApiKey } = useApiKeyDisplay();
 
   const handleCopyApiKey = () => {
-    copyApiKey(apiKey);
+    void copyApiKey(apiKey);
   };
 
   return (

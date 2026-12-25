@@ -48,6 +48,6 @@ export const createSessionDepartureCommand = ({
 
     clearChat();
     setCurrentSessionId(undefined);
-    navigate(ROUTES.CHAT);
+    void navigate(ROUTES.CHAT);
   };
 };

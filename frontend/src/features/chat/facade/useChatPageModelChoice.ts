@@ -28,7 +28,7 @@ export const useChatPageModelChoice = (
       triggerReset();
       return;
     }
-    navigate(buildChatUrl());
+    void navigate(buildChatUrl());
   }, [isTempMode, navigate, triggerReset]);
   return useChatModelChoice({
     boundaryKey: createChatBoundaryKeyForSessionState({ isTempMode, currentSessionId }),

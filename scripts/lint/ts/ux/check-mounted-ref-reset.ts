@@ -245,5 +245,5 @@ export const runCheck = (rootDir: string = process.cwd()): Issue[] => {
 };
 
 if (isCli(import.meta.url)) {
-  runCli(() => runCheck(), "Mounted-ref reset usage passed.");
+  void runCli(() => runCheck(), "Mounted-ref reset usage passed.");
 }

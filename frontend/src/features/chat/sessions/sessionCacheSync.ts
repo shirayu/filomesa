@@ -68,7 +68,7 @@ export const invalidateWorkflowExecutionHistoryCache = (
     return;
   }
 
-  queryClient.invalidateQueries({
+  void queryClient.invalidateQueries({
     queryKey: CACHE_KEYS.WORKFLOW_EXECUTION_HISTORY_BASE(syncedSessionId),
   });
 };

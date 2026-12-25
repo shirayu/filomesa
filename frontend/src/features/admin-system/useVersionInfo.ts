@@ -26,7 +26,7 @@ export const useVersionInfo = () => {
 
   useEffect(() => {
     // biome-ignore lint/nursery/useReactCompiler: starts an asynchronous load on mount, which sets its loading state before awaiting
-    refresh();
+    void refresh();
   }, [refresh]);
 
   return { versionInfo, isLoading, error, refresh };

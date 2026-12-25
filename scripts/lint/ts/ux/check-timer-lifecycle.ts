@@ -125,5 +125,5 @@ export const runCheck = (rootDir: string = process.cwd()): Issue[] => {
 };
 
 if (isCli(import.meta.url)) {
-  runCli(() => runCheck(), "Timer lifecycle usage passed.");
+  void runCli(() => runCheck(), "Timer lifecycle usage passed.");
 }

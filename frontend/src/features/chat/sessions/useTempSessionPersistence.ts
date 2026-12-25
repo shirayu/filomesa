@@ -79,7 +79,7 @@ export const useTempSessionPersistence = ({
       onSessionCreated?.(newSessionId);
       handleSuccess(t("chat.temp.saveSuccess"));
       await queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_SESSIONS, refetchType: "none" });
-      navigate(`${ROUTES.CHAT}/${newSessionId}`, { replace: false });
+      void navigate(`${ROUTES.CHAT}/${newSessionId}`, { replace: false });
       return { status: "saved", sessionId: newSessionId };
     } catch (error) {
       handleError(error, t("chat.temp.saveFailed"));

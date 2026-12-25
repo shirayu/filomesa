@@ -77,7 +77,7 @@ export const useAuthLogout = ({
     } catch {
       // Server failure: local cleanup already happened; skip the count notification.
     } finally {
-      navigate(ROUTES.LOGIN);
+      void navigate(ROUTES.LOGIN);
     }
   };
 
@@ -89,7 +89,7 @@ export const useAuthLogout = ({
     } catch {
       // Server failure: local cleanup already happened; skip the count notification.
     } finally {
-      navigate(ROUTES.LOGIN);
+      void navigate(ROUTES.LOGIN);
     }
   };
 
@@ -98,7 +98,7 @@ export const useAuthLogout = ({
     clearLocalAuthSession();
     authRecoveryService.setRecoveryEnabled(false);
     crossTabEventService.publish({ type: CROSS_TAB_EVENT_TYPE.AUTH_LOGOUT, payload: {} });
-    navigate(ROUTES.LOGIN);
+    void navigate(ROUTES.LOGIN);
   };
 
   return {

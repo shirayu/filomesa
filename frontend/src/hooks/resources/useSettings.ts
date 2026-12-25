@@ -63,7 +63,7 @@ const useSettingsMutation = <TBody>(
     successMessage,
     onSuccess: (data) => {
       queryClient.setQueryData(CACHE_KEYS.SYSTEM_SETTINGS || ["system-settings"], data);
-      queryClient.invalidateQueries({ queryKey: CACHE_KEYS.SYSTEM_SETTINGS || ["system-settings"] });
+      void queryClient.invalidateQueries({ queryKey: CACHE_KEYS.SYSTEM_SETTINGS || ["system-settings"] });
     },
   });
 };
@@ -214,7 +214,7 @@ export const useRefreshLlmCatalog = () => {
     authRecoveryPolicy: { mode: "authenticated-only" },
     successMessage: t("settings.messages.llmCatalogRefreshSuccess"),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CACHE_KEYS.LLM_CATALOG_STATUS });
+      void queryClient.invalidateQueries({ queryKey: CACHE_KEYS.LLM_CATALOG_STATUS });
     },
   });
 };

@@ -72,7 +72,7 @@ export function AdminSettingsPageTemplate({ children, ...props }: AdminSettingsP
   );
 
   const handleEditSuccess = () => {
-    queryClient.invalidateQueries({ queryKey: CACHE_KEYS.SYSTEM_SETTINGS || ["system-settings"] });
+    void queryClient.invalidateQueries({ queryKey: CACHE_KEYS.SYSTEM_SETTINGS || ["system-settings"] });
   };
 
   const backLink = getAdminDashboardBackLink(t("admin.dashboard.back"));

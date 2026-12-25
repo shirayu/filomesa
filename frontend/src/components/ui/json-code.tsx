@@ -24,7 +24,7 @@ export const JsonCode = ({ code, className }: { code: string; className?: string
       }
     };
 
-    highlight();
+    void highlight();
 
     return () => {
       cancelled = true;

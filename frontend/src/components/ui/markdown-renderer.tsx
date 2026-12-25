@@ -87,7 +87,7 @@ const CodeBlock = ({
       }
     };
 
-    highlightCode();
+    void highlightCode();
 
     return () => {
       cancelled = true;

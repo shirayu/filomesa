@@ -57,7 +57,7 @@ export const MessageActionButtons = ({
     if (!handler || !message.id) {
       return;
     }
-    handler(message.id);
+    void handler(message.id);
   };
 
   const showAssistantActions = message.role === MESSAGE_ROLE.ASSISTANT && onRegenerate;

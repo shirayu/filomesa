@@ -380,7 +380,7 @@ describe("Image Attachment Pipeline", () => {
       );
 
       await act(async () => {
-        userEvent.upload(fileInput, files);
+        await userEvent.upload(fileInput, files);
       });
 
       await user.click(screen.getByTitle("chat.attachment.addMenu"));
@@ -403,7 +403,7 @@ describe("Image Attachment Pipeline", () => {
 
       // Attach file in non-temp mode
       await act(async () => {
-        userEvent.upload(fileInput, file);
+        await userEvent.upload(fileInput, file);
       });
 
       await waitFor(() => {

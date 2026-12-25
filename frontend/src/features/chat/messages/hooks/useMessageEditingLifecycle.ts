@@ -112,7 +112,7 @@ export const useMessageEditingLifecycle = ({
   const discardAttachments = useCallback(() => {
     void editAttachmentActions.discard();
     void editAudioAttachmentActions.discard();
-    editTextAttachmentActions.discard();
+    void editTextAttachmentActions.discard();
     discardLibraryAttachments();
     clearAttachmentOrder();
   }, [

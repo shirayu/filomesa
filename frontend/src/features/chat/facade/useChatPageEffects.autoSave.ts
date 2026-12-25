@@ -126,9 +126,9 @@ export const useAutoSaveEffect = ({
       if (result?.session?.id && !job.sessionId) {
         if (!isTempMode) onSessionPromoted?.(result.session.id);
         setCurrentSessionId(result.session.id);
-        navigate(`${ROUTES.CHAT}/${result.session.id}`, { replace: false });
+        void navigate(`${ROUTES.CHAT}/${result.session.id}`, { replace: false });
       }
-      queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_SESSIONS });
+      void queryClient.invalidateQueries({ queryKey: CACHE_KEYS.CHAT_SESSIONS });
       synchronizeCanonicalMessages(result?.saved_messages, job.messages, applyCanonicalMessage);
       syncCanonicalHistoryCache(queryClient, result, job.sessionId);
       invalidateWorkflowExecutionHistoryCache(queryClient, result, job.sessionId);
