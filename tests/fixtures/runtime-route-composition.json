@@ -1,7 +1,7 @@
 {
   "schema_version": "1",
-  "route_count": 121,
-  "ordered_manifest_digest": "f7e64908da0cca6d82961d2d7cae24c33662cd9806008103a0e3591d31876295",
+  "route_count": 122,
+  "ordered_manifest_digest": "ed426faa4609ad2ca5f726febd51d2fca8d152b0760ce8be91cc084a0242978f",
   "registration_route_counts": {
     "admin-api-key": 1,
     "admin-media": 8,
@@ -17,7 +17,7 @@
     "chat-session-export-zip": 2,
     "chat-session-import-zip": 2,
     "chat-session-mutations": 3,
-    "chat-sessions-detail": 5,
+    "chat-sessions-detail": 6,
     "chat-sessions-list": 2,
     "export-jobs": 6,
     "framework": 1,
