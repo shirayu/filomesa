@@ -1,10 +1,12 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { buildMessageId, buildSessionId, buildUserId } from "@/test/utils/semantic-type-builders";
 import type { GenerationFailure } from "@/types/api/types.gen";
 import type { Message } from "@/types/chat";
 import { parseErrorId } from "@/types/semantic-types.gen";
+import { chatSessionService } from "./chatSessionService";
 import { SessionInfoButton } from "./SessionInfoButton";
 
 const OLDER_ID = "0190f3f0-0000-7000-8000-000000000001";
@@ -21,9 +23,21 @@ const answer = (id: string, createdAt: string, failure?: GenerationFailure): Mes
   generation_result: failure ? { failure } : { finish_reason: "stop" },
 });
 
+beforeEach(() => {
+  vi.spyOn(chatSessionService, "getSessionStatistics").mockReturnValue(new Promise(() => {}));
+});
+
 const openPanel = async (messages: Message[]) => {
   const user = userEvent.setup();
-  render(<SessionInfoButton messages={messages} />);
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <SessionInfoButton
+        sessionId={buildSessionId("session")}
+        versions={{ historyRevision: undefined, settlementGeneration: undefined, metadataRevision: undefined }}
+        messages={messages}
+      />
+    </QueryClientProvider>,
+  );
   expect(screen.queryByTestId("session-info-content")).not.toBeInTheDocument();
   await user.click(screen.getByRole("button", { name: "Session Information" }));
   return within(screen.getByTestId("session-info-content"));
