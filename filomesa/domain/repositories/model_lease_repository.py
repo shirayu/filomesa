@@ -161,6 +161,15 @@ class ModelLeaseProviderFailureRepositoryInterface(
 
 
 @runtime_checkable
+class ModelLeaseCleanupRepositoryInterface(Protocol):
+    """Retention cleanup boundary for expired leases."""
+
+    async def delete_expired(self, *, expired_before: datetime, limit: int) -> int:
+        """Delete up to ``limit`` leases that expired before the cutoff, returning the count."""
+        ...  # pragma: no cover
+
+
+@runtime_checkable
 class ModelLeaseRepositoryInterface(
     ModelLeaseQueryRepositoryInterface,
     ModelLeaseAcquireRepositoryInterface,
@@ -170,6 +179,7 @@ class ModelLeaseRepositoryInterface(
     ModelLeaseListRepositoryInterface,
     ModelLeaseSchedulerQueryRepositoryInterface,
     ModelLeaseProviderFailureRepositoryInterface,
+    ModelLeaseCleanupRepositoryInterface,
     Protocol,
 ):
     """Composite persistence interface retained for infrastructure wiring."""
