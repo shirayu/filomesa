@@ -3,7 +3,7 @@
 from datetime import datetime
 from typing import Any, cast
 
-from sqlalchemy import asc, desc
+from sqlalchemy import asc, delete, desc
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.sql.elements import ColumnElement
 from sqlmodel import select, update
@@ -126,6 +126,20 @@ class AuthSessionRepository(AuthSessionRepositoryInterface):
         model.last_seen_at = last_seen_at
         await self.db.flush()
         return True
+
+    async def delete_expired(self, *, expired_before: datetime, limit: int) -> int:
+        """Delete up to ``limit`` sessions that expired before the cutoff, returning the count."""
+        candidates = await self.db.execute(
+            select(cast("Any", AuthSessionModel.id))
+            .where(cast("ColumnElement[bool]", AuthSessionModel.expires_at < expired_before))
+            .order_by(asc(cast("Any", AuthSessionModel.expires_at)))
+            .limit(limit)
+        )
+        expired: list[AuthSessionId] = list(candidates.scalars().all())
+        if not expired:
+            return 0
+        result = await self.db.execute(delete(AuthSessionModel).where(cast("Any", AuthSessionModel.id).in_(expired)))
+        return cast("int", cast("Any", result).rowcount)
 
     def _convert_to_domain_entity(self, model: AuthSessionModel) -> DomainAuthSession:
         """Convert infrastructure model to domain entity."""
