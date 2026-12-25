@@ -185,6 +185,28 @@ class ModelLeaseRepositoryImpl(ModelLeaseControlMixin, ModelLeaseProviderFailure
         )
         return cast(Any, result).rowcount == 1
 
+    async def delete_expired(self, *, expired_before: datetime, limit: int) -> int:
+        """Delete up to ``limit`` leases that expired before the cutoff.
+
+        Rows locked by a concurrent lease operation are left for a later run.
+        Acquire command snapshots are retained: they answer a retried command
+        for as long as the caller can send it.
+        """
+        candidates = await self._session.execute(
+            select(cast(Any, ModelLeaseModel.lease_id))
+            .where(cast(Any, ModelLeaseModel.expires_at) < expired_before)
+            .order_by(cast(Any, ModelLeaseModel.expires_at))
+            .limit(limit)
+            .with_for_update(skip_locked=True)
+        )
+        expired: list[ModelLeaseId] = list(candidates.scalars().all())
+        if not expired:
+            return 0
+        result = await self._session.execute(
+            delete(ModelLeaseModel).where(cast(Any, ModelLeaseModel.lease_id).in_(expired))
+        )
+        return cast(Any, result).rowcount
+
     async def release_all(
         self,
         *,

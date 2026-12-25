@@ -104,6 +104,7 @@ const maintenanceSettings: MaintenanceSettingsResponse = {
     timeout_seconds: trustedDurationSeconds(146),
     batch_limit: 147,
     device_info_retention_days: 148,
+    model_lease_retention_days: 149,
   },
   model_lease_scheduler: {
     enabled: true,
@@ -201,7 +202,7 @@ describe("admin maintenance settings page", () => {
     expect(screen.getByRole("spinbutton", { name: "Batch Limit" })).toHaveValue(113);
     expect(screen.getByRole("spinbutton", { name: "Retention (days)" })).toHaveValue(114);
     expect(screen.getByRole("spinbutton", { name: "Pending Retention (seconds)" })).toHaveValue(118);
-    expect(screen.getAllByRole("spinbutton")).toHaveLength(15);
+    expect(screen.getAllByRole("spinbutton")).toHaveLength(16);
     expect(screen.getByRole("button", { name: /save/i })).toBeDisabled();
   });
 
@@ -254,7 +255,11 @@ describe("admin maintenance settings page", () => {
       },
       cleanup_expired_temporary_assets: { batch_size: 136 },
       cleanup_expired_browser_check_users: { batch_size: 143 },
-      cleanup_expired_runtime_records: { batch_limit: 147, device_info_retention_days: 148 },
+      cleanup_expired_runtime_records: {
+        batch_limit: 147,
+        device_info_retention_days: 148,
+        model_lease_retention_days: 149,
+      },
     });
     expect(mockChatStreamingMutateAsync).not.toHaveBeenCalled();
   });
@@ -298,13 +303,13 @@ describe("admin maintenance settings page", () => {
     expect(mockChatStreamingMutateAsync).not.toHaveBeenCalled();
   });
 
-  it("resets all 15 execution limits to the shipped defaults, leaving optional limits unset, without saving", async () => {
+  it("resets all 16 execution limits to the shipped defaults, leaving optional limits unset, without saving", async () => {
     const user = userEvent.setup();
     render(<AdminMaintenanceSettingsPage />);
 
     const resetButtons = screen.getAllByRole("button", { name: "Reset to default" });
-    expect(resetButtons).toHaveLength(15);
-    expect(screen.getAllByText("Default: not set")).toHaveLength(3);
+    expect(resetButtons).toHaveLength(16);
+    expect(screen.getAllByText("Default: not set")).toHaveLength(4);
 
     for (const button of resetButtons) {
       await user.click(button);
@@ -326,6 +331,7 @@ describe("admin maintenance settings page", () => {
       "cleanup_expired_browser_check_users.batch_size": 100,
       "cleanup_expired_runtime_records.batch_limit": 500,
       "cleanup_expired_runtime_records.device_info_retention_days": null,
+      "cleanup_expired_runtime_records.model_lease_retention_days": null,
     };
     for (const [field, expected] of Object.entries(expectedDefaults)) {
       expect(getInput(field), field).toHaveValue(expected);

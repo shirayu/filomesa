@@ -6,6 +6,7 @@ from typing import cast
 
 from filomesa.domain.repositories.model_lease_repository import (
     ModelLeaseAcquireRepositoryInterface,
+    ModelLeaseCleanupRepositoryInterface,
     ModelLeaseListRepositoryInterface,
     ModelLeaseProviderFailureRepositoryInterface,
     ModelLeaseQueryRepositoryInterface,
@@ -58,6 +59,10 @@ class ModelLeaseRepositoryAccessMixin:
 
     @property
     def model_lease_scheduler_query(self) -> ModelLeaseSchedulerQueryRepositoryInterface:
+        return self._model_lease_repos.model_lease
+
+    @property
+    def model_lease_cleanup(self) -> ModelLeaseCleanupRepositoryInterface:
         return self._model_lease_repos.model_lease
 
     @property

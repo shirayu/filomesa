@@ -269,6 +269,16 @@ export const adminSettingsInputConstraintFixtures: readonly SettingsInputConstra
     acceptsNull: true,
   },
   {
+    surface: "admin-maintenance",
+    field: "cleanup_expired_runtime_records.model_lease_retention_days",
+    contract: "zMaintenanceExecutionSettings",
+    min: 1,
+    step: 1,
+    invalidValues: [-1, 0, 0.5],
+    validValues: [1],
+    acceptsNull: true,
+  },
+  {
     surface: "admin-chat-streaming",
     field: "chat_streaming.abort_persist_timeout_seconds",
     contract: "zChatStreamingSettings",

@@ -441,6 +441,10 @@ class StubUnitOfWork(ExportJobUnitOfWorkStubMixin, OperatorUnitOfWorkStubMixin, 
         return self._reject_model_lease_capability()
 
     @property
+    def model_lease_cleanup(self) -> Never:
+        return self._reject_model_lease_capability()
+
+    @property
     def model_lease_provider_failure(self) -> Never:
         return self._reject_model_lease_capability()
 

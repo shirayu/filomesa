@@ -53,6 +53,7 @@ from filomesa.domain.repositories.media_asset_repository import (
 from filomesa.domain.repositories.media_reference_query import MediaReferenceQueryRepositoryInterface
 from filomesa.domain.repositories.model_lease_repository import (
     ModelLeaseAcquireRepositoryInterface,
+    ModelLeaseCleanupRepositoryInterface,
     ModelLeaseListRepositoryInterface,
     ModelLeaseProviderFailureRepositoryInterface,
     ModelLeaseQueryRepositoryInterface,
@@ -292,6 +293,9 @@ class UnitOfWorkInterface(ExportJobUnitOfWorkInterface, Protocol):
 
     @property
     def model_lease_scheduler_query(self) -> ModelLeaseSchedulerQueryRepositoryInterface: ...  # pragma: no cover
+
+    @property
+    def model_lease_cleanup(self) -> ModelLeaseCleanupRepositoryInterface: ...  # pragma: no cover
 
     @property
     def model_lease_coordination(self) -> ModelLeaseCoordinationInterface: ...  # pragma: no cover

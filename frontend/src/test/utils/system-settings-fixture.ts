@@ -90,6 +90,7 @@ export const mockMaintenanceSettingsResponse = (): MaintenanceSettingsResponse =
     timeout_seconds: trustedDurationSeconds(300),
     batch_limit: 500,
     device_info_retention_days: null,
+    model_lease_retention_days: null,
   },
   model_lease_scheduler: {
     enabled: true,

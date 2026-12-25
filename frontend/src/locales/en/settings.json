@@ -112,6 +112,7 @@
     "maintenanceBatchSize": "Batch Size",
     "maintenanceTargetBatchLimit": "Batch Limit per Target",
     "maintenanceDeviceInfoRetentionDays": "Orphaned Device Label Retention (days)",
+    "maintenanceModelLeaseRetentionDays": "Expired Model Lease Retention (days)",
     "chatStreamingAbortPersistTimeoutSeconds": "Abort Persistence Timeout (seconds)"
   },
   "validation": {
