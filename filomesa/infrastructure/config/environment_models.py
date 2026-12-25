@@ -169,7 +169,7 @@ class EnvironmentCleanupOldSessionsJobSettings(BaseModel):
 class EnvironmentCleanupExpiredRuntimeRecordsJobSettings(BaseModel):
     """Environment input for expired and orphaned runtime record cleanup."""
 
-    enabled: bool = False
+    enabled: bool = True
     interval_seconds: DurationSeconds = Field(default=3600, gt=0)
     startup_delay_seconds: DurationSeconds = Field(default=4 * 60, ge=0)
     timeout_seconds: DurationSeconds = Field(default=300, gt=0)

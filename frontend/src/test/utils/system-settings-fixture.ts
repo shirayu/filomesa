@@ -84,7 +84,7 @@ export const mockMaintenanceSettingsResponse = (): MaintenanceSettingsResponse =
     batch_size: 100,
   },
   cleanup_expired_runtime_records: {
-    enabled: false,
+    enabled: true,
     interval_seconds: trustedDurationSeconds(3600),
     startup_delay_seconds: trustedDurationSeconds(240),
     timeout_seconds: trustedDurationSeconds(300),
