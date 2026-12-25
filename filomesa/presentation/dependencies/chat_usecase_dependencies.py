@@ -46,6 +46,7 @@ from filomesa.usecase.chat.delete_chat_session import DeleteChatSessionUseCase
 from filomesa.usecase.chat.durable_action_heartbeat import UnitOfWorkFactory
 from filomesa.usecase.chat.get_chat_history import GetChatHistoryUseCase
 from filomesa.usecase.chat.get_chat_session_metadata import GetChatSessionMetadataUseCase
+from filomesa.usecase.chat.get_chat_session_statistics import GetChatSessionStatisticsUseCase
 from filomesa.usecase.chat.get_runtime_history import (
     GetRuntimeHistoryUseCase,
     ProbeRuntimeHistoryUseCase,
@@ -161,6 +162,13 @@ async def get_get_chat_session_metadata_usecase(
 ) -> GetChatSessionMetadataUseCase:
     """Dependency provider for GetChatSessionMetadataUseCase."""
     return GetChatSessionMetadataUseCase(chat_session_query)
+
+
+async def get_get_chat_session_statistics_usecase(
+    uow: UnitOfWorkInterface = Depends(get_unit_of_work),
+) -> GetChatSessionStatisticsUseCase:
+    """Dependency provider for GetChatSessionStatisticsUseCase."""
+    return GetChatSessionStatisticsUseCase(uow)
 
 
 async def get_delete_chat_session_usecase(

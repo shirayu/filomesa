@@ -104,6 +104,7 @@ class APIRoute(StrEnum):
     CHAT_SESSION_EXPORT_ZIP = "/sessions/{session_id}/export/zip"
     CHAT_SESSION_METADATA = "/sessions/{session_id}/metadata"
     CHAT_SESSION_SEARCH = "/sessions/{session_id}/search"
+    CHAT_SESSION_STATISTICS = "/sessions/{session_id}/statistics"
     CHAT_SESSION_MESSAGES = "/sessions/{session_id}/messages"
     CHAT_MESSAGE_BY_ID = "/sessions/{session_id}/messages/{message_id}"
     CHAT_BRANCH_DELETE = "/sessions/{session_id}/messages/branches"

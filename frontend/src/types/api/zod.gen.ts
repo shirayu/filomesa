@@ -636,6 +636,23 @@ export const zChatSessionSort = z.enum([
 ]);
 
 /**
+ * ChatSessionStatisticsResponse
+ *
+ * Generation statistics of one chat session.
+ */
+export const zChatSessionStatisticsResponse = z.object({
+  generation_count: z.int().gte(0),
+  failed_count: z.int().gte(0),
+  aborted_count: z.int().gte(0),
+  prompt_tokens: z.int().gte(0).transform((v) => v as TokenCount).nullable(),
+  completion_tokens: z.int().gte(0).transform((v) => v as TokenCount).nullable(),
+  total_tokens: z.int().gte(0).transform((v) => v as TokenCount).nullable(),
+  missing_total_tokens_count: z.int().gte(0),
+  total_duration_ms: z.int().gte(0).transform((v) => v as DurationMilliseconds).nullable(),
+  average_time_to_first_token_ms: z.int().gte(0).transform((v) => v as DurationMilliseconds).nullable()
+});
+
+/**
  * ChatStreamingSettings
  *
  * Database-owned chat streaming settings.
@@ -6778,6 +6795,15 @@ export const zGetChatSessionMetadataApiSessionsSessionIdMetadataGetPath = z.obje
  * Successful Response
  */
 export const zGetChatSessionMetadataApiSessionsSessionIdMetadataGetResponse = zChatSessionResponse;
+
+export const zGetChatSessionStatisticsApiSessionsSessionIdStatisticsGetPath = z.object({
+  session_id: z.uuid().transform((v) => v as SessionId)
+});
+
+/**
+ * Successful Response
+ */
+export const zGetChatSessionStatisticsApiSessionsSessionIdStatisticsGetResponse = zChatSessionStatisticsResponse;
 
 export const zExportChatSessionApiSessionsSessionIdExportGetPath = z.object({
   session_id: z.uuid().transform((v) => v as SessionId)

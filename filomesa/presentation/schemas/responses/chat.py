@@ -6,6 +6,7 @@ from typing import Annotated, Any
 from pydantic import BaseModel, Discriminator, Field, Tag, TypeAdapter
 
 from filomesa.domain.value_objects.chat_session import ChatSessionMetadata
+from filomesa.domain.value_objects.chat_session_statistics import ChatSessionStatistics
 from filomesa.domain.value_objects.content_part import (
     ContentPartType,
     DecisionInputPart,
@@ -224,3 +225,7 @@ class CrossSessionSearchChatMessagesResponse(BaseModel):
     total_count: int
     offset: int
     limit: int
+
+
+class ChatSessionStatisticsResponse(ChatSessionStatistics):
+    """Generation statistics of one chat session."""

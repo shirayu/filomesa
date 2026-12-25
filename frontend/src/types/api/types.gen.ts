@@ -1677,6 +1677,58 @@ export type ChatSessionResponse = {
 export type ChatSessionSort = 'last_activity_desc' | 'last_activity_asc' | 'created_at_desc' | 'created_at_asc' | 'title_asc' | 'title_desc';
 
 /**
+ * ChatSessionStatisticsResponse
+ *
+ * Generation statistics of one chat session.
+ */
+export type ChatSessionStatisticsResponse = {
+  /**
+   * Generation Count
+   */
+  generation_count: number;
+  /**
+   * Failed Count
+   *
+   * Generations that record a failure, whoever observed it.
+   */
+  failed_count: number;
+  /**
+   * Aborted Count
+   *
+   * Generations stopped before completion without a failure.
+   */
+  aborted_count: number;
+  /**
+   * Prompt Tokens
+   */
+  prompt_tokens: TokenCount | null;
+  /**
+   * Completion Tokens
+   */
+  completion_tokens: TokenCount | null;
+  /**
+   * Total Tokens
+   */
+  total_tokens: TokenCount | null;
+  /**
+   * Missing Total Tokens Count
+   *
+   * Generations absent from `total_tokens`.
+   */
+  missing_total_tokens_count: number;
+  /**
+   * Total Duration Ms
+   *
+   * Sum over the generations that record both a start and a later completion.
+   */
+  total_duration_ms: DurationMilliseconds | null;
+  /**
+   * Average Time To First Token Ms
+   */
+  average_time_to_first_token_ms: DurationMilliseconds | null;
+};
+
+/**
  * ChatSettingsGroup
  *
  * Chat region: thin wrapper composing title generation, session display, export,
@@ -13328,6 +13380,50 @@ export type GetChatSessionMetadataApiSessionsSessionIdMetadataGetResponses = {
 };
 
 export type GetChatSessionMetadataApiSessionsSessionIdMetadataGetResponse = GetChatSessionMetadataApiSessionsSessionIdMetadataGetResponses[keyof GetChatSessionMetadataApiSessionsSessionIdMetadataGetResponses];
+
+export type GetChatSessionStatisticsApiSessionsSessionIdStatisticsGetData = {
+  body?: never;
+  path: {
+    /**
+     * Session Id
+     *
+     * Session unique identifier
+     */
+    session_id: SessionId;
+  };
+  query?: never;
+  url: '/api/sessions/{session_id}/statistics';
+};
+
+export type GetChatSessionStatisticsApiSessionsSessionIdStatisticsGetErrors = {
+  /**
+   * Unauthorized
+   */
+  401: ErrorResponse;
+  /**
+   * Forbidden
+   */
+  403: ErrorResponse;
+  /**
+   * Not Found
+   */
+  404: ErrorResponse;
+  /**
+   * Unprocessable Content
+   */
+  422: ErrorResponse;
+};
+
+export type GetChatSessionStatisticsApiSessionsSessionIdStatisticsGetError = GetChatSessionStatisticsApiSessionsSessionIdStatisticsGetErrors[keyof GetChatSessionStatisticsApiSessionsSessionIdStatisticsGetErrors];
+
+export type GetChatSessionStatisticsApiSessionsSessionIdStatisticsGetResponses = {
+  /**
+   * Successful Response
+   */
+  200: ChatSessionStatisticsResponse;
+};
+
+export type GetChatSessionStatisticsApiSessionsSessionIdStatisticsGetResponse = GetChatSessionStatisticsApiSessionsSessionIdStatisticsGetResponses[keyof GetChatSessionStatisticsApiSessionsSessionIdStatisticsGetResponses];
 
 export type ExportChatSessionApiSessionsSessionIdExportGetData = {
   body?: never;

@@ -9,6 +9,7 @@ from filomesa.presentation.dependencies.usecase_dependencies import (
     get_delete_chat_session_usecase,
     get_get_chat_history_usecase,
     get_get_chat_session_metadata_usecase,
+    get_get_chat_session_statistics_usecase,
     get_search_all_chat_messages_usecase,
     get_search_chat_messages_usecase,
 )
@@ -29,6 +30,7 @@ from filomesa.presentation.schemas.requests.chat import (
 )
 from filomesa.presentation.schemas.responses.chat import (
     ChatSessionResponse,
+    ChatSessionStatisticsResponse,
     CrossSessionSearchChatMessagesResponse,
     DeleteChatSessionResponse,
     SearchChatMessagesResponse,
@@ -46,6 +48,10 @@ from filomesa.usecase.chat.get_chat_history import (
 from filomesa.usecase.chat.get_chat_session_metadata import (
     GetChatSessionMetadataUseCase,
     GetChatSessionMetadataUseCaseRequest,
+)
+from filomesa.usecase.chat.get_chat_session_statistics import (
+    GetChatSessionStatisticsUseCase,
+    GetChatSessionStatisticsUseCaseRequest,
 )
 from filomesa.usecase.chat.search_all_chat_messages import (
     SearchAllChatMessagesUseCase,
@@ -112,6 +118,28 @@ async def get_chat_session_metadata(
     )
     result = await usecase.execute(request)
     return build_chat_session_response(result.session)
+
+
+@router.get(
+    APIRoute.CHAT_SESSION_STATISTICS,
+    response_model=ChatSessionStatisticsResponse,
+    responses={
+        401: {"model": ErrorResponse},
+        403: {"model": ErrorResponse},
+        404: {"model": ErrorResponse},
+        422: {"model": ErrorResponse},
+    },
+)
+async def get_chat_session_statistics(
+    session_id: SessionId,
+    current_user: User = Depends(get_current_user),
+    usecase: GetChatSessionStatisticsUseCase = Depends(get_get_chat_session_statistics_usecase),
+):
+    """Get totals over the generations every branch of a session currently holds."""
+    assert current_user.id is not None
+    request = GetChatSessionStatisticsUseCaseRequest(session_id=session_id, user_id=current_user.id)
+    result = await usecase.execute(request)
+    return ChatSessionStatisticsResponse.model_validate(result.statistics, from_attributes=True)
 
 
 @router.get(
