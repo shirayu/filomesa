@@ -63,8 +63,9 @@ with the other maintenance execution limits.
 One job, `cleanup_expired_runtime_records`, owns deletion of runtime rows that
 outlive their purpose. Each target has its own database-owned retention setting
 and is left untouched while that setting is unset, which is the shipped state:
-deletion is irreversible, so an operator opts in per target. The job also has to
-be enabled in the deployment environment.
+deletion is irreversible, so an administrator opts in per target. The job itself
+is enabled by default, so saving a retention value is enough to start deletion;
+a deployment can switch the whole job off in its environment.
 
 Device labels (`auth_session_device_info`) have no user column or foreign key,
 so they survive the deletion of their sessions, including the cascade from user

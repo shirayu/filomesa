@@ -84,7 +84,7 @@ def test_register_maintenance_jobs_registers_cleanup_old_sessions() -> None:
     assert scheduler.register.call_count == _EXPECTED_JOB_COUNT
     jobs = _registered_jobs(scheduler)
     assert jobs[CleanupExpiredRuntimeRecordsJob] == {
-        "enabled": False,
+        "enabled": True,
         "interval_seconds": 3600,
         "startup_delay_seconds": 240,
         "timeout_seconds": 300,

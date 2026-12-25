@@ -146,7 +146,7 @@ def _sample_response(*, api_key: str | None = None) -> SystemSettingsResponse:
                     "batch_size": 100,
                 },
                 "cleanup_expired_runtime_records": {
-                    "enabled": False,
+                    "enabled": True,
                     "interval_seconds": 3600,
                     "startup_delay_seconds": 240,
                     "timeout_seconds": 300,
