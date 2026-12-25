@@ -73,11 +73,17 @@
       },
       "suspicious": {
         "noExplicitAny": "error",
+        "noConstantBinaryExpressions": "error",
+        "noSkippedTests": "error",
+        "useErrorMessage": "error",
         "noUnknownAtRules": "off"
       },
       "nursery": {
         "noDuplicateMapKeys": "error",
         "noYamlBooleanKeys": "error",
+        "useExhaustiveSwitchCases": "error",
+        "usePromiseRejectErrors": "error",
+        "noUnmodifiedLoopCondition": "error",
         "useReactCompiler": "error"
       },
       "complexity": {
