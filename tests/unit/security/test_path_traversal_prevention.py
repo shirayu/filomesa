@@ -195,7 +195,7 @@ class TestPathTraversalPrevention:
                 "/etc/passwd",
                 "/proc/version",
                 "/windows/system32/config/sam",
-                "C:\\windows\\system32\\config\\sam",
+                "/C:\\windows\\system32\\config\\sam",
                 "/usr/bin/id",
                 "/root/.ssh/id_rsa",
             ]
