@@ -2,7 +2,7 @@
 
 # These versions are checked against mise.lock by
 # scripts/lint/py/repo/check_container_toolchain.py.
-FROM ghcr.io/astral-sh/uv:0.13.16 AS uv
+FROM ghcr.io/astral-sh/uv:0.14.0 AS uv
 
 # ============================================
 # Stage 1: Python Wheel Build
@@ -28,7 +28,7 @@ RUN uv build --wheel --out-dir /dist
 # ============================================
 # Stage 2: Frontend Build
 # ============================================
-FROM node:26.15.0-trixie-slim AS frontend-builder
+FROM node:26.15.1-trixie-slim AS frontend-builder
 WORKDIR /build
 
 ENV PNPM_HOME="/root/.local/share/pnpm" \
