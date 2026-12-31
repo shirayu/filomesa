@@ -39,13 +39,10 @@ systemctl --user daemon-reload
 systemctl --user restart filomesa-dev-dev.service
 ```
 
-`/config/setup_dev.sh --personal-config` links profiles mounted at
-`/opt/codex-profiles`. To link them without running it, use this command inside
-the container:
-
-```bash
-ln -sfn /opt/codex-profiles/*.config.toml "${CODEX_HOME:-$HOME/.codex}/"
-```
+Profiles are written into the container's `~/.codex` by `task codex` in the
+`llm/config` repository. The directory mounted at `/opt/codex-profiles` is the
+source of that sync and the model catalog Codex reads from, so keep the
+drop-in in place.
 
 ## GitHub copilot CLI
 

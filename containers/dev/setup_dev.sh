@@ -28,11 +28,6 @@ if [[ "$personal_config" == true ]]; then
   git clone git@github.com:shirayu/config_nvim.git ~/.config/nvim
   ~/.config/nvim/setup.sh load
 
-  if compgen -G '/opt/codex-profiles/*.config.toml' >/dev/null; then
-    mkdir -p ~/.codex
-    ln -sfn /opt/codex-profiles/*.config.toml ~/.codex/
-  fi
-
   echo 'alias codex="codex --dangerously-bypass-approvals-and-sandbox"' >>~/.zshenv
   echo 'alias copilot="copilot --allow-all-tools"' >>~/.zshenv
   echo 'alias claude="claude --dangerously-skip-permissions"' >>~/.zshenv
