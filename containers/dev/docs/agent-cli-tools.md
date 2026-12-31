@@ -39,7 +39,9 @@ systemctl --user daemon-reload
 systemctl --user restart filomesa-dev-dev.service
 ```
 
-Then link the profiles inside the container:
+`/config/setup_dev.sh --personal-config` links profiles mounted at
+`/opt/codex-profiles`. To link them without running it, use this command inside
+the container:
 
 ```bash
 ln -sfn /opt/codex-profiles/*.config.toml "${CODEX_HOME:-$HOME/.codex}/"
