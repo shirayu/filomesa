@@ -1,7 +1,9 @@
-import { lazy, type ReactNode, Suspense } from "react";
+import { lazy, type MouseEvent, type ReactNode, Suspense } from "react";
+import { Link, useNavigate } from "react-router";
 import { ApplicationSidebarSlotsProvider } from "@/components/layout/application-sidebar-slots";
 import { ModelAnnotationPopoverProvider } from "@/components/ModelAnnotationPopover";
-import { ModelSelectorPortProvider } from "@/components/model-selector";
+import { ModelLibraryLinkProvider, ModelSelectorPortProvider } from "@/components/model-selector";
+import { ROUTES } from "@/constants/routes.gen";
 import { ModelSelect as ChatModelSelect } from "@/features/chat/components/layout/ModelSelect";
 import { useModelSelectorState as useChatModelSelectorState } from "@/features/chat/components/layout/useModelSelectorState";
 import { triggerChatHistoryReconciliation } from "@/features/chat/sessions/chatHistoryReconciliationTrigger";
@@ -14,6 +16,7 @@ import { GlobalSearchProvider } from "@/features/global-search/GlobalSearchProvi
 import { ModelAnnotationPopover as ModelAnnotationPopoverImplementation } from "@/features/models/components/ModelAnnotationDialog";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { useAuth } from "@/hooks/auth/useAuth";
+import { useTempChatNavigationGuard } from "@/hooks/useTempChatNavigationGuard";
 import { UserSettingProvider } from "@/hooks/useUserSetting";
 import type { GlobalChatSearchPort } from "@/types/globalChatSearch";
 
@@ -32,6 +35,29 @@ const ChatSessionQuickActions = lazy(() =>
 const globalChatSearchPort: GlobalChatSearchPort = {
   searchMessages: (terms, offset, limit) => searchAllChatMessages(terms, undefined, offset, limit),
   reconcileSession: (queryClient, sessionId) => triggerChatHistoryReconciliation(queryClient, sessionId, "route"),
+};
+
+const ModelLibraryRouteLink = ({ onNavigate, label }: { onNavigate: () => void; label: string }) => {
+  const navigate = useNavigate();
+  const { confirmNavigation } = useTempChatNavigationGuard();
+  const handleOpenModelLibrary = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    confirmNavigation(() => {
+      onNavigate();
+      void navigate(ROUTES.MODELS_ROOT);
+    });
+  };
+
+  return (
+    <Link
+      to={ROUTES.MODELS_ROOT}
+      onClick={handleOpenModelLibrary}
+      className="block rounded-sm px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      {label}
+    </Link>
+  );
 };
 
 // Authenticated and admin routes are already wrapped by ProtectedRoute/AdminRoute, which own
@@ -69,6 +95,9 @@ const ApplicationLayoutCompositionContent = ({
   userScopedSidebar: boolean;
 }) => {
   const departureCommand = useOptionalSessionDepartureManager()?.command;
+  const renderModelLibraryLink = (onNavigate: () => void, label: string) => (
+    <ModelLibraryRouteLink onNavigate={onNavigate} label={label} />
+  );
   return (
     <ModelAnnotationPopoverProvider component={ModelAnnotationPopoverImplementation}>
       <ApplicationSidebarSlotsProvider
@@ -91,12 +120,14 @@ const ApplicationLayoutCompositionContent = ({
             : undefined,
         }}
       >
-        <ModelSelectorPortProvider
-          // biome-ignore lint/nursery/useReactCompiler: hooks are injected through the composition port and stay the same for its lifetime
-          value={{ ModelSelect: ChatModelSelect, useModelSelectorState: useChatModelSelectorState }}
-        >
-          <GlobalSearchProvider chatSearchPort={globalChatSearchPort}>{children}</GlobalSearchProvider>
-        </ModelSelectorPortProvider>
+        <ModelLibraryLinkProvider value={renderModelLibraryLink}>
+          <ModelSelectorPortProvider
+            // biome-ignore lint/nursery/useReactCompiler: hooks are injected through the composition port and stay the same for its lifetime
+            value={{ ModelSelect: ChatModelSelect, useModelSelectorState: useChatModelSelectorState }}
+          >
+            <GlobalSearchProvider chatSearchPort={globalChatSearchPort}>{children}</GlobalSearchProvider>
+          </ModelSelectorPortProvider>
+        </ModelLibraryLinkProvider>
       </ApplicationSidebarSlotsProvider>
     </ModelAnnotationPopoverProvider>
   );

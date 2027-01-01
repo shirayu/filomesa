@@ -152,13 +152,19 @@ describe("buildModelLibraryItems", () => {
     const unknown = item({ displayName: "unknown" });
 
     expect(
-      buildModelLibraryItems([large, unknown, small], { ...baseFilters, sort: "size" }).map((entry) => entry.displayName),
+      buildModelLibraryItems([large, unknown, small], { ...baseFilters, sort: "size" }).map(
+        (entry) => entry.displayName,
+      ),
     ).toEqual(["small", "large", "unknown"]);
     expect(
-      buildModelLibraryItems([large, unknown, small], { ...baseFilters, sort: "context" }).map((entry) => entry.displayName),
+      buildModelLibraryItems([large, unknown, small], { ...baseFilters, sort: "context" }).map(
+        (entry) => entry.displayName,
+      ),
     ).toEqual(["small", "large", "unknown"]);
     expect(
-      buildModelLibraryItems([large, unknown, small], { ...baseFilters, sort: "family" }).map((entry) => entry.displayName),
+      buildModelLibraryItems([large, unknown, small], { ...baseFilters, sort: "family" }).map(
+        (entry) => entry.displayName,
+      ),
     ).toEqual(["small", "large", "unknown"]);
   });
 

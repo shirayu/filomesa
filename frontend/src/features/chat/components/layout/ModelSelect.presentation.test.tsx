@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { ModelLibraryLinkProvider } from "@/components/model-selector";
 import type { ModelResponse, ModelSetting } from "@/types/api/types.gen";
 import {
   type ModelAnnotationKey,
@@ -18,9 +19,6 @@ import {
 } from "./ModelSelect";
 
 vi.mock("@/components/ui/popover", async () => (await import("./ModelSelect.testUtils")).popoverMocks);
-vi.mock("react-router", () => ({
-  Link: ({ to, ...props }: { to: string } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={to} {...props} />,
-}));
 vi.mock(
   "@/components/ModelAnnotationPopover",
   async () => (await import("./ModelSelect.testUtils")).modelAnnotationPopoverMocks,
@@ -92,19 +90,15 @@ const createModelResponse = (
 const model: ModelResponse = createModelResponse("gpt-4", "GPT-4");
 
 describe("ModelSelect presentation", () => {
-  it("links to the model library and closes the dropdown on navigation", () => {
-    const handleSelectOpenChange = vi.fn();
+  it("renders the model library link in the dropdown footer when provided", () => {
     render(
-      <ModelSelect
-        {...baseProps}
-        selectionControl={{ ...baseSelectionControl, openState: true, handleSelectOpenChange }}
-      />,
+      <ModelLibraryLinkProvider value={(_, label) => <a href="/models">{label}</a>}>
+        <ModelSelect {...baseProps} selectionControl={{ ...baseSelectionControl, openState: true }} />
+      </ModelLibraryLinkProvider>,
     );
 
     const modelsLink = screen.getByRole("link", { name: "navigation.models" });
     expect(modelsLink).toHaveAttribute("href", "/models");
-    modelsLink.click();
-    expect(handleSelectOpenChange).toHaveBeenCalledWith(false);
   });
 
   it("keeps the dropdown width fixed regardless of the filtered result set", () => {

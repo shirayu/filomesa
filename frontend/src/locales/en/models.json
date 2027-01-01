@@ -184,8 +184,7 @@
       "capabilities": "Input / output",
       "family": "Family",
       "vram": "VRAM",
-      "fileSize": "File",
-      "unknown": "Unknown"
+      "fileSize": "File"
     },
     "labels": {
       "title": "Label Manager",

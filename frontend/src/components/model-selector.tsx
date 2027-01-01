@@ -7,6 +7,18 @@ export interface ModelSelectorPort {
 }
 
 const ModelSelectorPortContext = createContext<ModelSelectorPort | null>(null);
+export type ModelLibraryLinkRenderer = (onNavigate: () => void, label: string) => ReactNode;
+const ModelLibraryLinkContext = createContext<ModelLibraryLinkRenderer | null>(null);
+
+export const ModelLibraryLinkProvider = ({
+  value,
+  children,
+}: {
+  value: ModelLibraryLinkRenderer;
+  children: ReactNode;
+}) => <ModelLibraryLinkContext.Provider value={value}>{children}</ModelLibraryLinkContext.Provider>;
+
+export const useModelLibraryLinkRenderer = () => useContext(ModelLibraryLinkContext);
 
 export const ModelSelectorPortProvider = ({ value, children }: { value: ModelSelectorPort; children: ReactNode }) => (
   <ModelSelectorPortContext.Provider value={value}>{children}</ModelSelectorPortContext.Provider>

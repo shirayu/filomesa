@@ -1,8 +1,7 @@
-import { useMemo, useState, type MouseEvent } from "react";
-import { Link } from "react-router";
+import { type ReactNode, useMemo, useState } from "react";
 import { VList } from "virtua";
+import { useModelLibraryLinkRenderer } from "@/components/model-selector";
 import { Popover, PopoverContent } from "@/components/ui/popover";
-import { ROUTES } from "@/constants/routes.gen";
 import type { LoadingModels } from "@/hooks/resources/runningModelsFrame";
 import { cn } from "@/lib/utils";
 import type { ModelLabelDefinition, ModelResponse } from "@/types/api/types.gen";
@@ -46,6 +45,9 @@ const ActiveStickyGroupHeader = ({
   return <ModelSelectStickyGroupHeader row={activeGroup} onToggleGroup={onToggleGroup} />;
 };
 
+const ModelLibraryLinkFooter = ({ link }: { link: ReactNode }) =>
+  link ? <div className="border-t border-border px-3 py-2">{link}</div> : null;
+
 const createSelectedFavoriteToggle = (
   model: ModelResponse | undefined,
   save: ModelSelectAnnotationsProps["onSaveModelAnnotation"],
@@ -76,6 +78,7 @@ export const ModelSelect = ({
     allowEmptySelection = false,
   } = selectionControl;
   const { getModelPreference, onSaveModelAnnotation, onReloadLabelDefinitions } = annotations;
+  const renderModelLibraryLink = useModelLibraryLinkRenderer();
   const createFavoriteSnapshot = () =>
     new Map(
       sortedModels.map((model) => [
@@ -137,10 +140,6 @@ export const ModelSelect = ({
     useModelSelectVirtualization(rows);
   // Sized from the full unfiltered model list so the popover width stays stable while the user filters.
   const contentWidthCh = getContentWidthCh(sortedModels);
-  const handleOpenModelLibrary = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    handlePopoverOpenChange(false);
-  };
   return (
     <Popover open={openState} onOpenChange={handlePopoverOpenChange}>
       <ModelSelectTriggerButton
@@ -231,15 +230,9 @@ export const ModelSelect = ({
               <ActiveStickyGroupHeader activeGroupKey={activeGroupKey} rows={rows} onToggleGroup={onToggleGroup} />
             ) : null}
           </div>
-          <div className="border-t border-border px-3 py-2">
-            <Link
-              to={ROUTES.MODELS_ROOT}
-              onClick={handleOpenModelLibrary}
-              className="block rounded-sm px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              {t("navigation.models")}
-            </Link>
-          </div>
+          <ModelLibraryLinkFooter
+            link={renderModelLibraryLink?.(() => handleSelectOpenChange(false), t("navigation.models")) ?? null}
+          />
         </PopoverContent>
       ) : null}
     </Popover>

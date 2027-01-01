@@ -107,8 +107,8 @@ describe("ModelLibraryPage", () => {
     render(<ModelLibraryModelsTab />);
 
     expect(screen.getByRole("columnheader", { name: "Size (VRAM / file)" })).toBeInTheDocument();
-    expect(screen.getByText("8 GiB")).toBeInTheDocument();
-    expect(screen.getByText("6 GiB")).toBeInTheDocument();
+    expect(screen.getByText(/VRAM: 8 GiB/)).toBeInTheDocument();
+    expect(screen.getByText(/File: 6 GiB/)).toBeInTheDocument();
     expect(screen.getByText("32,000 tokens")).toBeInTheDocument();
     expect(screen.getByText("Llama")).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Image Input: Supported" })).toBeInTheDocument();
