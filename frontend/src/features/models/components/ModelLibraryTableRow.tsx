@@ -1,6 +1,7 @@
 import { Pencil, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { ModelCapabilityDisplay } from "@/components/ModelCapabilityDisplay";
 import { ModelLabelBadge } from "@/components/ModelLabelDisplay";
 import { buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -9,6 +10,7 @@ import { SelectableTableRow, TableCell } from "@/components/ui/table";
 import { getProviderDetailsPath, type ProviderDetailsNavigationState } from "@/constants/provider-details-routes";
 import { ROUTES } from "@/constants/routes.gen";
 import { cn } from "@/lib/utils";
+import { formatBytes } from "@/utils/formatBytes";
 import type { ModelLabelDefinition, ModelLabelGroupDefinition, ModelSettingUpdate } from "@/types/api/types.gen";
 import type { ModelAnnotationKey, ModelLabelGroupId } from "@/types/semantic-types.gen";
 import { modelDetailInfoFromCatalogItem } from "@/utils/modelDetailInfo";
@@ -90,6 +92,54 @@ export const ModelLibraryTableRow = ({
         orphanLabel={t("models.library.table.orphanProvider")}
         detailsTitle={t("models.details.providerResourcesDetails")}
       />
+      <TableCell className="whitespace-nowrap text-xs">
+        <div className="space-y-1">
+          <p>
+            {t("models.library.table.vram")}: {item.source.estimated_vram_bytes == null
+              ? t("models.details.unknown")
+              : formatBytes(item.source.estimated_vram_bytes)}
+          </p>
+          <p className="text-muted-foreground">
+            {t("models.library.table.fileSize")}: {item.source.file_size_bytes == null
+              ? t("models.details.unknown")
+              : formatBytes(item.source.file_size_bytes)}
+          </p>
+        </div>
+      </TableCell>
+      <TableCell className="whitespace-nowrap font-mono text-xs">
+        {item.source.context_window_tokens == null
+          ? t("models.details.unknown")
+          : `${item.source.context_window_tokens.toLocaleString()} ${t("models.details.tokenUnit")}`}
+      </TableCell>
+      <TableCell>
+        <div className="flex items-center gap-3">
+          <div className="flex items-center gap-1" aria-label={t("chat.models.capability.direction.in")}>
+            <ModelCapabilityDisplay
+              capability="image_input"
+              support={item.source.capabilities?.image_input ?? "unknown"}
+              t={t}
+            />
+            <ModelCapabilityDisplay
+              capability="audio_input"
+              support={item.source.capabilities?.audio_input ?? "unknown"}
+              t={t}
+            />
+          </div>
+          <div className="flex items-center gap-1" aria-label={t("chat.models.capability.direction.out")}>
+            <ModelCapabilityDisplay
+              capability="image_output"
+              support={item.source.capabilities?.image_output ?? "unknown"}
+              t={t}
+            />
+            <ModelCapabilityDisplay
+              capability="audio_output"
+              support={item.source.capabilities?.audio_output ?? "unknown"}
+              t={t}
+            />
+          </div>
+        </div>
+      </TableCell>
+      <TableCell className="whitespace-nowrap">{item.source.model_family || t("models.details.unknown")}</TableCell>
       <TableCell className="min-w-[260px] break-words">
         <div className="space-y-1 text-sm">
           {item.annotation?.notes ? (

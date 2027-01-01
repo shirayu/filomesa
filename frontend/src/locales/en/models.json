@@ -158,7 +158,11 @@
     "sort": {
       "name": "Name",
       "provider": "Provider",
-      "favorite": "Favorites first"
+      "favorite": "Favorites first",
+      "size": "File size",
+      "context": "Context window",
+      "capabilities": "Input/output support",
+      "family": "Family"
     },
     "bulk": {
       "mode": "Bulk label mode",
@@ -174,7 +178,14 @@
       "labels": "Labels",
       "providers": "Providers",
       "orphanProvider": "Orphan",
-      "annotation": "Annotation"
+      "annotation": "Annotation",
+      "size": "Size (VRAM / file)",
+      "contextWindow": "Context window",
+      "capabilities": "Input / output",
+      "family": "Family",
+      "vram": "VRAM",
+      "fileSize": "File",
+      "unknown": "Unknown"
     },
     "labels": {
       "title": "Label Manager",
