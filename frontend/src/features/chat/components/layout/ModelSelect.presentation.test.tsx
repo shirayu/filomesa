@@ -18,6 +18,9 @@ import {
 } from "./ModelSelect";
 
 vi.mock("@/components/ui/popover", async () => (await import("./ModelSelect.testUtils")).popoverMocks);
+vi.mock("react-router", () => ({
+  Link: ({ to, ...props }: { to: string } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={to} {...props} />,
+}));
 vi.mock(
   "@/components/ModelAnnotationPopover",
   async () => (await import("./ModelSelect.testUtils")).modelAnnotationPopoverMocks,
@@ -89,6 +92,21 @@ const createModelResponse = (
 const model: ModelResponse = createModelResponse("gpt-4", "GPT-4");
 
 describe("ModelSelect presentation", () => {
+  it("links to the model library and closes the dropdown on navigation", () => {
+    const handleSelectOpenChange = vi.fn();
+    render(
+      <ModelSelect
+        {...baseProps}
+        selectionControl={{ ...baseSelectionControl, openState: true, handleSelectOpenChange }}
+      />,
+    );
+
+    const modelsLink = screen.getByRole("link", { name: "navigation.models" });
+    expect(modelsLink).toHaveAttribute("href", "/models");
+    modelsLink.click();
+    expect(handleSelectOpenChange).toHaveBeenCalledWith(false);
+  });
+
   it("keeps the dropdown width fixed regardless of the filtered result set", () => {
     const wideModel = createModelResponse(
       "provider/some-extremely-long-model-id-with-many-segments",

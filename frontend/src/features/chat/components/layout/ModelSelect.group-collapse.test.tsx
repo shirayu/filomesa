@@ -19,6 +19,10 @@ import {
   type ModelSelectSelectionControlProps,
 } from "./ModelSelect";
 
+vi.mock("react-router", () => ({
+  Link: ({ to, ...props }: { to: string } & React.AnchorHTMLAttributes<HTMLAnchorElement>) => <a href={to} {...props} />,
+}));
+
 vi.mock("@/components/ui/popover", () => ({
   Popover: ({ children }: { children: React.ReactNode }) => <div data-testid="popover-root">{children}</div>,
   PopoverTrigger: ({ children }: { children: React.ReactNode }) => <>{children}</>,
