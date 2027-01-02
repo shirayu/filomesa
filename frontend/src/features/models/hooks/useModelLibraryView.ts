@@ -78,7 +78,7 @@ const sortValue = (item: ModelCatalogViewItem, sort: ModelLibrarySortKey): strin
       item.source.capabilities?.audio_output,
     ];
     return capabilityValues.reduce(
-      (rank, support) => rank * 3 + (support === "supported" ? 0 : support === "unknown" ? 1 : 2),
+      (rank, support) => rank * 3 + (support === "supported" ? 0 : support === "unsupported" ? 2 : 1),
       0,
     );
   }

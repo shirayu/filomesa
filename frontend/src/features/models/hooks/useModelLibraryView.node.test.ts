@@ -185,6 +185,46 @@ describe("buildModelLibraryItems", () => {
       ),
     ).toEqual(["capable", "unknown", "unsupported"]);
   });
+
+  it("sorts missing capability metadata with unknown support", () => {
+    const missing = item({
+      displayName: "missing",
+      source: {
+        ...item({ displayName: "missing" }).source,
+        capabilities: { audio_input: "unknown", image_output: "unknown", audio_output: "unknown" },
+      },
+    });
+    const unknown = item({
+      displayName: "unknown",
+      source: {
+        ...item({ displayName: "unknown" }).source,
+        capabilities: {
+          image_input: "unknown",
+          audio_input: "unknown",
+          image_output: "unknown",
+          audio_output: "unknown",
+        },
+      },
+    });
+    const unsupported = item({
+      displayName: "unsupported",
+      source: {
+        ...item({ displayName: "unsupported" }).source,
+        capabilities: {
+          image_input: "unsupported",
+          audio_input: "unknown",
+          image_output: "unknown",
+          audio_output: "unknown",
+        },
+      },
+    });
+
+    expect(
+      buildModelLibraryItems([unsupported, unknown, missing], { ...baseFilters, sort: "capabilities" }).map(
+        (entry) => entry.displayName,
+      ),
+    ).toEqual(["missing", "unknown", "unsupported"]);
+  });
 });
 
 describe("model library option builders", () => {
