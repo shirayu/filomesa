@@ -183,7 +183,7 @@ export const ModelLibraryLabelManager = ({
                     <div className="text-xs text-muted-foreground sm:hidden">
                       {group?.name ?? t("models.library.labels.unassignedGroup")}
                     </div>
-                    <p className="line-clamp-3 text-xs text-muted-foreground xl:hidden">
+                    <p className="text-xs text-muted-foreground xl:hidden">
                       {label.description || t("models.library.labels.noDescription")}
                     </p>
                   </div>
