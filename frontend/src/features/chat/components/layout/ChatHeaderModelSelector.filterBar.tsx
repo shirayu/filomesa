@@ -1,5 +1,5 @@
 import { ChevronsDownUp, ChevronsUpDown, Layers, Star } from "lucide-react";
-import type { KeyboardEvent, RefObject } from "react";
+import type { KeyboardEvent, ReactNode, RefObject } from "react";
 import { Button } from "@/components/ui/button";
 import { ClearableSearchInput } from "@/components/ui/clearable-search-input";
 import { cn } from "@/lib/utils";
@@ -56,6 +56,7 @@ interface ChatHeaderModelFilterOptionsProps {
 }
 
 export interface ChatHeaderModelFilterBarProps {
+  modelLibraryLink?: ReactNode;
   input: ChatHeaderModelFilterInputProps;
   favorite: ChatHeaderModelFilterFavoriteProps;
   grouping: ChatHeaderModelFilterGroupingProps;
@@ -64,6 +65,7 @@ export interface ChatHeaderModelFilterBarProps {
 }
 
 export const ChatHeaderModelFilterBar = ({
+  modelLibraryLink,
   input: { modelFilterInputRef, ...input },
   favorite,
   grouping,
@@ -88,6 +90,7 @@ export const ChatHeaderModelFilterBar = ({
       data-testid="model-select-filter-controls"
       onPointerDown={(event) => event.stopPropagation()}
     >
+      {modelLibraryLink ? <div data-testid="model-select-library-link-slot">{modelLibraryLink}</div> : null}
       <Button
         type="button"
         variant="ghost"

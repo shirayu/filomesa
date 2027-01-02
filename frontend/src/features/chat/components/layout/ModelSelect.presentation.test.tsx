@@ -1,6 +1,5 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { ModelLibraryLinkProvider } from "@/components/model-selector";
 import type { ModelResponse, ModelSetting } from "@/types/api/types.gen";
 import {
   type ModelAnnotationKey,
@@ -90,17 +89,6 @@ const createModelResponse = (
 const model: ModelResponse = createModelResponse("gpt-4", "GPT-4");
 
 describe("ModelSelect presentation", () => {
-  it("renders the model library link in the dropdown footer when provided", () => {
-    render(
-      <ModelLibraryLinkProvider value={(_, label) => <a href="/models">{label}</a>}>
-        <ModelSelect {...baseProps} selectionControl={{ ...baseSelectionControl, openState: true }} />
-      </ModelLibraryLinkProvider>,
-    );
-
-    const modelsLink = screen.getByRole("link", { name: "navigation.models" });
-    expect(modelsLink).toHaveAttribute("href", "/models");
-  });
-
   it("keeps the dropdown width fixed regardless of the filtered result set", () => {
     const wideModel = createModelResponse(
       "provider/some-extremely-long-model-id-with-many-segments",

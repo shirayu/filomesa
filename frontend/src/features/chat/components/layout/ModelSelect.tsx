@@ -1,6 +1,5 @@
-import { type ReactNode, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { VList } from "virtua";
-import { useModelLibraryLinkRenderer } from "@/components/model-selector";
 import { Popover, PopoverContent } from "@/components/ui/popover";
 import type { LoadingModels } from "@/hooks/resources/runningModelsFrame";
 import { cn } from "@/lib/utils";
@@ -45,9 +44,6 @@ const ActiveStickyGroupHeader = ({
   return <ModelSelectStickyGroupHeader row={activeGroup} onToggleGroup={onToggleGroup} />;
 };
 
-const ModelLibraryLinkFooter = ({ link }: { link: ReactNode }) =>
-  link ? <div className="border-t border-border px-3 py-2">{link}</div> : null;
-
 const createSelectedFavoriteToggle = (
   model: ModelResponse | undefined,
   save: ModelSelectAnnotationsProps["onSaveModelAnnotation"],
@@ -78,7 +74,6 @@ export const ModelSelect = ({
     allowEmptySelection = false,
   } = selectionControl;
   const { getModelPreference, onSaveModelAnnotation, onReloadLabelDefinitions } = annotations;
-  const renderModelLibraryLink = useModelLibraryLinkRenderer();
   const createFavoriteSnapshot = () =>
     new Map(
       sortedModels.map((model) => [
@@ -230,9 +225,6 @@ export const ModelSelect = ({
               <ActiveStickyGroupHeader activeGroupKey={activeGroupKey} rows={rows} onToggleGroup={onToggleGroup} />
             ) : null}
           </div>
-          <ModelLibraryLinkFooter
-            link={renderModelLibraryLink?.(() => handleSelectOpenChange(false), t("navigation.models")) ?? null}
-          />
         </PopoverContent>
       ) : null}
     </Popover>

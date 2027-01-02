@@ -1,5 +1,6 @@
+import { ExternalLink } from "lucide-react";
 import { lazy, type MouseEvent, type ReactNode, Suspense } from "react";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { ApplicationSidebarSlotsProvider } from "@/components/layout/application-sidebar-slots";
 import { ModelAnnotationPopoverProvider } from "@/components/ModelAnnotationPopover";
 import { ModelLibraryLinkProvider, ModelSelectorPortProvider } from "@/components/model-selector";
@@ -16,7 +17,6 @@ import { GlobalSearchProvider } from "@/features/global-search/GlobalSearchProvi
 import { ModelAnnotationPopover as ModelAnnotationPopoverImplementation } from "@/features/models/components/ModelAnnotationDialog";
 import { NotificationBell } from "@/features/notifications/NotificationBell";
 import { useAuth } from "@/hooks/auth/useAuth";
-import { useTempChatNavigationGuard } from "@/hooks/useTempChatNavigationGuard";
 import { UserSettingProvider } from "@/hooks/useUserSetting";
 import type { GlobalChatSearchPort } from "@/types/globalChatSearch";
 
@@ -38,24 +38,22 @@ const globalChatSearchPort: GlobalChatSearchPort = {
 };
 
 const ModelLibraryRouteLink = ({ onNavigate, label }: { onNavigate: () => void; label: string }) => {
-  const navigate = useNavigate();
-  const { confirmNavigation } = useTempChatNavigationGuard();
   const handleOpenModelLibrary = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    event.preventDefault();
-    confirmNavigation(() => {
-      onNavigate();
-      void navigate(ROUTES.MODELS_ROOT);
-    });
+    onNavigate();
   };
 
   return (
     <Link
       to={ROUTES.MODELS_ROOT}
+      target="_blank"
+      rel="noreferrer"
       onClick={handleOpenModelLibrary}
-      className="block rounded-sm px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      aria-label={label}
+      title={label}
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      {label}
+      <ExternalLink className="h-4 w-4" aria-hidden="true" />
     </Link>
   );
 };

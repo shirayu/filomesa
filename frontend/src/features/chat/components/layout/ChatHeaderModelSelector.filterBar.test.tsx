@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { ModelLibraryLinkProvider } from "@/components/model-selector";
 import { MODEL_SELECTOR_GROUP_LONG_PRESS_DURATION_MS } from "@/constants/ui";
 import { createTestTranslator } from "@/test/utils/translation";
 import type { ModelResponse, ModelSetting } from "@/types/api/types.gen";
@@ -147,6 +148,26 @@ describe("ChatHeaderModelSelector filter bar controls", () => {
     expect(filterBar).toHaveClass("flex-col", "md:flex-row");
     expect(controls).toHaveClass("flex-wrap");
     expect(screen.getByText("chat.models.groupingByHeading").parentElement).toHaveClass("hidden", "md:flex");
+  });
+
+  it("places the model library link between the filter input and favorite control", () => {
+    setupMatchMedia(true);
+
+    render(
+      <ModelLibraryLinkProvider value={(_, label) => <a href="/models">{label}</a>}>
+        <ChatHeaderModelSelector {...defaultProps} />
+      </ModelLibraryLinkProvider>,
+    );
+
+    const filterControls = screen.getByTestId("model-select-filter-controls");
+    const librarySlot = screen.getByTestId("model-select-library-link-slot");
+    const favoriteControl = screen.getByRole("button", { name: "chat.models.pinMarkedFirst" });
+    const filterInput = screen.getByPlaceholderText("chat.models.filterPlaceholder");
+
+    expect(screen.getByRole("link", { name: "navigation.models" })).toHaveAttribute("href", "/models");
+    expect(filterInput.compareDocumentPosition(librarySlot) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(librarySlot.compareDocumentPosition(favoriteControl) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+    expect(librarySlot.parentElement).toBe(filterControls);
   });
 
   it("clears the model filter from the filter bar", async () => {
