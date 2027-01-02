@@ -5,7 +5,15 @@ import type { ModelLabelId } from "@/types/semantic-types.gen";
 
 export const MODEL_LIBRARY_ANNOTATION_FILTERS = ["all", "annotated", "unannotated"] as const;
 export type ModelLibraryAnnotationFilter = (typeof MODEL_LIBRARY_ANNOTATION_FILTERS)[number];
-export const MODEL_LIBRARY_SORT_KEYS = ["name", "provider", "favorite"] as const;
+export const MODEL_LIBRARY_SORT_KEYS = [
+  "name",
+  "provider",
+  "favorite",
+  "size",
+  "context",
+  "capabilities",
+  "family",
+] as const;
 export type ModelLibrarySortKey = (typeof MODEL_LIBRARY_SORT_KEYS)[number];
 
 export type ModelLibraryFilters = {
@@ -56,10 +64,32 @@ const itemMatchesFilters = (item: ModelCatalogViewItem, filters: ModelLibraryFil
   );
 };
 
-const sortValue = (item: ModelCatalogViewItem, sort: ModelLibrarySortKey): string | number => {
+const sortValue = (item: ModelCatalogViewItem, sort: ModelLibrarySortKey): string | number | null => {
   if (sort === "provider") return item.providerNames[0] ?? "";
   if (sort === "favorite") return item.annotation?.favorite === true ? 0 : 1;
+  if (sort === "size") return item.source.file_size_bytes ?? null;
+  if (sort === "context") return item.source.context_window_tokens ?? null;
+  if (sort === "family") return item.source.model_family?.toLowerCase() ?? null;
+  if (sort === "capabilities") {
+    const capabilityValues = [
+      item.source.capabilities?.image_input,
+      item.source.capabilities?.audio_input,
+      item.source.capabilities?.image_output,
+      item.source.capabilities?.audio_output,
+    ];
+    return capabilityValues.reduce(
+      (rank, support) => rank * 3 + (support === "supported" ? 0 : support === "unsupported" ? 2 : 1),
+      0,
+    );
+  }
   return item.displayName.toLowerCase();
+};
+
+const compareSortValues = (left: string | number | null, right: string | number | null): number => {
+  if (left === null) return right === null ? 0 : 1;
+  if (right === null) return -1;
+  if (typeof left === "number" && typeof right === "number") return left - right;
+  return String(left).localeCompare(String(right));
 };
 
 export function buildModelLibraryItems(
@@ -71,10 +101,7 @@ export function buildModelLibraryItems(
     .sort((left, right) => {
       const leftValue = sortValue(left, filters.sort);
       const rightValue = sortValue(right, filters.sort);
-      if (typeof leftValue === "number" && typeof rightValue === "number") {
-        return leftValue - rightValue || left.displayName.localeCompare(right.displayName);
-      }
-      return String(leftValue).localeCompare(String(rightValue)) || left.displayName.localeCompare(right.displayName);
+      return compareSortValues(leftValue, rightValue) || left.displayName.localeCompare(right.displayName);
     });
 }
 

@@ -1,3 +1,4 @@
+import { useModelLibraryLinkRenderer } from "@/components/model-selector";
 import { useLoadingModels, usePausedModels } from "@/hooks/resources/useRunningModels";
 import type { ChatModelGroupingMode } from "@/types/api/types.gen";
 import { ChatHeaderModelFilterBar } from "./ChatHeaderModelSelector.filterBar";
@@ -18,6 +19,7 @@ export const ChatHeaderModelSelector = ({
   chrome,
 }: ChatHeaderModelSelectorProps) => {
   const { slots, t, toggleRegistration, mobilePanel } = chrome;
+  const renderModelLibraryLink = useModelLibraryLinkRenderer();
   const modelMemoTrigger = slots?.modelMemoTrigger;
   const onRegisterModelSelectToggle = toggleRegistration?.onRegisterModelSelectToggle;
   const { sortedModels, selectedModel, isLoadingModels, onSelectModel, runningModels, lockedModels, kindSwitch } =
@@ -93,6 +95,7 @@ export const ChatHeaderModelSelector = ({
   const isSelectorGroupingActive = selectorGroupingMode !== "none";
   const modelFilterInput = (
     <ChatHeaderModelFilterBar
+      modelLibraryLink={renderModelLibraryLink?.(() => handleSelectOpenChange(false), t("navigation.models"))}
       input={{ modelFilterInputRef, modelFilter, setModelFilter, stopModelFilterKeyPropagation }}
       favorite={{ isPinMarkedModelsFirstEnabled, setStoredPinMarkedModelsFirst }}
       grouping={{

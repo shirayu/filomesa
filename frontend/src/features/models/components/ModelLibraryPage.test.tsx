@@ -4,10 +4,16 @@ import { act } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "@/test/utils/test-utils";
 import { requireHtmlElement } from "@/test/utils/typed-test-fixtures";
-import { trustedModelAnnotationKey, trustedModelLabelId, trustedProviderId } from "@/types/semantic-types.gen";
+import {
+  trustedByteSize,
+  trustedModelAnnotationKey,
+  trustedModelLabelId,
+  trustedProviderId,
+  trustedTokenCount,
+} from "@/types/semantic-types.gen";
 import type { ModelCatalogViewModel } from "../hooks/useModelCatalog";
 import { createDefaultModelCatalogViewModel } from "./__tests__/ModelLibraryPage.testUtils";
-import { ModelLibraryModelsTab } from "./ModelLibraryPage";
+import { ModelLibraryLabelsTab, ModelLibraryModelsTab } from "./ModelLibraryPage";
 
 const mockUpdatePreference = vi.fn();
 const mockRefreshCatalog = vi.fn();
@@ -73,12 +79,71 @@ describe("ModelLibraryPage", () => {
   it("renders catalog models and partial errors", () => {
     render(<ModelLibraryModelsTab />);
 
-    expect(screen.getByRole("heading", { level: 2, name: "Model catalog" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Models" })).toBeInTheDocument();
     expect(screen.getByText("Daily")).toBeInTheDocument();
-    expect(screen.getByText("Use for coding")).toBeInTheDocument();
+    expect(screen.getAllByText("Use for coding").length).toBeGreaterThan(0);
     expect(screen.getByText(/broken/)).toBeInTheDocument();
     expect(screen.getAllByText("Fast").length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "OpenAI" })).toHaveAttribute("href", "/providers/openai");
+  });
+
+  it("shows catalog comparison metadata in the model table", () => {
+    const source = {
+      ...defaultViewModel.items[0].source,
+      estimated_vram_bytes: trustedByteSize(8 * 1024 * 1024 * 1024),
+      file_size_bytes: trustedByteSize(6 * 1024 * 1024 * 1024),
+      context_window_tokens: trustedTokenCount(32_000),
+      model_family: "Llama",
+      capabilities: { image_input: "supported" as const, audio_output: "unsupported" as const },
+    };
+    mockCatalogState = {
+      ...mockCatalogState,
+      viewModel: {
+        ...defaultViewModel,
+        items: [{ ...defaultViewModel.items[0], source }],
+      },
+    };
+
+    render(<ModelLibraryModelsTab />);
+
+    expect(screen.getByRole("columnheader", { name: "Size (VRAM / file)" })).toBeInTheDocument();
+    expect(screen.getByText(/VRAM: 8 GiB/)).toBeInTheDocument();
+    expect(screen.getByText(/File: 6 GiB/)).toBeInTheDocument();
+    expect(screen.getByText("32,000 tokens")).toBeInTheDocument();
+    expect(screen.getByText("Llama")).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Image Input: Supported" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "Audio Output: Unsupported" })).toBeInTheDocument();
+  });
+
+  it("keeps all model columns in an adaptive table without horizontal scrolling", () => {
+    render(<ModelLibraryModelsTab />);
+
+    const table = screen.getByRole("table");
+    const container = table.closest('[data-slot="table-container"]');
+    expect(container).toHaveAttribute("data-responsive-mode", "adaptive");
+    expect(container).not.toHaveClass("overflow-x-auto");
+    for (const columnName of [
+      "Model",
+      "Labels",
+      "Providers",
+      "Size (VRAM / file)",
+      "Context window",
+      "Input / output",
+      "Family",
+      "Annotation",
+      "Actions",
+    ]) {
+      expect(screen.getByRole("columnheader", { name: columnName })).toBeInTheDocument();
+    }
+  });
+
+  it("keeps the labels table within its page width", () => {
+    render(<ModelLibraryLabelsTab />);
+
+    const table = screen.getByRole("table");
+    const container = table.closest('[data-slot="table-container"]');
+    expect(container).toHaveAttribute("data-responsive-mode", "adaptive");
+    expect(container).not.toHaveClass("overflow-x-auto");
   });
 
   it("marks models without provider appearances as orphaned", () => {

@@ -3,10 +3,12 @@ import type { ModelCatalogViewItem } from "@/features/models/hooks/useModelCatal
 import type { ModelLibraryFilters } from "@/features/models/hooks/useModelLibraryView";
 import type { ModelLabelDefinition } from "@/types/api/types.gen";
 import {
+  trustedByteSize,
   trustedModelAnnotationKey,
   trustedModelLabelId,
   trustedModelMatchKey,
   trustedProviderId,
+  trustedTokenCount,
   trustedWireModelId,
 } from "@/types/semantic-types.gen";
 import { buildLabelUsageMap, buildModelLibraryItems, buildProviderOptions } from "./useModelLibraryView";
@@ -124,6 +126,104 @@ describe("buildModelLibraryItems", () => {
     const items = [item({ displayName: "plain" }), item({ displayName: "favorite", annotation: { favorite: true } })];
 
     expect(buildModelLibraryItems(items, { ...baseFilters, sort: "favorite" })[0].displayName).toBe("favorite");
+  });
+
+  it("sorts comparable catalog metadata numerically and keeps missing values last", () => {
+    const small = item({
+      displayName: "small",
+      source: {
+        ...item({ displayName: "small" }).source,
+        estimated_vram_bytes: trustedByteSize(2_000_000),
+        file_size_bytes: trustedByteSize(1_000_000),
+        context_window_tokens: trustedTokenCount(8_000),
+        model_family: "Alpha",
+      },
+    });
+    const large = item({
+      displayName: "large",
+      source: {
+        ...item({ displayName: "large" }).source,
+        estimated_vram_bytes: trustedByteSize(8_000_000),
+        file_size_bytes: trustedByteSize(4_000_000),
+        context_window_tokens: trustedTokenCount(32_000),
+        model_family: "Zeta",
+      },
+    });
+    const unknown = item({ displayName: "unknown" });
+
+    expect(
+      buildModelLibraryItems([large, unknown, small], { ...baseFilters, sort: "size" }).map(
+        (entry) => entry.displayName,
+      ),
+    ).toEqual(["small", "large", "unknown"]);
+    expect(
+      buildModelLibraryItems([large, unknown, small], { ...baseFilters, sort: "context" }).map(
+        (entry) => entry.displayName,
+      ),
+    ).toEqual(["small", "large", "unknown"]);
+    expect(
+      buildModelLibraryItems([large, unknown, small], { ...baseFilters, sort: "family" }).map(
+        (entry) => entry.displayName,
+      ),
+    ).toEqual(["small", "large", "unknown"]);
+  });
+
+  it("sorts models by their directional capability support", () => {
+    const capable = item({
+      displayName: "capable",
+      source: { ...item({ displayName: "capable" }).source, capabilities: { image_input: "supported" } },
+    });
+    const unknown = item({ displayName: "unknown" });
+    const unsupported = item({
+      displayName: "unsupported",
+      source: { ...item({ displayName: "unsupported" }).source, capabilities: { image_input: "unsupported" } },
+    });
+
+    expect(
+      buildModelLibraryItems([unsupported, unknown, capable], { ...baseFilters, sort: "capabilities" }).map(
+        (entry) => entry.displayName,
+      ),
+    ).toEqual(["capable", "unknown", "unsupported"]);
+  });
+
+  it("sorts missing capability metadata with unknown support", () => {
+    const missing = item({
+      displayName: "missing",
+      source: {
+        ...item({ displayName: "missing" }).source,
+        capabilities: { audio_input: "unknown", image_output: "unknown", audio_output: "unknown" },
+      },
+    });
+    const unknown = item({
+      displayName: "unknown",
+      source: {
+        ...item({ displayName: "unknown" }).source,
+        capabilities: {
+          image_input: "unknown",
+          audio_input: "unknown",
+          image_output: "unknown",
+          audio_output: "unknown",
+        },
+      },
+    });
+    const unsupported = item({
+      displayName: "unsupported",
+      source: {
+        ...item({ displayName: "unsupported" }).source,
+        capabilities: {
+          image_input: "unsupported",
+          audio_input: "unknown",
+          image_output: "unknown",
+          audio_output: "unknown",
+        },
+      },
+    });
+
+    expect(
+      buildModelLibraryItems([unsupported, unknown, missing], { ...baseFilters, sort: "capabilities" }).map(
+        (entry) => entry.displayName,
+      ),
+    ).toEqual(["missing", "unknown", "unsupported"]);
   });
 });
 

@@ -1,7 +1,10 @@
-import { lazy, type ReactNode, Suspense } from "react";
+import { ExternalLink } from "lucide-react";
+import { lazy, type MouseEvent, type ReactNode, Suspense } from "react";
+import { Link } from "react-router";
 import { ApplicationSidebarSlotsProvider } from "@/components/layout/application-sidebar-slots";
 import { ModelAnnotationPopoverProvider } from "@/components/ModelAnnotationPopover";
-import { ModelSelectorPortProvider } from "@/components/model-selector";
+import { ModelLibraryLinkProvider, ModelSelectorPortProvider } from "@/components/model-selector";
+import { ROUTES } from "@/constants/routes.gen";
 import { ModelSelect as ChatModelSelect } from "@/features/chat/components/layout/ModelSelect";
 import { useModelSelectorState as useChatModelSelectorState } from "@/features/chat/components/layout/useModelSelectorState";
 import { triggerChatHistoryReconciliation } from "@/features/chat/sessions/chatHistoryReconciliationTrigger";
@@ -32,6 +35,27 @@ const ChatSessionQuickActions = lazy(() =>
 const globalChatSearchPort: GlobalChatSearchPort = {
   searchMessages: (terms, offset, limit) => searchAllChatMessages(terms, undefined, offset, limit),
   reconcileSession: (queryClient, sessionId) => triggerChatHistoryReconciliation(queryClient, sessionId, "route"),
+};
+
+const ModelLibraryRouteLink = ({ onNavigate, label }: { onNavigate: () => void; label: string }) => {
+  const handleOpenModelLibrary = (event: MouseEvent<HTMLAnchorElement>) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    onNavigate();
+  };
+
+  return (
+    <Link
+      to={ROUTES.MODELS_ROOT}
+      target="_blank"
+      rel="noreferrer"
+      onClick={handleOpenModelLibrary}
+      aria-label={label}
+      title={label}
+      className="inline-flex size-8 shrink-0 items-center justify-center rounded-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <ExternalLink className="h-4 w-4" aria-hidden="true" />
+    </Link>
+  );
 };
 
 // Authenticated and admin routes are already wrapped by ProtectedRoute/AdminRoute, which own
@@ -69,6 +93,9 @@ const ApplicationLayoutCompositionContent = ({
   userScopedSidebar: boolean;
 }) => {
   const departureCommand = useOptionalSessionDepartureManager()?.command;
+  const renderModelLibraryLink = (onNavigate: () => void, label: string) => (
+    <ModelLibraryRouteLink onNavigate={onNavigate} label={label} />
+  );
   return (
     <ModelAnnotationPopoverProvider component={ModelAnnotationPopoverImplementation}>
       <ApplicationSidebarSlotsProvider
@@ -91,12 +118,14 @@ const ApplicationLayoutCompositionContent = ({
             : undefined,
         }}
       >
-        <ModelSelectorPortProvider
-          // biome-ignore lint/nursery/useReactCompiler: hooks are injected through the composition port and stay the same for its lifetime
-          value={{ ModelSelect: ChatModelSelect, useModelSelectorState: useChatModelSelectorState }}
-        >
-          <GlobalSearchProvider chatSearchPort={globalChatSearchPort}>{children}</GlobalSearchProvider>
-        </ModelSelectorPortProvider>
+        <ModelLibraryLinkProvider value={renderModelLibraryLink}>
+          <ModelSelectorPortProvider
+            // biome-ignore lint/nursery/useReactCompiler: hooks are injected through the composition port and stay the same for its lifetime
+            value={{ ModelSelect: ChatModelSelect, useModelSelectorState: useChatModelSelectorState }}
+          >
+            <GlobalSearchProvider chatSearchPort={globalChatSearchPort}>{children}</GlobalSearchProvider>
+          </ModelSelectorPortProvider>
+        </ModelLibraryLinkProvider>
       </ApplicationSidebarSlotsProvider>
     </ModelAnnotationPopoverProvider>
   );

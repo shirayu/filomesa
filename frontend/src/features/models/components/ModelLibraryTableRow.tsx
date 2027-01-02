@@ -1,6 +1,7 @@
 import { Pencil, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { ModelCapabilityDisplay } from "@/components/ModelCapabilityDisplay";
 import { ModelLabelBadge } from "@/components/ModelLabelDisplay";
 import { buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,6 +12,7 @@ import { ROUTES } from "@/constants/routes.gen";
 import { cn } from "@/lib/utils";
 import type { ModelLabelDefinition, ModelLabelGroupDefinition, ModelSettingUpdate } from "@/types/api/types.gen";
 import type { ModelAnnotationKey, ModelLabelGroupId } from "@/types/semantic-types.gen";
+import { formatBytes } from "@/utils/formatBytes";
 import { modelDetailInfoFromCatalogItem } from "@/utils/modelDetailInfo";
 import type { ModelCatalogViewItem } from "../hooks/useModelCatalog";
 import { ModelAnnotationPopover } from "./ModelAnnotationDialog";
@@ -64,7 +66,7 @@ export const ModelLibraryTableRow = ({
           />
         </TableCell>
       ) : null}
-      <TableCell className="min-w-[220px]">
+      <TableCell className="min-w-0 align-top px-2 py-3">
         <div className="space-y-1">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span className="font-medium">{item.annotation?.alias || item.displayName}</span>
@@ -73,8 +75,8 @@ export const ModelLibraryTableRow = ({
           <p className="break-all font-mono text-xs text-muted-foreground">{item.canonicalModelKey}</p>
         </div>
       </TableCell>
-      <TableCell className="min-w-0">
-        <div className="flex max-w-[220px] flex-wrap gap-1">
+      <TableCell className="min-w-0 align-top px-2 py-3">
+        <div className="flex min-w-0 flex-wrap gap-1">
           {item.labels.map((label) => (
             <ModelLabelBadge
               key={label.label_id}
@@ -90,12 +92,58 @@ export const ModelLibraryTableRow = ({
         orphanLabel={t("models.library.table.orphanProvider")}
         detailsTitle={t("models.details.providerResourcesDetails")}
       />
-      <TableCell className="min-w-[260px] break-words">
-        <div className="space-y-1 text-sm">
-          {item.annotation?.notes ? (
-            <p className="line-clamp-2 whitespace-pre-wrap text-muted-foreground">{item.annotation.notes}</p>
-          ) : null}
+      <TableCell className="min-w-0 align-top px-2 py-3 text-xs">
+        <div className="space-y-1 break-words">
+          <p>
+            {t("models.library.table.vram")}:{" "}
+            {item.source.estimated_vram_bytes == null
+              ? t("models.details.unknown")
+              : formatBytes(item.source.estimated_vram_bytes)}
+          </p>
+          <p className="text-muted-foreground">
+            {t("models.library.table.fileSize")}:{" "}
+            {item.source.file_size_bytes == null
+              ? t("models.details.unknown")
+              : formatBytes(item.source.file_size_bytes)}
+          </p>
         </div>
+      </TableCell>
+      <TableCell className="min-w-0 align-top break-words px-2 py-3 font-mono text-xs">
+        {item.source.context_window_tokens == null
+          ? t("models.details.unknown")
+          : `${item.source.context_window_tokens.toLocaleString()} ${t("models.details.tokenUnit")}`}
+      </TableCell>
+      <TableCell className="min-w-0 align-top px-2 py-3">
+        <div className="flex flex-wrap items-center gap-1">
+          <ModelCapabilityDisplay
+            capability="image_input"
+            support={item.source.capabilities?.image_input ?? "unknown"}
+            t={t}
+          />
+          <ModelCapabilityDisplay
+            capability="audio_input"
+            support={item.source.capabilities?.audio_input ?? "unknown"}
+            t={t}
+          />
+          <ModelCapabilityDisplay
+            capability="image_output"
+            support={item.source.capabilities?.image_output ?? "unknown"}
+            t={t}
+          />
+          <ModelCapabilityDisplay
+            capability="audio_output"
+            support={item.source.capabilities?.audio_output ?? "unknown"}
+            t={t}
+          />
+        </div>
+      </TableCell>
+      <TableCell className="min-w-0 align-top break-words px-2 py-3">
+        {item.source.model_family || t("models.details.unknown")}
+      </TableCell>
+      <TableCell className="min-w-0 align-top break-words px-2 py-3 text-sm">
+        {item.annotation?.notes ? (
+          <p className="whitespace-pre-wrap text-muted-foreground">{item.annotation.notes}</p>
+        ) : null}
       </TableCell>
       <TableCell className="whitespace-nowrap text-right">
         <ModelAnnotationPopover
@@ -135,11 +183,15 @@ type ProviderCellProps = {
   detailsTitle: string;
 };
 
-const providerButtonClass = buttonVariants({ variant: "outline", size: "sm", className: "h-7 px-2 text-xs" });
+const providerButtonClass = buttonVariants({
+  variant: "outline",
+  size: "sm",
+  className: "h-auto max-w-full whitespace-normal break-all px-2 py-1 text-left text-xs",
+});
 
 const ProviderCell = ({ providerNames, providerAppearancesByName, orphanLabel, detailsTitle }: ProviderCellProps) => (
-  <TableCell>
-    <div className="flex max-w-[180px] flex-wrap gap-1">
+  <TableCell className="min-w-0 align-top px-2 py-3">
+    <div className="flex min-w-0 flex-wrap gap-1">
       {providerNames.length === 0 ? (
         <Link
           to={ROUTES.MODELS_ANNOTATIONS_ORPHANS}

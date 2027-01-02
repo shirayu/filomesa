@@ -78,7 +78,7 @@ export const ModelLibraryLabelManager = ({
   const mergeTargetSelectValue: string = mergeTargetId ?? "";
 
   return (
-    <section className="rounded-md border border-border">
+    <section>
       <ModelTableOperationsHeader
         title={t("models.library.labels.title")}
         description={t("models.library.labels.description")}
@@ -150,14 +150,18 @@ export const ModelLibraryLabelManager = ({
         </div>
       </div>
 
-      <Table responsiveMode="scroll">
+      <Table responsiveMode="adaptive">
         <TableHeader>
           <TableRow>
-            <TableHead>{t("models.library.labels.table.label")}</TableHead>
-            <TableHead>{t("models.library.labels.table.group")}</TableHead>
-            <TableHead>{t("models.library.labels.table.models")}</TableHead>
-            <TableHead>{t("models.library.labels.table.description")}</TableHead>
-            <TableHead className="text-right">{t("common.labels.actions")}</TableHead>
+            <TableHead className="w-[48%] sm:w-[36%] xl:w-[22%]">{t("models.library.labels.table.label")}</TableHead>
+            <TableHead className="hidden w-[20%] sm:table-cell xl:w-[16%]">
+              {t("models.library.labels.table.group")}
+            </TableHead>
+            <TableHead className="w-[22%] sm:w-[18%] xl:w-[14%]">{t("models.library.labels.table.models")}</TableHead>
+            <TableHead className="hidden xl:table-cell xl:w-[34%]">
+              {t("models.library.labels.table.description")}
+            </TableHead>
+            <TableHead className="w-[30%] text-right sm:w-[26%] xl:w-[14%]">{t("common.labels.actions")}</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -173,21 +177,29 @@ export const ModelLibraryLabelManager = ({
                 style={modelLabelGroupRowStyle(group)}
                 className={isGroupBoundary ? "border-t-2 border-t-border" : undefined}
               >
-                <TableCell className="min-w-[180px]">
-                  <ModelLabelBadge label={label} group={group} />
+                <TableCell className="align-top">
+                  <div className="space-y-1">
+                    <ModelLabelBadge label={label} group={group} />
+                    <div className="text-xs text-muted-foreground sm:hidden">
+                      {group?.name ?? t("models.library.labels.unassignedGroup")}
+                    </div>
+                    <p className="text-xs text-muted-foreground xl:hidden">
+                      {label.description || t("models.library.labels.noDescription")}
+                    </p>
+                  </div>
                 </TableCell>
-                <TableCell>
+                <TableCell className="hidden align-top sm:table-cell">
                   <Badge variant="outline" style={modelLabelGroupAccentStyle(group)}>
                     {group?.name ?? t("models.library.labels.unassignedGroup")}
                   </Badge>
                 </TableCell>
-                <TableCell className="whitespace-nowrap">
+                <TableCell className="align-top text-xs sm:text-sm">
                   {t("models.library.labels.usage", { count: labelUsage.get(label.label_id) ?? 0 })}
                 </TableCell>
-                <TableCell className="max-w-[320px] text-sm text-muted-foreground">
+                <TableCell className="hidden max-w-[320px] break-words text-sm text-muted-foreground xl:table-cell">
                   {label.description || t("models.library.labels.noDescription")}
                 </TableCell>
-                <TableCell>
+                <TableCell className="align-top">
                   <div className="flex flex-wrap justify-end gap-2">
                     <SurfaceIconButton
                       type="button"

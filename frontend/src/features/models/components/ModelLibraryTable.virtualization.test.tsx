@@ -31,11 +31,10 @@ const renderTable = (items: ModelCatalogViewItem[]) => {
   const selectedKeys = new Set(items.slice(0, 1).map((item) => item.canonicalModelKey));
   render(
     <ModelLibraryTable
-      items={items}
-      labelCatalog={{ labels: [], labelGroups: [] }}
-      totalCount={items.length}
+      catalog={{ items, labelCatalog: { labels: [], labelGroups: [] }, totalCount: items.length }}
       headerControls={null}
       isLoading={false}
+      onRefresh={vi.fn()}
       bulkSelection={{
         isBulkSelectionMode: true,
         selectedItemsCount: selectedKeys.size,
@@ -77,7 +76,8 @@ describe("ModelLibraryTable virtualization", () => {
     const container = table.closest('[data-slot="table-container"]');
     expect(container).not.toHaveAttribute("data-scroll-owner");
     expect(container).not.toHaveClass("max-h-[calc(100dvh-var(--page-chrome-offset,0px)-2rem)]", "overflow-auto");
-    expect(container).toHaveClass("overflow-x-auto");
+    expect(container).toHaveAttribute("data-responsive-mode", "adaptive");
+    expect(container).not.toHaveClass("overflow-x-auto");
     expect(container).toContainElement(table);
   });
 });

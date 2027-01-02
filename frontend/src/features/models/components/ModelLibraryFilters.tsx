@@ -101,6 +101,10 @@ export const ModelLibraryFilters = ({
             <SelectItem value="name">{t("models.library.sort.name")}</SelectItem>
             <SelectItem value="provider">{t("models.library.sort.provider")}</SelectItem>
             <SelectItem value="favorite">{t("models.library.sort.favorite")}</SelectItem>
+            <SelectItem value="size">{t("models.library.sort.size")}</SelectItem>
+            <SelectItem value="context">{t("models.library.sort.context")}</SelectItem>
+            <SelectItem value="capabilities">{t("models.library.sort.capabilities")}</SelectItem>
+            <SelectItem value="family">{t("models.library.sort.family")}</SelectItem>
           </SelectContent>
         </TypedSelect>
       </div>
