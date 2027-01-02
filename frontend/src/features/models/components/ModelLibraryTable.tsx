@@ -150,7 +150,7 @@ export const ModelLibraryTable = ({
           {t("common.states.loading")}
         </div>
       ) : (
-        <Table responsiveMode="scroll">
+        <Table responsiveMode="adaptive">
           <TableHeader>
             <TableRow>
               {isBulkSelectionMode ? (
@@ -163,13 +163,8 @@ export const ModelLibraryTable = ({
                 </TableHead>
               ) : null}
               <TableHead>{t("models.library.table.model")}</TableHead>
-              <TableHead>{t("models.library.table.labels")}</TableHead>
-              <TableHead>{t("models.library.table.providers")}</TableHead>
-              <TableHead>{t("models.library.table.size")}</TableHead>
-              <TableHead>{t("models.library.table.contextWindow")}</TableHead>
-              <TableHead>{t("models.library.table.capabilities")}</TableHead>
-              <TableHead>{t("models.library.table.family")}</TableHead>
-              <TableHead>{t("models.library.table.annotation")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("models.library.table.labels")}</TableHead>
+              <TableHead className="hidden md:table-cell">{t("models.library.table.providers")}</TableHead>
               <TableHead className="text-right">{t("common.labels.actions")}</TableHead>
             </TableRow>
           </TableHeader>
@@ -192,7 +187,7 @@ export const ModelLibraryTable = ({
             ))}
             {items.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={isBulkSelectionMode ? 10 : 9} className="py-10 text-center text-muted-foreground">
+                <TableCell colSpan={isBulkSelectionMode ? 5 : 4} className="py-10 text-center text-muted-foreground">
                   {t("models.library.empty")}
                 </TableCell>
               </TableRow>

@@ -1,7 +1,6 @@
 import { Pencil, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
-import { ModelCapabilityDisplay } from "@/components/ModelCapabilityDisplay";
 import { ModelLabelBadge } from "@/components/ModelLabelDisplay";
 import { buttonVariants } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -12,10 +11,10 @@ import { ROUTES } from "@/constants/routes.gen";
 import { cn } from "@/lib/utils";
 import type { ModelLabelDefinition, ModelLabelGroupDefinition, ModelSettingUpdate } from "@/types/api/types.gen";
 import type { ModelAnnotationKey, ModelLabelGroupId } from "@/types/semantic-types.gen";
-import { formatBytes } from "@/utils/formatBytes";
 import { modelDetailInfoFromCatalogItem } from "@/utils/modelDetailInfo";
 import type { ModelCatalogViewItem } from "../hooks/useModelCatalog";
 import { ModelAnnotationPopover } from "./ModelAnnotationDialog";
+import { ModelLibraryTableRowDetails } from "./ModelLibraryTableRowDetails";
 
 export type ModelLibraryTableRowAnnotation = {
   annotationOpen: boolean;
@@ -66,16 +65,17 @@ export const ModelLibraryTableRow = ({
           />
         </TableCell>
       ) : null}
-      <TableCell className="min-w-[220px]">
+      <TableCell className="min-w-0 align-top xl:min-w-[220px]">
         <div className="space-y-1">
           <div className="flex min-w-0 flex-wrap items-center gap-2">
             <span className="font-medium">{item.annotation?.alias || item.displayName}</span>
             {item.annotation?.favorite ? <Star className="h-4 w-4 fill-current text-amber-500" /> : null}
           </div>
           <p className="break-all font-mono text-xs text-muted-foreground">{item.canonicalModelKey}</p>
+          <ModelLibraryTableRowDetails item={item} labelGroupsById={labelGroupsById} />
         </div>
       </TableCell>
-      <TableCell className="min-w-0">
+      <TableCell className="hidden min-w-0 md:table-cell">
         <div className="flex max-w-[220px] flex-wrap gap-1">
           {item.labels.map((label) => (
             <ModelLabelBadge
@@ -87,68 +87,12 @@ export const ModelLibraryTableRow = ({
         </div>
       </TableCell>
       <ProviderCell
+        className="hidden md:table-cell"
         providerNames={item.providerNames}
         providerAppearancesByName={providerAppearancesByName}
         orphanLabel={t("models.library.table.orphanProvider")}
         detailsTitle={t("models.details.providerResourcesDetails")}
       />
-      <TableCell className="whitespace-nowrap text-xs">
-        <div className="space-y-1">
-          <p>
-            {t("models.library.table.vram")}:{" "}
-            {item.source.estimated_vram_bytes == null
-              ? t("models.details.unknown")
-              : formatBytes(item.source.estimated_vram_bytes)}
-          </p>
-          <p className="text-muted-foreground">
-            {t("models.library.table.fileSize")}:{" "}
-            {item.source.file_size_bytes == null
-              ? t("models.details.unknown")
-              : formatBytes(item.source.file_size_bytes)}
-          </p>
-        </div>
-      </TableCell>
-      <TableCell className="whitespace-nowrap font-mono text-xs">
-        {item.source.context_window_tokens == null
-          ? t("models.details.unknown")
-          : `${item.source.context_window_tokens.toLocaleString()} ${t("models.details.tokenUnit")}`}
-      </TableCell>
-      <TableCell>
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1">
-            <ModelCapabilityDisplay
-              capability="image_input"
-              support={item.source.capabilities?.image_input ?? "unknown"}
-              t={t}
-            />
-            <ModelCapabilityDisplay
-              capability="audio_input"
-              support={item.source.capabilities?.audio_input ?? "unknown"}
-              t={t}
-            />
-          </div>
-          <div className="flex items-center gap-1">
-            <ModelCapabilityDisplay
-              capability="image_output"
-              support={item.source.capabilities?.image_output ?? "unknown"}
-              t={t}
-            />
-            <ModelCapabilityDisplay
-              capability="audio_output"
-              support={item.source.capabilities?.audio_output ?? "unknown"}
-              t={t}
-            />
-          </div>
-        </div>
-      </TableCell>
-      <TableCell className="whitespace-nowrap">{item.source.model_family || t("models.details.unknown")}</TableCell>
-      <TableCell className="min-w-[260px] break-words">
-        <div className="space-y-1 text-sm">
-          {item.annotation?.notes ? (
-            <p className="line-clamp-2 whitespace-pre-wrap text-muted-foreground">{item.annotation.notes}</p>
-          ) : null}
-        </div>
-      </TableCell>
       <TableCell className="whitespace-nowrap text-right">
         <ModelAnnotationPopover
           open={annotationOpen}
@@ -185,12 +129,19 @@ type ProviderCellProps = {
   providerAppearancesByName: Map<string, ModelCatalogViewItem["providerAppearances"][number]>;
   orphanLabel: string;
   detailsTitle: string;
+  className?: string;
 };
 
 const providerButtonClass = buttonVariants({ variant: "outline", size: "sm", className: "h-7 px-2 text-xs" });
 
-const ProviderCell = ({ providerNames, providerAppearancesByName, orphanLabel, detailsTitle }: ProviderCellProps) => (
-  <TableCell>
+const ProviderCell = ({
+  providerNames,
+  providerAppearancesByName,
+  orphanLabel,
+  detailsTitle,
+  className,
+}: ProviderCellProps) => (
+  <TableCell className={className}>
     <div className="flex max-w-[180px] flex-wrap gap-1">
       {providerNames.length === 0 ? (
         <Link

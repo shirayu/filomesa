@@ -178,6 +178,7 @@
       "providers": "Providers",
       "orphanProvider": "Orphan",
       "annotation": "Annotation",
+      "showDetails": "Show all details",
       "size": "Size (VRAM / file)",
       "contextWindow": "Context window",
       "capabilities": "Input / output",

@@ -13,7 +13,7 @@ import {
 } from "@/types/semantic-types.gen";
 import type { ModelCatalogViewModel } from "../hooks/useModelCatalog";
 import { createDefaultModelCatalogViewModel } from "./__tests__/ModelLibraryPage.testUtils";
-import { ModelLibraryModelsTab } from "./ModelLibraryPage";
+import { ModelLibraryLabelsTab, ModelLibraryModelsTab } from "./ModelLibraryPage";
 
 const mockUpdatePreference = vi.fn();
 const mockRefreshCatalog = vi.fn();
@@ -81,13 +81,14 @@ describe("ModelLibraryPage", () => {
 
     expect(screen.getByRole("heading", { level: 2, name: "Models" })).toBeInTheDocument();
     expect(screen.getByText("Daily")).toBeInTheDocument();
-    expect(screen.getByText("Use for coding")).toBeInTheDocument();
+    expect(screen.getAllByText("Use for coding").length).toBeGreaterThan(0);
     expect(screen.getByText(/broken/)).toBeInTheDocument();
     expect(screen.getAllByText("Fast").length).toBeGreaterThan(0);
     expect(screen.getByRole("link", { name: "OpenAI" })).toHaveAttribute("href", "/providers/openai");
   });
 
-  it("shows catalog comparison metadata in the model table", () => {
+  it("shows catalog comparison metadata in the model details", async () => {
+    const user = userEvent.setup();
     const source = {
       ...defaultViewModel.items[0].source,
       estimated_vram_bytes: trustedByteSize(8 * 1024 * 1024 * 1024),
@@ -106,13 +107,33 @@ describe("ModelLibraryPage", () => {
 
     render(<ModelLibraryModelsTab />);
 
-    expect(screen.getByRole("columnheader", { name: "Size (VRAM / file)" })).toBeInTheDocument();
-    expect(screen.getByText(/VRAM: 8 GiB/)).toBeInTheDocument();
-    expect(screen.getByText(/File: 6 GiB/)).toBeInTheDocument();
-    expect(screen.getByText("32,000 tokens")).toBeInTheDocument();
-    expect(screen.getByText("Llama")).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Image Input: Supported" })).toBeInTheDocument();
-    expect(screen.getByRole("img", { name: "Audio Output: Unsupported" })).toBeInTheDocument();
+    await user.click(screen.getByText("Show all details"));
+    expect(screen.getByText("Size (VRAM / file)")).toBeInTheDocument();
+    expect(screen.getAllByText(/VRAM: 8 GiB/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/File: 6 GiB/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText("32,000 tokens").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Llama").length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("img", { name: "Image Input: Supported" }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole("img", { name: "Audio Output: Unsupported" }).length).toBeGreaterThan(0);
+  });
+
+  it("keeps model details available in an adaptive table without horizontal scrolling", () => {
+    render(<ModelLibraryModelsTab />);
+
+    const table = screen.getByRole("table");
+    const container = table.closest('[data-slot="table-container"]');
+    expect(container).toHaveAttribute("data-responsive-mode", "adaptive");
+    expect(container).not.toHaveClass("overflow-x-auto");
+    expect(screen.getAllByText("Show all details").length).toBeGreaterThan(0);
+  });
+
+  it("keeps the labels table within its page width", () => {
+    render(<ModelLibraryLabelsTab />);
+
+    const table = screen.getByRole("table");
+    const container = table.closest('[data-slot="table-container"]');
+    expect(container).toHaveAttribute("data-responsive-mode", "adaptive");
+    expect(container).not.toHaveClass("overflow-x-auto");
   });
 
   it("marks models without provider appearances as orphaned", () => {
