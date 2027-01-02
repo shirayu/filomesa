@@ -1,4 +1,4 @@
-import { Loader2, Tags } from "lucide-react";
+import { Loader2, RefreshCw, Tags } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ModelLabelInlineContent } from "@/components/ModelLabelDisplay";
@@ -37,25 +37,30 @@ export type ModelLibraryTableLabelCatalog = {
   labelGroups: ModelLabelGroupDefinition[];
 };
 
-type ModelLibraryTableProps = {
+export type ModelLibraryCatalog = {
   items: ModelCatalogViewItem[];
   labelCatalog: ModelLibraryTableLabelCatalog;
   totalCount: number;
+};
+
+type ModelLibraryTableProps = {
+  catalog: ModelLibraryCatalog;
   headerControls: ReactNode;
   isLoading: boolean;
+  onRefresh: () => void;
   bulkSelection: ModelLibraryTableBulkSelection;
   annotation: ModelLibraryTableAnnotation;
 };
 
 export const ModelLibraryTable = ({
-  items,
-  totalCount,
-  labelCatalog,
+  catalog,
   isLoading,
+  onRefresh,
   headerControls,
   bulkSelection,
   annotation,
 }: ModelLibraryTableProps) => {
+  const { items, labelCatalog, totalCount } = catalog;
   const { labels, labelGroups } = labelCatalog;
   const { t } = useTranslation();
   const {
@@ -77,11 +82,17 @@ export const ModelLibraryTable = ({
   const bulkLabelSelectValue: string = bulkLabelId ?? "";
 
   return (
-    <section className="rounded-md border border-border">
+    <section>
       <ModelTableOperationsHeader
         title={t("models.library.modelsTitle")}
         description={t("models.library.modelsDescription")}
         resultSummary={t("models.library.modelsCount", { count: items.length, total: totalCount })}
+        primaryAction={{
+          label: t("common.actions.refresh"),
+          icon: <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />,
+          disabled: isLoading,
+          onClick: onRefresh,
+        }}
         primarySwitch={{
           label: t("models.library.bulk.mode"),
           checked: isBulkSelectionMode,

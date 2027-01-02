@@ -45,21 +45,26 @@ export const ModelTableOperationsHeader = ({
         {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
         <p className="text-sm text-muted-foreground">{resultSummary}</p>
       </div>
-      {primarySwitch ? (
-        <div className="flex items-center gap-2 text-sm font-medium">
-          <span aria-hidden="true">{primarySwitch.label}</span>
-          <Switch
-            aria-label={primarySwitch.label}
-            checked={primarySwitch.checked}
-            disabled={primarySwitch.disabled}
-            onCheckedChange={primarySwitch.onCheckedChange}
-          />
+      {primarySwitch || primaryAction ? (
+        <div className="flex flex-wrap items-center gap-3">
+          {primaryAction ? (
+            <Button type="button" variant="outline" onClick={primaryAction.onClick} disabled={primaryAction.disabled}>
+              {primaryAction.icon}
+              {primaryAction.label}
+            </Button>
+          ) : null}
+          {primarySwitch ? (
+            <div className="flex items-center gap-2 text-sm font-medium">
+              <span aria-hidden="true">{primarySwitch.label}</span>
+              <Switch
+                aria-label={primarySwitch.label}
+                checked={primarySwitch.checked}
+                disabled={primarySwitch.disabled}
+                onCheckedChange={primarySwitch.onCheckedChange}
+              />
+            </div>
+          ) : null}
         </div>
-      ) : primaryAction ? (
-        <Button type="button" variant="outline" onClick={primaryAction.onClick} disabled={primaryAction.disabled}>
-          {primaryAction.icon}
-          {primaryAction.label}
-        </Button>
       ) : null}
     </div>
     <div className={cn("grid gap-3", controlsClassName ?? "lg:grid-cols-[2fr_repeat(3,minmax(130px,1fr))]")}>

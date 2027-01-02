@@ -1,8 +1,5 @@
-import { RefreshCw } from "lucide-react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { SECTION_HEADING } from "@/components/layout/layout-tokens";
-import { Button } from "@/components/ui/button";
 import { useApiErrorHandler } from "@/hooks/api/useApiErrorHandler";
 import { useNotificationActions } from "@/hooks/useNotifications";
 import { useSettingMutations } from "@/hooks/useSettingMutations";
@@ -110,24 +107,16 @@ export const ModelLibraryModelsTab = () => {
 
   return (
     <>
-      <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-        <div>
-          <h2 className={SECTION_HEADING.h2.text}>{t("models.library.catalogTitle")}</h2>
-          <p className="text-sm text-muted-foreground">{t("models.library.modelsDescription")}</p>
-        </div>
-        <Button type="button" variant="outline" onClick={() => void refreshCatalog()} disabled={isLoading}>
-          <RefreshCw className={`mr-2 h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
-          {t("common.actions.refresh")}
-        </Button>
-      </div>
-
       <ModelCatalogAlerts error={error} partialErrors={viewModel.partialErrors} />
 
       <ModelLibraryTable
-        items={visibleItems}
-        totalCount={viewModel.items.length}
-        labelCatalog={{ labels: viewModel.labelDefinitions, labelGroups: viewModel.labelGroupDefinitions }}
+        catalog={{
+          items: visibleItems,
+          totalCount: viewModel.items.length,
+          labelCatalog: { labels: viewModel.labelDefinitions, labelGroups: viewModel.labelGroupDefinitions },
+        }}
         isLoading={isLoading}
+        onRefresh={() => void refreshCatalog()}
         headerControls={
           <ModelLibraryFilters
             filters={filters}

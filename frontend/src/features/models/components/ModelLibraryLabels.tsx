@@ -78,7 +78,7 @@ export const ModelLibraryLabelManager = ({
   const mergeTargetSelectValue: string = mergeTargetId ?? "";
 
   return (
-    <section className="rounded-md border border-border">
+    <section>
       <ModelTableOperationsHeader
         title={t("models.library.labels.title")}
         description={t("models.library.labels.description")}

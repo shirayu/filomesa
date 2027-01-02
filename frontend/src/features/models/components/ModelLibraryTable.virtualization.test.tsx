@@ -31,11 +31,10 @@ const renderTable = (items: ModelCatalogViewItem[]) => {
   const selectedKeys = new Set(items.slice(0, 1).map((item) => item.canonicalModelKey));
   render(
     <ModelLibraryTable
-      items={items}
-      labelCatalog={{ labels: [], labelGroups: [] }}
-      totalCount={items.length}
+      catalog={{ items, labelCatalog: { labels: [], labelGroups: [] }, totalCount: items.length }}
       headerControls={null}
       isLoading={false}
+      onRefresh={vi.fn()}
       bulkSelection={{
         isBulkSelectionMode: true,
         selectedItemsCount: selectedKeys.size,

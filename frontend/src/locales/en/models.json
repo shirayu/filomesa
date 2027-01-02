@@ -138,7 +138,6 @@
     "bulkSaved": "Bulk label update saved.",
     "partialErrorsTitle": "Some providers could not be read",
     "modelsTitle": "Models",
-    "catalogTitle": "Model catalog",
     "modelsDescription": "Review catalog models and edit saved model annotations.",
     "modelsCount": "{{count, number}} of {{total, number}} models",
     "empty": "No models match the current filters.",

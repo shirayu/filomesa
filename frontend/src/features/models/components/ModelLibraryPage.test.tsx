@@ -79,7 +79,7 @@ describe("ModelLibraryPage", () => {
   it("renders catalog models and partial errors", () => {
     render(<ModelLibraryModelsTab />);
 
-    expect(screen.getByRole("heading", { level: 2, name: "Model catalog" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 2, name: "Models" })).toBeInTheDocument();
     expect(screen.getByText("Daily")).toBeInTheDocument();
     expect(screen.getByText("Use for coding")).toBeInTheDocument();
     expect(screen.getByText(/broken/)).toBeInTheDocument();
